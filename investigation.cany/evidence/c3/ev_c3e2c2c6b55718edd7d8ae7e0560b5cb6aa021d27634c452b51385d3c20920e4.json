@@ -1,0 +1,325 @@
+{
+  "id": "ev_c3e2c2c6b55718edd7d8ae7e0560b5cb6aa021d27634c452b51385d3c20920e4",
+  "subject": {
+    "kind": "website",
+    "name": "https://polsia.com/login"
+  },
+  "operation": "web_page_watch",
+  "params": {
+    "endpoint": "http://127.0.0.1:55011",
+    "sensitive_value_declarations": 0
+  },
+  "result": {
+    "accessibility": null,
+    "console": {
+      "count": 1,
+      "entries": [
+        {
+          "level": "warning",
+          "source": "javascript"
+        }
+      ],
+      "has_text": false
+    },
+    "dom": {
+      "attribute_names": [
+        "alt",
+        "aria-hidden",
+        "aria-label",
+        "as",
+        "autocomplete",
+        "charset",
+        "class",
+        "content",
+        "crossorigin",
+        "d",
+        "data-discover",
+        "fetchpriority",
+        "fill",
+        "focusable",
+        "for",
+        "height",
+        "href",
+        "id",
+        "lang",
+        "name",
+        "placeholder",
+        "property",
+        "rel",
+        "required",
+        "sizes",
+        "src",
+        "target",
+        "type",
+        "value",
+        "viewbox",
+        "width",
+        "xmlns"
+      ],
+      "elements_by_name": {
+        "a": 12,
+        "body": 1,
+        "button": 6,
+        "div": 14,
+        "footer": 1,
+        "form": 1,
+        "h2": 1,
+        "head": 1,
+        "html": 1,
+        "img": 1,
+        "input": 1,
+        "label": 1,
+        "link": 42,
+        "main": 1,
+        "meta": 22,
+        "nav": 1,
+        "p": 4,
+        "path": 4,
+        "script": 11,
+        "section": 1,
+        "span": 2,
+        "style": 1,
+        "svg": 1,
+        "title": 1
+      },
+      "text_nodes": 43,
+      "total_nodes": 187,
+      "truncated": false
+    },
+    "dropped_events": 0,
+    "frame_origins": [
+      "https://polsia.com"
+    ],
+    "network": {
+      "request_count": 0,
+      "requests": []
+    },
+    "origin": "https://polsia.com/login",
+    "resources": [
+      {
+        "mime_type": "font/otf",
+        "type": "Font",
+        "url": "https://polsia.com/fonts/PPEditorialOld-Regular.otf"
+      },
+      {
+        "mime_type": "image/webp",
+        "type": "Image",
+        "url": "https://polsia.com/landing/logonoir.webp"
+      },
+      {
+        "mime_type": "font/otf",
+        "type": "Font",
+        "url": "https://polsia.com/fonts/PPEditorialNew-Regular.otf"
+      },
+      {
+        "mime_type": "image/webp",
+        "type": "Image",
+        "url": "https://polsia.com/landing/home-office-polsia.webp"
+      },
+      {
+        "mime_type": "font/otf",
+        "type": "Font",
+        "url": "https://polsia.com/fonts/Suisse%20Int'l%20Mono%20Regular.otf"
+      }
+    ],
+    "scripts": [
+      {
+        "length": 580,
+        "source_map_url": null,
+        "url": "https://polsia.com/dashboard/untitled-l1v2k8"
+      },
+      {
+        "length": 10805,
+        "source_map_url": null,
+        "url": "https://polsia.com/assets/jsx-runtime-BiWTeMCi.js"
+      },
+      {
+        "length": 5552,
+        "source_map_url": null,
+        "url": "https://polsia.com/assets/bridge-DKYGBLnG.js"
+      },
+      {
+        "length": 5522,
+        "source_map_url": null,
+        "url": "https://polsia.com/assets/consent-E6eETQdt.js"
+      },
+      {
+        "length": 18352,
+        "source_map_url": null,
+        "url": "https://polsia.com/assets/YAxis-Cuy1puSD.js"
+      },
+      {
+        "length": 71143,
+        "source_map_url": null,
+        "url": "https://polsia.com/assets/schemas-B1TqlNOh.js"
+      },
+      {
+        "length": 1642,
+        "source_map_url": null,
+        "url": "https://polsia.com/assets/with-selector-B26eIXA3.js"
+      },
+      {
+        "length": 560551,
+        "source_map_url": null,
+        "url": "https://polsia.com/assets/_client-BpPLv73l.js"
+      },
+      {
+        "length": 2658,
+        "source_map_url": null,
+        "url": "https://polsia.com/assets/dist-BmzdJfoK.js"
+      },
+      {
+        "length": 4274,
+        "source_map_url": null,
+        "url": "https://polsia.com/assets/react-dom-DzB5OiuP.js"
+      },
+      {
+        "length": 1618,
+        "source_map_url": null,
+        "url": "https://polsia.com/assets/button-64n_nh6v.js"
+      },
+      {
+        "length": 1114,
+        "source_map_url": null,
+        "url": "https://polsia.com/assets/input-BdBcwSgW.js"
+      },
+      {
+        "length": 7412,
+        "source_map_url": null,
+        "url": "https://polsia.com/assets/usage-DfwX8jwW.js"
+      },
+      {
+        "length": 4607,
+        "source_map_url": null,
+        "url": "https://polsia.com/assets/esm-Bsog0XE0.js"
+      },
+      {
+        "length": 4453,
+        "source_map_url": null,
+        "url": "https://polsia.com/assets/terminal-log-C_uo8AeO.js"
+      },
+      {
+        "length": 3511,
+        "source_map_url": null,
+        "url": "https://polsia.com/assets/ascii-art-DNxrQz9S.js"
+      },
+      {
+        "length": 1065,
+        "source_map_url": null,
+        "url": "https://polsia.com/assets/BarChart-DLnR-XYD.js"
+      },
+      {
+        "length": 4544,
+        "source_map_url": null,
+        "url": "https://polsia.com/assets/announcements-BasTJ2mY.js"
+      },
+      {
+        "length": 10257,
+        "source_map_url": null,
+        "url": "https://polsia.com/assets/Line-BnLBzRJ4.js"
+      },
+      {
+        "length": 12980,
+        "source_map_url": null,
+        "url": "https://polsia.com/assets/tabs-CPmB_TaF.js"
+      },
+      {
+        "length": 1044,
+        "source_map_url": null,
+        "url": "https://polsia.com/assets/entryId-CmiUKMP3.js"
+      },
+      {
+        "length": 7968,
+        "source_map_url": null,
+        "url": "https://polsia.com/assets/useSSE-CCb1PewM.js"
+      },
+      {
+        "length": 38657,
+        "source_map_url": null,
+        "url": "https://polsia.com/assets/chunk-OE4NN4TA-w-fOrcZJ.js"
+      },
+      {
+        "length": 161562,
+        "source_map_url": null,
+        "url": "https://polsia.com/assets/ui-Cdq4s0DH.js"
+      },
+      {
+        "length": 337301,
+        "source_map_url": null,
+        "url": "https://polsia.com/assets/CartesianChart-DogZvdm9.js"
+      },
+      {
+        "length": 8497,
+        "source_map_url": null,
+        "url": "https://polsia.com/assets/icons-IuTJrhTL.js"
+      },
+      {
+        "length": 5806,
+        "source_map_url": null,
+        "url": "https://polsia.com/assets/getRadiusAndStrokeWidthFromDot-DywHpkJL.js"
+      },
+      {
+        "length": 22655,
+        "source_map_url": null,
+        "url": "https://polsia.com/assets/view-BxOYfQ-m.js"
+      },
+      {
+        "length": 172710,
+        "source_map_url": null,
+        "url": "https://polsia.com/assets/module-DlofRnPA.js"
+      },
+      {
+        "length": 3167847,
+        "source_map_url": null,
+        "url": "https://polsia.com/assets/index-BlGUDzBI.js"
+      },
+      {
+        "length": 2786,
+        "source_map_url": null,
+        "url": "https://e.polsia.com/array/phc_BvXSiVTo7z4s0xI9qIYnq51fejnZRBqjBdsgyDGOql8/config.js"
+      },
+      {
+        "length": 11042,
+        "source_map_url": "web-vitals.js.map",
+        "url": "https://e.polsia.com/static/web-vitals.js?v=1.365.5"
+      }
+    ],
+    "scripts_truncated": false,
+    "secret_redactions": 0,
+    "storage_keys": null,
+    "watch_ms": 10000,
+    "websockets": {
+      "connections": [],
+      "frames": []
+    }
+  },
+  "summary": "Watched https://polsia.com/login for 10000ms: 0 request outline(s), 1 console entr(y/ies).",
+  "confidence": "observed",
+  "authority": "earlier-record",
+  "environment": {
+    "clean_room": false,
+    "engine": "cdp",
+    "engine_version": "1.3",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "passive_snapshot",
+      "message": "A passive observation of one moment in a live page; it shows what happened during the window, not everything the page can do."
+    },
+    {
+      "code": "values_not_kept",
+      "message": "Cookies, authorization headers and storage values are never kept; JSON bodies are reduced to outlines and declared secrets are redacted."
+    }
+  ],
+  "coverage": {
+    "status": "partial"
+  },
+  "locations": [
+    {
+      "kind": "url",
+      "value": "https://polsia.com/login"
+    }
+  ],
+  "links": []
+}

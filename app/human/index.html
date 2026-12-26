@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Human — Polsia Free v1</title>
+  <link rel="icon" href="/brand.svg">
+  <style>
+    body { margin:0; font-family: ui-monospace, monospace; background:#f6f6f6; color:#111; }
+    header { background:#111; color:#fff; padding:14px 20px; }
+    header a { color:#8ee0c1; }
+    main { max-width:1100px; margin:0 auto; padding:20px; }
+    .grid { display:grid; grid-template-columns: 320px 1fr; gap:20px; }
+    @media (max-width:800px){ .grid { grid-template-columns:1fr; } }
+    .card { background:#fff; border:1px solid #ddd; padding:16px; margin-bottom:16px; }
+    canvas, video { width:100%; max-width:300px; background:#fff; border:1px solid #ccc; }
+    video { transform: scaleX(-1); }
+    button { font:inherit; padding:8px 12px; margin:4px 4px 4px 0; cursor:pointer; border:1px solid #111; background:#fff; }
+    button.primary { background:#1f6f5c; color:#fff; border-color:#1f6f5c; }
+    input[type=text] { width:70%; padding:10px; font:inherit; }
+    #transcript { height:340px; overflow:auto; background:#fff; border:1px solid #ddd; padding:12px; }
+    #transcript p { margin:0 0 10px; line-height:1.4; }
+    .human { color:#1f6f5c; font-weight:bold; }
+    .ai { color:#111; }
+    .small { font-size:12px; color:#555; }
+    .status { padding:8px 0; font-weight:bold; }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>Polsia Free v1 — Local AI Human</strong> ·
+    <a href="/">Home</a> · <a href="/studio">Workspace</a> · <a href="/tools">Tools</a>
+  </header>
+  <main>
+    <p class="small">Free, local-first, open-source stack. No paid avatar service, no credits, no keys in this page.</p>
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h2>Face</h2>
+          <canvas id="avatar" width="300" height="300" aria-label="Local avatar"></canvas>
+          <div class="status" id="mode">Mode: idle</div>
+          <button id="voice" class="primary">Voice: on</button>
+          <button id="listen">Listen</button>
+          <button id="camera">Camera: off</button>
+          <button id="interrupt">Interrupt</button>
+        </div>
+        <div class="card">
+          <h2>Disclosure</h2>
+          <p id="disclosure"></p>
+          <p class="small">This is an AI interface. It has no feelings or consciousness. It does not claim to be a self-trained model.</p>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <h2>Talk to your team</h2>
+          <form id="form">
+            <input type="text" id="prompt" placeholder="Ask for work, research, or a public URL to read" autocomplete="off">
+            <button type="submit" class="primary">Send</button>
+          </form>
+          <p class="small">Work requests go through the same 13-phase team runner. Sensitive actions still ask you separately.</p>
+        </div>
+        <div class="card">
+          <h2>Conversation</h2>
+          <div id="transcript" aria-live="polite"></div>
+          <button id="export">Export memory</button>
+          <button id="erase">Erase memory</button>
+        </div>
+        <div id="camera-wrap" class="card" hidden>
+          <h2>Camera (local preview)</h2>
+          <video id="video" autoplay playsinline muted></video>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script type="module">
+    import {
+      IDENTITY, HOUSE_RULES, memory, snapshot, eraseMemory, mode, interrupt,
+      handleInput, startListening, startCamera, stopCamera, startAvatar, stopAvatar
+    } from '/src/ai-human.js';
+
+    const $ = s => document.querySelector(s);
+    const line = (role, text) => {
+      const p = document.createElement('p');
+      p.className = role === 'human' ? 'human' : 'ai';
+      p.textContent = (role === 'human' ? 'You: ' : 'AI Human: ') + text;
+      $('#transcript').appendChild(p);
+      $('#transcript').scrollTop = $('#transcript').scrollHeight;
+    };
+    const refresh = () => {
+      $('#transcript').innerHTML = '';
+      memory().slice().reverse().forEach(t => line(t.role, t.text));
+      $('#mode').textContent = 'Mode: ' + mode();
+    };
+    $('#disclosure').textContent = IDENTITY.disclosure;
+
+    $('#form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const input = $('#prompt');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      line('human', text);
+      const result = await handleInput(text);
+      line('assistant', result.reply || result.output);
+      refresh();
+    });
+    $('#listen').addEventListener('click', async () => {
+      const r = startListening();
+      line('assistant', r.output);
+    });
+    $('#voice').addEventListener('click', () => {
+      const key = 'pfv1_human_v1';
+      const model = JSON.parse(localStorage.getItem(key) || '{}');
+      model.voice = !model.voice;
+      localStorage.setItem(key, JSON.stringify(model));
+      $('#voice').textContent = 'Voice: ' + (model.voice ? 'on' : 'off');
+    });
+    $('#camera').addEventListener('click', async () => {
+      const on = $('#camera').dataset.on === 'yes';
+      const r = on ? stopCamera() : await startCamera();
+      $('#camera').dataset.on = on ? 'no' : 'yes';
+      $('#camera').textContent = 'Camera: ' + (on ? 'off' : 'on');
+      $('#camera-wrap').hidden = on;
+      if (!on && r.ok && r.data) $('#video').srcObject = r.data;
+      line('assistant', r.output);
+    });
+    $('#interrupt').addEventListener('click', () => { interrupt(); refresh(); });
+    $('#export').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(snapshot(), null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'polsia-human-memory.json';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+    $('#erase').addEventListener('click', () => {
+      line('assistant', eraseMemory().output);
+      refresh();
+    });
+    setInterval(() => { $('#mode').textContent = 'Mode: ' + mode(); }, 700);
+    startAvatar($('#avatar'));
+    HOUSE_RULES.forEach(rule => { /* documented, not silently overridden */ });
+    refresh();
+  </script>
+</body>
+</html>

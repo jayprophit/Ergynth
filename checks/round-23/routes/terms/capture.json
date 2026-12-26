@@ -1,0 +1,3002 @@
+{
+  "a11y": {
+    "images_without_alt": 0,
+    "landmarks": {
+      "contentinfo": 1,
+      "navigation": 1
+    },
+    "lang": "en",
+    "unnamed_controls": 0,
+    "unnamed_examples": []
+  },
+  "assets": {
+    "background_images": [],
+    "fonts": [
+      "http://127.0.0.1:63160/fonts/SuisseMono-Regular.otf",
+      "http://127.0.0.1:63160/fonts/PPEditorialOld-Regular.otf",
+      "http://127.0.0.1:63160/fonts/PPEditorialNew-Regular.otf",
+      "http://127.0.0.1:63160/fonts/PPEditorialNew-Bold.otf"
+    ],
+    "images": [
+      {
+        "alt": "Polsia Free v1",
+        "h": 301,
+        "src": "http://127.0.0.1:63160/brand.svg",
+        "w": 772
+      }
+    ],
+    "inline_scripts": 0,
+    "requests": [
+      {
+        "bytes": 28571,
+        "type": "script",
+        "url": "http://127.0.0.1:63160/assets/actions-CPvdg900.js"
+      },
+      {
+        "bytes": 6118,
+        "type": "script",
+        "url": "http://127.0.0.1:63160/assets/nav-CrhAIL8P.js"
+      },
+      {
+        "bytes": 165963,
+        "type": "script",
+        "url": "http://127.0.0.1:63160/assets/chat-D5RkwCgY.js"
+      },
+      {
+        "bytes": 3369,
+        "type": "script",
+        "url": "http://127.0.0.1:63160/assets/companies-BGzr6F--.js"
+      },
+      {
+        "bytes": 1764,
+        "type": "script",
+        "url": "http://127.0.0.1:63160/assets/provision-log-CB0t8qrV.js"
+      },
+      {
+        "bytes": 3670,
+        "type": "script",
+        "url": "http://127.0.0.1:63160/assets/mechanisms-DerQJ1DQ.js"
+      },
+      {
+        "bytes": 106769,
+        "type": "script",
+        "url": "http://127.0.0.1:63160/assets/main-13xG-lds.js"
+      },
+      {
+        "bytes": 34208,
+        "type": "link",
+        "url": "http://127.0.0.1:63160/assets/actions-BQf-95Q_.css"
+      },
+      {
+        "bytes": 3154,
+        "type": "link",
+        "url": "http://127.0.0.1:63160/assets/nav-DR_jH_Sm.css"
+      },
+      {
+        "bytes": 32775,
+        "type": "link",
+        "url": "http://127.0.0.1:63160/assets/chat-BfTotlVg.css"
+      },
+      {
+        "bytes": 5610,
+        "type": "link",
+        "url": "http://127.0.0.1:63160/assets/main-CuhvX_Hj.css"
+      },
+      {
+        "bytes": 84790,
+        "type": "script",
+        "url": "http://127.0.0.1:63160/docs-data.js"
+      },
+      {
+        "bytes": 110925,
+        "type": "img",
+        "url": "http://127.0.0.1:63160/brand.svg"
+      },
+      {
+        "bytes": 60216,
+        "type": "css",
+        "url": "http://127.0.0.1:63160/fonts/SuisseMono-Regular.otf"
+      },
+      {
+        "bytes": 143888,
+        "type": "css",
+        "url": "http://127.0.0.1:63160/fonts/PPEditorialOld-Regular.otf"
+      },
+      {
+        "bytes": 58564,
+        "type": "css",
+        "url": "http://127.0.0.1:63160/fonts/PPEditorialNew-Regular.otf"
+      },
+      {
+        "bytes": 57684,
+        "type": "css",
+        "url": "http://127.0.0.1:63160/fonts/PPEditorialNew-Bold.otf"
+      }
+    ],
+    "scripts": [
+      "http://127.0.0.1:63160/assets/actions-CPvdg900.js",
+      "http://127.0.0.1:63160/assets/nav-CrhAIL8P.js",
+      "http://127.0.0.1:63160/assets/chat-D5RkwCgY.js",
+      "http://127.0.0.1:63160/assets/provision-log-CB0t8qrV.js",
+      "http://127.0.0.1:63160/assets/companies-BGzr6F--.js",
+      "http://127.0.0.1:63160/assets/mechanisms-DerQJ1DQ.js",
+      "http://127.0.0.1:63160/assets/main-13xG-lds.js",
+      "http://127.0.0.1:63160/docs-data.js"
+    ],
+    "stylesheets": [
+      "http://127.0.0.1:63160/assets/actions-BQf-95Q_.css",
+      "http://127.0.0.1:63160/assets/nav-DR_jH_Sm.css",
+      "http://127.0.0.1:63160/assets/chat-BfTotlVg.css",
+      "http://127.0.0.1:63160/assets/main-CuhvX_Hj.css"
+    ]
+  },
+  "breakpoints": [
+    {
+      "count": 1,
+      "px": 360,
+      "query": "max-width 360px"
+    },
+    {
+      "count": 12,
+      "px": 480,
+      "query": "max-width 480px"
+    },
+    {
+      "count": 6,
+      "px": 481,
+      "query": "min-width 481px"
+    },
+    {
+      "count": 2,
+      "px": 560,
+      "query": "max-width 560px"
+    },
+    {
+      "count": 1,
+      "px": 600,
+      "query": "max-width 600px"
+    },
+    {
+      "count": 1,
+      "px": 640,
+      "query": "max-width 640px"
+    },
+    {
+      "count": 2,
+      "px": 700,
+      "query": "max-width 700px"
+    },
+    {
+      "count": 8,
+      "px": 768,
+      "query": "max-width 768px"
+    },
+    {
+      "count": 1,
+      "px": 1000,
+      "query": "min-width 1000px"
+    },
+    {
+      "count": 2,
+      "px": 1000,
+      "query": "max-width 1000px"
+    },
+    {
+      "count": 1,
+      "px": 1024,
+      "query": "max-width 1024px"
+    },
+    {
+      "count": 1,
+      "px": 1025,
+      "query": "min-width 1025px"
+    }
+  ],
+  "design": {
+    "backgrounds": [
+      {
+        "count": 7,
+        "value": "#ffffff"
+      },
+      {
+        "count": 1,
+        "value": "#fafafa"
+      }
+    ],
+    "css_variables": {
+      "--pf-accent": "#1f6f5c",
+      "--pf-accent-deep": "#123f35",
+      "--pf-accent-line": "#b9d8cd",
+      "--pf-accent-soft": "#e8f3ef",
+      "--pf-font-art": "Menlo, \"Cascadia Mono\", \"DejaVu Sans Mono\", ui-monospace, monospace",
+      "--pf-font-mono": "\"Suisse Mono\", \"Courier New\", monospace",
+      "--pf-font-serif": "\"Editorial New\", \"Times New Roman\", serif",
+      "--pf-font-serif-old": "\"Editorial Old\", \"Times New Roman\", serif",
+      "--pf-hairline": "#000000",
+      "--pf-ink": "#000000",
+      "--pf-muted": "#888888",
+      "--pf-paper": "#ffffff",
+      "--pf-radius-md": "3px",
+      "--pf-radius-sm": "2px",
+      "--pf-space-1": "8px",
+      "--pf-space-2": "12px",
+      "--pf-space-3": "20px",
+      "--pf-space-4": "24px",
+      "--pf-subtle": "#555555"
+    },
+    "font_faces": [
+      {
+        "family": "Suisse Mono",
+        "status": "loaded",
+        "style": "normal",
+        "weight": "400"
+      },
+      {
+        "family": "Editorial New",
+        "status": "loaded",
+        "style": "normal",
+        "weight": "400"
+      },
+      {
+        "family": "Editorial New",
+        "status": "loaded",
+        "style": "normal",
+        "weight": "700"
+      },
+      {
+        "family": "Editorial New",
+        "status": "unloaded",
+        "style": "italic",
+        "weight": "400"
+      },
+      {
+        "family": "Editorial Old",
+        "status": "loaded",
+        "style": "normal",
+        "weight": "400"
+      },
+      {
+        "family": "Suisse Mono",
+        "status": "unloaded",
+        "style": "normal",
+        "weight": "700"
+      },
+      {
+        "family": "Editorial Old",
+        "status": "unloaded",
+        "style": "normal",
+        "weight": "200"
+      },
+      {
+        "family": "Editorial Old",
+        "status": "unloaded",
+        "style": "italic",
+        "weight": "200"
+      },
+      {
+        "family": "Editorial Old",
+        "status": "unloaded",
+        "style": "italic",
+        "weight": "400"
+      },
+      {
+        "family": "BlackletterBit",
+        "status": "unloaded",
+        "style": "normal",
+        "weight": "400"
+      },
+      {
+        "family": "Geist",
+        "status": "unloaded",
+        "style": "normal",
+        "weight": "100 900"
+      },
+      {
+        "family": "Geist Mono",
+        "status": "unloaded",
+        "style": "normal",
+        "weight": "100 900"
+      }
+    ],
+    "font_sizes": [
+      {
+        "count": 193,
+        "value": "16px"
+      },
+      {
+        "count": 14,
+        "value": "20px"
+      },
+      {
+        "count": 10,
+        "value": "11px"
+      },
+      {
+        "count": 5,
+        "value": "12px"
+      },
+      {
+        "count": 2,
+        "value": "24px"
+      },
+      {
+        "count": 1,
+        "value": "14px"
+      }
+    ],
+    "font_weights": [
+      {
+        "count": 162,
+        "value": "400"
+      },
+      {
+        "count": 63,
+        "value": "700"
+      }
+    ],
+    "fonts": [
+      {
+        "count": 193,
+        "value": "\"Editorial New\", \"Times New Roman\", serif"
+      },
+      {
+        "count": 16,
+        "value": "\"Editorial Old\", \"Times New Roman\", serif"
+      },
+      {
+        "count": 16,
+        "value": "\"Suisse Mono\", \"Courier New\", monospace"
+      }
+    ],
+    "max_widths": [
+      {
+        "count": 1,
+        "value": "680px"
+      }
+    ],
+    "radii": [
+      {
+        "count": 6,
+        "value": "2px"
+      }
+    ],
+    "shadows": [
+      {
+        "count": 4,
+        "value": "rgba(255, 255, 255, 0.4) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.4) 0px 1px 0px 0px"
+      }
+    ],
+    "spacing": [
+      {
+        "count": 100,
+        "value": "24px"
+      },
+      {
+        "count": 40,
+        "value": "10px"
+      },
+      {
+        "count": 25,
+        "value": "12px"
+      },
+      {
+        "count": 16,
+        "value": "32px"
+      },
+      {
+        "count": 10,
+        "value": "4px"
+      },
+      {
+        "count": 8,
+        "value": "20px"
+      },
+      {
+        "count": 5,
+        "value": "8px"
+      },
+      {
+        "count": 4,
+        "value": "6px"
+      },
+      {
+        "count": 4,
+        "value": "40px"
+      },
+      {
+        "count": 3,
+        "value": "30px"
+      },
+      {
+        "count": 2,
+        "value": "1px"
+      },
+      {
+        "count": 1,
+        "value": "14px"
+      },
+      {
+        "count": 1,
+        "value": "19px"
+      },
+      {
+        "count": 1,
+        "value": "90px"
+      },
+      {
+        "count": 1,
+        "value": "11px"
+      }
+    ],
+    "text_colors": [
+      {
+        "count": 223,
+        "value": "#000000"
+      },
+      {
+        "count": 1,
+        "value": "#888888"
+      },
+      {
+        "count": 1,
+        "value": "#555555"
+      }
+    ]
+  },
+  "forms": [
+    {
+      "action": "",
+      "fields": [
+        {
+          "label": "Message your AI team",
+          "name": "",
+          "placeholder": "Ask the team to do something — you never pick who works on it…",
+          "required": false,
+          "tag": "textarea",
+          "type": "textarea"
+        },
+        {
+          "label": "Attach a file (placeholder)",
+          "name": "",
+          "placeholder": "",
+          "required": false,
+          "tag": "button",
+          "type": "button"
+        },
+        {
+          "label": "",
+          "name": "",
+          "placeholder": "",
+          "required": false,
+          "tag": "button",
+          "type": "submit"
+        }
+      ],
+      "method": "get"
+    }
+  ],
+  "headings": [
+    {
+      "level": 2,
+      "text": "Your cookie choices"
+    },
+    {
+      "level": 1,
+      "text": "Terms of Service"
+    },
+    {
+      "level": 2,
+      "text": "Table of Contents"
+    },
+    {
+      "level": 2,
+      "text": "1. The Services"
+    },
+    {
+      "level": 2,
+      "text": "2. Eligibility and Accounts"
+    },
+    {
+      "level": 2,
+      "text": "3. Services Fees"
+    },
+    {
+      "level": 2,
+      "text": "4. Revenue and Fees"
+    },
+    {
+      "level": 2,
+      "text": "5. Intellectual Property Rights"
+    },
+    {
+      "level": 2,
+      "text": "6. Acceptable Use"
+    },
+    {
+      "level": 2,
+      "text": "7. Privacy and Subprocessors"
+    },
+    {
+      "level": 2,
+      "text": "8. Disclaimers"
+    },
+    {
+      "level": 2,
+      "text": "9. Limitation of Liability"
+    },
+    {
+      "level": 2,
+      "text": "10. Indemnity"
+    },
+    {
+      "level": 2,
+      "text": "11. Arbitration and Class Action Waiver"
+    },
+    {
+      "level": 2,
+      "text": "12. Suspension and Termination"
+    },
+    {
+      "level": 2,
+      "text": "13. Additional Provisions"
+    }
+  ],
+  "health": {
+    "errors": [],
+    "failed_requests": []
+  },
+  "lang": "en",
+  "layouts": [
+    {
+      "blocks": [
+        {
+          "background": "#ffffff",
+          "h": 272,
+          "heading": "Your cookie choices",
+          "pad": [
+            24,
+            24,
+            24,
+            24
+          ],
+          "per_row": 3,
+          "tag": "section",
+          "w": 480,
+          "y": 612
+        },
+        {
+          "background": "#ffffff",
+          "h": 85,
+          "pad": [
+            20,
+            20,
+            20,
+            20
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 1425,
+          "y": 0
+        },
+        {
+          "background": "#ffffff",
+          "gap": 20,
+          "h": 58,
+          "pad": [
+            20,
+            40,
+            20,
+            40
+          ],
+          "per_row": 1,
+          "tag": "footer",
+          "w": 1425,
+          "y": 843
+        }
+      ],
+      "page_h": 20820,
+      "page_w": 1425,
+      "type": {
+        "body": 16,
+        "h1": 24,
+        "h2": 24,
+        "h3": 0
+      },
+      "width": 1440
+    },
+    {
+      "blocks": [
+        {
+          "background": "#ffffff",
+          "h": 272,
+          "heading": "Your cookie choices",
+          "pad": [
+            24,
+            24,
+            24,
+            24
+          ],
+          "per_row": 3,
+          "tag": "section",
+          "w": 480,
+          "y": 612
+        },
+        {
+          "background": "#ffffff",
+          "h": 85,
+          "pad": [
+            20,
+            20,
+            20,
+            20
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 753,
+          "y": 0
+        },
+        {
+          "background": "#ffffff",
+          "gap": 20,
+          "h": 94,
+          "pad": [
+            20,
+            40,
+            20,
+            40
+          ],
+          "per_row": 1,
+          "tag": "footer",
+          "w": 753,
+          "y": 806
+        }
+      ],
+      "page_h": 20849,
+      "page_w": 753,
+      "type": {
+        "body": 16,
+        "h1": 24,
+        "h2": 24,
+        "h3": 0
+      },
+      "width": 768
+    },
+    {
+      "blocks": [
+        {
+          "background": "#ffffff",
+          "h": 307,
+          "heading": "Your cookie choices",
+          "pad": [
+            27,
+            24,
+            24,
+            24
+          ],
+          "per_row": 2,
+          "tag": "section",
+          "w": 358,
+          "y": 577
+        },
+        {
+          "background": "#ffffff",
+          "h": 85,
+          "pad": [
+            20,
+            20,
+            20,
+            20
+          ],
+          "per_row": 1,
+          "tag": "nav",
+          "w": 390,
+          "y": 0
+        },
+        {
+          "background": "#ffffff",
+          "gap": 15,
+          "h": 122,
+          "pad": [
+            20,
+            20,
+            20,
+            20
+          ],
+          "per_row": 1,
+          "tag": "footer",
+          "w": 390,
+          "y": 778
+        }
+      ],
+      "page_h": 28384,
+      "page_w": 390,
+      "type": {
+        "body": 14,
+        "h1": 20,
+        "h2": 21,
+        "h3": 0
+      },
+      "width": 390
+    }
+  ],
+  "links": [
+    {
+      "href": "http://127.0.0.1:63160/privacy#cookies",
+      "text": "Read our privacy notice"
+    },
+    {
+      "href": "http://127.0.0.1:63160/",
+      "text": "Polsia Free v1 home"
+    },
+    {
+      "href": "http://127.0.0.1:63160/new",
+      "text": "GET STARTED"
+    },
+    {
+      "href": "http://127.0.0.1:63160/",
+      "text": "← BACK TO HOME"
+    },
+    {
+      "href": "http://127.0.0.1:63160/terms#s1",
+      "text": "1. The Services"
+    },
+    {
+      "href": "http://127.0.0.1:63160/terms#s2",
+      "text": "2. Eligibility and Accounts"
+    },
+    {
+      "href": "http://127.0.0.1:63160/terms#s3",
+      "text": "3. Services Fees"
+    },
+    {
+      "href": "http://127.0.0.1:63160/terms#s4",
+      "text": "4. Revenue and Fees"
+    },
+    {
+      "href": "http://127.0.0.1:63160/terms#s5",
+      "text": "5. Intellectual Property Rights"
+    },
+    {
+      "href": "http://127.0.0.1:63160/terms#s6",
+      "text": "6. Acceptable Use"
+    },
+    {
+      "href": "http://127.0.0.1:63160/terms#s7",
+      "text": "7. Privacy and Subprocessors"
+    },
+    {
+      "href": "http://127.0.0.1:63160/terms#s8",
+      "text": "8. Disclaimers"
+    },
+    {
+      "href": "http://127.0.0.1:63160/terms#s9",
+      "text": "9. Limitation of Liability"
+    },
+    {
+      "href": "http://127.0.0.1:63160/terms#s10",
+      "text": "10. Indemnity"
+    },
+    {
+      "href": "http://127.0.0.1:63160/terms#s11",
+      "text": "11. Arbitration and Class Action Waiver"
+    },
+    {
+      "href": "http://127.0.0.1:63160/terms#s12",
+      "text": "12. Suspension and Termination"
+    },
+    {
+      "href": "http://127.0.0.1:63160/terms#s13",
+      "text": "13. Additional Provisions"
+    },
+    {
+      "href": "mailto:support@polsia.com",
+      "text": "support@polsia.com"
+    },
+    {
+      "href": "https://stripe.com/legal/consumer",
+      "text": "https://stripe.com/legal/consumer"
+    },
+    {
+      "href": "https://stripe.com/privacy",
+      "text": "https://stripe.com/privacy"
+    },
+    {
+      "href": "mailto:support@polsia.com",
+      "text": "support@polsia.com"
+    },
+    {
+      "href": "http://127.0.0.1:63160/acceptable-use",
+      "text": "Acceptable Use Policy"
+    },
+    {
+      "href": "http://127.0.0.1:63160/privacy",
+      "text": "Privacy Notice"
+    },
+    {
+      "href": "http://127.0.0.1:63160/subprocessors",
+      "text": "Subprocessors"
+    },
+    {
+      "href": "mailto:support@polsia.com",
+      "text": "support@polsia.com"
+    },
+    {
+      "href": "mailto:support@polsia.com",
+      "text": "support@polsia.com"
+    },
+    {
+      "href": "mailto:support@polsia.com",
+      "text": "support@polsia.com"
+    },
+    {
+      "href": "http://127.0.0.1:63160/about",
+      "text": "ABOUT"
+    },
+    {
+      "href": "http://127.0.0.1:63160/terms",
+      "text": "TERMS"
+    },
+    {
+      "href": "http://127.0.0.1:63160/acceptable-use",
+      "text": "ACCEPTABLE USE"
+    },
+    {
+      "href": "http://127.0.0.1:63160/privacy",
+      "text": "PRIVACY"
+    },
+    {
+      "href": "http://127.0.0.1:63160/changelog",
+      "text": "CHANGELOG"
+    },
+    {
+      "href": "mailto:support@polsia.com",
+      "text": "SUPPORT@POLSIA.COM"
+    }
+  ],
+  "meta": {
+    "description": "",
+    "icons": [
+      "http://127.0.0.1:63160/brand.svg"
+    ],
+    "og_image": "",
+    "og_title": "",
+    "theme_color": ""
+  },
+  "outline": [
+    {
+      "background": "#ffffff",
+      "box": {
+        "h": 272,
+        "w": 480,
+        "x": 929,
+        "y": 612
+      },
+      "class": "consent-banner",
+      "color": "#000000",
+      "depth": 2,
+      "display": "flex",
+      "flex": "column",
+      "font": "16px 400",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 36,
+        "w": 430,
+        "x": 954,
+        "y": 637
+      },
+      "color": "#000000",
+      "depth": 3,
+      "font": "24px 700",
+      "tag": "h2",
+      "text": "Your cookie choices"
+    },
+    {
+      "box": {
+        "h": 96,
+        "w": 430,
+        "x": 954,
+        "y": 685
+      },
+      "color": "#000000",
+      "depth": 3,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "We use essential cookies to keep Polsia working. With your permission, we also use cookies for analytics and session recording, and for advertising: measuring our ads and sharing a hashed version of y"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 151,
+        "x": 954,
+        "y": 795
+      },
+      "color": "#000000",
+      "depth": 3,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:63160/privacy#cookies",
+      "tag": "a",
+      "text": "Read our privacy notice"
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 108,
+        "x": 954,
+        "y": 833
+      },
+      "class": "polsia-button polsia-button--secondary",
+      "color": "#000000",
+      "depth": 4,
+      "font": "12px 400",
+      "tag": "button",
+      "text": "REJECT ALL"
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 108,
+        "x": 1070,
+        "y": 833
+      },
+      "class": "polsia-button polsia-button--secondary",
+      "color": "#000000",
+      "depth": 4,
+      "font": "12px 400",
+      "tag": "button",
+      "text": "ACCEPT ALL"
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 100,
+        "x": 1187,
+        "y": 833
+      },
+      "class": "polsia-button polsia-button--secondary",
+      "color": "#000000",
+      "depth": 4,
+      "font": "12px 400",
+      "tag": "button",
+      "text": "CUSTOMIZE"
+    },
+    {
+      "background": "#ffffff",
+      "box": {
+        "h": 85,
+        "w": 1425,
+        "x": 0,
+        "y": 0
+      },
+      "class": "polsia-nav doc-nav",
+      "color": "#000000",
+      "depth": 2,
+      "display": "flex",
+      "flex": "row",
+      "font": "16px 400",
+      "tag": "nav"
+    },
+    {
+      "box": {
+        "h": 29,
+        "w": 74,
+        "x": 20,
+        "y": 28
+      },
+      "color": "#000000",
+      "depth": 4,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:63160/",
+      "tag": "a"
+    },
+    {
+      "alt": "Polsia Free v1",
+      "box": {
+        "h": 29,
+        "w": 74,
+        "x": 20,
+        "y": 28
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "src": "http://127.0.0.1:63160/brand.svg",
+      "tag": "img"
+    },
+    {
+      "background": "#ffffff",
+      "box": {
+        "h": 44,
+        "w": 100,
+        "x": 1176,
+        "y": 20
+      },
+      "class": "polsia-select__trigger public-language-selector__trigger",
+      "color": "#000000",
+      "depth": 5,
+      "font": "12px 400",
+      "role": "combobox",
+      "tag": "button",
+      "text": "Automatic"
+    },
+    {
+      "box": {
+        "h": 10,
+        "w": 10,
+        "x": 1261,
+        "y": 37
+      },
+      "color": "#000000",
+      "depth": 7,
+      "font": "12px 400",
+      "tag": "svg"
+    },
+    {
+      "background": "#ffffff",
+      "box": {
+        "h": 1,
+        "w": 1,
+        "x": 1175,
+        "y": 42
+      },
+      "class": "polsia-searchable-select__native",
+      "color": "#000000",
+      "depth": 5,
+      "font": "13.3333px 400",
+      "name": "",
+      "placeholder": "",
+      "tag": "select",
+      "text": "Automatic English Français Italiano Nederlands Español Deutsch Português (Portugal) Português (Brasil) Polski Türkçe Bahasa Indonesia Română Čeština Svenska Dansk Suomi Norsk bokmål 简体中文 繁體中文 日本語 한국어 ",
+      "type": "select-one"
+    },
+    {
+      "box": {
+        "h": 28,
+        "w": 117,
+        "x": 1288,
+        "y": 28
+      },
+      "class": "polsia-button polsia-button--secondary",
+      "color": "#000000",
+      "depth": 4,
+      "font": "12px 400",
+      "href": "http://127.0.0.1:63160/new",
+      "tag": "a",
+      "text": "GET STARTED"
+    },
+    {
+      "box": {
+        "h": 17,
+        "w": 105,
+        "x": 373,
+        "y": 119
+      },
+      "class": "marketing-back",
+      "color": "#000000",
+      "depth": 4,
+      "font": "11px 400",
+      "href": "http://127.0.0.1:63160/",
+      "tag": "a",
+      "text": "← BACK TO HOME"
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 680,
+        "x": 373,
+        "y": 166
+      },
+      "color": "#000000",
+      "depth": 4,
+      "font": "24px 400",
+      "tag": "h1",
+      "text": "Terms of Service"
+    },
+    {
+      "box": {
+        "h": 17,
+        "w": 680,
+        "x": 373,
+        "y": 203
+      },
+      "class": "marketing-meta",
+      "color": "#888888",
+      "depth": 4,
+      "font": "11px 400",
+      "tag": "p",
+      "text": "LAST UPDATED: SEPTEMBER 17, 2026"
+    },
+    {
+      "box": {
+        "h": 86,
+        "w": 680,
+        "x": 373,
+        "y": 249
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "These Terms of Service (these \"Terms\") govern your use of the artificial intelligence (\"AI\")-powered business operations platform polsia.com and any tools, features and functionality offered on or thr"
+    },
+    {
+      "box": {
+        "h": 86,
+        "w": 680,
+        "x": 373,
+        "y": 360
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "Please read these Terms carefully, as they include important information about your legal rights. By accessing or using the Services, you are agreeing to these Terms. If you do not understand or agree"
+    },
+    {
+      "box": {
+        "h": 115,
+        "w": 680,
+        "x": 373,
+        "y": 470
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "For purposes of these Terms, \"you\" and \"your\" means you as the user of the Services. If you use the Services on behalf of a company or other entity then \"you\" includes you and that entity, and you rep"
+    },
+    {
+      "box": {
+        "h": 230,
+        "w": 680,
+        "x": 373,
+        "y": 609
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "SECTION 11 CONTAINS AN ARBITRATION CLAUSE AND CLASS ACTION WAIVER. BY AGREEING TO THESE TERMS, YOU AGREE (A) TO RESOLVE ALL DISPUTES (WITH LIMITED EXCEPTION) RELATED TO THE SERVICES THROUGH BINDING IN"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 680,
+        "x": 373,
+        "y": 872
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "20px 400",
+      "tag": "h2",
+      "text": "Table of Contents"
+    },
+    {
+      "box": {
+        "h": 494,
+        "w": 656,
+        "x": 397,
+        "y": 908
+      },
+      "color": "#000000",
+      "depth": 5,
+      "display": "block",
+      "font": "16px 400",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 94,
+        "x": 397,
+        "y": 912
+      },
+      "color": "#000000",
+      "depth": 7,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:63160/terms#s1",
+      "tag": "a",
+      "text": "1. The Services"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 171,
+        "x": 397,
+        "y": 951
+      },
+      "color": "#000000",
+      "depth": 7,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:63160/terms#s2",
+      "tag": "a",
+      "text": "2. Eligibility and Accounts"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 98,
+        "x": 397,
+        "y": 989
+      },
+      "color": "#000000",
+      "depth": 7,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:63160/terms#s3",
+      "tag": "a",
+      "text": "3. Services Fees"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 129,
+        "x": 397,
+        "y": 1028
+      },
+      "color": "#000000",
+      "depth": 7,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:63160/terms#s4",
+      "tag": "a",
+      "text": "4. Revenue and Fees"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 196,
+        "x": 397,
+        "y": 1067
+      },
+      "color": "#000000",
+      "depth": 7,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:63160/terms#s5",
+      "tag": "a",
+      "text": "5. Intellectual Property Rights"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 112,
+        "x": 397,
+        "y": 1106
+      },
+      "color": "#000000",
+      "depth": 7,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:63160/terms#s6",
+      "tag": "a",
+      "text": "6. Acceptable Use"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 184,
+        "x": 397,
+        "y": 1145
+      },
+      "color": "#000000",
+      "depth": 7,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:63160/terms#s7",
+      "tag": "a",
+      "text": "7. Privacy and Subprocessors"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 91,
+        "x": 397,
+        "y": 1183
+      },
+      "color": "#000000",
+      "depth": 7,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:63160/terms#s8",
+      "tag": "a",
+      "text": "8. Disclaimers"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 160,
+        "x": 397,
+        "y": 1222
+      },
+      "color": "#000000",
+      "depth": 7,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:63160/terms#s9",
+      "tag": "a",
+      "text": "9. Limitation of Liability"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 89,
+        "x": 397,
+        "y": 1261
+      },
+      "color": "#000000",
+      "depth": 7,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:63160/terms#s10",
+      "tag": "a",
+      "text": "10. Indemnity"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 253,
+        "x": 397,
+        "y": 1300
+      },
+      "color": "#000000",
+      "depth": 7,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:63160/terms#s11",
+      "tag": "a",
+      "text": "11. Arbitration and Class Action Waiver"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 204,
+        "x": 397,
+        "y": 1339
+      },
+      "color": "#000000",
+      "depth": 7,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:63160/terms#s12",
+      "tag": "a",
+      "text": "12. Suspension and Termination"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 160,
+        "x": 397,
+        "y": 1377
+      },
+      "color": "#000000",
+      "depth": 7,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:63160/terms#s13",
+      "tag": "a",
+      "text": "13. Additional Provisions"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 680,
+        "x": 373,
+        "y": 1434
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "20px 400",
+      "tag": "h2",
+      "text": "1. The Services"
+    },
+    {
+      "box": {
+        "h": 115,
+        "w": 680,
+        "x": 373,
+        "y": 1470
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "A. Overview. The Services are designed to assist you in creating, planning and operating your own business or organization (\"Your Organization\") under your account. You may only use the Services to op"
+    },
+    {
+      "box": {
+        "h": 115,
+        "w": 680,
+        "x": 373,
+        "y": 1609
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "Depending on your configuration and enabled features, the Services execute a variety of AI-driven workflows designed to formulate business plans, create content, execute tasks and interact with third-"
+    },
+    {
+      "box": {
+        "h": 29,
+        "w": 680,
+        "x": 373,
+        "y": 1748
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "B. AI Features."
+    },
+    {
+      "box": {
+        "h": 230,
+        "w": 680,
+        "x": 373,
+        "y": 1801
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "i. Agentic Actions. You are responsible for reviewing and approving publishing of Your Outputs (as defined below), monitoring costs incurred by the Services for Your Organization, configuring and limi"
+    },
+    {
+      "box": {
+        "h": 144,
+        "w": 680,
+        "x": 373,
+        "y": 2056
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "ii. No Guarantee of Accuracy. AI-generated content, including Your Outputs, and Agentic Actions, may be incomplete, misleading, biased, offensive, erroneous, inaccurate or inappropriate, even when the"
+    },
+    {
+      "box": {
+        "h": 173,
+        "w": 680,
+        "x": 373,
+        "y": 2224
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "iii. No Professional Services. You are solely responsible for obtaining all necessary legal permits, governmental licenses, and otherwise obtaining any rights and consents needed to operate Your Organ"
+    },
+    {
+      "box": {
+        "h": 288,
+        "w": 680,
+        "x": 373,
+        "y": 2420
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "iv. Use of Third-Party Materials in the Services. Certain Services may display, include or make available content, data, information, applications or materials from third parties (\"Third-Party Materia"
+    },
+    {
+      "box": {
+        "h": 115,
+        "w": 680,
+        "x": 373,
+        "y": 2732
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "v. Advertising Content. AI-generated content, including Your Outputs, used in advertising campaigns is subject to the third-party advertising platform's content policies. You are responsible for ensur"
+    },
+    {
+      "box": {
+        "h": 29,
+        "w": 680,
+        "x": 373,
+        "y": 2872
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "C. Public Dashboards, Subdomains, and Hosted Content."
+    },
+    {
+      "box": {
+        "h": 144,
+        "w": 680,
+        "x": 373,
+        "y": 2924
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "i. Public Company Dashboards. Your Organization on the Services may have its own public dashboard that displays business activity, including execution logs, metrics, social media posts, and other oper"
+    },
+    {
+      "box": {
+        "h": 144,
+        "w": 680,
+        "x": 373,
+        "y": 3092
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "ii. Subdomains. Each company generated using the Services may be assigned a subdomain (for example, yourcompany.polsia.app) with an auto-generated landing page. These pages are hosted by the Services "
+    },
+    {
+      "box": {
+        "h": 115,
+        "w": 680,
+        "x": 373,
+        "y": 3260
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "iii. Content Responsibility. You are responsible for all content displayed on your public dashboard and subdomain landing page, including Your Outputs or Agentic Actions. Polsia may remove or disable "
+    },
+    {
+      "box": {
+        "h": 144,
+        "w": 680,
+        "x": 373,
+        "y": 3400
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "iv. End User Notices. If you make any of Your Outputs or any company, product, service, dashboard, subdomain, communication, or Agent Action available to customers, visitors, recipients, or other end "
+    },
+    {
+      "box": {
+        "h": 86,
+        "w": 680,
+        "x": 373,
+        "y": 3568
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "v. Service-Wide Dashboards. Polsia may also display anonymized or summarized activity across companies on platform-wide public-facing pages (such as a live dashboard) to showcase how the Services work"
+    },
+    {
+      "box": {
+        "h": 29,
+        "w": 680,
+        "x": 373,
+        "y": 3678
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "D. Advertisements."
+    },
+    {
+      "box": {
+        "h": 144,
+        "w": 680,
+        "x": 373,
+        "y": 3731
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "i. Advertising Features. By enabling advertising features and setting an advertising budget via the Services, you authorize the Services to: (a) create advertising campaigns, advertisement sets, and i"
+    },
+    {
+      "box": {
+        "h": 86,
+        "w": 680,
+        "x": 373,
+        "y": 3899
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "ii. Shared Advertising Account. Advertising campaigns run through a Services-managed platform advertising account, not your personal advertising account. The Services manage campaign structure, target"
+    },
+    {
+      "box": {
+        "h": 173,
+        "w": 680,
+        "x": 373,
+        "y": 4009
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "E. Outbound Communications. If you configure email automation features, the Services may send emails on your behalf to individuals you specify, using AI-generated content. You are responsible for ensu"
+    },
+    {
+      "box": {
+        "h": 58,
+        "w": 680,
+        "x": 373,
+        "y": 4206
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "F. Connected Accounts and Authorization. \"Connected Services\" means third-party services in either of the following two categories:"
+    },
+    {
+      "box": {
+        "h": 86,
+        "w": 680,
+        "x": 373,
+        "y": 4287
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "i. Your connected third-party services. External services you connect via OAuth or API credentials (for example, GitHub, Gmail, social media accounts). You authorize Polsia to access and use these con"
+    },
+    {
+      "box": {
+        "h": 173,
+        "w": 680,
+        "x": 373,
+        "y": 4398
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "ii. Services-managed third-party services. The Services may operate shared accounts for third-party platforms on your behalf to enable certain Services features (for example, a shared advertising acco"
+    },
+    {
+      "box": {
+        "h": 86,
+        "w": 680,
+        "x": 373,
+        "y": 4595
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "You are responsible for enabling, monitoring, and revoking the permissions granted to the Services on your behalf governing the Services' interaction with the Connected Services, including any permiss"
+    },
+    {
+      "box": {
+        "h": 58,
+        "w": 680,
+        "x": 373,
+        "y": 4705
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "G. AI Proxy and API Access. The Services may include API endpoints (including OpenAI-compatible interfaces) that allow the Services and your integrations to access third-party AI models."
+    },
+    {
+      "box": {
+        "h": 29,
+        "w": 680,
+        "x": 373,
+        "y": 4787
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "H. Infrastructure Provisioning."
+    },
+    {
+      "box": {
+        "h": 144,
+        "w": 680,
+        "x": 373,
+        "y": 4839
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "i. Cloud Resource Ownership. If you enable cloud infrastructure features, the Services may create cloud resources on your behalf, including source code repositories (GitHub), managed databases (Neon P"
+    },
+    {
+      "box": {
+        "h": 173,
+        "w": 680,
+        "x": 373,
+        "y": 5007
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "ii. Autonomous Scheduled Operations. The Services operate certain functions on automated schedules based on prior, general approval, without requiring per-execution approval, including with respect to"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 680,
+        "x": 373,
+        "y": 5212
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "20px 400",
+      "tag": "h2",
+      "text": "2. Eligibility and Accounts"
+    },
+    {
+      "box": {
+        "h": 86,
+        "w": 680,
+        "x": 373,
+        "y": 5248
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "You must be at least 18 years old to use the Services. To use certain of the Services, you need to create an account (\"Account\"). You agree to provide us with accurate, complete and updated informatio"
+    },
+    {
+      "box": {
+        "h": 86,
+        "w": 680,
+        "x": 373,
+        "y": 5359
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "You are solely responsible for any activity on your Account, including actions the Services take on your behalf in assisting you to operate Your Organizations held under your Account. We are not liabl"
+    },
+    {
+      "box": {
+        "h": 173,
+        "w": 680,
+        "x": 373,
+        "y": 5469
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "You are solely responsible for maintaining the confidentiality and security of your credentials. You must immediately notify us at support@polsia.com if you know or have any reason to suspect that you"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 134,
+        "x": 532,
+        "y": 5502
+      },
+      "color": "#000000",
+      "depth": 6,
+      "font": "16px 400",
+      "href": "mailto:support@polsia.com",
+      "tag": "a",
+      "text": "support@polsia.com"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 680,
+        "x": 373,
+        "y": 5674
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "20px 400",
+      "tag": "h2",
+      "text": "3. Services Fees"
+    },
+    {
+      "box": {
+        "h": 374,
+        "w": 680,
+        "x": 373,
+        "y": 5710
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "A. Subscription Payment. If you buy or subscribe to any of our paid Services, you agree to pay us the applicable fees and taxes in U.S. Dollars. Failure to pay these fees and taxes will result in the "
+    },
+    {
+      "box": {
+        "h": 173,
+        "w": 680,
+        "x": 373,
+        "y": 6108
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "B. Subscription Renewals and Cancellations. You agree that if you purchase a subscription, your subscription will automatically renew at the subscription period frequency referenced on your subscripti"
+    },
+    {
+      "box": {
+        "h": 115,
+        "w": 680,
+        "x": 373,
+        "y": 6305
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "C. No Subscription Refunds. Except as expressly set forth in these Terms, payments for any subscriptions to the Services are nonrefundable and there are no credits for partially used periods. Followin"
+    },
+    {
+      "box": {
+        "h": 518,
+        "w": 680,
+        "x": 373,
+        "y": 6444
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "D. Offerings. The Services may permit you to purchase certain other products or services through the Services, including products or services of third parties that are offered through the Services, su"
+    },
+    {
+      "box": {
+        "h": 288,
+        "w": 680,
+        "x": 373,
+        "y": 6986
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "E. Referral Programs. We may offer referral programs where you or referred users receive credits or other incentives for certain referral activities. You agree that referral credits: (a) must be used "
+    },
+    {
+      "box": {
+        "h": 29,
+        "w": 680,
+        "x": 373,
+        "y": 7298
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "F. Advertising Spend."
+    },
+    {
+      "box": {
+        "h": 173,
+        "w": 680,
+        "x": 373,
+        "y": 7351
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "i. Budget. If you enable advertising features and set an advertising budget for Your Business, you authorize Polsia to spend up to your configured budget on advertising, inclusive of an applicable pla"
+    },
+    {
+      "box": {
+        "h": 288,
+        "w": 680,
+        "x": 373,
+        "y": 7548
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "ii. Daily Funding and Charges. Advertising is funded daily from your Polsia credits: each day your campaigns run, credits equal to your daily budget are deducted from your credit balance, beginning on"
+    },
+    {
+      "box": {
+        "h": 86,
+        "w": 680,
+        "x": 373,
+        "y": 7860
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "iii. Platform Fee. A platform fee (currently 20%) is applied to all advertising spend and is included in the credits deducted for your daily budget (or, where card billing applies, in the amount charg"
+    },
+    {
+      "box": {
+        "h": 115,
+        "w": 680,
+        "x": 373,
+        "y": 7970
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "iv. Refunds. Advertising expenditure that has been committed to third-party advertising platforms is non-refundable. Platform fees on delivered advertising expenditure are non-refundable. If an advert"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 680,
+        "x": 373,
+        "y": 8117
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "20px 400",
+      "tag": "h2",
+      "text": "4. Revenue and Fees"
+    },
+    {
+      "box": {
+        "h": 58,
+        "w": 680,
+        "x": 373,
+        "y": 8153
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "If you use the Services to accept payments from your customers (via payment links or subscription links), the following terms apply:"
+    },
+    {
+      "box": {
+        "h": 230,
+        "w": 680,
+        "x": 373,
+        "y": 8235
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "A. Polsia's Role. Polsia acts as a technology platform and is not a bank, money transmitter, or merchant of record. You are the merchant of record for transactions with your customers. You authorize P"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 216,
+        "x": 773,
+        "y": 8383
+      },
+      "color": "#000000",
+      "depth": 6,
+      "font": "16px 400",
+      "href": "https://stripe.com/legal/consumer",
+      "tag": "a",
+      "text": "https://stripe.com/legal/consumer"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 164,
+        "x": 483,
+        "y": 8412
+      },
+      "color": "#000000",
+      "depth": 6,
+      "font": "16px 400",
+      "href": "https://stripe.com/privacy",
+      "tag": "a",
+      "text": "https://stripe.com/privacy"
+    },
+    {
+      "box": {
+        "h": 259,
+        "w": 680,
+        "x": 373,
+        "y": 8489
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "B. Limited Authorization and Power of Attorney. By enabling payment, subscription, checkout, refund, or other transaction-related features, you designate Polsia and Payment Processor as your payment c"
+    },
+    {
+      "box": {
+        "h": 202,
+        "w": 680,
+        "x": 373,
+        "y": 8773
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "C. Platform Fee. Polsia charges a platform fee (currently 3%) on all customer payments received through the Services. For example, a $100 customer payment results in $97 credited to Your Organization'"
+    },
+    {
+      "box": {
+        "h": 173,
+        "w": 680,
+        "x": 373,
+        "y": 8998
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "D. Withdrawals via Stripe Connect. To withdraw funds, you must create a Stripe Connect Express account, which requires identity verification (KYC) as required by Stripe and applicable law. Polsia does"
+    },
+    {
+      "box": {
+        "h": 144,
+        "w": 680,
+        "x": 373,
+        "y": 9195
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "E. Recurring Customer Subscriptions. If you create subscription products, your customers will be billed on a recurring basis through Stripe until they cancel. You are responsible for compliance with a"
+    },
+    {
+      "box": {
+        "h": 115,
+        "w": 680,
+        "x": 373,
+        "y": 9363
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "F. Refunds, Chargebacks, and Disputes. If a customer payment is refunded or disputed (including chargebacks), the full gross amount will be deducted from Your Organization's balance, including any pla"
+    },
+    {
+      "box": {
+        "h": 86,
+        "w": 680,
+        "x": 373,
+        "y": 9502
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "G. Tax Reporting. You are solely responsible for reporting income received through the Services to applicable tax authorities. Polsia may issue tax information forms (such as IRS Form 1099-K) where re"
+    },
+    {
+      "box": {
+        "h": 58,
+        "w": 680,
+        "x": 373,
+        "y": 9613
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "H. Payment Processing. All customer payments are processed through Stripe. Polsia does not store full card numbers. Stripe's processing fees apply in addition to Polsia's platform fee."
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 680,
+        "x": 373,
+        "y": 9702
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "20px 400",
+      "tag": "h2",
+      "text": "5. Intellectual Property Rights"
+    },
+    {
+      "box": {
+        "h": 173,
+        "w": 680,
+        "x": 373,
+        "y": 9738
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "A. Ownership. You retain ownership of content or inputs you provide to the Services (\"Your Inputs\") and, as between you and Polsia, outputs generated by the Services (such as marketing materials, webs"
+    },
+    {
+      "box": {
+        "h": 346,
+        "w": 680,
+        "x": 373,
+        "y": 9935
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "B. License. By using the Services and posting, uploading or submitting Your Inputs, you grant Polsia a license to access, host, cache, store, reproduce, transmit, modify and use Your Inputs to operate"
+    },
+    {
+      "box": {
+        "h": 202,
+        "w": 680,
+        "x": 373,
+        "y": 10304
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "C. Open Source Software. As a result of the nature of AI technologies, Your Outputs may not be unique; accordingly, if you use the Services to generate software code, Your Outputs may include publicly"
+    },
+    {
+      "box": {
+        "h": 115,
+        "w": 680,
+        "x": 373,
+        "y": 10530
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "D. Representations and Warranties. By submitting Your Inputs to the Services, you represent and warrant that you have all rights, licenses, consents, permissions, power or authority necessary to grant"
+    },
+    {
+      "box": {
+        "h": 144,
+        "w": 680,
+        "x": 373,
+        "y": 10669
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "E. Feedback. We welcome feedback, comments, and suggestions for improvements to the Services (\"Feedback\"). You acknowledge and expressly agree that Feedback becomes the sole and exclusive property of "
+    },
+    {
+      "box": {
+        "h": 346,
+        "w": 680,
+        "x": 373,
+        "y": 10837
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "F. Beta Offerings. From time to time, we may, in our sole discretion, include certain test or beta features or products in the Services (\"Beta Offerings\") as we may designate from time to time. Your u"
+    },
+    {
+      "box": {
+        "h": 144,
+        "w": 680,
+        "x": 373,
+        "y": 11207
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "G. Notice of Infringement – DMCA (Copyright) Policy. If you believe that any text, graphics, photos, audio, videos or other materials or works uploaded, downloaded or appearing on, or generated or dis"
+    },
+    {
+      "box": {
+        "h": 367,
+        "w": 656,
+        "x": 397,
+        "y": 11375
+      },
+      "color": "#000000",
+      "depth": 5,
+      "display": "block",
+      "font": "16px 400",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 115,
+        "w": 680,
+        "x": 373,
+        "y": 11766
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "Notices of copyright infringement claims should be sent by mail to: Polsia, Inc., Attn: DMCA Copyright Agent, 556 Sutter Street, San Francisco, CA 94102; or by e-mail to support@polsia.com. It is our "
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 134,
+        "x": 803,
+        "y": 11798
+      },
+      "color": "#000000",
+      "depth": 6,
+      "font": "16px 400",
+      "href": "mailto:support@polsia.com",
+      "tag": "a",
+      "text": "support@polsia.com"
+    },
+    {
+      "box": {
+        "h": 202,
+        "w": 680,
+        "x": 373,
+        "y": 11905
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "A user of the Services who has uploaded or posted materials identified as infringing as described above may supply a counter-notification pursuant to sections 512(g)(2) and (3) of the DMCA. When we re"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 680,
+        "x": 373,
+        "y": 12138
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "20px 400",
+      "tag": "h2",
+      "text": "6. Acceptable Use"
+    },
+    {
+      "box": {
+        "h": 58,
+        "w": 680,
+        "x": 373,
+        "y": 12174
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "By agreeing to these Terms, you agree to our Acceptable Use Policy, which is incorporated herein by reference."
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 139,
+        "x": 660,
+        "y": 12178
+      },
+      "color": "#000000",
+      "depth": 6,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:63160/acceptable-use",
+      "tag": "a",
+      "text": "Acceptable Use Policy"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 680,
+        "x": 373,
+        "y": 12264
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "20px 400",
+      "tag": "h2",
+      "text": "7. Privacy and Subprocessors"
+    },
+    {
+      "box": {
+        "h": 86,
+        "w": 680,
+        "x": 373,
+        "y": 12300
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "Our data practices are described in the Privacy Notice, and the third-party subprocessors that Polsia may use to deliver the Services are set forth in the Subprocessors page. By using the Services, yo"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 93,
+        "x": 623,
+        "y": 12304
+      },
+      "color": "#000000",
+      "depth": 6,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:63160/privacy",
+      "tag": "a",
+      "text": "Privacy Notice"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 91,
+        "x": 662,
+        "y": 12333
+      },
+      "color": "#000000",
+      "depth": 6,
+      "font": "16px 400",
+      "href": "http://127.0.0.1:63160/subprocessors",
+      "tag": "a",
+      "text": "Subprocessors"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 680,
+        "x": 373,
+        "y": 12418
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "20px 400",
+      "tag": "h2",
+      "text": "8. Disclaimers"
+    },
+    {
+      "box": {
+        "h": 576,
+        "w": 680,
+        "x": 373,
+        "y": 12454
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "YOUR ACCESS TO AND USE OF THE SERVICES ARE AT YOUR OWN RISK. YOU UNDERSTAND AND AGREE THAT THE SERVICES ARE PROVIDED TO YOU ON AN \"AS IS\" AND \"AS AVAILABLE\" BASIS. WITHOUT LIMITING THE FOREGOING, TO T"
+    },
+    {
+      "box": {
+        "h": 202,
+        "w": 680,
+        "x": 373,
+        "y": 13054
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "POLSIA ENTITIES TAKE NO RESPONSIBILITY AND ASSUME NO LIABILITY FOR ANY INPUTS OUTPUTS, AGENTIC ACTIONS, OR OTHER CONTENT THAT YOU, ANOTHER USER, OR A THIRD PARTY CREATES, UPLOADS, POSTS, SENDS, RECEIV"
+    },
+    {
+      "box": {
+        "h": 202,
+        "w": 680,
+        "x": 373,
+        "y": 13280
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "WE DO NOT GUARANTEE THAT ADVERTISING CAMPAIGNS WILL ACHIEVE SPECIFIC RESULTS, THAT ADS WILL BE APPROVED BY THIRD-PARTY ADVERTISING PLATFORMS, OR THAT OUTPUTS OR AGENTIC ACTIONS WILL BE ACCURATE, COMPL"
+    },
+    {
+      "box": {
+        "h": 202,
+        "w": 680,
+        "x": 373,
+        "y": 13505
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "WE DO NOT GUARANTEE UPTIME, DELIVERY, OR PERFORMANCE OF THIRD-PARTY INFRASTRUCTURE PROVISIONED ON YOUR BEHALF. POLSIA IS NOT RESPONSIBLE FOR THIRD-PARTY SUSPENSIONS, POLICY CHANGES OR API LIMITATIONS."
+    },
+    {
+      "box": {
+        "h": 259,
+        "w": 680,
+        "x": 373,
+        "y": 13731
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "POLSIA ENTITIES DISCLAIM ALL LIABILITY FOR: (A) ADVERTISING SPEND CHARGED TO YOUR PAYMENT METHOD AND PASSED THROUGH TO THIRD-PARTY ADVERTISING PLATFORMS; (B) COSTS OF THIRD PARTY RESOURCES PROVISIONED"
+    },
+    {
+      "box": {
+        "h": 144,
+        "w": 680,
+        "x": 373,
+        "y": 14014
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "THE LAWS OF CERTAIN JURISDICTIONS, INCLUDING THE STATE OF NEW JERSEY, DO NOT ALLOW LIMITATIONS ON IMPLIED WARRANTIES OR THE EXCLUSION OR LIMITATION OF CERTAIN DAMAGES AS SET FORTH IN THIS SECTION 8. I"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 680,
+        "x": 373,
+        "y": 14190
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "20px 400",
+      "tag": "h2",
+      "text": "9. Limitation of Liability"
+    },
+    {
+      "box": {
+        "h": 288,
+        "w": 680,
+        "x": 373,
+        "y": 14226
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "TO THE MAXIMUM EXTENT PERMITTED BY LAW, POLSIA ENTITIES WILL NOT BE LIABLE FOR INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, EXEMPLARY, OR PUNITIVE DAMAGES, OR FOR LOST PROFITS, DATA, USE OR GOODWILL,"
+    },
+    {
+      "box": {
+        "h": 115,
+        "w": 680,
+        "x": 373,
+        "y": 14538
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "THE AGGREGATE LIABILITY OF POLSIA ENTITIES TO YOU WILL NOT EXCEED THE GREATER OF (A) AMOUNTS YOU PAID TO POLSIA FOR PLATFORM FEES AND SUBSCRIPTIONS IN THE 12 MONTHS DIRECTLY BEFORE THE EVENT GIVING RI"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 680,
+        "x": 373,
+        "y": 14685
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "20px 400",
+      "tag": "h2",
+      "text": "10. Indemnity"
+    },
+    {
+      "box": {
+        "h": 115,
+        "w": 680,
+        "x": 373,
+        "y": 14721
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "By entering into these Terms and accessing or using the Services, you agree to defend, indemnify and hold Polsia Entities harmless from and against any and all claims, costs, damages, losses, liabilit"
+    },
+    {
+      "box": {
+        "h": 203,
+        "w": 656,
+        "x": 397,
+        "y": 14860
+      },
+      "color": "#000000",
+      "depth": 5,
+      "display": "block",
+      "font": "16px 400",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 115,
+        "w": 680,
+        "x": 373,
+        "y": 15087
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "WE RESERVE THE RIGHT TO ENGAGE SEPARATE COUNSEL AND PARTICIPATE IN OR ASSUME THE EXCLUSIVE DEFENSE AND CONTROL OF ANY MATTER OTHERWISE SUBJECT TO INDEMNIFICATION BY YOU HEREUNDER, IN WHICH CASE YOU AG"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 680,
+        "x": 373,
+        "y": 15234
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "20px 400",
+      "tag": "h2",
+      "text": "11. Arbitration and Class Action Waiver"
+    },
+    {
+      "box": {
+        "h": 115,
+        "w": 680,
+        "x": 373,
+        "y": 15270
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "PLEASE READ THIS SECTION 11 CAREFULLY—IT MAY SIGNIFICANTLY AFFECT YOUR LEGAL RIGHTS, INCLUDING YOUR RIGHT TO FILE A LAWSUIT IN COURT AND TO HAVE A JURY HEAR YOUR CLAIMS. IT CONTAINS PROCEDURES FOR MAN"
+    },
+    {
+      "box": {
+        "h": 173,
+        "w": 680,
+        "x": 373,
+        "y": 15410
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "A. Informal Process First. You and Polsia agree that, in the event of any dispute between you and Polsia Entities, either party will first contact the other party and make a good faith sustained effor"
+    },
+    {
+      "box": {
+        "h": 432,
+        "w": 680,
+        "x": 373,
+        "y": 15606
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "B. Arbitration Agreement and Class Action Waiver. After the informal dispute resolution process, any remaining dispute, controversy or claim (collectively, \"Claim\") relating in any way to the Services"
+    },
+    {
+      "box": {
+        "h": 58,
+        "w": 680,
+        "x": 373,
+        "y": 16062
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "C. Exceptions. Notwithstanding the foregoing, you and Polsia agree that the following types of disputes will be resolved in a court of proper jurisdiction:"
+    },
+    {
+      "box": {
+        "h": 193,
+        "w": 656,
+        "x": 397,
+        "y": 16144
+      },
+      "color": "#000000",
+      "depth": 5,
+      "display": "block",
+      "font": "16px 400",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 173,
+        "w": 680,
+        "x": 373,
+        "y": 16361
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "D. Costs of Arbitration. Payment of all filing, administration, and arbitrator costs and expenses will be governed by the JAMS Rules, except that if you demonstrate that any such costs and expenses ow"
+    },
+    {
+      "box": {
+        "h": 288,
+        "w": 680,
+        "x": 373,
+        "y": 16558
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "Fees and costs may be awarded as provided pursuant to applicable law. If the arbitrator finds that either the substance of your claim or the relief sought in the demand is frivolous or brought for an "
+    },
+    {
+      "box": {
+        "h": 230,
+        "w": 680,
+        "x": 373,
+        "y": 16869
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "E. Opt-Out. You have the right to opt-out and not be bound by the arbitration provisions set forth in these Terms by sending written notice of your decision to opt out to support@polsia.com or to the "
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 134,
+        "x": 807,
+        "y": 16902
+      },
+      "color": "#000000",
+      "depth": 6,
+      "font": "16px 400",
+      "href": "mailto:support@polsia.com",
+      "tag": "a",
+      "text": "support@polsia.com"
+    },
+    {
+      "box": {
+        "h": 461,
+        "w": 680,
+        "x": 373,
+        "y": 17124
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "F. WAIVER OF RIGHT TO BRING CLASS ACTION AND REPRESENTATIVE CLAIMS. TO THE FULLEST EXTENT PERMITTED BY APPLICABLE LAW, YOU AND POLSIA EACH AGREE THAT ANY PROCEEDING TO RESOLVE ANY DISPUTE, CLAIM, OR C"
+    },
+    {
+      "box": {
+        "h": 202,
+        "w": 680,
+        "x": 373,
+        "y": 17609
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "IF THIS CLASS ACTION WAIVER IS LIMITED, VOIDED, OR FOUND UNENFORCEABLE, THEN, UNLESS THE PARTIES MUTUALLY AGREE OTHERWISE, THE PARTIES' AGREEMENT TO ARBITRATE SHALL BE NULL AND VOID WITH RESPECT TO SU"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 680,
+        "x": 373,
+        "y": 17842
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "20px 400",
+      "tag": "h2",
+      "text": "12. Suspension and Termination"
+    },
+    {
+      "box": {
+        "h": 144,
+        "w": 680,
+        "x": 373,
+        "y": 17878
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "If you breach any of the provisions of these Terms, all licenses granted by Polsia will terminate automatically. Additionally, we may suspend, disable, or delete your Account and/or your access to the"
+    },
+    {
+      "box": {
+        "h": 309,
+        "w": 656,
+        "x": 397,
+        "y": 18046
+      },
+      "color": "#000000",
+      "depth": 5,
+      "display": "block",
+      "font": "16px 400",
+      "tag": "ul"
+    },
+    {
+      "box": {
+        "h": 86,
+        "w": 680,
+        "x": 373,
+        "y": 18379
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "All sections which, by their nature, should survive the termination of these Terms shall continue in full force and effect subsequent to and notwithstanding any termination of these Terms by Polsia or"
+    },
+    {
+      "box": {
+        "h": 24,
+        "w": 680,
+        "x": 373,
+        "y": 18498
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "20px 400",
+      "tag": "h2",
+      "text": "13. Additional Provisions"
+    },
+    {
+      "box": {
+        "h": 115,
+        "w": 680,
+        "x": 373,
+        "y": 18534
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "A. Injunctive Relief. You agree that a breach of these Terms will cause irreparable injury to Polsia for which monetary damages would not be an adequate remedy and Polsia shall be entitled to equitabl"
+    },
+    {
+      "box": {
+        "h": 115,
+        "w": 680,
+        "x": 373,
+        "y": 18673
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "B. California Residents. If you are a California resident, in accordance with Cal. Civ. Code § 1789.3, you may report complaints to the Complaint Assistance Unit of the Division of Consumer Services o"
+    },
+    {
+      "box": {
+        "h": 317,
+        "w": 680,
+        "x": 373,
+        "y": 18812
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "C. Export Laws. You agree that you will not export or re-export, directly or indirectly, the Services and/or other information or materials provided by Polsia hereunder, to any country for which the U"
+    },
+    {
+      "box": {
+        "h": 576,
+        "w": 680,
+        "x": 373,
+        "y": 19153
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "D. Trade Controls. You represent, warrant, and covenant that you and any person or entity on whose behalf you access or use the Services are not: (a) located, organized, or ordinarily resident in, or "
+    },
+    {
+      "box": {
+        "h": 490,
+        "w": 680,
+        "x": 373,
+        "y": 19753
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "E. Miscellaneous. These Terms constitute the entire agreement between the parties with respect to the subject matter hereof and your use of the Services, and supersedes all other agreements and unders"
+    },
+    {
+      "box": {
+        "h": 259,
+        "w": 680,
+        "x": 373,
+        "y": 20266
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "F. Updating These Terms. We may modify these Terms from time to time, in which case we will update the \"Last updated\" date at the top of these Terms. If we make changes that are material, we will use "
+    },
+    {
+      "box": {
+        "h": 86,
+        "w": 680,
+        "x": 373,
+        "y": 20550
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "G. How to Contact Us. For general questions about the Services, you may contact us at Polsia, Inc., 556 Sutter Street, San Francisco, CA 94102 or by email at support@polsia.com. Please direct all lega"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 134,
+        "x": 717,
+        "y": 20582
+      },
+      "color": "#000000",
+      "depth": 6,
+      "font": "16px 400",
+      "href": "mailto:support@polsia.com",
+      "tag": "a",
+      "text": "support@polsia.com"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 134,
+        "x": 389,
+        "y": 20611
+      },
+      "color": "#000000",
+      "depth": 6,
+      "font": "16px 400",
+      "href": "mailto:support@polsia.com",
+      "tag": "a",
+      "text": "support@polsia.com"
+    },
+    {
+      "box": {
+        "h": 29,
+        "w": 680,
+        "x": 373,
+        "y": 20701
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "16px 400",
+      "tag": "p",
+      "text": "Policy version: 2026-09-17"
+    },
+    {
+      "background": "#ffffff",
+      "box": {
+        "h": 58,
+        "w": 1425,
+        "x": 0,
+        "y": 843
+      },
+      "class": "polsia-footer",
+      "color": "#555555",
+      "depth": 2,
+      "display": "flex",
+      "flex": "row",
+      "font": "11px 400",
+      "tag": "footer"
+    },
+    {
+      "box": {
+        "h": 17,
+        "w": 38,
+        "x": 40,
+        "y": 864
+      },
+      "color": "#000000",
+      "depth": 3,
+      "font": "11px 400",
+      "href": "http://127.0.0.1:63160/about",
+      "tag": "a",
+      "text": "ABOUT"
+    },
+    {
+      "box": {
+        "h": 17,
+        "w": 38,
+        "x": 98,
+        "y": 864
+      },
+      "color": "#000000",
+      "depth": 3,
+      "font": "11px 400",
+      "href": "http://127.0.0.1:63160/terms",
+      "tag": "a",
+      "text": "TERMS"
+    },
+    {
+      "box": {
+        "h": 17,
+        "w": 106,
+        "x": 155,
+        "y": 864
+      },
+      "color": "#000000",
+      "depth": 3,
+      "font": "11px 400",
+      "href": "http://127.0.0.1:63160/acceptable-use",
+      "tag": "a",
+      "text": "ACCEPTABLE USE"
+    },
+    {
+      "box": {
+        "h": 17,
+        "w": 53,
+        "x": 281,
+        "y": 864
+      },
+      "color": "#000000",
+      "depth": 3,
+      "font": "11px 400",
+      "href": "http://127.0.0.1:63160/privacy",
+      "tag": "a",
+      "text": "PRIVACY"
+    },
+    {
+      "box": {
+        "h": 17,
+        "w": 151,
+        "x": 354,
+        "y": 864
+      },
+      "class": "polsia-cookie-settings",
+      "color": "#000000",
+      "depth": 3,
+      "font": "11px 400",
+      "tag": "button",
+      "text": "YOUR PRIVACY CHOICES"
+    },
+    {
+      "box": {
+        "h": 17,
+        "w": 68,
+        "x": 525,
+        "y": 864
+      },
+      "color": "#000000",
+      "depth": 3,
+      "font": "11px 400",
+      "href": "http://127.0.0.1:63160/changelog",
+      "tag": "a",
+      "text": "CHANGELOG"
+    },
+    {
+      "box": {
+        "h": 17,
+        "w": 136,
+        "x": 679,
+        "y": 864
+      },
+      "color": "#000000",
+      "depth": 4,
+      "font": "11px 400",
+      "href": "mailto:support@polsia.com",
+      "tag": "a",
+      "text": "SUPPORT@POLSIA.COM"
+    }
+  ],
+  "page": {
+    "h": 20820,
+    "w": 1425
+  },
+  "text": "Your cookie choices We use essential cookies to keep Polsia working. With your permission, we also use cookies for analytics and session recording, and for advertising: measuring our ads and sharing a hashed version of your email with Google to show you Polsia ads. Read our privacy notice REJECT ALL ACCEPT ALL CUSTOMIZE Automatic Automatic English Français Italiano Nederlands Español Deutsch Português (Portugal) Português (Brasil) Polski Türkçe Bahasa Indonesia Română Čeština Svenska Dansk Suomi Norsk bokmål 简体中文 繁體中文 日本語 한국어 हिन्दी বাংলা Tiếng Việt ไทย Русский Українська Ελληνικά Magyar GET STARTED ← BACK TO HOME Terms of Service LAST UPDATED: SEPTEMBER 17, 2026 These Terms of Service (these \"Terms\") govern your use of the artificial intelligence (\"AI\")-powered business operations platform polsia.com and any tools, features and functionality offered on or through polsia.com (collectively, the \"Services\") operated by Polsia, Inc. (\"Polsia,\" \"we,\" or \"us\"). Please read these Terms carefully, as they include important information about your legal rights. By accessing or using the Services, you are agreeing to these Terms. If you do not understand or agree to these Terms, please do not use the Services. For purposes of these Terms, \"you\" and \"your\" means you as the user of the Services. If you use the Services on behalf of a company or other entity then \"you\" includes you and that entity, and you represent and warrant that (a) you are an authorized representative of the entity with the authority to bind the entity to these Terms, and (b) you agree to these Terms on the entity's behalf. SECTION 11 CONTAINS AN ARBITRATION CLAUSE AND CLASS ACTION WAIVER. BY AGREEING TO THESE TERMS, YOU AGREE (A) TO RESOLVE ALL DISPUTES (WITH LIMITED EXCEPTION) RELATED TO THE SERVICES THROUGH BINDING INDIVIDUAL ARBITRATION, WHICH MEANS THAT YOU WAIVE ANY RIGHT TO HAVE THOSE DISPUTES DECIDED BY A JUDGE OR JURY, AND (B) TO WAIVE YOUR RIGHT TO PARTICIPATE IN CLASS ACTIONS, CLASS ARBITRATIONS, OR REPRESENTATIVE ACTIONS, AS SET FORTH BELOW. YOU HAVE THE RIGHT TO OPT-OUT OF THE ARBITRATION CLAUSE AND THE CLASS ACTION WAIVER AS EXPLAINED IN SECTION 11. Table of Contents 1. The Services 2. Eligibility and Accounts 3. Services Fees 4. Revenue and Fees 5. Intellectual Property Rights 6. Acceptable Use 7. Privacy and Subprocessors 8. Disclaimers 9. Limitation of Liability 10. Indemnity 11. Arbitration and Class Action Waiver 12. Suspension and Termination 13. Additional Provisions 1. The Services A. Overview. The Services are designed to assist you in creating, planning and operating your own business or organization (\"Your Organization\") under your account. You may only use the Services to operate businesses or organizations that are legally permissible, and you are solely responsible for reviewing and validating that all actions taken on behalf of Your Organization are legally permissible. Depending on your configuration and enabled features, the Services execute a variety of AI-driven workflows designed to formulate business plans, create content, execute tasks and interact with third-parties on behalf of Your Organization. But in all instances, you are solely responsible for all actions the Services takes on behalf of you and Your Organization. B. AI Features. i. Agentic Actions. You are responsible for reviewing and approving publishing of Your Outputs (as defined below), monitoring costs incurred by the Services for Your Organization, configuring and limiting permissions and integrations, and supervising actions performed through the Services. Polsia acts as your authorized agent when the Services performs any action at your direction or under permissions, budgets, schedules, credentials, integrations, or settings that you enable, including actions on Connected Services (collectively, \"Agentic Actions\"). You agree that when taking Agentic Actions on your behalf, the agents powering the Services constitute an \"electronic agent\" or equivalent concept as defined in the Uniform Electronic Transactions Act (UETA) and other similar laws. ii. No Guarantee of Accuracy. AI-generated content, including Your Outputs, and Agentic Actions, may be incomplete, misleading, biased, offensive, erroneous, inaccurate or inappropriate, even when they appear detailed or specific. You are responsible for reviewing all Your Outputs and Agentic Actions, including for accuracy, suitability, and appropriateness for your use case before using, publishing, distributing, or otherwise relying on Your Outputs or Agentic Actions. iii. No Professional Services. You are solely responsible for obtaining all necessary legal permits, governmental licenses, and otherwise obtaining any rights and consents needed to operate Your Organization. Polsia is not a law firm, financial advisor, tax advisor, regulated fiduciary, medical provider or other licensed professional. Do not rely on the Services, Your Outputs or Agentic Actions as your sole source of factual information or to make legal, medical, tax, financial, insurance, employment or regulatory compliance decisions without qualified human review and independent verification. iv. Use of Third-Party Materials in the Services. Certain Services may display, include or make available content, data, information, applications or materials from third parties (\"Third-Party Materials\"), such as third-party artificial intelligence model providers, or provide links to certain third-party websites. By using the Services, you acknowledge and agree that the Company is not responsible for examining or evaluating the content, accuracy, completeness, availability, timeliness, validity, copyright compliance, legality, decency, quality or any other aspect of such Third-Party Materials or websites. We do not warrant or endorse and do not assume and will not have any liability or responsibility to you or any other person for any third-party services, Third-Party Materials or third-party websites, or for any other materials, products, or services of third parties. Third-Party Materials and links to other websites are provided solely as a convenience to you. v. Advertising Content. AI-generated content, including Your Outputs, used in advertising campaigns is subject to the third-party advertising platform's content policies. You are responsible for ensuring advertising content complies with applicable third-party platform policies. For the avoidance of doubt, you are also responsible for the contents and accuracy of such advertising campaigns. C. Public Dashboards, Subdomains, and Hosted Content. i. Public Company Dashboards. Your Organization on the Services may have its own public dashboard that displays business activity, including execution logs, metrics, social media posts, and other operational data. Public dashboards are enabled by default and may be indexed by search engines. You can control Your Organization's public visibility through your account settings. You are responsible for the data that is visible on your public dashboard. ii. Subdomains. Each company generated using the Services may be assigned a subdomain (for example, yourcompany.polsia.app) with an auto-generated landing page. These pages are hosted by the Services and may be publicly accessible and indexed by search engines. We reserve the right to remove any of these subdomains at any time, and for any reason, and we encourage you to port these pages to your own domain to ensure you retain control over activities on these domains. iii. Content Responsibility. You are responsible for all content displayed on your public dashboard and subdomain landing page, including Your Outputs or Agentic Actions. Polsia may remove or disable access to such content for any reason, including if Polsia determines in its sole discretion that such content violates these Terms, applicable law or third-party rights. iv. End User Notices. If you make any of Your Outputs or any company, product, service, dashboard, subdomain, communication, or Agent Action available to customers, visitors, recipients, or other end users (collectively, \"End Users\"), you are responsible for all End User-facing terms, privacy notices, disclosures, consents and legally required notices, including any notice that AI or automated systems may generate content or perform actions that affect such End Users. v. Service-Wide Dashboards. Polsia may also display anonymized or summarized activity across companies on platform-wide public-facing pages (such as a live dashboard) to showcase how the Services work. No sensitive data, credentials, or private content is exposed in these displays. D. Advertisements. i. Advertising Features. By enabling advertising features and setting an advertising budget via the Services, you authorize the Services to: (a) create advertising campaigns, advertisement sets, and individual advertisements on your behalf; (b) generate and upload AI-created video and image creatives to third-party advertising platforms; and (c) pause campaigns automatically if payment fails or a policy issue arises. ii. Shared Advertising Account. Advertising campaigns run through a Services-managed platform advertising account, not your personal advertising account. The Services manage campaign structure, targeting parameters, and creative rotation on your behalf. E. Outbound Communications. If you configure email automation features, the Services may send emails on your behalf to individuals you specify, using AI-generated content. You are responsible for ensuring you have the legal basis to contact each recipient. Automated follow-up emails may be sent after an initial outbound message if no response is received. Outbound communications are rate-limited and include opt-out mechanisms. You are responsible for ensuring that recipients can opt out of further communications at any time. F. Connected Accounts and Authorization. \"Connected Services\" means third-party services in either of the following two categories: i. Your connected third-party services. External services you connect via OAuth or API credentials (for example, GitHub, Gmail, social media accounts). You authorize Polsia to access and use these connections to provide the Services. ii. Services-managed third-party services. The Services may operate shared accounts for third-party platforms on your behalf to enable certain Services features (for example, a shared advertising account for Meta Ads). In these cases, the Services act as your authorized agent using Polsia-owned credentials. You remain responsible for Your Inputs, Your Outputs and your advertising content, the targeting of advertising campaigns run on your behalf, and for compliance with the applicable third-party platform's policies. You are responsible for enabling, monitoring, and revoking the permissions granted to the Services on your behalf governing the Services' interaction with the Connected Services, including any permissions that allow the Services to take Agentic Actions on your behalf. G. AI Proxy and API Access. The Services may include API endpoints (including OpenAI-compatible interfaces) that allow the Services and your integrations to access third-party AI models. H. Infrastructure Provisioning. i. Cloud Resource Ownership. If you enable cloud infrastructure features, the Services may create cloud resources on your behalf, including source code repositories (GitHub), managed databases (Neon PostgreSQL), hosted web services (Render) and mobile application builds (Expo). Cloud resources are provisioned under Polsia-managed accounts unless you connect your own provider credentials. You retain ownership of the source code and data within those resources. ii. Autonomous Scheduled Operations. The Services operate certain functions on automated schedules based on prior, general approval, without requiring per-execution approval, including with respect to Your Organization's advertising, outbound communication and subscription enforcement. By enabling features that involve scheduled operations (such as advertising, outreach, or infrastructure), you authorize the Services to execute these operations on the configured schedule. You may disable specific features at any time through your account settings, which will stop related scheduled operations. 2. Eligibility and Accounts You must be at least 18 years old to use the Services. To use certain of the Services, you need to create an account (\"Account\"). You agree to provide us with accurate, complete and updated information for your Account. You can access, edit and update your Account in your Account settings. You are solely responsible for any activity on your Account, including actions the Services take on your behalf in assisting you to operate Your Organizations held under your Account. We are not liable for any acts or omissions by you in connection with your Account. You are solely responsible for maintaining the confidentiality and security of your credentials. You must immediately notify us at support@polsia.com if you know or have any reason to suspect that your Account or credentials have been stolen, misappropriated or otherwise compromised, or in case of any actual or suspected unauthorized use of your Account. You agree not to create any Account if we have previously removed your, or we previously banned you from any of our Services, unless we provide written consent otherwise. 3. Services Fees A. Subscription Payment. If you buy or subscribe to any of our paid Services, you agree to pay us the applicable fees and taxes in U.S. Dollars. Failure to pay these fees and taxes will result in the termination of your access to the paid Services. You agree that (a) if you purchase a recurring subscription to any of the Services, we may store and continue billing your payment method (e.g. credit card) to avoid interruption of such Services, and (b) we may calculate taxes payable by you based on the billing information that you provide us at the time of purchase. We reserve the right to change our subscription plans or adjust pricing for the Services in any manner and at any time as we may determine in our sole and absolute discretion. Except as otherwise provided in these Terms, any price changes or changes to your subscription plan will take effect following reasonable notice to you. All subscriptions are payable in accordance with payment terms in effect at the time the subscription becomes payable. Payment can be made through Stripe, by credit card, debit card, or other means that we may make available. Subscriptions will not be processed until payment has been received in full, and any holds on your account by any other payment processor are solely your responsibility. B. Subscription Renewals and Cancellations. You agree that if you purchase a subscription, your subscription will automatically renew at the subscription period frequency referenced on your subscription page (or if not designated, then monthly) and at the then-current rates, and your payment method will automatically be charged at the start of each new subscription period for the fees and taxes applicable to that period. To avoid future subscription charges, you must cancel your subscription through the \"Manage Billing\" section of the Services, which will route you to the Stripe billing portal. C. No Subscription Refunds. Except as expressly set forth in these Terms, payments for any subscriptions to the Services are nonrefundable and there are no credits for partially used periods. Following any cancellation by you, however, you will continue to have access to the paid Services through the end of the subscription period for which payment has already been made. D. Offerings. The Services may permit you to purchase certain other products or services through the Services, including products or services of third parties that are offered through the Services, such as advertising services, third-party cloud infrastructure services, or AI usage tokens (\"Offerings\"). You acknowledge and agree that all information you provide with regards to a purchase of Offerings, including, without limitation, credit card, Stripe, or other payment information, is accurate, current and complete. You represent and warrant that you have the legal right to use the payment method you provide to us or our payment processor, including, without limitation, any credit card you provide when completing a transaction. We reserve the right, with or without prior notice and in our sole and complete discretion, to (a) discontinue, modify, or limit the available quantity of, any Offerings, and (b) refuse to allow any user to purchase any Offering or deliver such Offerings to a user or a user designated address. When you purchase Offerings, you (i) agree to pay the price for such Offerings as set forth in the applicable Service, and all shipping and handling charges and all applicable taxes in connection with your purchase (the \"Full Purchase Amount\"), and (ii) authorize us to charge your credit card or other payment method for the Full Purchase Amount. Unless otherwise noted, all currency references are in U.S. Dollars. All fees and charges are payable in accordance with payment terms in effect at the time the fee or the charge becomes payable. Payment can be made by credit card, debit card, or through PayPal or other means that we may make available. Orders will not be processed until payment has been received in full, and any holds on your account by PayPal or any other payment processor are solely your responsibility. E. Referral Programs. We may offer referral programs where you or referred users receive credits or other incentives for certain referral activities. You agree that referral credits: (a) must be used in a lawful manner; (b) must be used for the intended audience and purpose; (c) may not be duplicated, sold or transferred in any manner, or made available by you to the general public (whether posted to a public forum, coupon collecting service, or otherwise), unless expressly permitted by Polsia; (d) may be disabled or have additional conditions applied to them by Polsia at any time for any reason without liability to Polsia; (e) may only be used pursuant to the specific terms that Polsia establishes for such referral credits; (f) are not valid for cash or other credits or points; and (g) may expire prior to your use. Abuse of referral programs (including self-referrals or fraudulent accounts) may result in credit forfeiture and account suspension. F. Advertising Spend. i. Budget. If you enable advertising features and set an advertising budget for Your Business, you authorize Polsia to spend up to your configured budget on advertising, inclusive of an applicable platform fee (currently 20% of your budget). Daily budgets are set in Polsia credits, between 10 and 1,000 credits per day (accounts still on card billing set a daily budget in US dollars within the range shown in the Services). The Services will not exceed your configured daily budget per day, but third-party advertising platforms may deliver spend at varying rates, and actual delivery may fluctuate around the daily budget. ii. Daily Funding and Charges. Advertising is funded daily from your Polsia credits: each day your campaigns run, credits equal to your daily budget are deducted from your credit balance, beginning once the advertising platform accepts your first advertisement. If your credit balance is insufficient to fund a day, advertising campaigns will be automatically paused until sufficient credits are available. Where card billing still applies to your account, advertisement spend charges are instead processed daily via Stripe using your saved payment method. Such charges are off-session (processed without requiring you to be present), and if your payment method is declined, advertising campaigns will be automatically paused until payment is resolved. When you start advertising funded by credits, Polsia offers automatic credit top-ups after the start; they stay off unless you enable them, in that offer or in Settings, and you may disable them at any time. iii. Platform Fee. A platform fee (currently 20%) is applied to all advertising spend and is included in the credits deducted for your daily budget (or, where card billing applies, in the amount charged). We may adjust the fee rate prospectively with notice to you. iv. Refunds. Advertising expenditure that has been committed to third-party advertising platforms is non-refundable. Platform fees on delivered advertising expenditure are non-refundable. If an advertising campaign is paused or terminated before the budget is fully spent, no charge will be made for unspent portions. 4. Revenue and Fees If you use the Services to accept payments from your customers (via payment links or subscription links), the following terms apply: A. Polsia's Role. Polsia acts as a technology platform and is not a bank, money transmitter, or merchant of record. You are the merchant of record for transactions with your customers. You authorize Polsia and its's bank, payment service provider and payment processor (individually and collectively, as applicable, the \"Payment Processor\") to process payments on your behalf. The processing of payments will be subject to the terms, conditions and privacy policies of the Payment Processor. Currently, we use Stripe, Inc. as our Payment Processor. You can access Stripe's Terms of Service at https://stripe.com/legal/consumer and their Privacy Policy at https://stripe.com/privacy. We are not responsible for any error by, or other acts or omissions of, the Payment Processor. B. Limited Authorization and Power of Attorney. By enabling payment, subscription, checkout, refund, or other transaction-related features, you designate Polsia and Payment Processor as your payment collection agent, and that upon Polsia's or Payment Processor's receipt of funds from your customer for such purchase, your customer's obligation to you ceases with respect to the amount of funds Polsia or Payment Processor receives from your customer. You further appoint Polsia and Payment Processor to initiate, approve, submit, modify, refund, cancel, and otherwise administer transactions, payment links, subscriptions, invoices, receipts, and related payment-processing instructions on your behalf through the Services and other applicable third-party services (including the Payment Processor's services), in each case within the permissions, criteria, budgets, configurations, and settings you enable. C. Platform Fee. Polsia charges a platform fee (currently 3%) on all customer payments received through the Services. For example, a $100 customer payment results in $97 credited to Your Organization's balance and $3 retained by Polsia. We may adjust the fee rate prospectively with notice. Funds from customer payments are subject to a settlement period (currently 31 days) before becoming available for payout. When this period is first applied to an existing account, funds the Payment Processor already marked available remain available and are not placed on a new hold. This settlement period protects against chargebacks and fraud. D. Withdrawals via Stripe Connect. To withdraw funds, you must create a Stripe Connect Express account, which requires identity verification (KYC) as required by Stripe and applicable law. Polsia does not impose a minimum payout amount or monthly payout cap. Funds from customer payments are subject to the settlement period described above (currently 31 days) before becoming available for payout. Payouts remain subject to Stripe's applicable rules and account requirements, including Stripe's Terms of Service and Connected Account Agreement. E. Recurring Customer Subscriptions. If you create subscription products, your customers will be billed on a recurring basis through Stripe until they cancel. You are responsible for compliance with applicable auto-renewal laws (including providing clear cancellation mechanisms and renewal disclosures to your customers). Polsia provides the technical infrastructure but does not assume your compliance obligations to your customers. F. Refunds, Chargebacks, and Disputes. If a customer payment is refunded or disputed (including chargebacks), the full gross amount will be deducted from Your Organization's balance, including any platform fee already retained. If your balance is insufficient, you are responsible for the shortfall. Repeated chargebacks or disputes may result in suspension of payment features. G. Tax Reporting. You are solely responsible for reporting income received through the Services to applicable tax authorities. Polsia may issue tax information forms (such as IRS Form 1099-K) where required by law. Polsia does not provide tax advice. H. Payment Processing. All customer payments are processed through Stripe. Polsia does not store full card numbers. Stripe's processing fees apply in addition to Polsia's platform fee. 5. Intellectual Property Rights A. Ownership. You retain ownership of content or inputs you provide to the Services (\"Your Inputs\") and, as between you and Polsia, outputs generated by the Services (such as marketing materials, website designs, and logos) specifically for Your Organization or on your behalf (\"Your Outputs\"). Polsia retains ownership of the Services, including, for the avoidance of doubt, its platform, software, models orchestration, templates, underlying technology, and all names, logos, product and service names, designs and slogans of Polsia. B. License. By using the Services and posting, uploading or submitting Your Inputs, you grant Polsia a license to access, host, cache, store, reproduce, transmit, modify and use Your Inputs to operate and improve the Services, including to train and improve the AI models and workflows we use to power the Services, and to display, publish, and distribute Your Inputs that you designate for public display, or that you would reasonably expect to be publicly displayed. You agree that these rights and licenses are royalty free, transferable, sub-licensable, worldwide and irrevocable (for so long as Your Input are stored with us), and include a right for us to make Your Input available to, and pass these rights along to, others with whom we have contractual relationships related to the provision of the Services, solely for the purpose of providing such Services, and to otherwise permit access to or disclose Your Inputs with third parties if we determine such access is necessary to comply with our legal obligations. To the fullest extent permitted by applicable law, Polsia reserves the right, and has absolute discretion, to remove, screen, edit, or delete any Your Inputs at any time, for any reason, and without notice. C. Open Source Software. As a result of the nature of AI technologies, Your Outputs may not be unique; accordingly, if you use the Services to generate software code, Your Outputs may include publicly available software subject to open source licenses. You are responsible for reviewing any source code, software packages, dependencies or repositories included in Your Outputs or created, provisioned, deployed or used through Agentic Actions to identify any open source software and for complying with all applicable open source licensing terms, including any attribution, source code disclosure and other license obligations. D. Representations and Warranties. By submitting Your Inputs to the Services, you represent and warrant that you have all rights, licenses, consents, permissions, power or authority necessary to grant the rights granted herein to Your Inputs. You represent and warrant that you will not use Your Outputs or Agentic Actions in ways that infringe third-party intellectual property rights. E. Feedback. We welcome feedback, comments, and suggestions for improvements to the Services (\"Feedback\"). You acknowledge and expressly agree that Feedback becomes the sole and exclusive property of Polsia. You hereby assign to Polsia any and all right, title, and interest (including, but not limited to, any patent, copyright, trade secret, trademark, moral rights, and any and all other intellectual property right) that you may have in and to any and all Feedback. F. Beta Offerings. From time to time, we may, in our sole discretion, include certain test or beta features or products in the Services (\"Beta Offerings\") as we may designate from time to time. Your use of any Beta Offering is completely voluntary. The Beta Offerings are provided on an \"as is\" basis and may contain errors, defects, bugs, or inaccuracies that could cause failures, corruption or loss of data and information from any connected device. You acknowledge and agree that all use of any Beta Offering is at your sole risk. You agree that once you use a Beta Offering, your content or data may be affected such that you may be unable to revert to a prior non-beta version of the same or similar feature. Additionally, if such reversion is possible, you may not be able to return or restore data created within the Beta Offering back to the prior non-beta version. If we provide you any Beta Offerings on a closed beta or confidential basis, we will notify you of such as part of your use of the Beta Offerings. For any such confidential Beta Offerings, you agree to not disclose, divulge, display, or otherwise make available any of the Beta Offerings without our prior written consent. G. Notice of Infringement – DMCA (Copyright) Policy. If you believe that any text, graphics, photos, audio, videos or other materials or works uploaded, downloaded or appearing on, or generated or distributed by, the Services have been copied in a way that constitutes copyright infringement, you may submit a notification to our copyright agent in accordance with 17 USC 512(c) of the Digital Millennium Copyright Act (the \"DMCA\"), by providing the following information in writing: Identification of the copyrighted work tha",
+  "title": "Terms of Service — Polsia Free v1",
+  "unreadable_stylesheets": 0,
+  "url": "http://127.0.0.1:63160/terms",
+  "viewport": {
+    "h": 900,
+    "w": 1440
+  }
+}

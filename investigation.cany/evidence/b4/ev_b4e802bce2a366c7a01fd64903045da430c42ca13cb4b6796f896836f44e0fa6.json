@@ -1,0 +1,306 @@
+{
+  "id": "ev_b4e802bce2a366c7a01fd64903045da430c42ca13cb4b6796f896836f44e0fa6",
+  "subject": {
+    "kind": "website",
+    "name": "http://127.0.0.1:50759/privacy"
+  },
+  "operation": "web_site_capture",
+  "params": {
+    "include_html": false,
+    "max_height": 12000,
+    "noise_pass": false,
+    "visitor_view": false,
+    "widths": [
+      1440,
+      768,
+      390
+    ]
+  },
+  "result": {
+    "counts": {
+      "forms": 1,
+      "headings": 12,
+      "images": 1,
+      "links": 17,
+      "outline": 79
+    },
+    "design": {
+      "backgrounds": [
+        {
+          "count": 6,
+          "value": "#ffffff"
+        },
+        {
+          "count": 2,
+          "value": "#fafafa"
+        },
+        {
+          "count": 1,
+          "value": "#1f6f5c"
+        }
+      ],
+      "css_variables": {
+        "--pf-accent": "#1f6f5c",
+        "--pf-accent-deep": "#123f35",
+        "--pf-accent-line": "#b9d8cd",
+        "--pf-accent-soft": "#e8f3ef",
+        "--pf-font-art": "Menlo, \"Cascadia Mono\", \"DejaVu Sans Mono\", ui-monospace, monospace",
+        "--pf-font-mono": "\"Suisse Mono\", \"Courier New\", monospace",
+        "--pf-font-serif": "\"Editorial New\", \"Times New Roman\", serif",
+        "--pf-font-serif-old": "\"Editorial Old\", \"Times New Roman\", serif",
+        "--pf-hairline": "#000000",
+        "--pf-ink": "#000000",
+        "--pf-muted": "#888888",
+        "--pf-paper": "#ffffff",
+        "--pf-radius-md": "3px",
+        "--pf-radius-sm": "2px",
+        "--pf-subtle": "#555555"
+      },
+      "font_faces": [
+        {
+          "family": "Suisse Mono",
+          "status": "loaded",
+          "style": "normal",
+          "weight": "400"
+        },
+        {
+          "family": "Editorial New",
+          "status": "loaded",
+          "style": "normal",
+          "weight": "400"
+        },
+        {
+          "family": "Editorial Old",
+          "status": "loaded",
+          "style": "normal",
+          "weight": "400"
+        }
+      ],
+      "font_sizes": [
+        {
+          "count": 74,
+          "value": "16px"
+        },
+        {
+          "count": 10,
+          "value": "11px"
+        },
+        {
+          "count": 10,
+          "value": "20px"
+        },
+        {
+          "count": 5,
+          "value": "12px"
+        },
+        {
+          "count": 2,
+          "value": "24px"
+        },
+        {
+          "count": 1,
+          "value": "14px"
+        }
+      ],
+      "font_weights": [
+        {
+          "count": 91,
+          "value": "400"
+        },
+        {
+          "count": 11,
+          "value": "700"
+        }
+      ],
+      "fonts": [
+        {
+          "count": 74,
+          "value": "\"Editorial New\", \"Times New Roman\", serif"
+        },
+        {
+          "count": 16,
+          "value": "\"Suisse Mono\", \"Courier New\", monospace"
+        },
+        {
+          "count": 12,
+          "value": "\"Editorial Old\", \"Times New Roman\", serif"
+        }
+      ],
+      "max_widths": [
+        {
+          "count": 1,
+          "value": "680px"
+        },
+        {
+          "count": 1,
+          "value": "1416px"
+        }
+      ],
+      "radii": [
+        {
+          "count": 7,
+          "value": "2px"
+        },
+        {
+          "count": 1,
+          "value": "50%"
+        }
+      ],
+      "shadows": [
+        {
+          "count": 4,
+          "value": "rgba(255, 255, 255, 0.4) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.4) 0px 1px 0px 0px"
+        },
+        {
+          "count": 1,
+          "value": "rgba(0, 0, 0, 0.267) 0px 2px 10px 0px"
+        }
+      ],
+      "spacing": [
+        {
+          "count": 37,
+          "value": "24px"
+        },
+        {
+          "count": 37,
+          "value": "10px"
+        },
+        {
+          "count": 21,
+          "value": "12px"
+        },
+        {
+          "count": 12,
+          "value": "32px"
+        },
+        {
+          "count": 10,
+          "value": "4px"
+        },
+        {
+          "count": 8,
+          "value": "20px"
+        },
+        {
+          "count": 5,
+          "value": "8px"
+        },
+        {
+          "count": 4,
+          "value": "6px"
+        },
+        {
+          "count": 4,
+          "value": "40px"
+        },
+        {
+          "count": 3,
+          "value": "30px"
+        },
+        {
+          "count": 2,
+          "value": "1px"
+        },
+        {
+          "count": 1,
+          "value": "14px"
+        },
+        {
+          "count": 1,
+          "value": "19px"
+        },
+        {
+          "count": 1,
+          "value": "90px"
+        },
+        {
+          "count": 1,
+          "value": "11px"
+        }
+      ],
+      "text_colors": [
+        {
+          "count": 100,
+          "value": "#000000"
+        },
+        {
+          "count": 1,
+          "value": "#888888"
+        },
+        {
+          "count": 1,
+          "value": "#555555"
+        }
+      ]
+    },
+    "files": [
+      "README.md",
+      "capture.json"
+    ],
+    "html_bytes": 0,
+    "output_directory": "C:\\Users\\jpowe\\Desktop\\projects\\polsia free v1\\checks\\round-0\\routes/privacy",
+    "screenshots": [
+      {
+        "css_width": 1440,
+        "cut": false,
+        "file": "screenshot-1440.png",
+        "height": 7487,
+        "sha256": "20d23d1b429748fa3638805b64e6ec390825d813294ce6c3862f627a6648476a",
+        "width": 1440
+      },
+      {
+        "css_width": 768,
+        "cut": false,
+        "file": "screenshot-768.png",
+        "height": 7487,
+        "sha256": "7350d5b7786894d46a5eea52392ce158ed235b02ff555d3667aa063bb094fd29",
+        "width": 768
+      },
+      {
+        "css_width": 390,
+        "cut": false,
+        "file": "screenshot-390.png",
+        "height": 9666,
+        "sha256": "62c717f2710d6ab8bfb9306be6882b0fbb3534db937bb19f93909e523bda97c1",
+        "width": 390
+      }
+    ],
+    "title": "Privacy Notice — Polsia Free v1",
+    "url": "http://127.0.0.1:50759/privacy"
+  },
+  "summary": "Captured http://127.0.0.1:50759/privacy: 3 screenshot(s), 79 outline items, 12 headings, 1 images, 17 links, 1 forms → C:\\Users\\jpowe\\Desktop\\projects\\polsia free v1\\checks\\round-0\\routes/privacy.",
+  "confidence": "observed",
+  "authority": "our-run",
+  "environment": {
+    "clean_room": false,
+    "engine": "cdp",
+    "engine_version": "1.3",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "one_state",
+      "message": "One state of the page: menus, dialogs and content behind interactions are not opened."
+    },
+    {
+      "code": "cross_origin_css",
+      "message": "CSS custom properties and breakpoints from cross-origin stylesheets can't be read."
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 3,
+    "total": 3
+  },
+  "locations": [
+    {
+      "kind": "url",
+      "value": "http://127.0.0.1:50759/privacy"
+    },
+    {
+      "kind": "path",
+      "value": "C:\\Users\\jpowe\\Desktop\\projects\\polsia free v1\\checks\\round-0\\routes/privacy"
+    }
+  ],
+  "links": []
+}

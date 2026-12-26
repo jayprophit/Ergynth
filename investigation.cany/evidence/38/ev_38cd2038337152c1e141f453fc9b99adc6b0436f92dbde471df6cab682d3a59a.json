@@ -1,0 +1,72 @@
+{
+  "id": "ev_38cd2038337152c1e141f453fc9b99adc6b0436f92dbde471df6cab682d3a59a",
+  "subject": {
+    "kind": "website",
+    "name": "https://polsia.com/terms"
+  },
+  "operation": "web_site_open",
+  "params": {
+    "height": 900,
+    "url": "https://polsia.com/terms",
+    "width": 1440
+  },
+  "result": {
+    "browser": "Chrome/157.0.8103.50",
+    "facts": {
+      "elements": 372,
+      "forms": 0,
+      "height": 20820,
+      "images": 1,
+      "lang": "en",
+      "links": 33,
+      "ready": "complete",
+      "title": "Terms of Service - Polsia",
+      "url": "https://polsia.com/terms",
+      "width": 1425
+    },
+    "health": {
+      "errors": [],
+      "failed_requests": [
+        {
+          "status": 401,
+          "type": "Fetch",
+          "url": "https://polsia.com/api/admin/check"
+        },
+        {
+          "status": 401,
+          "type": "Fetch",
+          "url": "https://polsia.com/api/v2/support/me"
+        }
+      ]
+    },
+    "title": "Terms of Service - Polsia",
+    "url": "https://polsia.com/terms"
+  },
+  "summary": "Opened https://polsia.com/terms: \"Terms of Service - Polsia\". While loading: 0 error(s), 2 failed request(s).",
+  "confidence": "observed",
+  "authority": "our-run",
+  "environment": {
+    "clean_room": false,
+    "engine": "cdp",
+    "engine_version": "1.3",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "private_profile",
+      "message": "A fresh private browser: pages behind a login show their signed-out state."
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 1,
+    "total": 1
+  },
+  "locations": [
+    {
+      "kind": "url",
+      "value": "https://polsia.com/terms"
+    }
+  ],
+  "links": []
+}

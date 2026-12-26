@@ -1,0 +1,19 @@
+{
+  "id": "unk_2981c96d7d511134",
+  "revision": 2,
+  "question": "Why do /privacy and /terms score 61-64% likeness while text is 99% alike?",
+  "severity": "medium",
+  "domain": "visual",
+  "status": "resolved",
+  "probes": [
+    "Compare checks/round-0/routes/*/screenshot-*.png with capture/routes/*/screenshot-*.png at each width",
+    "Read the original capture layouts for the document pages"
+  ],
+  "evidence_for": [
+    "ev_0234a61a8b5e63bf74697134fc9ffbad71e7c6c36374c64e018b9933224a9dec",
+    "ev_ac60ad13e30b4922f59622db46f6ca29dfb67544d0fdf8ed510c47eeeff6c2f5",
+    "ev_210363e9ba48e5a2660e0599d5d493c53f40a343987631d30aa40289919ccd32"
+  ],
+  "evidence_against": [],
+  "resolution": "Settled by pixel comparison of original and rebuilt screenshots. Text is 99% alike; the score is dragged down by detail/layout: at 390 px the rebuilt privacy page is 8521 px tall vs 9720 px original, so lines drift vertically (detail 29%); at 1440 px detail 79%. Remaining token gaps: #fafafa background, a captured native language select, and exact line-height/font metrics. Fixes applied: 14px body and 20px h1 at 390, visible language select, 10px banner spacing."
+}

@@ -1,0 +1,22 @@
+[
+  {
+    "path": "/privacy",
+    "slug": "privacy",
+    "url": "https://polsia.com/privacy"
+  },
+  {
+    "path": "/new",
+    "slug": "new",
+    "url": "https://polsia.com/new"
+  },
+  {
+    "path": "/terms",
+    "slug": "terms",
+    "url": "https://polsia.com/terms"
+  },
+  {
+    "path": "/about",
+    "slug": "about",
+    "url": "https://polsia.com/about"
+  }
+]

@@ -1,0 +1,81 @@
+{
+  "id": "ev_00815680e6ba0f886987e4c612659efd0a03074e6b108da723fed3dd284f1e71",
+  "subject": {
+    "kind": "directory",
+    "sha256": "b76e27465622a76b946f103b3d956dd1ab28407c515b3bbdde1357b3f643bf1f",
+    "name": "src"
+  },
+  "operation": "core_archive_show",
+  "params": {
+    "if_tampered": true,
+    "limit": 2,
+    "max_depth": 3,
+    "max_entries": 200,
+    "max_total_bytes": 2000000,
+    "offset": 0,
+    "path": "C:\\Users\\jpowe\\Desktop\\projects\\polsia free v1\\app\\src"
+  },
+  "result": {
+    "by_kind": {
+      "css": 8,
+      "javascript": 39
+    },
+    "containers": [],
+    "content_id": "inv_b76e27465622a76b946f103b3d956dd1ab28407c515b3bbdde1357b3f643bf1f",
+    "contradictions": [],
+    "entries": [
+      {
+        "depth": 0,
+        "kind": "javascript",
+        "path": "accounts.js",
+        "role": "script",
+        "sha256": "d5872e1616ec3f4b5a17cba635c67044755b04c668529a81c0134430381a9a39",
+        "size": 3701
+      },
+      {
+        "depth": 0,
+        "kind": "javascript",
+        "path": "actions.js",
+        "role": "script",
+        "sha256": "304a5da4414000b06a3ec204f56dabcf7b07b78d77375debded5b4410624033a",
+        "size": 16424
+      }
+    ],
+    "entries_total": 47,
+    "files": 47,
+    "hashed_bytes": 736063,
+    "path": "C:\\Users\\jpowe\\Desktop\\projects\\polsia free v1\\app\\src",
+    "root": "src",
+    "root_kind": "directory",
+    "truncated": false,
+    "unopened_nested": 0
+  },
+  "summary": "src (directory) holds 47 files in 47 entries; 0 nested container(s).",
+  "confidence": "observed",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "builtin",
+    "engine_version": "0.6.0",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "no_disk_images",
+      "message": "Disk images (DMG), installers (PKG/MSI) and compressed tarballs are listed as single files, not opened."
+    }
+  ],
+  "coverage": {
+    "status": "partial",
+    "examined": 2,
+    "total": 47,
+    "next_offset": 2
+  },
+  "locations": [
+    {
+      "kind": "path",
+      "value": "C:\\Users\\jpowe\\Desktop\\projects\\polsia free v1\\app\\src"
+    }
+  ],
+  "links": []
+}

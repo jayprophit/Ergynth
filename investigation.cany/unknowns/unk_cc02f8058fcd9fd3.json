@@ -1,0 +1,15 @@
+{
+  "id": "unk_cc02f8058fcd9fd3",
+  "revision": 2,
+  "question": "What exact signed-in team workspaces do Hermes Agent, OpenClaw, Codex, Grok Bot and GitHub Copilot expose? Public docs and READMEs were read, but no signed-in product was opened for these six.",
+  "severity": "low",
+  "domain": "web-rea",
+  "status": "resolved",
+  "probes": [
+    "Ask the owner to open each product in their own signed-in browser while Craft Anything records a walkthrough",
+    "Compare the recorded public feature notes with the signed-in surface later"
+  ],
+  "evidence_for": [],
+  "evidence_against": [],
+  "resolution": "Resolved as far as public evidence allows: official docs and repository READMEs were read for all six engines and recorded in app/src/rea-targets.js (ENGINE_RESEARCH) with source links and original local equivalents. No signed-in workspace was inspected and no claim is made about one; an owner-supplied walkthrough remains the only way to observe those surfaces."
+}

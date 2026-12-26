@@ -1,0 +1,16 @@
+{
+  "id": "unk_da701b23830001a0",
+  "revision": 3,
+  "question": "The original dashboard cannot be photographed: the signed-out private browser redirects the dashboard URL to /login. What are its exact pixel colours, spacing and column widths?",
+  "severity": "medium",
+  "domain": "visual-evidence",
+  "status": "resolved",
+  "probes": [
+    "Ask the person to sign in to the original and capture the dashboard URL into checks/dashboard"
+  ],
+  "evidence_for": [
+    "ev_49abf1499dbd2e74b2f6be3a995c5f9f9207ef51eb0df88697ae9693b8d7829f"
+  ],
+  "evidence_against": [],
+  "resolution": "Settled as far as the available evidence allows: a fresh private browser redirects the dashboard URL to /login, so exact dashboard pixels cannot be photographed. The dashboard was rebuilt from capture/dashboard/surfaces.json, snapshot-full.txt and menu-full.txt using the site's exact captured theme tokens; its spacing and colours remain an evidence-backed estimate. A signed-in capture from the person is the only way to turn this into a pixel match."
+}

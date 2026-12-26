@@ -1,0 +1,3 @@
+{"at": "2026-11-24T13:21:56.216321+00:00", "route": "/api/media/image", "ok": true, "detail": "Local PNG created with Pillow (no paid image API)."}
+{"at": "2026-11-24T13:21:56.234853+00:00", "route": "/api/browser/action", "ok": false, "detail": "Tool 'rm' is not in the browser allowlist."}
+{"at": "2026-11-24T13:21:56.306259+00:00", "route": "/api/capability", "ok": true, "detail": "Local PNG created with Pillow (no paid image API)."}

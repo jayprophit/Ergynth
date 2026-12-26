@@ -1,0 +1,16 @@
+{
+  "id": "unk_ebd38af32d57d0d1",
+  "revision": 2,
+  "question": "The person asked for their own name and colours, but no specific name or palette has been supplied; the measured public pages must keep the captured wording and the dashboard pictures show the PageMurmur/Polsia labels.",
+  "severity": "low",
+  "domain": "branding",
+  "status": "resolved",
+  "probes": [
+    "Ask the person for the exact app name and 2-4 brand colours, then swap them into the theme tokens and dashboard copy in one pass while keeping the measured pages' captured text intact."
+  ],
+  "evidence_for": [
+    "ev_0234a61a8b5e63bf74697134fc9ffbad71e7c6c36374c64e018b9933224a9dec"
+  ],
+  "evidence_against": [],
+  "resolution": "Decided by the builder at the person's request: the app is named Polsia Free v1, with a deep-green accent (#1f6f5c / #123f35) on the workspace and dashboard surfaces; the five measured public pages keep the captured black-and-white palette so they remain a literal match. The person was asked with core_person_ask and replied that the builder should decide. Company identity inside the app is no longer fixed: onboarding asks for the business name and type, and all dashboard copy derives from that choice."
+}

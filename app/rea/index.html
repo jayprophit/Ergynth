@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>REA — AI platforms and worker engines — Polsia Free v1</title>
+  <link rel="icon" href="/brand.svg">
+  <style>
+    body { margin:0; font-family: ui-monospace, monospace; background:#f6f6f6; color:#111; }
+    header { background:#111; color:#fff; padding:14px 20px; }
+    header a { color:#8ee0c1; margin-right:10px; }
+    main { max-width:1100px; margin:0 auto; padding:20px; }
+    h1 { font-size:26px; }
+    h2 { font-size:19px; margin-top:28px; }
+    .note { color:#555; font-size:13px; line-height:1.5; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:14px; }
+    .card { background:#fff; border:1px solid #ddd; padding:14px; }
+    .card h3 { margin:0 0 6px; font-size:17px; }
+    .card a { color:#1f6f5c; word-break:break-all; font-size:12px; }
+    .badge { display:inline-block; padding:2px 7px; font-size:11px; border:1px solid #111; margin-left:6px; }
+    .OBSERVED { background:#d9f2e6; }
+    .PARTIAL { background:#fff3cd; }
+    .BLOCKED { background:#f3d9d9; }
+    .REFERENCE { background:#e8e8e8; }
+    table { width:100%; border-collapse:collapse; background:#fff; font-size:13px; }
+    th, td { border:1px solid #ddd; padding:8px; text-align:left; vertical-align:top; }
+    th { background:#eee; }
+    ul { line-height:1.6; font-size:13px; }
+    code { font-size:11px; color:#555; word-break:break-all; }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>Polsia Free v1 — REA</strong> ·
+    <a href="/">Home</a> · <a href="/studio">Workspace</a> ·
+    <a href="/tools">Tools</a> · <a href="/human">AI Human</a>
+  </header>
+  <main>
+    <h1>REA — AI platforms and worker engines</h1>
+    <p class="note">Five platforms were observed in a private browser: ChatGPT,
+      Claude, Manus, DeepSeek and Kimi. Six more named AI workers — OpenCode,
+      Hermes, OpenClaw, Codex, Grok Bot and GitHub Copilot — were researched from
+      their public documentation and repository READMEs. This is a record of
+      public-surface observation, not a connection, an affiliation or a copy. No
+      login was supplied, no challenge or paywall was bypassed, and no page code,
+      prompts, assets or long copy were taken. Feature claims stay REFERENCE
+      until tested locally.</p>
+
+    <div id="cards" class="grid"></div>
+
+    <h2>Observed modes → original features already here</h2>
+    <table>
+      <thead><tr><th>Observed on a public page</th><th>Our original equivalent</th><th>Where</th></tr></thead>
+      <tbody id="equiv"></tbody>
+    </table>
+
+    <h2>Worker engines — public docs → original equivalents</h2>
+    <div id="engine-cards" class="grid"></div>
+
+    <h2>Rules for this REA</h2>
+    <ul id="rules"></ul>
+
+    <p class="note">Evidence ids are Craft Anything records from the observation
+      run on 25 November 2026. A BLOCKED result means nothing was seen; it is
+      reported, not guessed. The full plan is in the project repository at
+      <code>docs/REA-AI-PLATFORMS.md</code>. Everything here is free, local-first
+      and human-gated.</p>
+  </main>
+  <script type="module">
+    import {
+      TARGETS, OBSERVATIONS, MODE_EQUIVALENTS, GUARDRAILS, ENGINE_RESEARCH
+    } from '/src/rea-targets.js';
+
+    const $ = s => document.querySelector(s);
+    const el = (tag, cls, text) => {
+      const node = document.createElement(tag);
+      if (cls) node.className = cls;
+      if (text != null) node.textContent = text;
+      return node;
+    };
+
+    OBSERVATIONS.forEach(o => {
+      const t = TARGETS.find(x => x.id === o.id) || {};
+      const card = el('article', 'card');
+      const title = el('h3', null, t.name || o.id);
+      title.appendChild(el('span', 'badge ' + o.status, o.status));
+      card.appendChild(title);
+      const link = el('a', null, t.url || '');
+      link.href = t.url || '#';
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      card.appendChild(link);
+      card.appendChild(el('p', 'note', o.observed));
+      card.appendChild(el('p', null, o.implication));
+      const ev = el('p', 'note', 'Evidence: ' + (o.evidence || []).join(', '));
+      card.appendChild(ev);
+      if (t.evidence) card.appendChild(el('p', 'note', 'Feature claims: ' + t.evidence));
+      $('#cards').appendChild(card);
+    });
+
+    MODE_EQUIVALENTS.forEach(m => {
+      const row = el('tr');
+      [m.observed, m.ours, m.where].forEach(value => row.appendChild(el('td', null, value)));
+      $('#equiv').appendChild(row);
+    });
+
+    ENGINE_RESEARCH.forEach(e => {
+      const card = el('article', 'card');
+      const title = el('h3', null, e.name);
+      title.appendChild(el('span', 'badge REFERENCE', e.tier));
+      card.appendChild(title);
+      const link = el('a', null, e.source);
+      link.href = e.source;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      card.appendChild(link);
+      const list = el('ul');
+      e.findings.forEach(f => list.appendChild(el('li', null, f)));
+      card.appendChild(list);
+      card.appendChild(el('p', 'note', 'Built here: ' + e.equivalents.join(' · ')));
+      $('#engine-cards').appendChild(card);
+    });
+
+    GUARDRAILS.forEach(g => $('#rules').appendChild(el('li', null, g)));
+  </script>
+</body>
+</html>

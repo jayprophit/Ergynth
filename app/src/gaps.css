@@ -1,0 +1,68 @@
+/* Polsia Free v1 — finishing touches that close the last gaps in the brief.
+   Uses the captured theme tokens only: 480px column, Suisse Mono, 2px radii,
+   8/12/20/24px spacing. Nothing here is a paid gate or a stored secret. */
+
+.g-note{font-family:"Suisse Mono","Courier New",monospace;font-size:11px;line-height:1.6;color:#555555;margin:8px 0 14px}
+.g-title{margin:0 0 8px;font-family:"Suisse Mono","Courier New",monospace;font-size:12px;font-weight:normal;letter-spacing:.08em;text-transform:uppercase}
+.g-sub{margin:18px 0 8px;font-family:"Suisse Mono","Courier New",monospace;font-size:11px;color:#888888;text-transform:uppercase;letter-spacing:.06em}
+.g-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.g-row>input,.g-row>select{flex:1 1 180px;min-width:0}
+.g-chip{display:inline-block;border:1px solid #000000;border-radius:2px;padding:2px 6px;font-family:"Suisse Mono","Courier New",monospace;font-size:10px;text-transform:uppercase;letter-spacing:.04em}
+.g-chip--soft{border-color:#888888;color:#555555}
+.g-chip--on{background:#000000;color:#ffffff;border-color:#000000}
+.g-list{list-style:none;margin:8px 0;padding:0}
+.g-item{border:1px solid #000000;border-radius:2px;padding:10px 12px;margin:0 0 8px;font-family:"Suisse Mono","Courier New",monospace;font-size:11px;line-height:1.6}
+.g-item__head{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between;margin-bottom:4px}
+.g-item__name{font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.g-item__body{color:#555555;word-break:break-word}
+.g-field{display:block;margin:6px 0;font-family:"Suisse Mono","Courier New",monospace;font-size:11px;color:#555555}
+.g-field>span{display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+.g-field input,.g-field select{width:100%;box-sizing:border-box}
+.g-btn{font-family:"Suisse Mono","Courier New",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.04em;border:1px solid #000000;border-radius:2px;background:#ffffff;color:#000000;padding:6px 10px;cursor:pointer}
+.g-btn:hover{background:#000000;color:#ffffff}
+.g-btn--ghost{border-color:#888888;color:#555555}
+.g-btn--ghost:hover{background:#000000;border-color:#000000;color:#ffffff}
+.g-btn[aria-pressed="true"]{background:#000000;color:#ffffff}
+.g-table{width:100%;border-collapse:collapse;font-family:"Suisse Mono","Courier New",monospace;font-size:11px;margin:10px 0}
+.g-table th,.g-table td{border-bottom:1px solid #888888;padding:6px 6px;text-align:left;vertical-align:top;word-break:break-word}
+.g-table th{color:#555555;font-weight:normal;text-transform:uppercase;letter-spacing:.04em}
+.g-table tr.is-live td:first-child:before{content:"●";margin-right:6px}
+.g-scroll{max-height:360px;overflow:auto;border:1px solid #888888;border-radius:2px;padding:8px}
+.g-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:10px 0}
+.g-card{border:1px solid #000000;border-radius:2px;padding:12px;font-family:"Suisse Mono","Courier New",monospace;font-size:11px;line-height:1.6}
+.g-card h4{margin:0 0 6px;font-size:12px;font-weight:normal;text-transform:uppercase;letter-spacing:.04em}
+.g-card p{margin:0 0 8px;color:#555555}
+.g-shape{height:64px;border:1px solid #888888;border-radius:2px;background:linear-gradient(135deg,#ffffff 0%,#eeeeee 100%);margin-bottom:10px}
+
+/* Login page — the extra providers sit behind a small text disclosure so the
+   captured first screen stays the same until the person asks for them. */
+.pfv1-login-more{margin-top:12px;text-align:center}
+.pfv1-login-more__btn{background:none;border:0;padding:0;font-family:"Suisse Mono","Courier New",monospace;font-size:10px;color:#555555;text-decoration:underline;cursor:pointer;letter-spacing:.02em}
+.pfv1-login-grid{margin-top:12px;display:grid;grid-template-columns:1fr;gap:6px}
+.pfv1-login-grid[hidden]{display:none}
+.pfv1-login-provider{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;border:1px solid #000000;border-radius:2px;background:#ffffff;color:#000000;font-family:"Suisse Mono","Courier New",monospace;font-size:11px;text-align:left;padding:8px 10px;cursor:pointer}
+.pfv1-login-provider:hover{background:#000000;color:#ffffff}
+.pfv1-login-provider__mark{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border:1px solid currentColor;border-radius:2px;font-size:10px;flex:0 0 20px}
+.pfv1-login-note{font-family:"Suisse Mono","Courier New",monospace;font-size:10px;color:#888888;line-height:1.5;margin:4px 0 0}
+
+/* New document-style routes: same landmarks and column as the captured pages. */
+.g-page-main{max-width:480px;margin:0 auto;padding:40px 20px;font-family:"Suisse Mono","Courier New",monospace;font-size:14px;line-height:1.7;color:#000000}
+.g-page-main h1{font-family:"Editorial New","Times New Roman",serif;font-size:24px;font-weight:normal;line-height:1.2;margin:0 0 14px}
+.g-page-main h2{font-family:"Editorial New","Times New Roman",serif;font-size:17px;font-weight:normal;margin:24px 0 8px}
+.g-page-main h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;font-weight:normal;margin:18px 0 6px}
+.g-page-main p{margin:0 0 12px}
+.g-page-main a{color:#000000}
+.g-page-main input,.g-page-main select{max-width:100%;box-sizing:border-box;font-family:inherit;font-size:12px;border:1px solid #000000;border-radius:2px;padding:8px}
+.g-page-main details{border-bottom:1px solid #888888;padding:8px 0}
+.g-page-main summary{cursor:pointer;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+.g-page-main .g-page-eyebrow{font-size:11px;color:#888888;text-transform:uppercase;letter-spacing:.08em;margin:0 0 8px}
+.g-page-main .g-article{border-bottom:1px solid #888888;padding:8px 0}
+.g-page-main .g-article a{font-size:12px;text-transform:uppercase}
+.g-empty{font-size:11px;color:#888888}
+
+@media (max-width:480px){
+  .g-page-main{padding:32px 16px;font-size:14px}
+  .g-page-main h1{font-size:21px}
+  .g-row>input,.g-row>select{flex-basis:100%}
+  .g-scroll{max-height:280px}
+}

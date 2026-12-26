@@ -1,0 +1,61 @@
+{
+  "id": "ev_2222d1db5feed2c3c9ebe84eb337fd63fcf111a2d2b0a4902fc8347a607768c0",
+  "subject": {
+    "kind": "website",
+    "name": "http://127.0.0.1:60451/about"
+  },
+  "operation": "web_site_open",
+  "params": {
+    "height": 900,
+    "url": "http://127.0.0.1:60451/about",
+    "width": 1440
+  },
+  "result": {
+    "browser": "Chrome/157.0.8103.80",
+    "facts": {
+      "elements": 194,
+      "forms": 1,
+      "height": 1332,
+      "images": 1,
+      "lang": "en",
+      "links": 12,
+      "ready": "complete",
+      "title": "About Polsia Free v1",
+      "url": "http://127.0.0.1:60451/about",
+      "width": 1425
+    },
+    "health": {
+      "errors": [],
+      "failed_requests": []
+    },
+    "title": "About Polsia Free v1",
+    "url": "http://127.0.0.1:60451/about"
+  },
+  "summary": "Opened http://127.0.0.1:60451/about: \"About Polsia Free v1\".",
+  "confidence": "observed",
+  "authority": "our-run",
+  "environment": {
+    "clean_room": false,
+    "engine": "cdp",
+    "engine_version": "1.3",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "private_profile",
+      "message": "A fresh private browser: pages behind a login show their signed-out state."
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 1,
+    "total": 1
+  },
+  "locations": [
+    {
+      "kind": "url",
+      "value": "http://127.0.0.1:60451/about"
+    }
+  ],
+  "links": []
+}

@@ -1,0 +1,1188 @@
+{
+  "a11y": {
+    "images_without_alt": 0,
+    "landmarks": {
+      "contentinfo": 1,
+      "main": 1,
+      "navigation": 1
+    },
+    "lang": "en",
+    "unnamed_controls": 0,
+    "unnamed_examples": []
+  },
+  "assets": {
+    "background_images": [],
+    "fonts": [
+      "http://127.0.0.1:56099/fonts/SuisseMono-Regular.otf",
+      "http://127.0.0.1:56099/fonts/PPEditorialNew-Regular.otf",
+      "http://127.0.0.1:56099/fonts/PPEditorialOld-Regular.otf"
+    ],
+    "images": [
+      {
+        "alt": "Polsia Free v1",
+        "h": 301,
+        "src": "http://127.0.0.1:56099/brand.svg",
+        "w": 772
+      }
+    ],
+    "inline_scripts": 0,
+    "requests": [
+      {
+        "bytes": 192141,
+        "type": "script",
+        "url": "http://127.0.0.1:56099/assets/chat-BPn_aNPo.js"
+      },
+      {
+        "bytes": 6118,
+        "type": "script",
+        "url": "http://127.0.0.1:56099/assets/nav-CrhAIL8P.js"
+      },
+      {
+        "bytes": 1764,
+        "type": "script",
+        "url": "http://127.0.0.1:56099/assets/provision-log-CB0t8qrV.js"
+      },
+      {
+        "bytes": 62523,
+        "type": "link",
+        "url": "http://127.0.0.1:56099/assets/chat-rlFDjvGR.css"
+      },
+      {
+        "bytes": 49078,
+        "type": "script",
+        "url": "http://127.0.0.1:56099/assets/main-C0ZyQYtM.js"
+      },
+      {
+        "bytes": 3154,
+        "type": "link",
+        "url": "http://127.0.0.1:56099/assets/nav-DR_jH_Sm.css"
+      },
+      {
+        "bytes": 5610,
+        "type": "link",
+        "url": "http://127.0.0.1:56099/assets/main-CuhvX_Hj.css"
+      },
+      {
+        "bytes": 110925,
+        "type": "img",
+        "url": "http://127.0.0.1:56099/brand.svg"
+      },
+      {
+        "bytes": 60216,
+        "type": "css",
+        "url": "http://127.0.0.1:56099/fonts/SuisseMono-Regular.otf"
+      },
+      {
+        "bytes": 58564,
+        "type": "css",
+        "url": "http://127.0.0.1:56099/fonts/PPEditorialNew-Regular.otf"
+      },
+      {
+        "bytes": 143888,
+        "type": "css",
+        "url": "http://127.0.0.1:56099/fonts/PPEditorialOld-Regular.otf"
+      },
+      {
+        "bytes": 110925,
+        "type": "other",
+        "url": "http://127.0.0.1:56099/brand.svg"
+      }
+    ],
+    "scripts": [
+      "http://127.0.0.1:56099/assets/chat-BPn_aNPo.js",
+      "http://127.0.0.1:56099/assets/nav-CrhAIL8P.js",
+      "http://127.0.0.1:56099/assets/provision-log-CB0t8qrV.js",
+      "http://127.0.0.1:56099/assets/main-C0ZyQYtM.js"
+    ],
+    "stylesheets": [
+      "http://127.0.0.1:56099/assets/chat-rlFDjvGR.css",
+      "http://127.0.0.1:56099/assets/nav-DR_jH_Sm.css",
+      "http://127.0.0.1:56099/assets/main-CuhvX_Hj.css"
+    ]
+  },
+  "breakpoints": [
+    {
+      "count": 1,
+      "px": 360,
+      "query": "max-width 360px"
+    },
+    {
+      "count": 9,
+      "px": 480,
+      "query": "max-width 480px"
+    },
+    {
+      "count": 1,
+      "px": 481,
+      "query": "min-width 481px"
+    },
+    {
+      "count": 2,
+      "px": 560,
+      "query": "max-width 560px"
+    },
+    {
+      "count": 1,
+      "px": 600,
+      "query": "max-width 600px"
+    },
+    {
+      "count": 1,
+      "px": 640,
+      "query": "max-width 640px"
+    },
+    {
+      "count": 2,
+      "px": 700,
+      "query": "max-width 700px"
+    },
+    {
+      "count": 3,
+      "px": 768,
+      "query": "max-width 768px"
+    },
+    {
+      "count": 2,
+      "px": 1000,
+      "query": "max-width 1000px"
+    },
+    {
+      "count": 1,
+      "px": 1000,
+      "query": "min-width 1000px"
+    }
+  ],
+  "design": {
+    "backgrounds": [
+      {
+        "count": 6,
+        "value": "#ffffff"
+      },
+      {
+        "count": 1,
+        "value": "#000000"
+      }
+    ],
+    "css_variables": {
+      "--pf-accent": "#1f6f5c",
+      "--pf-accent-deep": "#123f35",
+      "--pf-accent-line": "#b9d8cd",
+      "--pf-accent-soft": "#e8f3ef",
+      "--pf-font-art": "Menlo, \"Cascadia Mono\", \"DejaVu Sans Mono\", ui-monospace, monospace",
+      "--pf-font-mono": "\"Suisse Mono\", \"Courier New\", monospace",
+      "--pf-font-serif": "\"Editorial New\", \"Times New Roman\", serif",
+      "--pf-font-serif-old": "\"Editorial Old\", \"Times New Roman\", serif",
+      "--pf-hairline": "#000000",
+      "--pf-ink": "#000000",
+      "--pf-muted": "#888888",
+      "--pf-paper": "#ffffff",
+      "--pf-radius-md": "3px",
+      "--pf-radius-sm": "2px",
+      "--pf-space-1": "8px",
+      "--pf-space-2": "12px",
+      "--pf-space-3": "20px",
+      "--pf-space-4": "24px",
+      "--pf-subtle": "#555555"
+    },
+    "font_faces": [
+      {
+        "family": "Suisse Mono",
+        "status": "loaded",
+        "style": "normal",
+        "weight": "400"
+      },
+      {
+        "family": "Editorial New",
+        "status": "loaded",
+        "style": "normal",
+        "weight": "400"
+      },
+      {
+        "family": "Editorial New",
+        "status": "unloaded",
+        "style": "normal",
+        "weight": "700"
+      },
+      {
+        "family": "Editorial New",
+        "status": "unloaded",
+        "style": "italic",
+        "weight": "400"
+      },
+      {
+        "family": "Editorial Old",
+        "status": "loaded",
+        "style": "normal",
+        "weight": "400"
+      },
+      {
+        "family": "Suisse Mono",
+        "status": "unloaded",
+        "style": "normal",
+        "weight": "700"
+      }
+    ],
+    "font_sizes": [
+      {
+        "count": 21,
+        "value": "11px"
+      },
+      {
+        "count": 4,
+        "value": "12px"
+      },
+      {
+        "count": 2,
+        "value": "14px"
+      },
+      {
+        "count": 2,
+        "value": "17px"
+      },
+      {
+        "count": 1,
+        "value": "21px"
+      }
+    ],
+    "font_weights": [
+      {
+        "count": 29,
+        "value": "400"
+      },
+      {
+        "count": 1,
+        "value": "700"
+      }
+    ],
+    "fonts": [
+      {
+        "count": 26,
+        "value": "\"Suisse Mono\", \"Courier New\", monospace"
+      },
+      {
+        "count": 3,
+        "value": "\"Editorial New\", \"Times New Roman\", serif"
+      },
+      {
+        "count": 1,
+        "value": "\"Editorial Old\", \"Times New Roman\", serif"
+      }
+    ],
+    "max_widths": [
+      {
+        "count": 1,
+        "value": "480px"
+      }
+    ],
+    "radii": [
+      {
+        "count": 5,
+        "value": "2px"
+      },
+      {
+        "count": 2,
+        "value": "3px"
+      }
+    ],
+    "shadows": [
+      {
+        "count": 4,
+        "value": "rgba(255, 255, 255, 0.4) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.4) 0px 1px 0px 0px"
+      },
+      {
+        "count": 1,
+        "value": "rgba(255, 255, 255, 0.25) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.4) 0px 1px 0px 0px"
+      }
+    ],
+    "spacing": [
+      {
+        "count": 16,
+        "value": "12px"
+      },
+      {
+        "count": 12,
+        "value": "10px"
+      },
+      {
+        "count": 9,
+        "value": "4px"
+      },
+      {
+        "count": 9,
+        "value": "20px"
+      },
+      {
+        "count": 7,
+        "value": "6px"
+      },
+      {
+        "count": 5,
+        "value": "24px"
+      },
+      {
+        "count": 5,
+        "value": "8px"
+      },
+      {
+        "count": 5,
+        "value": "14px"
+      },
+      {
+        "count": 4,
+        "value": "17px"
+      },
+      {
+        "count": 3,
+        "value": "15px"
+      },
+      {
+        "count": 3,
+        "value": "16px"
+      },
+      {
+        "count": 2,
+        "value": "32px"
+      },
+      {
+        "count": 1,
+        "value": "26px"
+      },
+      {
+        "count": 1,
+        "value": "-7px"
+      }
+    ],
+    "text_colors": [
+      {
+        "count": 19,
+        "value": "#000000"
+      },
+      {
+        "count": 6,
+        "value": "#ffffff"
+      },
+      {
+        "count": 4,
+        "value": "#888888"
+      },
+      {
+        "count": 1,
+        "value": "#555555"
+      }
+    ]
+  },
+  "forms": [
+    {
+      "action": "",
+      "fields": [
+        {
+          "label": "EMAIL",
+          "name": "email",
+          "placeholder": "your@email.com",
+          "required": true,
+          "tag": "input",
+          "type": "email"
+        },
+        {
+          "label": "",
+          "name": "",
+          "placeholder": "",
+          "required": false,
+          "tag": "button",
+          "type": "submit"
+        }
+      ],
+      "method": "get"
+    },
+    {
+      "action": "",
+      "fields": [
+        {
+          "label": "Message your AI team",
+          "name": "",
+          "placeholder": "Ask the team to do something — you never pick who works on it…",
+          "required": false,
+          "tag": "textarea",
+          "type": "textarea"
+        },
+        {
+          "label": "Attach a file (placeholder)",
+          "name": "",
+          "placeholder": "",
+          "required": false,
+          "tag": "button",
+          "type": "button"
+        },
+        {
+          "label": "",
+          "name": "",
+          "placeholder": "",
+          "required": false,
+          "tag": "button",
+          "type": "submit"
+        }
+      ],
+      "method": "get"
+    }
+  ],
+  "headings": [
+    {
+      "level": 2,
+      "text": "Your cookie choices"
+    }
+  ],
+  "health": {
+    "errors": [],
+    "failed_requests": []
+  },
+  "lang": "en",
+  "layouts": [
+    {
+      "blocks": [
+        {
+          "background": "#ffffff",
+          "h": 305,
+          "heading": "Your cookie choices",
+          "pad": [
+            24,
+            24,
+            24,
+            24
+          ],
+          "per_row": 2,
+          "tag": "section",
+          "w": 358,
+          "y": 580
+        },
+        {
+          "background": "#ffffff",
+          "h": 70,
+          "pad": [
+            20,
+            20,
+            20,
+            20
+          ],
+          "per_row": 2,
+          "tag": "nav",
+          "w": 390,
+          "y": 112
+        },
+        {
+          "column": {
+            "max_w": 480,
+            "pad": [
+              0,
+              0
+            ],
+            "w": 358,
+            "x": 16
+          },
+          "h": 596,
+          "pad": [
+            32,
+            16,
+            32,
+            16
+          ],
+          "per_row": 1,
+          "tag": "main",
+          "w": 390,
+          "y": 182
+        },
+        {
+          "background": "#ffffff",
+          "gap": 15,
+          "h": 122,
+          "pad": [
+            20,
+            20,
+            20,
+            20
+          ],
+          "per_row": 1,
+          "tag": "footer",
+          "w": 390,
+          "y": 778
+        }
+      ],
+      "page_h": 900,
+      "page_w": 390,
+      "type": {
+        "body": 14,
+        "h1": 0,
+        "h2": 21,
+        "h3": 0
+      },
+      "width": 390
+    }
+  ],
+  "links": [
+    {
+      "href": "http://127.0.0.1:56099/privacy#cookies",
+      "text": "Read our privacy notice"
+    },
+    {
+      "href": "http://127.0.0.1:56099/",
+      "text": "Polsia Free v1 home"
+    },
+    {
+      "href": "http://127.0.0.1:56099/new",
+      "text": "GET STARTED"
+    },
+    {
+      "href": "http://127.0.0.1:56099/studio/#panel-work",
+      "text": "Define the brief"
+    },
+    {
+      "href": "http://127.0.0.1:56099/studio/#panel-work",
+      "text": "Break into tasks"
+    },
+    {
+      "href": "http://127.0.0.1:56099/studio/#panel-teams",
+      "text": "Assign agents"
+    },
+    {
+      "href": "http://127.0.0.1:56099/studio/#panel-work",
+      "text": "Competitor scan"
+    },
+    {
+      "href": "http://127.0.0.1:56099/studio/#panel-work",
+      "text": "Customer interviews"
+    },
+    {
+      "href": "http://127.0.0.1:56099/studio/#panel-reports",
+      "text": "Market report"
+    },
+    {
+      "href": "http://127.0.0.1:56099/studio/#panel-work",
+      "text": "Build a product"
+    },
+    {
+      "href": "http://127.0.0.1:56099/studio/#panel-work",
+      "text": "Test & QA"
+    },
+    {
+      "href": "http://127.0.0.1:56099/studio/#panel-work",
+      "text": "Automate a workflow"
+    },
+    {
+      "href": "http://127.0.0.1:56099/studio/#panel-account",
+      "text": "Hire & people"
+    },
+    {
+      "href": "http://127.0.0.1:56099/studio/#panel-payments",
+      "text": "Finance & receipts"
+    },
+    {
+      "href": "http://127.0.0.1:56099/studio/#panel-capabilities",
+      "text": "Image & design"
+    },
+    {
+      "href": "http://127.0.0.1:56099/studio/#panel-capabilities",
+      "text": "Audio & music"
+    },
+    {
+      "href": "http://127.0.0.1:56099/studio/#panel-capabilities",
+      "text": "Video"
+    },
+    {
+      "href": "http://127.0.0.1:56099/studio/#panel-capabilities",
+      "text": "OCR & documents"
+    },
+    {
+      "href": "http://127.0.0.1:56099/studio/#panel-capabilities",
+      "text": "Charts & diagrams"
+    },
+    {
+      "href": "http://127.0.0.1:56099/studio/#panel-account",
+      "text": "Usage details"
+    },
+    {
+      "href": "http://127.0.0.1:56099/studio/#panel-account",
+      "text": "Credits (unlimited)"
+    },
+    {
+      "href": "http://127.0.0.1:56099/studio/#panel-account",
+      "text": "Top up credits (not needed)"
+    },
+    {
+      "href": "http://127.0.0.1:56099/studio/#panel-payments",
+      "text": "Payment test mode"
+    },
+    {
+      "href": "http://127.0.0.1:56099/about",
+      "text": "About"
+    },
+    {
+      "href": "http://127.0.0.1:56099/changelog",
+      "text": "Changelog"
+    },
+    {
+      "href": "http://127.0.0.1:56099/privacy",
+      "text": "Privacy"
+    },
+    {
+      "href": "http://127.0.0.1:56099/terms",
+      "text": "Terms"
+    },
+    {
+      "href": "http://127.0.0.1:56099/acceptable-use",
+      "text": "Acceptable use"
+    },
+    {
+      "href": "http://127.0.0.1:56099/tools/",
+      "text": "Tools"
+    },
+    {
+      "href": "mailto:support@polsia.com",
+      "text": "Support"
+    },
+    {
+      "href": "http://127.0.0.1:56099/help/",
+      "text": "Help centre"
+    },
+    {
+      "href": "https://help.polsia.com/",
+      "text": "Help centre (external)"
+    },
+    {
+      "href": "http://127.0.0.1:56099/faq/",
+      "text": "FAQ"
+    },
+    {
+      "href": "http://127.0.0.1:56099/church/",
+      "text": "Church"
+    },
+    {
+      "href": "http://127.0.0.1:56099/download/",
+      "text": "Download"
+    },
+    {
+      "href": "http://127.0.0.1:56099/download-code/",
+      "text": "Download code"
+    },
+    {
+      "href": "http://127.0.0.1:56099/giftshop/",
+      "text": "Gift shop"
+    },
+    {
+      "href": "http://127.0.0.1:56099/studio/#panel-reports",
+      "text": "Reports & retrospectives"
+    },
+    {
+      "href": "http://127.0.0.1:56099/studio/#panel-gate",
+      "text": "Handoff cards"
+    },
+    {
+      "href": "http://127.0.0.1:56099/studio/#panel-work",
+      "text": "Activity log"
+    },
+    {
+      "href": "http://127.0.0.1:56099/studio/#panel-work",
+      "text": "Team channel"
+    },
+    {
+      "href": "http://127.0.0.1:56099/terms",
+      "text": "TERMS OF SERVICE"
+    },
+    {
+      "href": "http://127.0.0.1:56099/privacy",
+      "text": "PRIVACY NOTICE"
+    },
+    {
+      "href": "http://127.0.0.1:56099/new",
+      "text": "SIGN UP"
+    },
+    {
+      "href": "http://127.0.0.1:56099/about",
+      "text": "ABOUT"
+    },
+    {
+      "href": "http://127.0.0.1:56099/terms",
+      "text": "TERMS"
+    },
+    {
+      "href": "http://127.0.0.1:56099/acceptable-use",
+      "text": "ACCEPTABLE USE"
+    },
+    {
+      "href": "http://127.0.0.1:56099/privacy",
+      "text": "PRIVACY"
+    },
+    {
+      "href": "http://127.0.0.1:56099/changelog",
+      "text": "CHANGELOG"
+    },
+    {
+      "href": "mailto:support@polsia.com",
+      "text": "SUPPORT@POLSIA.COM"
+    }
+  ],
+  "meta": {
+    "description": "Polsia Free v1 — an autonomous AI workspace with a full team of agents. Plans, researches, builds and tests. Free forever, with human oversight.",
+    "icons": [
+      "http://127.0.0.1:56099/brand.svg"
+    ],
+    "og_image": "",
+    "og_title": "",
+    "theme_color": ""
+  },
+  "outline": [
+    {
+      "background": "#ffffff",
+      "box": {
+        "h": 305,
+        "w": 358,
+        "x": 16,
+        "y": 580
+      },
+      "class": "consent-banner",
+      "color": "#000000",
+      "depth": 2,
+      "display": "flex",
+      "flex": "column",
+      "font": "14px 400",
+      "tag": "section"
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 308,
+        "x": 41,
+        "y": 605
+      },
+      "color": "#000000",
+      "depth": 3,
+      "font": "21px 700",
+      "tag": "h2",
+      "text": "Your cookie choices"
+    },
+    {
+      "box": {
+        "h": 105,
+        "w": 308,
+        "x": 41,
+        "y": 645
+      },
+      "color": "#000000",
+      "depth": 3,
+      "font": "14px 400",
+      "tag": "p",
+      "text": "We use essential cookies to keep Polsia working. With your permission, we also use cookies for analytics and session recording, and for advertising: measuring our ads and sharing a hashed version of y"
+    },
+    {
+      "box": {
+        "h": 19,
+        "w": 132,
+        "x": 41,
+        "y": 765
+      },
+      "color": "#000000",
+      "depth": 3,
+      "font": "14px 400",
+      "href": "http://127.0.0.1:56099/privacy#cookies",
+      "tag": "a",
+      "text": "Read our privacy notice"
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 108,
+        "x": 41,
+        "y": 800
+      },
+      "class": "polsia-button polsia-button--secondary",
+      "color": "#000000",
+      "depth": 4,
+      "font": "12px 400",
+      "tag": "button",
+      "text": "REJECT ALL"
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 108,
+        "x": 157,
+        "y": 800
+      },
+      "class": "polsia-button polsia-button--secondary",
+      "color": "#000000",
+      "depth": 4,
+      "font": "12px 400",
+      "tag": "button",
+      "text": "ACCEPT ALL"
+    },
+    {
+      "box": {
+        "h": 26,
+        "w": 100,
+        "x": 41,
+        "y": 834
+      },
+      "class": "polsia-button polsia-button--secondary",
+      "color": "#000000",
+      "depth": 4,
+      "font": "12px 400",
+      "tag": "button",
+      "text": "CUSTOMIZE"
+    },
+    {
+      "background": "#ffffff",
+      "box": {
+        "h": 70,
+        "w": 390,
+        "x": 0,
+        "y": 112
+      },
+      "class": "polsia-nav",
+      "color": "#000000",
+      "depth": 3,
+      "display": "flex",
+      "flex": "row",
+      "font": "14px 400",
+      "tag": "nav"
+    },
+    {
+      "box": {
+        "h": 29,
+        "w": 74,
+        "x": 20,
+        "y": 132
+      },
+      "color": "#000000",
+      "depth": 5,
+      "font": "14px 400",
+      "href": "http://127.0.0.1:56099/",
+      "tag": "a"
+    },
+    {
+      "alt": "Polsia Free v1",
+      "box": {
+        "h": 29,
+        "w": 74,
+        "x": 20,
+        "y": 132
+      },
+      "color": "#000000",
+      "depth": 6,
+      "font": "14px 400",
+      "src": "http://127.0.0.1:56099/brand.svg",
+      "tag": "img"
+    },
+    {
+      "box": {
+        "h": 28,
+        "w": 117,
+        "x": 253,
+        "y": 133
+      },
+      "class": "polsia-button polsia-button--secondary",
+      "color": "#000000",
+      "depth": 5,
+      "font": "12px 400",
+      "href": "http://127.0.0.1:56099/new",
+      "tag": "a",
+      "text": "GET STARTED"
+    },
+    {
+      "box": {
+        "h": 596,
+        "w": 390,
+        "x": 0,
+        "y": 182
+      },
+      "class": "login-main",
+      "color": "#000000",
+      "depth": 3,
+      "display": "flex",
+      "flex": "column",
+      "font": "14px 400",
+      "tag": "main"
+    },
+    {
+      "background": "#ffffff",
+      "box": {
+        "h": 35,
+        "w": 358,
+        "x": 16,
+        "y": 305
+      },
+      "class": "polsia-button polsia-button--outline polsia-button--full",
+      "color": "#000000",
+      "depth": 5,
+      "font": "17px 400",
+      "tag": "button",
+      "text": "Continue with Google"
+    },
+    {
+      "box": {
+        "h": 18,
+        "w": 18,
+        "x": 105,
+        "y": 314
+      },
+      "color": "#000000",
+      "depth": 6,
+      "font": "17px 400",
+      "tag": "svg"
+    },
+    {
+      "box": {
+        "h": 33,
+        "w": 358,
+        "x": 16,
+        "y": 354
+      },
+      "class": "login-tos-notice",
+      "color": "#888888",
+      "depth": 5,
+      "font": "11px 400",
+      "tag": "p",
+      "text": "BY CONTINUING, YOU AGREE TO THE TERMS OF SERVICE AND PRIVACY NOTICE."
+    },
+    {
+      "box": {
+        "h": 31,
+        "w": 253,
+        "x": 93,
+        "y": 355
+      },
+      "color": "#000000",
+      "depth": 6,
+      "font": "11px 400",
+      "href": "http://127.0.0.1:56099/terms",
+      "tag": "a",
+      "text": "TERMS OF SERVICE"
+    },
+    {
+      "box": {
+        "h": 14,
+        "w": 106,
+        "x": 184,
+        "y": 372
+      },
+      "color": "#000000",
+      "depth": 6,
+      "font": "11px 400",
+      "href": "http://127.0.0.1:56099/privacy",
+      "tag": "a",
+      "text": "PRIVACY NOTICE"
+    },
+    {
+      "box": {
+        "h": 170,
+        "w": 358,
+        "x": 16,
+        "y": 448
+      },
+      "class": "login-form",
+      "color": "#000000",
+      "depth": 5,
+      "display": "flex",
+      "flex": "column",
+      "font": "14px 400",
+      "tag": "form"
+    },
+    {
+      "background": "#ffffff",
+      "box": {
+        "h": 48,
+        "w": 358,
+        "x": 16,
+        "y": 469
+      },
+      "class": "polsia-labeled-input",
+      "color": "#000000",
+      "depth": 6,
+      "font": "14px 400",
+      "id": "email",
+      "name": "email",
+      "placeholder": "your@email.com",
+      "tag": "input",
+      "type": "email"
+    },
+    {
+      "box": {
+        "h": 36,
+        "w": 358,
+        "x": 16,
+        "y": 531
+      },
+      "class": "polsia-button polsia-button--primary polsia-button--lg polsia-button--full",
+      "color": "#ffffff",
+      "depth": 6,
+      "font": "17px 400",
+      "tag": "button",
+      "text": "CONTINUE WITH EMAIL"
+    },
+    {
+      "box": {
+        "h": 33,
+        "w": 358,
+        "x": 16,
+        "y": 585
+      },
+      "class": "login-form-note",
+      "color": "#888888",
+      "depth": 6,
+      "font": "11px 400",
+      "tag": "p",
+      "text": "NO PASSWORD NEEDED. WE'LL EMAIL YOU A SECURE LINK."
+    },
+    {
+      "box": {
+        "h": 17,
+        "w": 358,
+        "x": 16,
+        "y": 638
+      },
+      "class": "login-to-signup",
+      "color": "#888888",
+      "depth": 5,
+      "font": "11px 400",
+      "tag": "p",
+      "text": "NEW TO POLSIA? SIGN UP"
+    },
+    {
+      "box": {
+        "h": 14,
+        "w": 53,
+        "x": 225,
+        "y": 639
+      },
+      "color": "#000000",
+      "depth": 6,
+      "font": "11px 400",
+      "href": "http://127.0.0.1:56099/new",
+      "tag": "a",
+      "text": "SIGN UP"
+    },
+    {
+      "background": "#ffffff",
+      "box": {
+        "h": 122,
+        "w": 390,
+        "x": 0,
+        "y": 778
+      },
+      "class": "polsia-footer",
+      "color": "#555555",
+      "depth": 2,
+      "display": "flex",
+      "flex": "row",
+      "font": "11px 400",
+      "tag": "footer"
+    },
+    {
+      "box": {
+        "h": 17,
+        "w": 38,
+        "x": 20,
+        "y": 800
+      },
+      "color": "#000000",
+      "depth": 3,
+      "font": "11px 400",
+      "href": "http://127.0.0.1:56099/about",
+      "tag": "a",
+      "text": "ABOUT"
+    },
+    {
+      "box": {
+        "h": 17,
+        "w": 38,
+        "x": 73,
+        "y": 800
+      },
+      "color": "#000000",
+      "depth": 3,
+      "font": "11px 400",
+      "href": "http://127.0.0.1:56099/terms",
+      "tag": "a",
+      "text": "TERMS"
+    },
+    {
+      "box": {
+        "h": 17,
+        "w": 106,
+        "x": 125,
+        "y": 800
+      },
+      "color": "#000000",
+      "depth": 3,
+      "font": "11px 400",
+      "href": "http://127.0.0.1:56099/acceptable-use",
+      "tag": "a",
+      "text": "ACCEPTABLE USE"
+    },
+    {
+      "box": {
+        "h": 17,
+        "w": 53,
+        "x": 246,
+        "y": 800
+      },
+      "color": "#000000",
+      "depth": 3,
+      "font": "11px 400",
+      "href": "http://127.0.0.1:56099/privacy",
+      "tag": "a",
+      "text": "PRIVACY"
+    },
+    {
+      "box": {
+        "h": 17,
+        "w": 151,
+        "x": 20,
+        "y": 831
+      },
+      "class": "polsia-cookie-settings",
+      "color": "#000000",
+      "depth": 3,
+      "font": "11px 400",
+      "tag": "button",
+      "text": "YOUR PRIVACY CHOICES"
+    },
+    {
+      "box": {
+        "h": 17,
+        "w": 68,
+        "x": 186,
+        "y": 831
+      },
+      "color": "#000000",
+      "depth": 3,
+      "font": "11px 400",
+      "href": "http://127.0.0.1:56099/changelog",
+      "tag": "a",
+      "text": "CHANGELOG"
+    },
+    {
+      "box": {
+        "h": 17,
+        "w": 136,
+        "x": 86,
+        "y": 863
+      },
+      "color": "#000000",
+      "depth": 4,
+      "font": "11px 400",
+      "href": "mailto:support@polsia.com",
+      "tag": "a",
+      "text": "SUPPORT@POLSIA.COM"
+    }
+  ],
+  "page": {
+    "h": 900,
+    "w": 390
+  },
+  "text": "Your cookie choices We use essential cookies to keep Polsia working. With your permission, we also use cookies for analytics and session recording, and for advertising: measuring our ads and sharing a hashed version of your email with Google to show you Polsia ads. Read our privacy notice REJECT ALL ACCEPT ALL CUSTOMIZE > > > > > Login portal. GET STARTED Continue with Google BY CONTINUING, YOU AGREE TO THE TERMS OF SERVICE AND PRIVACY NOTICE. OR EMAIL CONTINUE WITH EMAIL NO PASSWORD NEEDED. WE'LL EMAIL YOU A SECURE LINK. NEW TO POLSIA? SIGN UP ABOUT TERMS ACCEPTABLE USE PRIVACY YOUR PRIVACY CHOICES CHANGELOG SUPPORT: SUPPORT@POLSIA.COM",
+  "title": "Polsia Free v1 — AI That Runs Your Company While You Sleep",
+  "unreadable_stylesheets": 0,
+  "url": "http://127.0.0.1:56099/",
+  "viewport": {
+    "h": 900,
+    "w": 390
+  }
+}

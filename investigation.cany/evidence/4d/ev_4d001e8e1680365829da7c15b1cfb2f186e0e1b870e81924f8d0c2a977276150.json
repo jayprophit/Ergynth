@@ -1,0 +1,348 @@
+{
+  "id": "ev_4d001e8e1680365829da7c15b1cfb2f186e0e1b870e81924f8d0c2a977276150",
+  "subject": {
+    "kind": "website",
+    "name": "http://127.0.0.1:58612/"
+  },
+  "operation": "web_site_capture",
+  "params": {
+    "include_html": false,
+    "max_height": 12000,
+    "noise_pass": false,
+    "visitor_view": false,
+    "widths": [
+      1440,
+      768,
+      390
+    ]
+  },
+  "result": {
+    "counts": {
+      "forms": 2,
+      "headings": 1,
+      "images": 1,
+      "links": 50,
+      "outline": 31
+    },
+    "design": {
+      "backgrounds": [
+        {
+          "count": 6,
+          "value": "#ffffff"
+        },
+        {
+          "count": 1,
+          "value": "#000000"
+        }
+      ],
+      "css_variables": {
+        "--pf-accent": "#1f6f5c",
+        "--pf-accent-deep": "#123f35",
+        "--pf-accent-line": "#b9d8cd",
+        "--pf-accent-soft": "#e8f3ef",
+        "--pf-font-art": "Menlo, \"Cascadia Mono\", \"DejaVu Sans Mono\", ui-monospace, monospace",
+        "--pf-font-mono": "\"Suisse Mono\", \"Courier New\", monospace",
+        "--pf-font-serif": "\"Editorial New\", \"Times New Roman\", serif",
+        "--pf-font-serif-old": "\"Editorial Old\", \"Times New Roman\", serif",
+        "--pf-hairline": "#000000",
+        "--pf-ink": "#000000",
+        "--pf-muted": "#888888",
+        "--pf-paper": "#ffffff",
+        "--pf-radius-md": "3px",
+        "--pf-radius-sm": "2px",
+        "--pf-space-1": "8px",
+        "--pf-space-2": "12px",
+        "--pf-space-3": "20px",
+        "--pf-space-4": "24px",
+        "--pf-subtle": "#555555"
+      },
+      "font_faces": [
+        {
+          "family": "Suisse Mono",
+          "status": "loaded",
+          "style": "normal",
+          "weight": "400"
+        },
+        {
+          "family": "Editorial New",
+          "status": "loaded",
+          "style": "normal",
+          "weight": "400"
+        },
+        {
+          "family": "Editorial New",
+          "status": "unloaded",
+          "style": "normal",
+          "weight": "700"
+        },
+        {
+          "family": "Editorial New",
+          "status": "unloaded",
+          "style": "italic",
+          "weight": "400"
+        },
+        {
+          "family": "Editorial Old",
+          "status": "loaded",
+          "style": "normal",
+          "weight": "400"
+        },
+        {
+          "family": "Suisse Mono",
+          "status": "unloaded",
+          "style": "normal",
+          "weight": "700"
+        },
+        {
+          "family": "Editorial Old",
+          "status": "unloaded",
+          "style": "normal",
+          "weight": "200"
+        },
+        {
+          "family": "Editorial Old",
+          "status": "unloaded",
+          "style": "italic",
+          "weight": "200"
+        },
+        {
+          "family": "Editorial Old",
+          "status": "unloaded",
+          "style": "italic",
+          "weight": "400"
+        },
+        {
+          "family": "BlackletterBit",
+          "status": "unloaded",
+          "style": "normal",
+          "weight": "400"
+        },
+        {
+          "family": "Geist",
+          "status": "unloaded",
+          "style": "normal",
+          "weight": "100 900"
+        },
+        {
+          "family": "Geist Mono",
+          "status": "unloaded",
+          "style": "normal",
+          "weight": "100 900"
+        }
+      ],
+      "font_sizes": [
+        {
+          "count": 21,
+          "value": "11px"
+        },
+        {
+          "count": 4,
+          "value": "12px"
+        },
+        {
+          "count": 2,
+          "value": "16px"
+        },
+        {
+          "count": 2,
+          "value": "17px"
+        },
+        {
+          "count": 1,
+          "value": "24px"
+        }
+      ],
+      "font_weights": [
+        {
+          "count": 29,
+          "value": "400"
+        },
+        {
+          "count": 1,
+          "value": "700"
+        }
+      ],
+      "fonts": [
+        {
+          "count": 26,
+          "value": "\"Suisse Mono\", \"Courier New\", monospace"
+        },
+        {
+          "count": 3,
+          "value": "\"Editorial New\", \"Times New Roman\", serif"
+        },
+        {
+          "count": 1,
+          "value": "\"Editorial Old\", \"Times New Roman\", serif"
+        }
+      ],
+      "max_widths": [
+        {
+          "count": 1,
+          "value": "480px"
+        }
+      ],
+      "radii": [
+        {
+          "count": 5,
+          "value": "2px"
+        },
+        {
+          "count": 2,
+          "value": "3px"
+        }
+      ],
+      "shadows": [
+        {
+          "count": 4,
+          "value": "rgba(255, 255, 255, 0.4) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.4) 0px 1px 0px 0px"
+        },
+        {
+          "count": 1,
+          "value": "rgba(255, 255, 255, 0.25) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.4) 0px 1px 0px 0px"
+        }
+      ],
+      "spacing": [
+        {
+          "count": 19,
+          "value": "12px"
+        },
+        {
+          "count": 12,
+          "value": "10px"
+        },
+        {
+          "count": 11,
+          "value": "20px"
+        },
+        {
+          "count": 9,
+          "value": "4px"
+        },
+        {
+          "count": 6,
+          "value": "14px"
+        },
+        {
+          "count": 5,
+          "value": "24px"
+        },
+        {
+          "count": 4,
+          "value": "8px"
+        },
+        {
+          "count": 4,
+          "value": "40px"
+        },
+        {
+          "count": 4,
+          "value": "6px"
+        },
+        {
+          "count": 4,
+          "value": "17px"
+        },
+        {
+          "count": 1,
+          "value": "19px"
+        },
+        {
+          "count": 1,
+          "value": "26px"
+        },
+        {
+          "count": 1,
+          "value": "-6px"
+        }
+      ],
+      "text_colors": [
+        {
+          "count": 19,
+          "value": "#000000"
+        },
+        {
+          "count": 6,
+          "value": "#ffffff"
+        },
+        {
+          "count": 4,
+          "value": "#888888"
+        },
+        {
+          "count": 1,
+          "value": "#555555"
+        }
+      ]
+    },
+    "files": [
+      "README.md",
+      "capture.json"
+    ],
+    "html_bytes": 0,
+    "output_directory": "C:\\Users\\jpowe\\Desktop\\projects\\polsia free v1\\checks\\round-0",
+    "screenshots": [
+      {
+        "css_width": 1440,
+        "cut": false,
+        "file": "screenshot-1440.png",
+        "height": 901,
+        "sha256": "450f1696b989700f23c93c77519145cbef2beccc79be2ff3f9d089ccf1b22a7b",
+        "width": 1440
+      },
+      {
+        "css_width": 768,
+        "cut": false,
+        "file": "screenshot-768.png",
+        "height": 900,
+        "sha256": "d34e99c6332d1c81bd5776e74d3ac6c396690af2ba435064e9f0bf3e661167d6",
+        "width": 768
+      },
+      {
+        "css_width": 390,
+        "cut": false,
+        "file": "screenshot-390.png",
+        "height": 900,
+        "sha256": "f43ac070e87bff573d66d987514a46d343af9285873876e2c34690edba20151f",
+        "width": 390
+      }
+    ],
+    "title": "Polsia Free v1 — AI That Runs Your Company While You Sleep",
+    "url": "http://127.0.0.1:58612/"
+  },
+  "summary": "Captured http://127.0.0.1:58612/: 3 screenshot(s), 31 outline items, 1 headings, 1 images, 50 links, 2 forms → C:\\Users\\jpowe\\Desktop\\projects\\polsia free v1\\checks\\round-0.",
+  "confidence": "observed",
+  "authority": "our-run",
+  "environment": {
+    "clean_room": false,
+    "engine": "cdp",
+    "engine_version": "1.3",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "one_state",
+      "message": "One state of the page: menus, dialogs and content behind interactions are not opened."
+    },
+    {
+      "code": "cross_origin_css",
+      "message": "CSS custom properties and breakpoints from cross-origin stylesheets can't be read."
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 3,
+    "total": 3
+  },
+  "locations": [
+    {
+      "kind": "url",
+      "value": "http://127.0.0.1:58612/"
+    },
+    {
+      "kind": "path",
+      "value": "C:\\Users\\jpowe\\Desktop\\projects\\polsia free v1\\checks\\round-0"
+    }
+  ],
+  "links": []
+}

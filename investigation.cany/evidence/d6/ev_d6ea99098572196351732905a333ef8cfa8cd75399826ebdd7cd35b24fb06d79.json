@@ -1,0 +1,61 @@
+{
+  "id": "ev_d6ea99098572196351732905a333ef8cfa8cd75399826ebdd7cd35b24fb06d79",
+  "subject": {
+    "kind": "website",
+    "name": "https://polsia.com/login"
+  },
+  "operation": "web_site_open",
+  "params": {
+    "height": 900,
+    "url": "https://polsia.com/login",
+    "width": 1440
+  },
+  "result": {
+    "browser": "Chrome/157.0.8103.80",
+    "facts": {
+      "elements": 130,
+      "forms": 1,
+      "height": 900,
+      "images": 1,
+      "lang": "en",
+      "links": 12,
+      "ready": "complete",
+      "title": "Polsia — AI That Runs Your Company While You Sleep",
+      "url": "https://polsia.com/login",
+      "width": 1440
+    },
+    "health": {
+      "errors": [],
+      "failed_requests": []
+    },
+    "title": "Polsia — AI That Runs Your Company While You Sleep",
+    "url": "https://polsia.com/login"
+  },
+  "summary": "Opened https://polsia.com/login: \"Polsia — AI That Runs Your Company While You Sleep\".",
+  "confidence": "observed",
+  "authority": "our-run",
+  "environment": {
+    "clean_room": false,
+    "engine": "cdp",
+    "engine_version": "1.3",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "private_profile",
+      "message": "A fresh private browser: pages behind a login show their signed-out state."
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 1,
+    "total": 1
+  },
+  "locations": [
+    {
+      "kind": "url",
+      "value": "https://polsia.com/login"
+    }
+  ],
+  "links": []
+}

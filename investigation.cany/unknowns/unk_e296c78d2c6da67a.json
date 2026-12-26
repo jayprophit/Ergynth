@@ -1,0 +1,14 @@
+{
+  "id": "unk_e296c78d2c6da67a",
+  "revision": 2,
+  "question": "Can a static front-end build really run autonomous agents, browser automation and scheduled email/chat reports without a backend and paid API keys?",
+  "severity": "high",
+  "domain": "scope",
+  "status": "resolved",
+  "probes": [
+    "Inspect how-it-works evidence: 69 endpoints, no local backend; confirm build has no server side"
+  ],
+  "evidence_for": [],
+  "evidence_against": [],
+  "resolution": "Settled by inspecting app/src/actions.js, gaps.js, chat.js and dashhome.js. The shipped site is a static, local-first Vite build: autonomous rounds are simulated in-browser through the team bus and localStorage with remembered one-time approval, test-mode report destinations and handoff cards. Real scheduled email/chat delivery, a persistent agent backend and paid-model calls require a backend or the person's own configured endpoint/keys; the build never claims otherwise and gates nothing behind payment."
+}

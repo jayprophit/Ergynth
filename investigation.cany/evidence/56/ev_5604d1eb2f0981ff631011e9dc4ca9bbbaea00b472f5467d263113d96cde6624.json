@@ -1,0 +1,61 @@
+{
+  "id": "ev_5604d1eb2f0981ff631011e9dc4ca9bbbaea00b472f5467d263113d96cde6624",
+  "subject": {
+    "kind": "website",
+    "name": "http://127.0.0.1:60688/terms"
+  },
+  "operation": "web_site_open",
+  "params": {
+    "height": 900,
+    "url": "http://127.0.0.1:60688/terms",
+    "width": 1440
+  },
+  "result": {
+    "browser": "Chrome/157.0.8103.80",
+    "facts": {
+      "elements": 306,
+      "forms": 0,
+      "height": 20796,
+      "images": 1,
+      "lang": "en",
+      "links": 33,
+      "ready": "complete",
+      "title": "Terms of Service — Polsia Free v1",
+      "url": "http://127.0.0.1:60688/terms",
+      "width": 1425
+    },
+    "health": {
+      "errors": [],
+      "failed_requests": []
+    },
+    "title": "Terms of Service — Polsia Free v1",
+    "url": "http://127.0.0.1:60688/terms"
+  },
+  "summary": "Opened http://127.0.0.1:60688/terms: \"Terms of Service — Polsia Free v1\".",
+  "confidence": "observed",
+  "authority": "our-run",
+  "environment": {
+    "clean_room": false,
+    "engine": "cdp",
+    "engine_version": "1.3",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "private_profile",
+      "message": "A fresh private browser: pages behind a login show their signed-out state."
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 1,
+    "total": 1
+  },
+  "locations": [
+    {
+      "kind": "url",
+      "value": "http://127.0.0.1:60688/terms"
+    }
+  ],
+  "links": []
+}

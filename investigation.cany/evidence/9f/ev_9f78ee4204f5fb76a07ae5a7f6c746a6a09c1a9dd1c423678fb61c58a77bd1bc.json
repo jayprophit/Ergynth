@@ -1,0 +1,3649 @@
+{
+  "id": "ev_9f78ee4204f5fb76a07ae5a7f6c746a6a09c1a9dd1c423678fb61c58a77bd1bc",
+  "subject": {
+    "kind": "website",
+    "name": "https://www.kimi.com/en"
+  },
+  "operation": "web_page_show",
+  "params": {
+    "endpoint": "http://127.0.0.1:51157",
+    "sensitive_value_declarations": 0
+  },
+  "result": {
+    "accessibility": {
+      "nodes": [
+        {
+          "name": "Kimi AI Official Site | K3.1 Pro Launches with Upgraded Coding & Agentic Capabilities",
+          "role": "RootWebArea"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "",
+          "role": "complementary"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "New chat",
+          "role": "link"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "New chat Ctrl K",
+          "role": "link"
+        },
+        {
+          "name": "Primary Navigation",
+          "role": "region"
+        },
+        {
+          "name": "Projects",
+          "role": "region"
+        },
+        {
+          "name": "Chats",
+          "role": "region"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "Log in",
+          "role": "button"
+        },
+        {
+          "name": "Download for Desktop",
+          "role": "button"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "Projects",
+          "role": "button"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "Expand sidebar",
+          "role": "button"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "Log in",
+          "role": "StaticText"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "Download for Desktop",
+          "role": "StaticText"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "AI-generated, for reference only",
+          "role": "StaticText"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "© 2026 Moonshot AI",
+          "role": "StaticText"
+        },
+        {
+          "name": "京ICP备2023011302号-14",
+          "role": "link"
+        },
+        {
+          "name": "京B2-20240852",
+          "role": "link"
+        },
+        {
+          "name": "京公网安备11010802043150号",
+          "role": "link"
+        },
+        {
+          "name": "Explore inspiration",
+          "role": "button"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "New chat",
+          "role": "StaticText"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "K",
+          "role": "StaticText"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "Projects",
+          "role": "StaticText"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "New project",
+          "role": "button"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "Chats",
+          "role": "StaticText"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "Log in",
+          "role": "button"
+        },
+        {
+          "name": "Log in",
+          "role": "menu"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "Get App",
+          "role": "button"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "Log in",
+          "role": "InlineTextBox"
+        },
+        {
+          "name": "Download for Desktop",
+          "role": "InlineTextBox"
+        },
+        {
+          "name": "Kimi Doodle",
+          "role": "image"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "Publisher shortcuts",
+          "role": "navigation"
+        },
+        {
+          "name": "AI-generated, for reference only",
+          "role": "InlineTextBox"
+        },
+        {
+          "name": "© 2026 Moonshot AI",
+          "role": "InlineTextBox"
+        },
+        {
+          "name": "京ICP备2023011302号-14",
+          "role": "StaticText"
+        },
+        {
+          "name": "京B2-20240852",
+          "role": "StaticText"
+        },
+        {
+          "name": "京公网安备11010802043150号",
+          "role": "StaticText"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "Explore inspiration",
+          "role": "StaticText"
+        },
+        {
+          "name": "New chat",
+          "role": "InlineTextBox"
+        },
+        {
+          "name": "Ctrl",
+          "role": "StaticText"
+        },
+        {
+          "name": "K",
+          "role": "InlineTextBox"
+        },
+        {
+          "name": "My Kimi",
+          "role": "link"
+        },
+        {
+          "name": "Plugins",
+          "role": "link"
+        },
+        {
+          "name": "Scheduled",
+          "role": "link"
+        },
+        {
+          "name": "Inspiration",
+          "role": "link"
+        },
+        {
+          "name": "Slides",
+          "role": "link"
+        },
+        {
+          "name": "3D Make New",
+          "role": "link"
+        },
+        {
+          "name": "More",
+          "role": "button"
+        },
+        {
+          "name": "Projects",
+          "role": "InlineTextBox"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "Chats",
+          "role": "InlineTextBox"
+        },
+        {
+          "name": "Log in to sync chat history",
+          "role": "button"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "Log in",
+          "role": "StaticText"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "",
+          "role": "list"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "京ICP备2023011302号-14",
+          "role": "InlineTextBox"
+        },
+        {
+          "name": "京B2-20240852",
+          "role": "InlineTextBox"
+        },
+        {
+          "name": "京公网安备11010802043150号",
+          "role": "InlineTextBox"
+        },
+        {
+          "name": "Explore inspiration",
+          "role": "InlineTextBox"
+        },
+        {
+          "name": "Ctrl",
+          "role": "InlineTextBox"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "New project",
+          "role": "StaticText"
+        },
+        {
+          "name": "Log in to sync chat history",
+          "role": "StaticText"
+        },
+        {
+          "name": "Log in",
+          "role": "InlineTextBox"
+        },
+        {
+          "name": "",
+          "role": "listitem"
+        },
+        {
+          "name": "",
+          "role": "listitem"
+        },
+        {
+          "name": "",
+          "role": "listitem"
+        },
+        {
+          "name": "",
+          "role": "listitem"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "Choose project",
+          "role": "button"
+        },
+        {
+          "name": "Plugins",
+          "role": "button"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "My Kimi",
+          "role": "StaticText"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "Plugins",
+          "role": "StaticText"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "Scheduled",
+          "role": "StaticText"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "Inspiration",
+          "role": "StaticText"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "Slides",
+          "role": "StaticText"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "3D Make",
+          "role": "StaticText"
+        },
+        {
+          "name": "New",
+          "role": "generic"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "More",
+          "role": "StaticText"
+        },
+        {
+          "name": "New project",
+          "role": "InlineTextBox"
+        },
+        {
+          "name": "Log in to sync chat history",
+          "role": "InlineTextBox"
+        },
+        {
+          "name": "Get App",
+          "role": "button"
+        },
+        {
+          "name": "About us",
+          "role": "button"
+        },
+        {
+          "name": "Language",
+          "role": "button"
+        },
+        {
+          "name": "Get help",
+          "role": "button"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "Upload files or use more tools",
+          "role": "button"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "Voice input",
+          "role": "button"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "",
+          "role": "image"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "Choose project",
+          "role": "StaticText"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "Plugins",
+          "role": "StaticText"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "3D Make",
+          "role": "link"
+        },
+        {
+          "name": "Slides",
+          "role": "link"
+        },
+        {
+          "name": "Deep Research",
+          "role": "link"
+        },
+        {
+          "name": "Docs",
+          "role": "link"
+        },
+        {
+          "name": "Build",
+          "role": "link"
+        },
+        {
+          "name": "Sheets",
+          "role": "link"
+        },
+        {
+          "name": "Design",
+          "role": "link"
+        },
+        {
+          "name": "My Kimi",
+          "role": "InlineTextBox"
+        },
+        {
+          "name": "Plugins",
+          "role": "InlineTextBox"
+        },
+        {
+          "name": "Scheduled",
+          "role": "InlineTextBox"
+        },
+        {
+          "name": "Inspiration",
+          "role": "InlineTextBox"
+        },
+        {
+          "name": "Slides",
+          "role": "InlineTextBox"
+        },
+        {
+          "name": "3D Make",
+          "role": "InlineTextBox"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "More",
+          "role": "InlineTextBox"
+        },
+        {
+          "name": "",
+          "role": "image"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "Get App",
+          "role": "StaticText"
+        },
+        {
+          "name": "",
+          "role": "image"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "About us",
+          "role": "StaticText"
+        },
+        {
+          "name": "",
+          "role": "image"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "Language",
+          "role": "StaticText"
+        },
+        {
+          "name": "",
+          "role": "image"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "Get help",
+          "role": "StaticText"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "",
+          "role": "image"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "K3",
+          "role": "StaticText"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "High",
+          "role": "StaticText"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "",
+          "role": "image"
+        },
+        {
+          "name": "Choose project",
+          "role": "InlineTextBox"
+        },
+        {
+          "name": "Plugins",
+          "role": "InlineTextBox"
+        },
+        {
+          "name": "",
+          "role": "image"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "New",
+          "role": "StaticText"
+        },
+        {
+          "name": "New",
+          "role": "InlineTextBox"
+        },
+        {
+          "name": "Get App",
+          "role": "InlineTextBox"
+        },
+        {
+          "name": "About us",
+          "role": "InlineTextBox"
+        },
+        {
+          "name": "Language",
+          "role": "InlineTextBox"
+        },
+        {
+          "name": "Get help",
+          "role": "InlineTextBox"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "",
+          "role": "textbox"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "K3",
+          "role": "InlineTextBox"
+        },
+        {
+          "name": "High",
+          "role": "InlineTextBox"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "",
+          "role": "generic"
+        },
+        {
+          "name": "New",
+          "role": "InlineTextBox"
+        },
+        {
+          "name": "",
+          "role": "paragraph"
+        },
+        {
+          "name": "Ask anything, or task an agent…",
+          "role": "StaticText"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "3D Make",
+          "role": "StaticText"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "Slides",
+          "role": "StaticText"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "Deep Research",
+          "role": "StaticText"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "Docs",
+          "role": "StaticText"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "Build",
+          "role": "StaticText"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "Sheets",
+          "role": "StaticText"
+        },
+        {
+          "name": null,
+          "role": "none"
+        },
+        {
+          "name": "Design",
+          "role": "StaticText"
+        },
+        {
+          "name": "\n",
+          "role": "LineBreak"
+        },
+        {
+          "name": "Ask anything, or task an agent…",
+          "role": "InlineTextBox"
+        },
+        {
+          "name": "3D Make",
+          "role": "InlineTextBox"
+        },
+        {
+          "name": "Slides",
+          "role": "InlineTextBox"
+        },
+        {
+          "name": "Deep Research",
+          "role": "InlineTextBox"
+        },
+        {
+          "name": "Docs",
+          "role": "InlineTextBox"
+        },
+        {
+          "name": "Build",
+          "role": "InlineTextBox"
+        },
+        {
+          "name": "Sheets",
+          "role": "InlineTextBox"
+        },
+        {
+          "name": "Design",
+          "role": "InlineTextBox"
+        },
+        {
+          "name": "\n",
+          "role": "InlineTextBox"
+        }
+      ]
+    },
+    "console": {
+      "count": 25,
+      "entries": [
+        {
+          "level": "log",
+          "source": "console-api"
+        },
+        {
+          "level": "log",
+          "source": "console-api"
+        },
+        {
+          "level": "debug",
+          "source": "console-api"
+        },
+        {
+          "level": "log",
+          "source": "console-api"
+        },
+        {
+          "level": "log",
+          "source": "console-api"
+        },
+        {
+          "level": "log",
+          "source": "console-api"
+        },
+        {
+          "level": "log",
+          "source": "console-api"
+        },
+        {
+          "level": "debug",
+          "source": "console-api"
+        },
+        {
+          "level": "debug",
+          "source": "console-api"
+        },
+        {
+          "level": "debug",
+          "source": "console-api"
+        },
+        {
+          "level": "log",
+          "source": "console-api"
+        },
+        {
+          "level": "log",
+          "source": "console-api"
+        },
+        {
+          "level": "log",
+          "source": "console-api"
+        },
+        {
+          "level": "log",
+          "source": "console-api"
+        },
+        {
+          "level": "debug",
+          "source": "console-api"
+        },
+        {
+          "level": "debug",
+          "source": "console-api"
+        },
+        {
+          "level": "debug",
+          "source": "console-api"
+        },
+        {
+          "level": "warning",
+          "source": "rendering"
+        },
+        {
+          "level": "warning",
+          "source": "rendering"
+        },
+        {
+          "level": "warning",
+          "source": "rendering"
+        },
+        {
+          "level": "warning",
+          "source": "rendering"
+        },
+        {
+          "level": "error",
+          "source": "violation"
+        },
+        {
+          "level": "error",
+          "source": "violation"
+        },
+        {
+          "level": "error",
+          "source": "network"
+        },
+        {
+          "level": "error",
+          "source": "network"
+        }
+      ],
+      "has_text": false
+    },
+    "dom": {
+      "attribute_names": [
+        "alt",
+        "aria-controls",
+        "aria-expanded",
+        "aria-haspopup",
+        "aria-hidden",
+        "aria-label",
+        "aria-labelledby",
+        "aria-multiline",
+        "aria-pressed",
+        "aria-required",
+        "as",
+        "async",
+        "attributename",
+        "autocomplete",
+        "autocorrect",
+        "calcmode",
+        "charset",
+        "class",
+        "clip-rule",
+        "content",
+        "contenteditable",
+        "crossorigin",
+        "cssr-id",
+        "d",
+        "data-animation-icon",
+        "data-animation-icon-enter-duration",
+        "data-animation-icon-layer",
+        "data-animation-icon-leave-duration",
+        "data-animation-icon-playback",
+        "data-animation-icon-wrapper",
+        "data-animation-phase",
+        "data-cf-beacon",
+        "data-content",
+        "data-entry",
+        "data-entry-drag-root",
+        "data-font-size",
+        "data-input-options-tray",
+        "data-input-options-tray-items",
+        "data-kimi-apm",
+        "data-kimi-apm-plugins",
+        "data-kimi-resource-retry",
+        "data-kimi-system-loader",
+        "data-lexical-editor",
+        "data-nosnippet",
+        "data-placement",
+        "data-polyfill",
+        "data-sidebar-shortcut-scope",
+        "data-testid",
+        "data-v-04eb15db",
+        "data-v-08ff39c2",
+        "data-v-0ab3110b",
+        "data-v-0b2c297d",
+        "data-v-0d757fe4",
+        "data-v-1567c183",
+        "data-v-1c5d7756",
+        "data-v-20333a37",
+        "data-v-27f29726",
+        "data-v-2d578e0c",
+        "data-v-333d960a",
+        "data-v-374fc4ce",
+        "data-v-38496f98",
+        "data-v-3ca743dc",
+        "data-v-3e2c64e1",
+        "data-v-4175bc95",
+        "data-v-45218a85",
+        "data-v-5111445e",
+        "data-v-6a95e35a",
+        "data-v-6af3cb70",
+        "data-v-80f1aca3",
+        "data-v-85734c09",
+        "data-v-87ac31c6",
+        "data-v-87acb4f8",
+        "data-v-897ffb8e",
+        "data-v-89edfdaf",
+        "data-v-93a54510",
+        "data-v-999bc6c6",
+        "data-v-9bf1c791",
+        "data-v-ab0641ea",
+        "data-v-app",
+        "data-v-b0c49345",
+        "data-v-c3d1c53d",
+        "data-v-c55c0390",
+        "data-v-c9b337c2",
+        "data-v-d5ee68e8",
+        "data-v-d99e8987",
+        "data-v-dc2e2d39",
+        "data-v-e19ab263",
+        "data-v-e4a72136",
+        "data-v-f0bfb25a",
+        "data-v-f35e3f4d",
+        "data-v-f71afb64",
+        "data-v-fcdf895e",
+        "defer",
+        "draggable",
+        "dur",
+        "fill",
+        "fill-opacity",
+        "fill-rule",
+        "height",
+        "hidden",
+        "href",
+        "hreflang",
+        "http-equiv",
+        "id",
+        "integrity",
+        "keytimes",
+        "lang",
+        "media",
+        "multiple",
+        "name",
+        "opacity",
+        "rel",
+        "repeatcount",
+        "role",
+        "spellcheck",
+        "src",
+        "stroke",
+        "stroke-linecap",
+        "stroke-linejoin",
+        "stroke-opacity",
+        "stroke-width",
+        "style",
+        "tabindex",
+        "target",
+        "transform",
+        "translate",
+        "type",
+        "values",
+        "viewbox",
+        "width",
+        "xmlns",
+        "xmlns:xlink"
+      ],
+      "elements_by_name": {
+        "a": 18,
+        "animate": 77,
+        "aside": 1,
+        "body": 1,
+        "br": 1,
+        "button": 17,
+        "defs": 4,
+        "div": 109,
+        "g": 125,
+        "head": 1,
+        "html": 1,
+        "i": 10,
+        "img": 3,
+        "input": 1,
+        "li": 4,
+        "link": 280,
+        "meta": 18,
+        "nav": 1,
+        "p": 1,
+        "path": 219,
+        "script": 10,
+        "section": 3,
+        "span": 97,
+        "style": 22,
+        "svg": 39,
+        "title": 1,
+        "ul": 1,
+        "use": 4
+      },
+      "text_nodes": 65,
+      "total_nodes": 1282,
+      "truncated": false
+    },
+    "dropped_events": 0,
+    "frame_origins": [
+      "https://www.kimi.com"
+    ],
+    "network": {
+      "request_count": 0,
+      "requests": []
+    },
+    "origin": "https://www.kimi.com/en",
+    "resources": [
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cfab31cfa0c40-B1Y1DGWd.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cf43056577397-BAwqSW76.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c7f7d9dda1c21-DF7QvEum.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c599aebbdc459-CpL3u9Ck.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c3d7defde2abc-CLps-1_Q.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c98c0cb932f9f-CdTbZPZz.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c2d665d90fbd3-CmLlS5Ck.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c5e4805b74679-DIoUjo0F.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cb65fa9c20a77-CipxB35m.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c8b0c6cc14aaa-0F_yDJDv.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c17031aff4ebe-5SB50acL.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cc5406eb16369-hpuWGixb.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c46acb63a3c37-BbHx8Y87.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/caad35cddb57e-BkrvDBhm.js"
+      },
+      {
+        "mime_type": "image/png",
+        "type": "Image",
+        "url": "data:image/png;base64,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"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c79b70e6d9e84-D7qFz8SN.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cc5667c3d8a92-Bqt16dRr.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/ca040f63c0839-D-STqFhn.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c0e1e899980a0-p0f9GGFw.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cb8ab42bb1726-DUH2f19N.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/ccf28c3dd15bd-5_rgQOu1.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c1ee9a881e150-BnMVUAmU.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c4170e7320fb3-C2N7Rxho.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c9262075b3385-CywVxZBC.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/ca44cf7197c0b-CHGhM9VW.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c7f61ddede938-DCbLL58V.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/ca6181b56433a-yYjohdbJ.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c6c06cad87afe-6spZblKc.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c8d45eb257480-v95xNoEe.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cd688e92f55b2-k6_qtCGi.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c9a306cce8a85-DZw6ZfLw.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cebaa8a70d089-B-DvX8EN.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/ce27ea8355dce-G1vYS_yA.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c8112eec6827e-ainXCY0e.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c2f0fa101b596-BdvxeR8G.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c8a28ff9fa884-BVBOgLUp.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/katex-Dl5I5rAU.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/ca3237ff2da4c-BP2evs2y.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c945c32e56eb0-_-fGzTXO.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c354e1c15fb6e-BTLOsAdv.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/ce831cbc5855c-CJXDrssV.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cfc578e33c007-BH5Qb0WJ.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c83977cde0568-DjXAqVGp.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c95a000d94cb4-B8BQ1PC9.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c137ad1bd5de2-CDdemKM_.js"
+      },
+      {
+        "mime_type": "image/svg+xml",
+        "type": "Image",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/inspiration-bulb-color-light-GORR7DFb.svg"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c2fb26dfc6c0e-xZtWBfON.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/ccf546a7b1afe-DvolX4E_.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c19a03887d152-CaCI-cWm.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cc77991117954-CAVzgdCA.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c1326f56e5632-sxWeJJP5.js"
+      },
+      {
+        "mime_type": "image/svg+xml",
+        "type": "Image",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/inspiration-bulb-color-dark-Q9if-9AV.svg"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c65df65c74cc7-DZSkTKki.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cc32504a6e1d6-DbnGXNYx.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/ce86d50eacfa1-D2AQcE8F.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c9fc93079ef07-D88fg5H3.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c413288832afd-Cv0sop4J.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c349bfbcedd59-C0fEeF1N.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c4a690e48fcf1-aZ7XpzOQ.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c446891422bf0-C2N2QJE6.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c58678e824658-DMWNAiZm.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c483606a59922-DDGXhPj_.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c7c63d05fc637-B9FloQEL.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c0f85ee088c4a-Di2S4vPc.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cc5112b576da3-svfZ4rjN.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c3d782b5f4c12-LccnH_7F.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/ce7b14db3cf88-D-fpTDVD.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c9f6180c0e56e-CJfcXevT.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cc9e68c31cf1e-DZEms9X7.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c8e522926fea1-CwB_garm.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c9400e93aeade-CV_wl8TS.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c118a954683c0-CrpUCBwB.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c3f6b26e5679f-_yNkJIzB.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c1d278f8d194b-C6s-hFbG.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c889580cb5976-CV5fdT3K.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c55365b865c60-CEStb9dW.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c2d63e8472b59-BxDASWSj.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/system-loader-DIyZcqbS.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c4a3d6cacaf74-DbovDzqu.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c41306c8f2191-D8B8u8z4.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/vendor-dISsx2bH.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c3bc7ddfef17e-D6ReyPOB.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/ceda1ce29f20e-CEZ1iTHZ.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c76b4293b6e53-CUD713ha.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c73638507ac05-C-1rq47h.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c4a783a603f1f-CLps-1_Q.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/ced8440922306-DcubBRCH.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/framework-Mh-auXK-.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/ca6a2299d612a-BVAb5uJI.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cf697d3e96e27-2cNynRqc.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c901b6a07a450-DE8HNeAL.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c70feae8bde7b-DDbqdiXR.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cb137a422f460-DMWAlnWI.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c8fd5118e1f7e-DuRLI_Iw.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c6f9d7f2182c9-3bg34fZK.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c9c781d243a12-Rz6poEoj.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cd6a57ef83307-Bxf5PJFz.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c0623196a3cd6-CaF4CkFA.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c4dac49bd4fa7-Db8pfxCk.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cc5c3e548fb9c-DPzNw9hQ.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c958b5c5a55ed-ktx6WocO.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/ce4b6d1f6733d-N_ygwprM.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cc52904328241-BY2i6nVh.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c841396c04877-0iaQumZ9.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c480d246f7569-CWTjbneN.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cb1d60374f9c9-v6Rmhmmk.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c427d00790efc-BLbBWsty.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c2bdf4c32c653-CWhDIimp.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c4a2698c98c86-CsnT9qMS.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c0893760303b9-BO915dIp.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cc12e47bc479c-VMjUcQqG.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c8f1eb45dcbf6-DhchYeaA.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c5c70af3e0f39-BcBqWaps.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c8496a084910b-CRbxAG9e.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c775232301707-DExFg8X-.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c1662111ca1d6-DU5FYKZQ.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c8104fc3cad4a-C-BbtlGa.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c5f4d6aab6d28-CxRaGXwN.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c3048479c5e2b-CXv4xMZY.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c985031551339-DKCagYET.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cd8a2c06b64e8-DdwCptUf.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cc84a0be56f4e-CMR_GQG1.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c31a5e9ade951-WjWZSlsG.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c574fd2fb938e-C5XhAbld.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c1bedb26b9bdf-YuwIIhmh.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c997e04c57fc2-DRKjkc1l.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c2986133f8d01-C3iEeUBB.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c7cf40e4dee63-B17c26q3.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c768b729b442a-BbFv0_bq.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c73ec5599d6a4-D1ijie1E.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c48c323742904-hkllpFCF.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c17ee21e31445-C9wlBwuV.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c92e77170f948-CMymf_hA.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c652abbd3f4cc-B1SFVmBd.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c1470be41d5c4-CqhcEWcy.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c401f123103bd-ivGjOBd3.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cc6fbf1b0cd42-DxscIENP.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cd56c0afe1758-DhdH9qUQ.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c63d15359b725-CTnp7D3k.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/ca61b2192030c-DkQ_K0VB.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cc271e6d47c28-BIA8eCiT.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c71fad1e8678c-BHcq2FMD.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c12e4160cdc31-PxdYcx1D.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c9fb5d6627168-MWbD6od4.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/ccafb2e9d162d-IYd6BfyX.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cd92be66fdc03-DjqUIQTZ.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cea66ce740bcb-DEF-QbBx.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c108c8ef03529-CtkLjuDw.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cc517392a21aa-BnLvvUml.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c3a02a14133fb-BUjLfLLB.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c3ac286433858-BDe5HeMh.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/ce22fd96016da-Bfe00m2U.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c223c24e193e1-C4fTvuaV.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c027af660dc67-DPczXc8U.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c477b975c9cb9-CRwr8C8m.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cbbda108279d1-Ms7jYmP1.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c4b5e2143d7f4-k-uAX-Rx.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c6953d59917fd-bSM_kKUE.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c7efe0a4a3c27-DeEme06X.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cdf44bafc9782-CXfp4T-j.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c1077c014c8ae-KV5cyZAz.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/ca5bf70248d9e-TJ7H3lvG.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c7567d1b73563-BSFh-gGD.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cfef7f16dff97-w4Ip24SI.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c871b6b4cf7a0-ComWYKXp.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cce9d7d243a64-DgbLkc83.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c4be4d7aca4b6-C4XCztEp.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cfe984894cf37-CM7lQdbn.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c8a0d849f0c85-DxvUcDRd.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c4f39154089f2-CqxzUT1D.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c3fa7f927f53f-C_a-HZ5F.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cf212410d0b44-B8RlVbZy.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c6e73a18bc9dc-i8y7ES42.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/ca716d4497f73-CdQmLIq6.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c79ce2b565e1d-9h-QvIbv.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c77595feef7c6-xs1dc5rS.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/ce6e2297aadd7-ByR3YQ7c.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c6f7e61ca6c8c-BPS-XMFq.js"
+      },
+      {
+        "mime_type": "image/png",
+        "type": "Image",
+        "url": "data:image/png;base64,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"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c55a57c205ed3-5oXW3AFz.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c00944cf6055b-DdJWeupp.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cd36c910fbd2d-CGlbtnKC.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c0225b95f7cc2-Cin8Dome.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cb8fdf3cd8acd-Cw66Y8cF.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c35574ddd2d59-Bbgd6tmw.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c7a9927732fbf-DojKgZnP.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c4c1da1a30fcf-gn_Ktk3E.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c28987722257c-HdAIoBMr.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c36dbc27912ed-D_8lj10I.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/ccae069144c4d-CqTV91NX.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c6ee2bb9afcef-ZndcK3Mk.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c1c8a65e613a9-6Ew-f37N.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c8d5b87e1e2b2-D-imZauq.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cd981a6bc8af4-DHh_mOz1.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c6c5cebeed044-LFd43LZT.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cb09e9f68b757-BeiDj6Uw.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c7a6f397f7a72-DYNEV7UF.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c7c33c021975c-DD1BrMR3.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c37dde6903251-DKUJqoGP.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/ca26fce545eb3-C0OXWp31.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c3d14b3386bbd-BFntnUxw.js"
+      },
+      {
+        "mime_type": "application/javascript",
+        "type": "Script",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c8fe6e00aaee7-CELsiu9Q.js"
+      }
+    ],
+    "scripts": [
+      {
+        "length": 5106,
+        "source_map_url": null,
+        "url": "https://www.kimi.com/en"
+      },
+      {
+        "length": 31853,
+        "source_map_url": null,
+        "url": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      },
+      {
+        "length": 80775,
+        "source_map_url": null,
+        "url": "https://statics.moonshot.cn/kimi-web/assets/system-loader-DIyZcqbS.js"
+      },
+      {
+        "length": 78115,
+        "source_map_url": null,
+        "url": "https://statics.moonshot.cn/kimi-web/assets/apm-plugins-2071d624e11a.js"
+      },
+      {
+        "length": 99210,
+        "source_map_url": "polyfills-system-recovery-format-v2-babel-7.29.7-mangle-1.1.4-DE8P05tr.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/polyfills-system-recovery-format-v2-babel-7.29.7-mangle-1.1.4-DE8P05tr.js"
+      },
+      {
+        "length": 997,
+        "source_map_url": "c4be4d7aca4b6-C4XCztEp.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c4be4d7aca4b6-C4XCztEp.js"
+      },
+      {
+        "length": 66950,
+        "source_map_url": "c768b729b442a-BbFv0_bq.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c768b729b442a-BbFv0_bq.js"
+      },
+      {
+        "length": 71555,
+        "source_map_url": "c7a9927732fbf-DojKgZnP.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c7a9927732fbf-DojKgZnP.js"
+      },
+      {
+        "length": 3576,
+        "source_map_url": "c223c24e193e1-C4fTvuaV.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c223c24e193e1-C4fTvuaV.js"
+      },
+      {
+        "length": 217,
+        "source_map_url": "c73638507ac05-C-1rq47h.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c73638507ac05-C-1rq47h.js"
+      },
+      {
+        "length": 673,
+        "source_map_url": "c775232301707-DExFg8X-.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c775232301707-DExFg8X-.js"
+      },
+      {
+        "length": 7316,
+        "source_map_url": "c8b0c6cc14aaa-0F_yDJDv.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c8b0c6cc14aaa-0F_yDJDv.js"
+      },
+      {
+        "length": 988,
+        "source_map_url": "c2fb26dfc6c0e-xZtWBfON.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c2fb26dfc6c0e-xZtWBfON.js"
+      },
+      {
+        "length": 1397,
+        "source_map_url": "ce7b14db3cf88-D-fpTDVD.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/ce7b14db3cf88-D-fpTDVD.js"
+      },
+      {
+        "length": 6563,
+        "source_map_url": "ce22fd96016da-Bfe00m2U.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/ce22fd96016da-Bfe00m2U.js"
+      },
+      {
+        "length": 825,
+        "source_map_url": "c9a306cce8a85-DZw6ZfLw.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c9a306cce8a85-DZw6ZfLw.js"
+      },
+      {
+        "length": 20881,
+        "source_map_url": "c8fd5118e1f7e-DuRLI_Iw.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c8fd5118e1f7e-DuRLI_Iw.js"
+      },
+      {
+        "length": 521,
+        "source_map_url": "cea66ce740bcb-DEF-QbBx.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cea66ce740bcb-DEF-QbBx.js"
+      },
+      {
+        "length": 55639,
+        "source_map_url": "c0225b95f7cc2-Cin8Dome.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c0225b95f7cc2-Cin8Dome.js"
+      },
+      {
+        "length": 1802,
+        "source_map_url": "c118a954683c0-CrpUCBwB.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c118a954683c0-CrpUCBwB.js"
+      },
+      {
+        "length": 29950,
+        "source_map_url": "c3bc7ddfef17e-D6ReyPOB.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c3bc7ddfef17e-D6ReyPOB.js"
+      },
+      {
+        "length": 36836,
+        "source_map_url": "c41306c8f2191-D8B8u8z4.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c41306c8f2191-D8B8u8z4.js"
+      },
+      {
+        "length": 1940,
+        "source_map_url": "cb1d60374f9c9-v6Rmhmmk.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cb1d60374f9c9-v6Rmhmmk.js"
+      },
+      {
+        "length": 589,
+        "source_map_url": "c889580cb5976-CV5fdT3K.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c889580cb5976-CV5fdT3K.js"
+      },
+      {
+        "length": 1482,
+        "source_map_url": "c6c06cad87afe-6spZblKc.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c6c06cad87afe-6spZblKc.js"
+      },
+      {
+        "length": 1977,
+        "source_map_url": "c46acb63a3c37-BbHx8Y87.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c46acb63a3c37-BbHx8Y87.js"
+      },
+      {
+        "length": 12872,
+        "source_map_url": "cc5c3e548fb9c-DPzNw9hQ.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cc5c3e548fb9c-DPzNw9hQ.js"
+      },
+      {
+        "length": 715,
+        "source_map_url": "ccae069144c4d-CqTV91NX.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/ccae069144c4d-CqTV91NX.js"
+      },
+      {
+        "length": 1899,
+        "source_map_url": "c1ee9a881e150-BnMVUAmU.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c1ee9a881e150-BnMVUAmU.js"
+      },
+      {
+        "length": 1745,
+        "source_map_url": "c3048479c5e2b-CXv4xMZY.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c3048479c5e2b-CXv4xMZY.js"
+      },
+      {
+        "length": 1214,
+        "source_map_url": "cebaa8a70d089-B-DvX8EN.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cebaa8a70d089-B-DvX8EN.js"
+      },
+      {
+        "length": 1128,
+        "source_map_url": "c76b4293b6e53-CUD713ha.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c76b4293b6e53-CUD713ha.js"
+      },
+      {
+        "length": 2618,
+        "source_map_url": "c8496a084910b-CRbxAG9e.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c8496a084910b-CRbxAG9e.js"
+      },
+      {
+        "length": 17346,
+        "source_map_url": "c3d782b5f4c12-LccnH_7F.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c3d782b5f4c12-LccnH_7F.js"
+      },
+      {
+        "length": 1044,
+        "source_map_url": "c3a02a14133fb-BUjLfLLB.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c3a02a14133fb-BUjLfLLB.js"
+      },
+      {
+        "length": 5152,
+        "source_map_url": "cb8fdf3cd8acd-Cw66Y8cF.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cb8fdf3cd8acd-Cw66Y8cF.js"
+      },
+      {
+        "length": 861,
+        "source_map_url": "c6c5cebeed044-LFd43LZT.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c6c5cebeed044-LFd43LZT.js"
+      },
+      {
+        "length": 9500,
+        "source_map_url": "ca61b2192030c-DkQ_K0VB.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/ca61b2192030c-DkQ_K0VB.js"
+      },
+      {
+        "length": 3046,
+        "source_map_url": "cfef7f16dff97-w4Ip24SI.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cfef7f16dff97-w4Ip24SI.js"
+      },
+      {
+        "length": 3756,
+        "source_map_url": "c6f7e61ca6c8c-BPS-XMFq.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c6f7e61ca6c8c-BPS-XMFq.js"
+      },
+      {
+        "length": 6662,
+        "source_map_url": "c997e04c57fc2-DRKjkc1l.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c997e04c57fc2-DRKjkc1l.js"
+      },
+      {
+        "length": 379,
+        "source_map_url": "c98c0cb932f9f-CdTbZPZz.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c98c0cb932f9f-CdTbZPZz.js"
+      },
+      {
+        "length": 2905,
+        "source_map_url": "cfe984894cf37-CM7lQdbn.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cfe984894cf37-CM7lQdbn.js"
+      },
+      {
+        "length": 293,
+        "source_map_url": "c79ce2b565e1d-9h-QvIbv.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c79ce2b565e1d-9h-QvIbv.js"
+      },
+      {
+        "length": 1256,
+        "source_map_url": "ccf546a7b1afe-DvolX4E_.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/ccf546a7b1afe-DvolX4E_.js"
+      },
+      {
+        "length": 3730,
+        "source_map_url": "c35574ddd2d59-Bbgd6tmw.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c35574ddd2d59-Bbgd6tmw.js"
+      },
+      {
+        "length": 13219,
+        "source_map_url": "c477b975c9cb9-CRwr8C8m.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c477b975c9cb9-CRwr8C8m.js"
+      },
+      {
+        "length": 4338,
+        "source_map_url": "c55365b865c60-CEStb9dW.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c55365b865c60-CEStb9dW.js"
+      },
+      {
+        "length": 95398,
+        "source_map_url": "c0e1e899980a0-p0f9GGFw.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c0e1e899980a0-p0f9GGFw.js"
+      },
+      {
+        "length": 4694,
+        "source_map_url": "cfab31cfa0c40-B1Y1DGWd.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cfab31cfa0c40-B1Y1DGWd.js"
+      },
+      {
+        "length": 44988,
+        "source_map_url": "c5e4805b74679-DIoUjo0F.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c5e4805b74679-DIoUjo0F.js"
+      },
+      {
+        "length": 15904,
+        "source_map_url": "ccf28c3dd15bd-5_rgQOu1.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/ccf28c3dd15bd-5_rgQOu1.js"
+      },
+      {
+        "length": 9096,
+        "source_map_url": "cf43056577397-BAwqSW76.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cf43056577397-BAwqSW76.js"
+      },
+      {
+        "length": 4921,
+        "source_map_url": "cc52904328241-BY2i6nVh.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cc52904328241-BY2i6nVh.js"
+      },
+      {
+        "length": 14686,
+        "source_map_url": "c63d15359b725-CTnp7D3k.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c63d15359b725-CTnp7D3k.js"
+      },
+      {
+        "length": 3475,
+        "source_map_url": "c9c781d243a12-Rz6poEoj.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c9c781d243a12-Rz6poEoj.js"
+      },
+      {
+        "length": 2286,
+        "source_map_url": "c7cf40e4dee63-B17c26q3.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c7cf40e4dee63-B17c26q3.js"
+      },
+      {
+        "length": 1229,
+        "source_map_url": "c7a6f397f7a72-DYNEV7UF.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c7a6f397f7a72-DYNEV7UF.js"
+      },
+      {
+        "length": 20457,
+        "source_map_url": "c2d63e8472b59-BxDASWSj.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c2d63e8472b59-BxDASWSj.js"
+      },
+      {
+        "length": 1893,
+        "source_map_url": "cce9d7d243a64-DgbLkc83.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cce9d7d243a64-DgbLkc83.js"
+      },
+      {
+        "length": 4873,
+        "source_map_url": "cc5112b576da3-svfZ4rjN.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cc5112b576da3-svfZ4rjN.js"
+      },
+      {
+        "length": 2399,
+        "source_map_url": "c1077c014c8ae-KV5cyZAz.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c1077c014c8ae-KV5cyZAz.js"
+      },
+      {
+        "length": 676,
+        "source_map_url": "cd6a57ef83307-Bxf5PJFz.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cd6a57ef83307-Bxf5PJFz.js"
+      },
+      {
+        "length": 1005,
+        "source_map_url": "caad35cddb57e-BkrvDBhm.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/caad35cddb57e-BkrvDBhm.js"
+      },
+      {
+        "length": 1710,
+        "source_map_url": "c427d00790efc-BLbBWsty.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c427d00790efc-BLbBWsty.js"
+      },
+      {
+        "length": 2556,
+        "source_map_url": "ca6a2299d612a-BVAb5uJI.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/ca6a2299d612a-BVAb5uJI.js"
+      },
+      {
+        "length": 1102,
+        "source_map_url": "c4a690e48fcf1-aZ7XpzOQ.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c4a690e48fcf1-aZ7XpzOQ.js"
+      },
+      {
+        "length": 65147,
+        "source_map_url": "c9262075b3385-CywVxZBC.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c9262075b3385-CywVxZBC.js"
+      },
+      {
+        "length": 1574,
+        "source_map_url": "cc32504a6e1d6-DbnGXNYx.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cc32504a6e1d6-DbnGXNYx.js"
+      },
+      {
+        "length": 1080,
+        "source_map_url": "c71fad1e8678c-BHcq2FMD.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c71fad1e8678c-BHcq2FMD.js"
+      },
+      {
+        "length": 18340,
+        "source_map_url": "c413288832afd-Cv0sop4J.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c413288832afd-Cv0sop4J.js"
+      },
+      {
+        "length": 1513,
+        "source_map_url": "c8fe6e00aaee7-CELsiu9Q.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c8fe6e00aaee7-CELsiu9Q.js"
+      },
+      {
+        "length": 182,
+        "source_map_url": "c79b70e6d9e84-D7qFz8SN.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c79b70e6d9e84-D7qFz8SN.js"
+      },
+      {
+        "length": 50242,
+        "source_map_url": "c2f0fa101b596-BdvxeR8G.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c2f0fa101b596-BdvxeR8G.js"
+      },
+      {
+        "length": 9096,
+        "source_map_url": "c00944cf6055b-DdJWeupp.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c00944cf6055b-DdJWeupp.js"
+      },
+      {
+        "length": 1065,
+        "source_map_url": "cc271e6d47c28-BIA8eCiT.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cc271e6d47c28-BIA8eCiT.js"
+      },
+      {
+        "length": 1001,
+        "source_map_url": "c4dac49bd4fa7-Db8pfxCk.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c4dac49bd4fa7-Db8pfxCk.js"
+      },
+      {
+        "length": 361,
+        "source_map_url": "cf212410d0b44-B8RlVbZy.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cf212410d0b44-B8RlVbZy.js"
+      },
+      {
+        "length": 3575,
+        "source_map_url": "c108c8ef03529-CtkLjuDw.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c108c8ef03529-CtkLjuDw.js"
+      },
+      {
+        "length": 7391,
+        "source_map_url": "cc6fbf1b0cd42-DxscIENP.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cc6fbf1b0cd42-DxscIENP.js"
+      },
+      {
+        "length": 30750,
+        "source_map_url": "cbbda108279d1-Ms7jYmP1.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cbbda108279d1-Ms7jYmP1.js"
+      },
+      {
+        "length": 7970,
+        "source_map_url": "c8e522926fea1-CwB_garm.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c8e522926fea1-CwB_garm.js"
+      },
+      {
+        "length": 1440,
+        "source_map_url": "c73ec5599d6a4-D1ijie1E.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c73ec5599d6a4-D1ijie1E.js"
+      },
+      {
+        "length": 2838,
+        "source_map_url": "c36dbc27912ed-D_8lj10I.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c36dbc27912ed-D_8lj10I.js"
+      },
+      {
+        "length": 2628,
+        "source_map_url": "c2bdf4c32c653-CWhDIimp.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c2bdf4c32c653-CWhDIimp.js"
+      },
+      {
+        "length": 11565,
+        "source_map_url": "c31a5e9ade951-WjWZSlsG.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c31a5e9ade951-WjWZSlsG.js"
+      },
+      {
+        "length": 28123,
+        "source_map_url": "c83977cde0568-DjXAqVGp.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c83977cde0568-DjXAqVGp.js"
+      },
+      {
+        "length": 23178,
+        "source_map_url": "c1470be41d5c4-CqhcEWcy.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c1470be41d5c4-CqhcEWcy.js"
+      },
+      {
+        "length": 13124,
+        "source_map_url": "ca6181b56433a-yYjohdbJ.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/ca6181b56433a-yYjohdbJ.js"
+      },
+      {
+        "length": 3847,
+        "source_map_url": "cd36c910fbd2d-CGlbtnKC.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cd36c910fbd2d-CGlbtnKC.js"
+      },
+      {
+        "length": 6783,
+        "source_map_url": "cc517392a21aa-BnLvvUml.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cc517392a21aa-BnLvvUml.js"
+      },
+      {
+        "length": 15061,
+        "source_map_url": "c2d665d90fbd3-CmLlS5Ck.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c2d665d90fbd3-CmLlS5Ck.js"
+      },
+      {
+        "length": 4540,
+        "source_map_url": "cdf44bafc9782-CXfp4T-j.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cdf44bafc9782-CXfp4T-j.js"
+      },
+      {
+        "length": 10164,
+        "source_map_url": "c6e73a18bc9dc-i8y7ES42.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c6e73a18bc9dc-i8y7ES42.js"
+      },
+      {
+        "length": 29961,
+        "source_map_url": "c8112eec6827e-ainXCY0e.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c8112eec6827e-ainXCY0e.js"
+      },
+      {
+        "length": 1260,
+        "source_map_url": "c3fa7f927f53f-C_a-HZ5F.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c3fa7f927f53f-C_a-HZ5F.js"
+      },
+      {
+        "length": 1443,
+        "source_map_url": "c8d45eb257480-v95xNoEe.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c8d45eb257480-v95xNoEe.js"
+      },
+      {
+        "length": 134782,
+        "source_map_url": "c3d14b3386bbd-BFntnUxw.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c3d14b3386bbd-BFntnUxw.js"
+      },
+      {
+        "length": 25272,
+        "source_map_url": "cc12e47bc479c-VMjUcQqG.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cc12e47bc479c-VMjUcQqG.js"
+      },
+      {
+        "length": 112451,
+        "source_map_url": "c7c33c021975c-DD1BrMR3.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c7c33c021975c-DD1BrMR3.js"
+      },
+      {
+        "length": 1618,
+        "source_map_url": "c8104fc3cad4a-C-BbtlGa.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c8104fc3cad4a-C-BbtlGa.js"
+      },
+      {
+        "length": 819,
+        "source_map_url": "c9400e93aeade-CV_wl8TS.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c9400e93aeade-CV_wl8TS.js"
+      },
+      {
+        "length": 13168,
+        "source_map_url": "c4c1da1a30fcf-gn_Ktk3E.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c4c1da1a30fcf-gn_Ktk3E.js"
+      },
+      {
+        "length": 1757,
+        "source_map_url": "c9fb5d6627168-MWbD6od4.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c9fb5d6627168-MWbD6od4.js"
+      },
+      {
+        "length": 9443,
+        "source_map_url": "c6f9d7f2182c9-3bg34fZK.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c6f9d7f2182c9-3bg34fZK.js"
+      },
+      {
+        "length": 427,
+        "source_map_url": "cc5667c3d8a92-Bqt16dRr.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cc5667c3d8a92-Bqt16dRr.js"
+      },
+      {
+        "length": 600,
+        "source_map_url": "ca3237ff2da4c-BP2evs2y.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/ca3237ff2da4c-BP2evs2y.js"
+      },
+      {
+        "length": 6316,
+        "source_map_url": "cd56c0afe1758-DhdH9qUQ.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cd56c0afe1758-DhdH9qUQ.js"
+      },
+      {
+        "length": 1762,
+        "source_map_url": "c7f7d9dda1c21-DF7QvEum.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c7f7d9dda1c21-DF7QvEum.js"
+      },
+      {
+        "length": 106216,
+        "source_map_url": "c401f123103bd-ivGjOBd3.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c401f123103bd-ivGjOBd3.js"
+      },
+      {
+        "length": 501,
+        "source_map_url": "c5c70af3e0f39-BcBqWaps.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c5c70af3e0f39-BcBqWaps.js"
+      },
+      {
+        "length": 42118,
+        "source_map_url": "c0623196a3cd6-CaF4CkFA.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c0623196a3cd6-CaF4CkFA.js"
+      },
+      {
+        "length": 2031,
+        "source_map_url": "c1326f56e5632-sxWeJJP5.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c1326f56e5632-sxWeJJP5.js"
+      },
+      {
+        "length": 500,
+        "source_map_url": "c4a2698c98c86-CsnT9qMS.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c4a2698c98c86-CsnT9qMS.js"
+      },
+      {
+        "length": 2036,
+        "source_map_url": "c349bfbcedd59-C0fEeF1N.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c349bfbcedd59-C0fEeF1N.js"
+      },
+      {
+        "length": 9243,
+        "source_map_url": "c6ee2bb9afcef-ZndcK3Mk.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c6ee2bb9afcef-ZndcK3Mk.js"
+      },
+      {
+        "length": 53727,
+        "source_map_url": "cc5406eb16369-hpuWGixb.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cc5406eb16369-hpuWGixb.js"
+      },
+      {
+        "length": 125781,
+        "source_map_url": "c3ac286433858-BDe5HeMh.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c3ac286433858-BDe5HeMh.js"
+      },
+      {
+        "length": 21776,
+        "source_map_url": "ced8440922306-DcubBRCH.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/ced8440922306-DcubBRCH.js"
+      },
+      {
+        "length": 2428,
+        "source_map_url": "c0893760303b9-BO915dIp.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c0893760303b9-BO915dIp.js"
+      },
+      {
+        "length": 3749,
+        "source_map_url": "c28987722257c-HdAIoBMr.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c28987722257c-HdAIoBMr.js"
+      },
+      {
+        "length": 1649,
+        "source_map_url": "c483606a59922-DDGXhPj_.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c483606a59922-DDGXhPj_.js"
+      },
+      {
+        "length": 2456,
+        "source_map_url": "c6953d59917fd-bSM_kKUE.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c6953d59917fd-bSM_kKUE.js"
+      },
+      {
+        "length": 1540,
+        "source_map_url": "ce6e2297aadd7-ByR3YQ7c.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/ce6e2297aadd7-ByR3YQ7c.js"
+      },
+      {
+        "length": 3071,
+        "source_map_url": "c9f6180c0e56e-CJfcXevT.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c9f6180c0e56e-CJfcXevT.js"
+      },
+      {
+        "length": 15822,
+        "source_map_url": "c7efe0a4a3c27-DeEme06X.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c7efe0a4a3c27-DeEme06X.js"
+      },
+      {
+        "length": 4363,
+        "source_map_url": "c12e4160cdc31-PxdYcx1D.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c12e4160cdc31-PxdYcx1D.js"
+      },
+      {
+        "length": 2020,
+        "source_map_url": "c958b5c5a55ed-ktx6WocO.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c958b5c5a55ed-ktx6WocO.js"
+      },
+      {
+        "length": 4437,
+        "source_map_url": "ce27ea8355dce-G1vYS_yA.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/ce27ea8355dce-G1vYS_yA.js"
+      },
+      {
+        "length": 1738,
+        "source_map_url": "c5f4d6aab6d28-CxRaGXwN.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c5f4d6aab6d28-CxRaGXwN.js"
+      },
+      {
+        "length": 2251,
+        "source_map_url": "c8f1eb45dcbf6-DhchYeaA.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c8f1eb45dcbf6-DhchYeaA.js"
+      },
+      {
+        "length": 1082,
+        "source_map_url": "cb8ab42bb1726-DUH2f19N.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cb8ab42bb1726-DUH2f19N.js"
+      },
+      {
+        "length": 262705,
+        "source_map_url": "c985031551339-DKCagYET.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c985031551339-DKCagYET.js"
+      },
+      {
+        "length": 559216,
+        "source_map_url": "katex-Dl5I5rAU.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/katex-Dl5I5rAU.js"
+      },
+      {
+        "length": 663886,
+        "source_map_url": "c2986133f8d01-C3iEeUBB.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c2986133f8d01-C3iEeUBB.js"
+      },
+      {
+        "length": 882703,
+        "source_map_url": "vendor-dISsx2bH.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/vendor-dISsx2bH.js"
+      },
+      {
+        "length": 986532,
+        "source_map_url": "framework-Mh-auXK-.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/framework-Mh-auXK-.js"
+      },
+      {
+        "length": 2105409,
+        "source_map_url": "cd8a2c06b64e8-DdwCptUf.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cd8a2c06b64e8-DdwCptUf.js"
+      },
+      {
+        "length": 227713,
+        "source_map_url": "c58678e824658-DMWNAiZm.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c58678e824658-DMWNAiZm.js"
+      },
+      {
+        "length": 593261,
+        "source_map_url": null,
+        "url": "https://static.trustdecision.com/tdfp/cn/1adb3bba719793fb6874417a286e900d/fm.js?t=498775"
+      },
+      {
+        "length": 283554,
+        "source_map_url": null,
+        "url": "https://lf3-data.volccdn.com/obj/data-static/log-sdk/collect/5.0/collect-rangers-v5.2.14.js"
+      },
+      {
+        "length": 138510,
+        "source_map_url": null,
+        "url": "wasm://wasm/0008743a"
+      },
+      {
+        "length": 416050,
+        "source_map_url": "c8a0d849f0c85-DxvUcDRd.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c8a0d849f0c85-DxvUcDRd.js"
+      },
+      {
+        "length": 378503,
+        "source_map_url": "cd981a6bc8af4-DHh_mOz1.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cd981a6bc8af4-DHh_mOz1.js"
+      },
+      {
+        "length": 664366,
+        "source_map_url": "cf697d3e96e27-2cNynRqc.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cf697d3e96e27-2cNynRqc.js"
+      },
+      {
+        "length": 20750,
+        "source_map_url": "cb09e9f68b757-BeiDj6Uw.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cb09e9f68b757-BeiDj6Uw.js"
+      },
+      {
+        "length": 433,
+        "source_map_url": "c3f6b26e5679f-_yNkJIzB.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c3f6b26e5679f-_yNkJIzB.js"
+      },
+      {
+        "length": 8132,
+        "source_map_url": "c1662111ca1d6-DU5FYKZQ.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c1662111ca1d6-DU5FYKZQ.js"
+      },
+      {
+        "length": 52708,
+        "source_map_url": "cd92be66fdc03-DjqUIQTZ.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cd92be66fdc03-DjqUIQTZ.js"
+      },
+      {
+        "length": 11770,
+        "source_map_url": "c599aebbdc459-CpL3u9Ck.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c599aebbdc459-CpL3u9Ck.js"
+      },
+      {
+        "length": 21017,
+        "source_map_url": "c1c8a65e613a9-6Ew-f37N.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c1c8a65e613a9-6Ew-f37N.js"
+      },
+      {
+        "length": 3921,
+        "source_map_url": "c7c63d05fc637-B9FloQEL.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c7c63d05fc637-B9FloQEL.js"
+      },
+      {
+        "length": 10729,
+        "source_map_url": "cd688e92f55b2-k6_qtCGi.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cd688e92f55b2-k6_qtCGi.js"
+      },
+      {
+        "length": 1592,
+        "source_map_url": "c027af660dc67-DPczXc8U.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c027af660dc67-DPczXc8U.js"
+      },
+      {
+        "length": 7000,
+        "source_map_url": "ca44cf7197c0b-CHGhM9VW.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/ca44cf7197c0b-CHGhM9VW.js"
+      },
+      {
+        "length": 1433,
+        "source_map_url": "c871b6b4cf7a0-ComWYKXp.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c871b6b4cf7a0-ComWYKXp.js"
+      },
+      {
+        "length": 48931,
+        "source_map_url": "c7567d1b73563-BSFh-gGD.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c7567d1b73563-BSFh-gGD.js"
+      },
+      {
+        "length": 25011,
+        "source_map_url": "c354e1c15fb6e-BTLOsAdv.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c354e1c15fb6e-BTLOsAdv.js"
+      },
+      {
+        "length": 38378,
+        "source_map_url": "cc9e68c31cf1e-DZEms9X7.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cc9e68c31cf1e-DZEms9X7.js"
+      },
+      {
+        "length": 3543,
+        "source_map_url": "ce86d50eacfa1-D2AQcE8F.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/ce86d50eacfa1-D2AQcE8F.js"
+      },
+      {
+        "length": 4418,
+        "source_map_url": "c77595feef7c6-xs1dc5rS.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c77595feef7c6-xs1dc5rS.js"
+      },
+      {
+        "length": 4306,
+        "source_map_url": "c480d246f7569-CWTjbneN.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c480d246f7569-CWTjbneN.js"
+      },
+      {
+        "length": 39901,
+        "source_map_url": "ce831cbc5855c-CJXDrssV.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/ce831cbc5855c-CJXDrssV.js"
+      },
+      {
+        "length": 6906,
+        "source_map_url": "c446891422bf0-C2N2QJE6.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c446891422bf0-C2N2QJE6.js"
+      },
+      {
+        "length": 6473,
+        "source_map_url": "c37dde6903251-DKUJqoGP.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c37dde6903251-DKUJqoGP.js"
+      },
+      {
+        "length": 1343,
+        "source_map_url": "c4a3d6cacaf74-DbovDzqu.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c4a3d6cacaf74-DbovDzqu.js"
+      },
+      {
+        "length": 1297,
+        "source_map_url": "c65df65c74cc7-DZSkTKki.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c65df65c74cc7-DZSkTKki.js"
+      },
+      {
+        "length": 2396,
+        "source_map_url": "c92e77170f948-CMymf_hA.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c92e77170f948-CMymf_hA.js"
+      },
+      {
+        "length": 5840,
+        "source_map_url": "ca716d4497f73-CdQmLIq6.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/ca716d4497f73-CdQmLIq6.js"
+      },
+      {
+        "length": 4413,
+        "source_map_url": "c70feae8bde7b-DDbqdiXR.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c70feae8bde7b-DDbqdiXR.js"
+      },
+      {
+        "length": 2194,
+        "source_map_url": "c48c323742904-hkllpFCF.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c48c323742904-hkllpFCF.js"
+      },
+      {
+        "length": 3107,
+        "source_map_url": "cfc578e33c007-BH5Qb0WJ.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cfc578e33c007-BH5Qb0WJ.js"
+      },
+      {
+        "length": 6961,
+        "source_map_url": "ca040f63c0839-D-STqFhn.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/ca040f63c0839-D-STqFhn.js"
+      },
+      {
+        "length": 5344,
+        "source_map_url": "c4b5e2143d7f4-k-uAX-Rx.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c4b5e2143d7f4-k-uAX-Rx.js"
+      },
+      {
+        "length": 6019,
+        "source_map_url": "c4f39154089f2-CqxzUT1D.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c4f39154089f2-CqxzUT1D.js"
+      },
+      {
+        "length": 2042,
+        "source_map_url": "c8a28ff9fa884-BVBOgLUp.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c8a28ff9fa884-BVBOgLUp.js"
+      },
+      {
+        "length": 4621,
+        "source_map_url": "c574fd2fb938e-C5XhAbld.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c574fd2fb938e-C5XhAbld.js"
+      },
+      {
+        "length": 1628,
+        "source_map_url": "c137ad1bd5de2-CDdemKM_.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c137ad1bd5de2-CDdemKM_.js"
+      },
+      {
+        "length": 847,
+        "source_map_url": "c945c32e56eb0-_-fGzTXO.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c945c32e56eb0-_-fGzTXO.js"
+      },
+      {
+        "length": 4207,
+        "source_map_url": "c652abbd3f4cc-B1SFVmBd.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c652abbd3f4cc-B1SFVmBd.js"
+      },
+      {
+        "length": 1457,
+        "source_map_url": "c4a783a603f1f-CLps-1_Q.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c4a783a603f1f-CLps-1_Q.js"
+      },
+      {
+        "length": 1457,
+        "source_map_url": "c3d7defde2abc-CLps-1_Q.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c3d7defde2abc-CLps-1_Q.js"
+      },
+      {
+        "length": 5347,
+        "source_map_url": "cb137a422f460-DMWAlnWI.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cb137a422f460-DMWAlnWI.js"
+      },
+      {
+        "length": 8601,
+        "source_map_url": "c7f61ddede938-DCbLL58V.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c7f61ddede938-DCbLL58V.js"
+      },
+      {
+        "length": 5476,
+        "source_map_url": "cc84a0be56f4e-CMR_GQG1.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/cc84a0be56f4e-CMR_GQG1.js"
+      },
+      {
+        "length": 7515,
+        "source_map_url": "c4170e7320fb3-C2N7Rxho.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c4170e7320fb3-C2N7Rxho.js"
+      },
+      {
+        "length": 25791,
+        "source_map_url": "ceda1ce29f20e-CEZ1iTHZ.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/ceda1ce29f20e-CEZ1iTHZ.js"
+      },
+      {
+        "length": 36403,
+        "source_map_url": "ccafb2e9d162d-IYd6BfyX.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/ccafb2e9d162d-IYd6BfyX.js"
+      },
+      {
+        "length": 1565,
+        "source_map_url": "c9fc93079ef07-D88fg5H3.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c9fc93079ef07-D88fg5H3.js"
+      },
+      {
+        "length": 438,
+        "source_map_url": "c901b6a07a450-DE8HNeAL.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c901b6a07a450-DE8HNeAL.js"
+      },
+      {
+        "length": 519,
+        "source_map_url": "c17031aff4ebe-5SB50acL.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c17031aff4ebe-5SB50acL.js"
+      },
+      {
+        "length": 1153,
+        "source_map_url": "ca5bf70248d9e-TJ7H3lvG.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/ca5bf70248d9e-TJ7H3lvG.js"
+      },
+      {
+        "length": 2447,
+        "source_map_url": "c95a000d94cb4-B8BQ1PC9.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c95a000d94cb4-B8BQ1PC9.js"
+      },
+      {
+        "length": 11804,
+        "source_map_url": "c841396c04877-0iaQumZ9.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c841396c04877-0iaQumZ9.js"
+      },
+      {
+        "length": 604,
+        "source_map_url": "c1d278f8d194b-C6s-hFbG.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c1d278f8d194b-C6s-hFbG.js"
+      },
+      {
+        "length": 5105,
+        "source_map_url": "c17ee21e31445-C9wlBwuV.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c17ee21e31445-C9wlBwuV.js"
+      },
+      {
+        "length": 182,
+        "source_map_url": "c8d5b87e1e2b2-D-imZauq.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c8d5b87e1e2b2-D-imZauq.js"
+      },
+      {
+        "length": 6160,
+        "source_map_url": "c1bedb26b9bdf-YuwIIhmh.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c1bedb26b9bdf-YuwIIhmh.js"
+      },
+      {
+        "length": 2302,
+        "source_map_url": "c55a57c205ed3-5oXW3AFz.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c55a57c205ed3-5oXW3AFz.js"
+      },
+      {
+        "length": 1394,
+        "source_map_url": "c19a03887d152-CaCI-cWm.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/c19a03887d152-CaCI-cWm.js"
+      },
+      {
+        "length": 5396,
+        "source_map_url": "ce4b6d1f6733d-N_ygwprM.js.map",
+        "url": "https://statics.moonshot.cn/kimi-web/assets/ce4b6d1f6733d-N_ygwprM.js"
+      },
+      {
+        "length": 29952,
+        "source_map_url": null,
+        "url": "https://hm.baidu.com/hm.js?358cae4815e85d48f7e8ab7f3680a74b"
+      },
+      {
+        "length": 19260,
+        "source_map_url": "data:application/json;charset=utf8;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiVXJsQ2hhbmdlVHJhY2tlci5qcyIsInNvdXJjZXMiOlsibGliL210L2V2ZW50LmpzIiwibGliL210L2xhbmcuanMiLCJsaWIvbXQvdXJsLmpzIiwibGliL210L3Byb3ZpZGUuanMiLCJsaWIvcGx1Z2lucy91cmxDaGFuZ2VUcmFja2VyL1VybENoYW5nZVRyYWNrZXIuanMiXSwic291cmNlc0NvbnRlbnQiOlsiLyoqXG4gKiBAZmlsZSBldmVudFxuICogQGF1dGhvciB3dW1pbmdkYW4sIHdhbmd5YW5nMDIsIGxpeXViZWlcbiAqL1xuXG4vKiBlc2xpbnQtZGlzYWJsZSAqL1xuXG5leHBvcnQgZGVmYXVsdCB7XG4gICAgLyoqXG4gICAgICog5Li655uu5qCH5YWD57Sg5re75Yqg5LqL5Lu255uR5ZCs5ZmoXG4gICAgICogQHBhcmFtIHtOb2RlfFdpbmRvd30gIGVsZW1lbnQgICAgIOebruagh+WFg+e0oC5cbiAgICAgKiBAcGFyYW0ge3N0cmluZ30gICAgICAgICAgICAgIHR5cGUgICAgICAgIOS6i+S7tuexu+Weiy5cbiAgICAgKiBAcGFyYW0ge0Z1bmN0aW9ufSAgICAgICAgICAgIGxpc3RlbmVyICAgIOmcgOimgea3u+WKoOeahOebkeWQrOWZqC5cbiAgICAgKi9cblxuICAgIG9uOiBmdW5jdGlvbiAoZWxlbWVudCwgdHlwZSwgbGlzdGVuZXIpIHtcbiAgICAgICAgaWYgKGVsZW1lbnQuYXR0YWNoRXZlbnQpIHtcbiAgICAgICAgICAgIGVsZW1lbnQuYXR0YWNoRXZlbnQoJ29uJyArIHR5cGUsIGZ1bmN0aW9uIChldnQpIHtcbiAgICAgICAgICAgICAgICBsaXN0ZW5lci5jYWxsKGVsZW1lbnQsIGV2dCk7XG4gICAgICAgICAgICB9KTtcbiAgICAgICAgfVxuICAgICAgICBlbHNlIGlmIChlbGVtZW50LmFkZEV2ZW50TGlzdGVuZXIpIHtcbiAgICAgICAgICAgIGVsZW1lbnQuYWRkRXZlbnRMaXN0ZW5lcih0eXBlLCBsaXN0ZW5lciwgZmFsc2UpO1xuICAgICAgICB9XG4gICAgfSxcblxuICAgIC8qKlxuICAgICAqIOmYu+atouS6i+S7tueahOm7mOiupOihjOS4ulxuICAgICAqIEBwYXJhbSB7RXZlbnR9IGV2ZW50IOS6i+S7tuWvueixoVxuICAgICAqL1xuICAgIHByZXZlbnREZWZhdWx0OiBmdW5jdGlvbiAoZXZlbnQpIHtcbiAgICAgICAgaWYgKGV2ZW50LnByZXZlbnREZWZhdWx0KSB7XG4gICAgICAgICAgICBldmVudC5wcmV2ZW50RGVmYXVsdCgpO1xuICAgICAgICB9XG4gICAgICAgIGVsc2Uge1xuICAgICAgICAgICAgZXZlbnQucmV0dXJuVmFsdWUgPSBmYWxzZTtcbiAgICAgICAgfVxuICAgIH1cbn07XG4iLCIvKipcbiAqIEBmaWxlOiBMYW5nIHV0aWxpdGllcy5cbiAqL1xuXG4vKiBlc2xpbnQtZGlzYWJsZSAqL1xuXG4vKipcbiAqIOaXoOaTjeS9nOWHveaVsFxuICovXG5leHBvcnQgZnVuY3Rpb24gbm9vcCgpIHtcbn07XG5cbi8qKlxuICog5Yik5pat55uu5qCH5Y+C5pWw5piv5ZCm5Li65oyH5a6a57G75Z6L55qE5a+56LGhXG4gKiBAcGFyYW0gICB7T2JqZWN0fG51bGx8dW5kZWZpbmVkfSBzb3VyY2UgIOebruagh+WPguaVsFxuICogQHBhcmFtICAge3N0cmluZ30gbWF0Y2gg5Yy56YWN57G75Z6L77yI6aaW5a2X5q+N5aSn5YaZ77yJXG4gKiBAcmV0dXJuICB7Ym9vbGVhbn0gICDnsbvlnovliKTmlq3nu5PmnpxcbiAqL1xuZXhwb3J0IGZ1bmN0aW9uIGlzVHlwZShzb3VyY2UsIG1hdGNoKSB7XG4gICAgcmV0dXJuICdbb2JqZWN0ICcgKyBtYXRjaCArICddJyA9PT0ge30udG9TdHJpbmcuY2FsbChzb3VyY2UpO1xufVxuXG4vKipcbiAqIOWIpOaWreebruagh+WPguaVsOaYr+WQpkZ1bmN0aW9u57G75Z6LXG4gKiBAcGFyYW0gICB7T2JqZWN0fG51bGx8dW5kZWZpbmVkfSBzb3VyY2UgIOebruagh+WPguaVsFxuICogQHJldHVybiAge2Jvb2xlYW59ICAg57G75Z6L5Yik5pat57uT5p6cXG4gKiBAZGVzY3JpcHRpb24gIOeUqOacrOWHveaVsOWIpOaWrU5hTuS8mui/lOWbnmZhbHNl77yM5bC9566h5ZyoSmF2YXNjcmlwdOS4reaYr0Z1bmN0aW9u57G75Z6L44CCXG4gKi9cbmV4cG9ydCBmdW5jdGlvbiBpc0Z1bmN0aW9uKHNvdXJjZSkge1xuICAgIHJldHVybiBpc1R5cGUoc291cmNlLCAnRnVuY3Rpb24nKTtcbn1cblxuLyoqXG4gKiDlrp7njrAgT2JqZWN0LmFzc2lnbu+8jOWQiOW5tuWkmuS4quWvueixoVxuICogQHBhcmFtIHtPYmplY3R9IHRhcmdldCDnm67moIflr7nosaFcbiAqIEByZXR1cm4ge09iamVjdH0g5ZCI5bm25ZCO55qE5a+56LGhXG4gKi9cbmV4cG9ydCB2YXIgYXNzaWduID0gT2JqZWN0LmFzc2lnbiB8fCBmdW5jdGlvbiAodGFyZ2V0KSB7XG4gICAgaWYgKGlzVHlwZSh0YXJnZXQsICdPYmplY3QnKSkge1xuICAgICAgICBmb3IgKHZhciBpID0gMSwgbCA9IGFyZ3VtZW50cy5sZW5ndGg7IGkgPCBsOyBpKyspIHtcbiAgICAgICAgICAgIHZhciBzb3VyY2UgPSBhcmd1bWVudHNbaV07XG5cbiAgICAgICAgICAgIGlmIChzb3VyY2UgPT09IHVuZGVmaW5lZCB8fCBzb3VyY2UgPT09IG51bGwpIHtcbiAgICAgICAgICAgICAgICBjb250aW51ZTtcbiAgICAgICAgICAgIH1cblxuICAgICAgICAgICAgc291cmNlID0gT2JqZWN0KHNvdXJjZSk7XG5cbiAgICAgICAgICAgIGZvciAodmFyIGtleSBpbiBzb3VyY2UpIHtcbiAgICAgICAgICAgICAgICBpZiAoT2JqZWN0LnByb3RvdHlwZS5oYXNPd25Qcm9wZXJ0eS5jYWxsKHNvdXJjZSwga2V5KSkge1xuICAgICAgICAgICAgICAgICAgICB0YXJnZXRba2V5XSA9IHNvdXJjZVtrZXldO1xuICAgICAgICAgICAgICAgIH1cbiAgICAgICAgICAgIH1cbiAgICAgICAgfVxuICAgIH1cblxuICAgIHJldHVybiB0YXJnZXQ7XG59O1xuXG4vKipcbiAqIOWIpOaWreaYr+WQpuaUr+aMgSBwdXNoc3RhdGVcbiAqL1xuZXhwb3J0IHZhciBzdXBwb3J0c1B1c2hTdGF0ZSA9IChmdW5jdGlvbiAoKSB7XG4gICAgdmFyIHVhID0gd2luZG93Lm5hdmlnYXRvci51c2VyQWdlbnQ7XG5cbiAgICBpZiAoXG4gICAgICAgICh1YS5pbmRleE9mKCdBbmRyb2lkIDIuJykgIT09IC0xIHx8IHVhLmluZGV4T2YoJ0FuZHJvaWQgNC4wJykgIT09IC0xKSAmJlxuICAgICAgICB1YS5pbmRleE9mKCdNb2JpbGUgU2FmYXJpJykgIT09IC0xICYmXG4gICAgICAgIHVhLmluZGV4T2YoJ0Nocm9tZScpID09PSAtMSAmJlxuICAgICAgICB1YS5pbmRleE9mKCdXaW5kb3dzIFBob25lJykgPT09IC0xXG4gICAgKSB7XG4gICAgICAgIHJldHVybiBmYWxzZVxuICAgIH1cblxuICAgIHJldHVybiB3aW5kb3cuaGlzdG9yeSAmJiAncHVzaFN0YXRlJyBpbiB3aW5kb3cuaGlzdG9yeTtcbn0pKCk7XG5cbiIsIi8qKlxuICogQGZpbGU6IFVybCB1dGlsaXRpZXMuXG4gKi9cblxuLyogZXNsaW50LWRpc2FibGUgKi9cblxuLyoqXG4gKiDliKTmlq3mmK/lkKbmlK/mjIEgcHVzaHN0YXRlXG4gKi9cbmV4cG9ydCB2YXIgc3VwcG9ydHNQdXNoU3RhdGUgPSAoZnVuY3Rpb24gKCkge1xuICAgIHZhciB1YSA9IHdpbmRvdy5uYXZpZ2F0b3IudXNlckFnZW50O1xuXG4gICAgaWYgKFxuICAgICAgICAodWEuaW5kZXhPZignQW5kcm9pZCAyLicpICE9PSAtMSB8fCB1YS5pbmRleE9mKCdBbmRyb2lkIDQuMCcpICE9PSAtMSkgJiZcbiAgICAgICAgdWEuaW5kZXhPZignTW9iaWxlIFNhZmFyaScpICE9PSAtMSAmJlxuICAgICAgICB1YS5pbmRleE9mKCdDaHJvbWUnKSA9PT0gLTEgJiZcbiAgICAgICAgdWEuaW5kZXhPZignV2luZG93cyBQaG9uZScpID09PSAtMVxuICAgICkge1xuICAgICAgICByZXR1cm4gZmFsc2VcbiAgICB9XG5cbiAgICByZXR1cm4gd2luZG93Lmhpc3RvcnkgJiYgJ3B1c2hTdGF0ZScgaW4gd2luZG93Lmhpc3Rvcnk7XG59KSgpO1xuXG4vKipcbiAqIOiOt+WPliBoYXNoXG4gKi9cbmV4cG9ydCB2YXIgZ2V0SGFzaCA9IGZ1bmN0aW9uICgpIHtcbiAgICAvLyBXZSBjYW4ndCB1c2Ugd2luZG93LmxvY2F0aW9uLmhhc2ggaGVyZSBiZWNhdXNlIGl0J3Mgbm90XG4gICAgLy8gY29uc2lzdGVudCBhY3Jvc3MgYnJvd3NlcnMgLSBGaXJlZm94IHdpbGwgcHJlLWRlY29kZSBpdCFcbiAgICB2YXIgaHJlZiA9IHdpbmRvdy5sb2NhdGlvbi5ocmVmO1xuICAgIHZhciBpbmRleCA9IGhyZWYuaW5kZXhPZignIycpO1xuXG4gICAgLy8gZW1wdHkgcGF0aFxuICAgIGlmIChpbmRleCA8IDApIHtcbiAgICAgICAgcmV0dXJuICcnO1xuICAgIH1cblxuICAgIGhyZWYgPSBocmVmLnNsaWNlKGluZGV4ICsgMSk7XG4gICAgLy8gZGVjb2RlIHRoZSBoYXNoIGJ1dCBub3QgdGhlIHNlYXJjaCBvciBoYXNoXG4gICAgLy8gYXMgc2VhcmNoKHF1ZXJ5KSBpcyBhbHJlYWR5IGRlY29kZWRcbiAgICAvLyBodHRwczovL2dpdGh1Yi5jb20vdnVlanMvdnVlLXJvdXRlci9pc3N1ZXMvMjcwOFxuICAgIHZhciBzZWFyY2hJbmRleCA9IGhyZWYuaW5kZXhPZignPycpO1xuXG4gICAgaWYgKHNlYXJjaEluZGV4IDwgMCkge1xuICAgICAgICB2YXIgaGFzaEluZGV4ID0gaHJlZi5pbmRleE9mKCcjJyk7XG4gICAgICAgIGlmIChoYXNoSW5kZXggPiAtMSkge1xuICAgICAgICAgICAgaHJlZiA9IGRlY29kZVVSSShocmVmLnNsaWNlKDAsIGhhc2hJbmRleCkpICsgaHJlZi5zbGljZShoYXNoSW5kZXgpO1xuICAgICAgICB9XG4gICAgICAgIGVsc2Uge1xuICAgICAgICAgICAgaHJlZiA9IGRlY29kZVVSSShocmVmKTtcbiAgICAgICAgfVxuICAgIH1cbiAgICBlbHNlIHtcbiAgICAgICAgaHJlZiA9IGRlY29kZVVSSShocmVmLnNsaWNlKDAsIHNlYXJjaEluZGV4KSkgKyBocmVmLnNsaWNlKHNlYXJjaEluZGV4KTtcbiAgICB9XG5cbiAgICByZXR1cm4gaHJlZjtcbn07XG4iLCIvKipcbiAqIEBmaWxlIFBsdWdpbiBwcm92aWRlci5cbiAqXG4gKiBAcGFyYW0ge3N0cmluZ30gcGx1Z2luTmFtZSDmj5Lku7blkI3np7BcbiAqIEBwYXJhbSB7RnVuY3Rpb259IHBsdWdpbkNvbnN0cnVjdG9yIOaPkuS7tuaehOmAoOWHveaVsFxuICovXG5cbmV4cG9ydCBkZWZhdWx0IGZ1bmN0aW9uIHByb3ZpZGUocGx1Z2luTmFtZSwgcGx1Z2luQ29uc3RydWN0b3IpIHtcbiAgICB3aW5kb3dbJ19obXQnXSA9IHdpbmRvd1snX2htdCddIHx8IFtdO1xuXG4gICAgLy8g5ZCRIGhtLmpzIOaPkOS+m+aPkuS7tlxuICAgIHdpbmRvd1snX2htdCddLnB1c2goWydfcHJvdmlkZVBsdWdpbicsIHBsdWdpbk5hbWUsIHBsdWdpbkNvbnN0cnVjdG9yXSk7XG59XG4iLCIvKipcbiAqIEBmaWxlOiBVcmwgY2hhbmdlIHRyYWNrZXIgZm9yIHNwYS5cbiAqL1xuLyogZXNsaW50LWRpc2FibGUgKi9cbmltcG9ydCBwcm92aWRlIGZyb20gJy4vLi4vLi4vbXQvcHJvdmlkZSc7XG5pbXBvcnQgbXRFdmVudCBmcm9tICcuLy4uLy4uL210L2V2ZW50JztcbmltcG9ydCB7aXNGdW5jdGlvbiwgYXNzaWdufSBmcm9tICcuLy4uLy4uL210L2xhbmcnO1xuaW1wb3J0IHtnZXRIYXNoLCBzdXBwb3J0c1B1c2hTdGF0ZX0gZnJvbSAnLi8uLi8uLi9tdC91cmwnO1xuXG5mdW5jdGlvbiBVcmxDaGFuZ2VUcmFja2VyKG9wdHMpIHtcbiAgICB0cnkge1xuICAgICAgICB2YXIgZGVmYXVsdE9wdHMgPSB7XG4gICAgICAgICAgICBzaG91bGRUcmFja1VybENoYW5nZTogdGhpcy5zaG91bGRUcmFja1VybENoYW5nZVxuICAgICAgICB9O1xuXG4gICAgICAgIHRoaXMub3B0cyA9IGFzc2lnbihkZWZhdWx0T3B0cywgb3B0cyk7XG5cbiAgICAgICAgdGhpcy5wYXRoID0gdGhpcy5nZXRQYXRoKCk7XG5cbiAgICAgICAgdGhpcy5iaW5kRXZlbnRzKCk7XG4gICAgfVxuICAgIGNhdGNoIChleCkge1xuICAgICAgICBjb25zb2xlICYmIGNvbnNvbGUubG9nKCdVcmxDaGFuZ2VUcmFja2VyIGVycm9yOiAnLCBleCk7XG4gICAgfVxufVxuXG5VcmxDaGFuZ2VUcmFja2VyLnByb3RvdHlwZSA9IHtcblxuICAgIC8qKlxuICAgICAqIOiOt+WPliBwYXRoXG4gICAgICogQHJldHVybiB7c3RyaW5nfSBUaGUgcGF0aCB2YWx1ZSBvZiB0aGUgY3VycmVudCBVUkwuXG4gICAgICovXG4gICAgZ2V0UGF0aDogZnVuY3Rpb24gKCkge1xuICAgICAgICB0cnkge1xuICAgICAgICAgICAgcmV0dXJuIHdpbmRvdy5sb2NhdGlvbi5wYXRobmFtZSArIHdpbmRvdy5sb2NhdGlvbi5zZWFyY2ggKyB3aW5kb3cubG9jYXRpb24uaGFzaDtcbiAgICAgICAgfVxuICAgICAgICBjYXRjaCAoZXgpIHtcbiAgICAgICAgICAgIHJldHVybiAnJztcbiAgICAgICAgfVxuICAgIH0sXG5cbiAgICAvKipcbiAgICAgKiDkuovku7bnu5HlrppcbiAgICAgKi9cbiAgICBiaW5kRXZlbnRzOiBmdW5jdGlvbiAoKSB7XG4gICAgICAgIHZhciBzZWxmID0gdGhpcztcblxuICAgICAgICBpZiAoc3VwcG9ydHNQdXNoU3RhdGUpIHtcbiAgICAgICAgICAgIC8vIOebkeWQrCBoaXN0b3J5XG4gICAgICAgICAgICB0aGlzLnByb3h5KGhpc3RvcnksICdwdXNoU3RhdGUnLCBmdW5jdGlvbiAoKSB7XG4gICAgICAgICAgICAgICAgc2VsZi5oYW5kbGVVcmxDaGFuZ2UodHJ1ZSk7XG4gICAgICAgICAgICB9KTtcblxuICAgICAgICAgICAgdGhpcy5wcm94eShoaXN0b3J5LCAncmVwbGFjZVN0YXRlJywgZnVuY3Rpb24gKCkge1xuICAgICAgICAgICAgICAgIHNlbGYuaGFuZGxlVXJsQ2hhbmdlKGZhbHNlKTtcbiAgICAgICAgICAgIH0pO1xuXG4gICAgICAgICAgICBtdEV2ZW50Lm9uKHdpbmRvdywgJ3BvcHN0YXRlJywgZnVuY3Rpb24gKCkge1xuICAgICAgICAgICAgICAgIHNlbGYuaGFuZGxlVXJsQ2hhbmdlKHRydWUpO1xuICAgICAgICAgICAgfSk7XG4gICAgICAgIH1cbiAgICAgICAgZWxzZSB7XG4gICAgICAgICAgICBtdEV2ZW50Lm9uKHdpbmRvdywgJ2hhc2hjaGFuZ2UnLCBmdW5jdGlvbiAoKSB7XG4gICAgICAgICAgICAgICAgc2VsZi5lbnN1cmVTbGFzaCgpICYmIHNlbGYuaGFuZGxlVXJsQ2hhbmdlKHRydWUpO1xuICAgICAgICAgICAgfSk7XG4gICAgICAgIH1cblxuICAgIH0sXG5cbiAgICAvKipcbiAgICAgKiDnoa7kv53kvZXnp40gaGFzaCDmmK/miJHku6zmiYDorqTkuLogcGFnZXZpZXcg5LqL5Lu2XG4gICAgICog5Y+q5piv5YirIGAjL3BhdGgxL3BhdGgyYCBvciBgIyEvcGF0aDEvcGF0aDJgXG4gICAgICog6L+Z6YeM5Li76KaB6ICD6JmR5Yiw5Y2V57qv5LulICNwYXRoMS9wYXRoMiBgbm9zbGFzaGAg55So5rOV5q+U6L6D5bCR77yM5ZCM5pe25YWD57Sg6ZSa54K577yM5ZKM55m+5bqm57uf6K6h55qE54Ot5Yqb5Zu+5LiA5a6a5Lya5bim5Y675oG25oSP5rWB6YeP77yM5pWF5pqC5LiN5YW85a65XG4gICAgICog5aaC5p6c5ZCO57ut55m+5bqm57uf6K6h55qE54Ot5Yqb5Zu+5Y2H57qn5a6M5Y+v5Lul6ICD6JmR5YW85a65IGBub3NsYXNoYCDnmoQgaGFzaCDot6/nlLFcbiAgICAgKi9cbiAgICBlbnN1cmVTbGFzaDogZnVuY3Rpb24gKCkge1xuICAgICAgICB2YXIgcGF0aCA9IGdldEhhc2goKTtcblxuICAgICAgICBpZiAocGF0aC5jaGFyQXQoMCkgPT09ICcvJyB8fCBwYXRoLmNoYXJBdCgwKSA9PT0gJyEnKSB7XG4gICAgICAgICAgICByZXR1cm4gdHJ1ZTtcbiAgICAgICAgfVxuXG4gICAgICAgIHJldHVybiBmYWxzZTtcbiAgICB9LFxuXG4gICAgLyoqXG4gICAgICogaGlzdG9yeSBzdGF0ZSDlj5HnlJ/lj5jljJbml7bop6blj5FcbiAgICAgKiBAcGFyYW0ge2Jvb2xlYW59IGhpc3RvcnlEaWRVcGRhdGUg5piv5ZCm5pu05pawXG4gICAgICovXG4gICAgaGFuZGxlVXJsQ2hhbmdlOiBmdW5jdGlvbiAoaGlzdG9yeURpZFVwZGF0ZSkge1xuICAgICAgICB2YXIgc2VsZiA9IHRoaXM7XG4gICAgICAgIC8vIOS/neivgeWkhOeQhumAu+i+keWcqOmhtemdoumAu+i+keS5i+WQjuaJp+ihjFxuICAgICAgICBzZXRUaW1lb3V0KGZ1bmN0aW9uICgpIHtcbiAgICAgICAgICAgIHZhciBvbGRQYXRoID0gc2VsZi5wYXRoO1xuICAgICAgICAgICAgdmFyIG5ld1BhdGggPSBzZWxmLmdldFBhdGgoKTtcblxuICAgICAgICAgICAgaWYgKHNlbGYub3B0cy5zaG91bGRUcmFja1VybENoYW5nZShuZXdQYXRoLCBvbGRQYXRoKSAmJiBvbGRQYXRoICE9PSBuZXdQYXRoKSB7XG4gICAgICAgICAgICAgICAgc2VsZi5wYXRoID0gbmV3UGF0aDtcblxuICAgICAgICAgICAgICAgIGlmIChoaXN0b3J5RGlkVXBkYXRlKSB7XG4gICAgICAgICAgICAgICAgICAgIHNlbGYuc2VuZFBhZ2V2aWV3KG5ld1BhdGgsIG9sZFBhdGgpO1xuICAgICAgICAgICAgICAgIH1cbiAgICAgICAgICAgIH1cbiAgICAgICAgfSwgMCk7XG4gICAgfSxcblxuICAgIC8qKlxuICAgICAqIOWPkemAgSBwdiDml6Xlv5dcbiAgICAgKiBAcGFyYW0ge3N0cmluZ30gbmV3UGF0aCDlvZPliY3ot6/lvoRcbiAgICAgKiBAcGFyYW0ge3N0cmluZ30gb2xkUGF0aCDot7PovazliY3nmoTot6/lvoRcbiAgICAgKi9cbiAgICBzZW5kUGFnZXZpZXc6IGZ1bmN0aW9uIChuZXdQYXRoLCBvbGRQYXRoKSB7XG4gICAgICAgIHdpbmRvd1snX2htdCddID0gd2luZG93WydfaG10J10gfHwgW107XG4gICAgICAgIHdpbmRvd1snX2htdCddLnB1c2goWydfdHJhY2tQYWdlRHVyYXRpb24nXSk7XG4gICAgICAgIHdpbmRvd1snX2htdCddLnB1c2goWydfc2V0UmVmZXJyZXJPdmVycmlkZScsIG9sZFBhdGhdKTtcbiAgICAgICAgd2luZG93WydfaG10J10ucHVzaChbJ190cmFja1BhZ2V2aWV3JywgbmV3UGF0aF0pO1xuICAgIH0sXG5cbiAgICAvKipcbiAgICAgKiDliKTmlq3mmK/lkKbpnIDopoHlj5HpgIHml6Xlv5fvvIzlj6/ku6Xooqsgb3B0aW9ucyDopobnm5ZcbiAgICAgKiBAcGFyYW0gbmV3UGF0aCB7c3RyaW5nfSDmlrDot6/lvoRcbiAgICAgKiBAcGFyYW0gb2xkUGF0aCB7c3RyaW5nfSDml6fot6/lvoRcbiAgICAgKiBAcmV0dXJuIHtib29sZWFufVxuICAgICAqL1xuICAgIHNob3VsZFRyYWNrVXJsQ2hhbmdlOiBmdW5jdGlvbiAobmV3UGF0aCwgb2xkUGF0aCkge1xuICAgICAgICByZXR1cm4gISEobmV3UGF0aCAmJiBvbGRQYXRoKTtcbiAgICB9LFxuXG4gICAgLyoqXG4gICAgICog5Ye95pWw5Luj55CGXG4gICAgICogQHBhcmFtIHtPYmplY3R9IGNvbnRleHQg546v5aKDXG4gICAgICogQHBhcmFtIHtzdHJpbmd9IG1ldGhvZE5hbWUg5pa55rOV5ZCNXG4gICAgICogQHBhcmFtIHtGdW5jdGlvbn0gZm4g5Luj55CG5Ye95pWwXG4gICAgICovXG4gICAgcHJveHk6IGZ1bmN0aW9uIChjb250ZXh0LCBtZXRob2ROYW1lLCBmbikge1xuICAgICAgICB2YXIgb3JpZ2luYWxNZXRob2QgPSBjb250ZXh0W21ldGhvZE5hbWVdO1xuICAgICAgICBjb250ZXh0W21ldGhvZE5hbWVdID0gZnVuY3Rpb24gKCkge1xuICAgICAgICAgICAgb3JpZ2luYWxNZXRob2QuYXBwbHkoY29udGV4dCwgYXJndW1lbnRzKTtcbiAgICAgICAgICAgIGlmIChpc0Z1bmN0aW9uKGZuKSkge1xuICAgICAgICAgICAgICAgIGZuKEFycmF5LnByb3RvdHlwZS5zbGljZS5jYWxsKGFyZ3VtZW50cykpO1xuICAgICAgICAgICAgfVxuICAgICAgICB9O1xuICAgIH1cbn07XG5cbnByb3ZpZGUoJ1VybENoYW5nZVRyYWNrZXInLCBVcmxDaGFuZ2VUcmFja2VyKTtcbiJdLCJuYW1lcyI6WyJlbGVtZW50IiwidHlwZSIsImxpc3RlbmVyIiwiYXR0YWNoRXZlbnQiLCJldnQiLCJjYWxsIiwiYWRkRXZlbnRMaXN0ZW5lciIsImlzVHlwZSIsInNvdXJjZSIsIm1hdGNoIiwidG9TdHJpbmciLCJ1YSIsInBsdWdpbk5hbWUiLCJwbHVnaW5Db25zdHJ1Y3RvciIsImFzc2lnbiIsIk9iamVjdCIsInRhcmdldCIsImkiLCJsIiwiYXJndW1lbnRzIiwibGVuZ3RoIiwia2V5IiwicHJvdG90eXBlIiwiaGFzT3duUHJvcGVydHkiLCJzdXBwb3J0c1B1c2hTdGF0ZSIsIndpbmRvdyIsIm5hdmlnYXRvciIsInVzZXJBZ2VudCIsImluZGV4T2YiLCJoaXN0b3J5IiwiVXJsQ2hhbmdlVHJhY2tlciIsIm9wdHMiLCJkZWZhdWx0T3B0cyIsInNob3VsZFRyYWNrVXJsQ2hhbmdlIiwidGhpcyIsInBhdGgiLCJnZXRQYXRoIiwiYmluZEV2ZW50cyIsImV4IiwiY29uc29sZSIsImxvZyIsImxvY2F0aW9uIiwicGF0aG5hbWUiLCJzZWFyY2giLCJoYXNoIiwic2VsZiIsInByb3h5IiwiaGFuZGxlVXJsQ2hhbmdlIiwibXRFdmVudCIsImVuc3VyZVNsYXNoIiwiaHJlZiIsImluZGV4Iiwic2VhcmNoSW5kZXgiLCJzbGljZSIsImhhc2hJbmRleCIsImRlY29kZVVSSSIsImdldEhhc2giLCJjaGFyQXQiLCJoaXN0b3J5RGlkVXBkYXRlIiwic2V0VGltZW91dCIsIm9sZFBhdGgiLCJuZXdQYXRoIiwic2VuZFBhZ2V2aWV3IiwicHVzaCIsImNvbnRleHQiLCJtZXRob2ROYW1lIiwiZm4iLCJvcmlnaW5hbE1ldGhvZCIsImFwcGx5IiwiQXJyYXkiXSwibWFwcGluZ3MiOiIrQkFlUSxTQUFVQSxFQUFTQyxFQUFNQyxHQUNyQkYsRUFBUUcsWUFDUkgsRUFBUUcsWUFBWSxLQUFPRixFQUFNLFNBQVVHLEdBQ3ZDRixFQUFTRyxLQUFLTCxFQUFTSSxLQUd0QkosRUFBUU0sa0JBQ2JOLEVBQVFNLGlCQUFpQkwsRUFBTUMsR0FBVSxJQ0o5QyxTQUFTSyxFQUFPQyxFQUFRQyxHQUMzQixNQUFPLFdBQWFBLEVBQVEsTUFBUSxHQUFHQyxTQUFTTCxLQUFLRyxHQWtCbEQsSUMzQkNHLEVDSHdCQyxFQUFZQyxFRjhCakNDLEVBQVNDLE9BQU9ELFFBQVUsU0FBVUUsR0FDM0MsR0FBSVQsRUFBT1MsRUFBUSxVQUNmLElBQUssSUFBSUMsRUFBSSxFQUFHQyxFQUFJQyxVQUFVQyxPQUFRSCxFQUFJQyxFQUFHRCxJQUFLLENBQzlDLElBQUlULEVBQVNXLFVBQVVGLEdBRXZCLEdBQUlULE1BQUFBLEVBTUosSUFBSyxJQUFJYSxLQUZUYixFQUFTTyxPQUFPUCxHQUdSTyxPQUFPTyxVQUFVQyxlQUFlbEIsS0FBS0csRUFBUWEsS0FDN0NMLEVBQU9LLEdBQU9iLEVBQU9hLElBTXJDLE9BQU9MLEdDL0NBUSxLRHlENEIsS0FIL0JiLEVBQUtjLE9BQU9DLFVBQVVDLFdBR2xCQyxRQUFRLGdCQUF1RCxJQUEvQmpCLEVBQUdpQixRQUFRLGtCQUNkLElBQWpDakIsRUFBR2lCLFFBQVEsbUJBQ2UsSUFBMUJqQixFQUFHaUIsUUFBUSxZQUNzQixJQUFqQ2pCLEVBQUdpQixRQUFRLGtCQUtSSCxPQUFPSSxTQUFXLEtBQWVKLE9BQU9JLFVDN0RaLEtBSC9CbEIsRUFBS2MsT0FBT0MsVUFBVUMsV0FHbEJDLFFBQVEsZ0JBQXVELElBQS9CakIsRUFBR2lCLFFBQVEsaUJBQ2QsSUFBakNqQixFQUFHaUIsUUFBUSxtQkFDZSxJQUExQmpCLEVBQUdpQixRQUFRLFlBQ3NCLElBQWpDakIsRUFBR2lCLFFBQVEsb0JBS1JILE9BQU9JLFNBQVcsY0FBZUosT0FBT0ksVUVabkQsU0FBU0MsRUFBaUJDLEdBQ3RCLElBQ0ksSUFBSUMsRUFBYyxDQUNkQyxxQkFBc0JDLEtBQUtELHNCQUcvQkMsS0FBS0gsS0FBT2pCLEVBQU9rQixFQUFhRCxHQUVoQ0csS0FBS0MsS0FBT0QsS0FBS0UsVUFFakJGLEtBQUtHLGFBRVQsTUFBT0MsR0FDSEMsU0FBV0EsUUFBUUMsSUFBSSwyQkFBNEJGLElBSTNEUixFQUFpQlIsVUFBWSxDQU16QmMsUUFBUyxXQUNMLElBQ0ksT0FBT1gsT0FBT2dCLFNBQVNDLFNBQVdqQixPQUFPZ0IsU0FBU0UsT0FBU2xCLE9BQU9nQixTQUFTRyxLQUUvRSxNQUFPTixHQUNILE1BQU8sS0FPZkQsV0FBWSxXQUNSLElBQUlRLEVBQU9YLEtBRVBWLEdBRUFVLEtBQUtZLE1BQU1qQixRQUFTLFlBQWEsV0FDN0JnQixFQUFLRSxpQkFBZ0IsS0FHekJiLEtBQUtZLE1BQU1qQixRQUFTLGVBQWdCLFdBQ2hDZ0IsRUFBS0UsaUJBQWdCLEtBR3pCQyxFQUFXdkIsT0FBUSxXQUFZLFdBQzNCb0IsRUFBS0UsaUJBQWdCLE1BSXpCQyxFQUFXdkIsT0FBUSxhQUFjLFdBQzdCb0IsRUFBS0ksZUFBaUJKLEVBQUtFLGlCQUFnQixNQVl2REUsWUFBYSxXQUNULElBQUlkLEVGakRTLFdBR2pCLElBQUllLEVBQU96QixPQUFPZ0IsU0FBU1MsS0FDdkJDLEVBQVFELEVBQUt0QixRQUFRLEtBR3pCLEdBQUl1QixFQUFRLEVBQ1IsTUFBTyxHQU9YLElBQUlDLEdBSkpGLEVBQU9BLEVBQUtHLE1BQU1GLEVBQVEsSUFJSHZCLFFBQVEsS0FlL0IsT0FWUXNCLEVBSEpFLEVBQWMsR0FFRyxHQURiRSxFQUFZSixFQUFLdEIsUUFBUSxNQUVsQjJCLFVBQVVMLEVBQUtHLE1BQU0sRUFBR0MsSUFBY0osRUFBS0csTUFBTUMsR0FHakRDLFVBQVVMLEdBSWRLLFVBQVVMLEVBQUtHLE1BQU0sRUFBR0QsSUFBZ0JGLEVBQUtHLE1BQU1ELEdFc0IvQ0ksR0FFWCxNQUF1QixNQUFuQnJCLEVBQUtzQixPQUFPLElBQWlDLE1BQW5CdEIsRUFBS3NCLE9BQU8sSUFXOUNWLGdCQUFpQixTQUFVVyxHQUN2QixJQUFJYixFQUFPWCxLQUVYeUIsV0FBVyxXQUNQLElBQUlDLEVBQVVmLEVBQUtWLEtBQ2YwQixFQUFVaEIsRUFBS1QsVUFFZlMsRUFBS2QsS0FBS0UscUJBQXFCNEIsRUFBU0QsSUFBWUEsSUFBWUMsSUFDaEVoQixFQUFLVixLQUFPMEIsRUFFUkgsR0FDQWIsRUFBS2lCLGFBQWFELEVBQVNELEtBR3BDLElBUVBFLGFBQWMsU0FBVUQsRUFBU0QsR0FDN0JuQyxPQUFhLEtBQUlBLE9BQWEsTUFBSyxHQUNuQ0EsT0FBYSxLQUFFc0MsS0FBSyxDQUFDLHVCQUNyQnRDLE9BQWEsS0FBRXNDLEtBQUssQ0FBQyx1QkFBd0JILElBQzdDbkMsT0FBYSxLQUFFc0MsS0FBSyxDQUFDLGlCQUFrQkYsS0FTM0M1QixxQkFBc0IsU0FBVTRCLEVBQVNELEdBQ3JDLFNBQVVDLElBQVdELElBU3pCZCxNQUFPLFNBQVVrQixFQUFTQyxFQUFZQyxHQUNsQyxJQUFJQyxFQUFpQkgsRUFBUUMsR0FDN0JELEVBQVFDLEdBQWMsV0FDbEJFLEVBQWVDLE1BQU1KLEVBQVM3QyxXSDVHL0JaLEVHNkdnQjJELEVIN0dELGFHOEdWQSxFQUFHRyxNQUFNL0MsVUFBVStCLE1BQU1oRCxLQUFLYyxlRHBJZFAsRUMwSXhCLG1CRDFJb0NDLEVDMEloQmlCLEVEekl4QkwsT0FBYSxLQUFJQSxPQUFhLE1BQUssR0FHbkNBLE9BQWEsS0FBRXNDLEtBQUssQ0FBQyxpQkFBa0JuRCxFQUFZQyJ9",
+        "url": "https://hmcdn.baidu.com/static/tongji/plugins/UrlChangeTracker.js"
+      }
+    ],
+    "scripts_truncated": false,
+    "secret_redactions": 0,
+    "storage_keys": null,
+    "watch_ms": 800,
+    "websockets": null
+  },
+  "summary": "Inspected https://www.kimi.com/en: 203 script(s), 0 request outline(s), 1 frame origin(s).",
+  "confidence": "observed",
+  "authority": "earlier-record",
+  "environment": {
+    "clean_room": false,
+    "engine": "cdp",
+    "engine_version": "1.3",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "passive_snapshot",
+      "message": "A passive observation of one moment in a live page; it shows what happened during the window, not everything the page can do."
+    },
+    {
+      "code": "values_not_kept",
+      "message": "Cookies, authorization headers and storage values are never kept; JSON bodies are reduced to outlines and declared secrets are redacted."
+    }
+  ],
+  "coverage": {
+    "status": "partial"
+  },
+  "locations": [
+    {
+      "kind": "url",
+      "value": "https://www.kimi.com/en"
+    }
+  ],
+  "links": []
+}

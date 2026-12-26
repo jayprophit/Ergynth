@@ -1,0 +1,15 @@
+{
+  "id": "unk_e3fae1b5423421e4",
+  "revision": 2,
+  "question": "Can BROWSER_AUTOMATION drive a real OS browser from this static, local-first Vite page without a backend or hard-coded keys?",
+  "severity": "medium",
+  "domain": "section5n",
+  "status": "resolved",
+  "probes": [
+    "Check whether a Playwright/Chromium bridge is available inside the shipped page (it is not — the app ships static files only)",
+    "Verify a sandboxed iframe + scripted action log gives an honest local fallback with handoff cards for blocked targets"
+  ],
+  "evidence_for": [],
+  "evidence_against": [],
+  "resolution": "Settled by the same code inspection: there is no OS-browser bridge in the static page. BROWSER_AUTOMATION is an honest local fallback (scripted action log, sandboxed preview and handoff cards for targets needing a real browser or login); it does not pretend to drive Chromium."
+}

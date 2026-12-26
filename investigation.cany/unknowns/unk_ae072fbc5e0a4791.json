@@ -1,0 +1,20 @@
+{
+  "id": "unk_ae072fbc5e0a4791",
+  "revision": 2,
+  "question": "What do the signed-in task workspaces of ChatGPT, Claude, Manus and DeepSeek actually look like? The fresh private browser could not see past a challenge page, a CDN error or a login redirect.",
+  "severity": "medium",
+  "domain": "web-rea",
+  "status": "resolved",
+  "probes": [
+    "Ask the owner to open each platform in their own signed-in browser while Craft Anything records a walkthrough",
+    "Observe only public documentation pages as a lower-cost substitute"
+  ],
+  "evidence_for": [
+    "ev_d3ce2e80824130f8837c2727b3f332c225adb93fd3634e4fe34e727c0a707761",
+    "ev_40176e61780780a29166c2383e9650e78143263be61ad54e0068c89870e43683",
+    "ev_a83746108845511cbeb984ef2d0438ca5c8f433155c3b10af8cf6d7f0a0145f4",
+    "ev_07fd7f3e494ca04d1ffccfed0c9a430b03c3579456e304cd7df369525a8355c2"
+  ],
+  "evidence_against": [],
+  "resolution": "Resolved as far as a public, unauthenticated pass allows: four of five targets are blocked in a fresh private browser (403 challenge, CDN error, login redirect). Their feature lists stay labelled REFERENCE and the blocked state is recorded in the app. A signed-in walkthrough from the owner is the only way to observe the authenticated workspaces; no claim about them is made here."
+}

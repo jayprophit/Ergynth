@@ -1,0 +1,94 @@
+======================================================================
+start outline lens 31 31
+  DIFF ('a', '', 'ABOUT') {'box.y': (864, 863)}
+  DIFF ('a', '', 'ACCEPTABLE USE') {'box.y': (864, 863)}
+  DIFF ('a', '', 'CHANGELOG') {'box.y': (864, 863)}
+  DIFF ('a', '', 'PRIVACY') {'box.y': (864, 863)}
+  DIFF ('a', '', 'SIGN UP') {'box.y': (664, 663)}
+  DIFF ('a', '', 'SUPPORT@POLSIA.COM') {'box.x': (681, 679), 'box.h': (14, 17), 'box.y': (865, 863)}
+  DIFF ('a', '', 'TERMS') {'box.y': (864, 863)}
+  DIFF ('a', 'polsia-button polsia-button--secondary', 'GET STARTED') {'box.y': (132, 133)}
+  DIFF ('button', 'polsia-button polsia-button--primary polsia-button--lg polsia-button--full', 'CONTINUE WITH EMAIL') {'box.y': (573, 572)}
+  DIFF ('button', 'polsia-cookie-settings', 'YOUR PRIVACY CHOICES') {'box.y': (864, 863)}
+  DIFF ('footer', 'polsia-footer', '') {'box.y': (843, 842)}
+  DIFF ('form', 'login-form', '') {'box.h': (155, 154), 'box.y': (489, 488)}
+  DIFF ('input', 'polsia-labeled-input', '') {'box.y': (511, 510)}
+  DIFF ('main', 'login-main', '') {'box.h': (661, 660)}
+  DIFF ('p', 'login-form-note', "NO PASSWORD NEEDED. WE'LL EMAIL YOU A SE") {'box.y': (627, 626)}
+  DIFF ('p', 'login-to-signup', 'NEW TO POLSIA? SIGN UP') {'box.y': (663, 662)}
+  DIFF ('section', 'consent-banner', '') {'display': ('block', 'flex'), 'flex': ('None', 'column')}
+  DIFF ('svg', '', '') {'box.y': (353, 354)}
+======================================================================
+privacy outline lens 77 77
+  DIFF ('a', '', 'ABOUT') {'box.y': (864, 863)}
+  DIFF ('a', '', 'ACCEPTABLE USE') {'box.y': (864, 863)}
+  DIFF ('a', '', 'CHANGELOG') {'box.y': (864, 863)}
+  DIFF ('a', '', 'Cookies and Other Tracking Technologies') {'box.x': (373, 411)}
+  DIFF ('a', '', 'PRIVACY') {'box.y': (864, 863)}
+  DIFF ('a', '', 'SUPPORT@POLSIA.COM') {'box.x': (681, 679), 'box.h': (14, 17), 'box.y': (865, 863)}
+  DIFF ('a', '', 'TERMS') {'box.y': (864, 863)}
+  DIFF ('a', '', 'Third-Party Websites and Links') {'box.w': (670, 665)}
+  DIFF ('button', 'polsia-cookie-settings', 'YOUR PRIVACY CHOICES') {'box.y': (864, 863)}
+  DIFF ('button', 'polsia-select__trigger public-language-selector__trigger', 'Automatic') {'box.x': (1177, 1176), 'background': ('None', '#ffffff')}
+  DIFF ('footer', 'polsia-footer', '') {'box.y': (843, 842)}
+  MISSING build ('nav', 'polsia-nav doc-nav', '')
+  MISSING orig ('nav', 'polsia-nav', '')
+  MISSING build ('p', '', 'Notice version: 2026-11-16')
+  MISSING orig ('p', '', 'Notice version: 2026-11-20')
+  DIFF ('section', 'consent-banner', '') {'display': ('block', 'flex'), 'flex': ('None', 'column')}
+  DIFF ('select', 'polsia-searchable-select__native', 'Automatic English Fran├ºais Italiano Nede') {'box.x': (1176, 1175)}
+  DIFF ('svg', '', '') {'box.x': (1260, 1261)}
+======================================================================
+new outline lens 24 24
+  DIFF ('a', '', 'ABOUT') {'box.h': (18, 17), 'box.y': (862, 863)}
+  DIFF ('a', '', 'ACCEPTABLE USE') {'box.h': (18, 17), 'box.y': (862, 863)}
+  DIFF ('a', '', 'CHANGELOG') {'box.h': (18, 17), 'box.y': (862, 863)}
+  DIFF ('a', '', 'PRIVACY') {'box.h': (18, 17), 'box.y': (862, 863)}
+  DIFF ('a', '', 'SUPPORT@POLSIA.COM') {'box.x': (681, 679), 'box.h': (14, 17)}
+  DIFF ('a', '', 'TERMS') {'box.h': (18, 17), 'box.y': (862, 863)}
+  DIFF ('button', 'polsia-button polsia-button--terminal polsia-button--full onboarding-cta', 'GROW MY COMPANY') {'box.y': (596, 595)}
+  DIFF ('button', 'polsia-cookie-settings', 'YOUR PRIVACY CHOICES') {'box.h': (18, 17), 'box.y': (862, 863)}
+  DIFF ('p', 'onboarding-caption', 'Already have a business') {'box.y': (652, 651)}
+  DIFF ('section', 'consent-banner', '') {'display': ('block', 'flex'), 'flex': ('None', 'column')}
+  DIFF ('section', 'onboarding-terminal', '') {'display': ('flex', 'block'), 'flex': ('column', 'None')}
+======================================================================
+about outline lens 35 35
+  DIFF ('a', '', '@BENCERA') {'box.x': (989, 988)}
+  DIFF ('a', '', 'ABOUT') {'box.y': (864, 863)}
+  DIFF ('a', '', 'ACCEPTABLE USE') {'box.y': (864, 863)}
+  DIFF ('a', '', 'CHANGELOG') {'box.y': (864, 863)}
+  DIFF ('a', '', 'PRIVACY') {'box.y': (864, 863)}
+  DIFF ('a', '', 'SUPPORT@POLSIA.COM') {'box.x': (681, 679), 'box.h': (14, 17), 'box.y': (865, 863)}
+  DIFF ('a', '', 'TERMS') {'box.y': (864, 863)}
+  DIFF ('button', 'about-tx__speaker-btn', 'Ôò¡ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔò« ÔöéÔûôÔûôÔûôÔûôÔûôÔûôÔûôÔöé ÔöéÔûôÔûôÔûôÔûôÔûôÔûôÔûôÔöé Ôö£ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöñ ') {'box.x': (691, 690)}
+  DIFF ('button', 'polsia-cookie-settings', 'YOUR PRIVACY CHOICES') {'box.y': (864, 863)}
+  DIFF ('button', 'polsia-select__trigger public-language-selector__trigger', 'Automatic') {'box.x': (1177, 1176)}
+  DIFF ('footer', 'about-tx__footer', '') {'box.w': (633, 632)}
+  DIFF ('footer', 'polsia-footer', '') {'box.y': (843, 842)}
+  DIFF ('header', 'about-tx__header', '') {'box.w': (633, 632)}
+  MISSING build ('nav', 'polsia-nav doc-nav', '')
+  MISSING orig ('nav', 'polsia-nav', '')
+  DIFF ('p', 'about-tx__stanza', "At that time, in San Francisco, in '24, ") {'box.w': (633, 632)}
+  DIFF ('p', 'about-tx__stanza', 'I wanted to create a platform with the v') {'box.w': (633, 632)}
+  DIFF ('p', 'about-tx__stanza', 'I was living between Paris, LA and San F') {'box.w': (633, 632)}
+  DIFF ('p', 'about-tx__stanza', 'My name is Victor-Benjamin But everybody') {'box.w': (633, 632)}
+  DIFF ('p', 'about-tx__stanza', 'Once you free your mind about the concep') {'box.w': (633, 632)}
+  DIFF ('p', 'about-tx__stanza', 'When I was 38, 39, when I really started') {'box.w': (633, 632)}
+  DIFF ('section', 'consent-banner', '') {'display': ('block', 'flex'), 'flex': ('None', 'column')}
+  DIFF ('select', 'polsia-searchable-select__native', 'Automatic English Fran├ºais Italiano Nede') {'box.x': (1176, 1175)}
+======================================================================
+terms outline lens 159 159
+  DIFF ('a', '', 'ABOUT') {'box.y': (864, 863)}
+  DIFF ('a', '', 'ACCEPTABLE USE') {'box.y': (864, 863)}
+  DIFF ('a', '', 'CHANGELOG') {'box.y': (864, 863)}
+  DIFF ('a', '', 'PRIVACY') {'box.y': (864, 863)}
+  DIFF ('a', '', 'SUPPORT@POLSIA.COM') {'box.x': (681, 679), 'box.h': (14, 17), 'box.y': (865, 863)}
+  DIFF ('a', '', 'TERMS') {'box.y': (864, 863)}
+  DIFF ('button', 'polsia-cookie-settings', 'YOUR PRIVACY CHOICES') {'box.y': (864, 863)}
+  DIFF ('button', 'polsia-select__trigger public-language-selector__trigger', 'Automatic') {'box.x': (1177, 1176), 'background': ('None', '#ffffff')}
+  DIFF ('footer', 'polsia-footer', '') {'box.y': (843, 842)}
+  MISSING build ('nav', 'polsia-nav doc-nav', '')
+  MISSING orig ('nav', 'polsia-nav', '')
+  DIFF ('section', 'consent-banner', '') {'display': ('block', 'flex'), 'flex': ('None', 'column')}
+  DIFF ('select', 'polsia-searchable-select__native', 'Automatic English Fran├ºais Italiano Nede') {'box.x': (1176, 1175)}
+  DIFF ('svg', '', '') {'box.x': (1260, 1261)}

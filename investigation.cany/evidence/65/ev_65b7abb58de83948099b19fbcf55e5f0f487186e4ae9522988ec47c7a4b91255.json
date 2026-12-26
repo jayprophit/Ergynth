@@ -1,0 +1,102 @@
+{
+  "id": "ev_65b7abb58de83948099b19fbcf55e5f0f487186e4ae9522988ec47c7a4b91255",
+  "subject": {
+    "kind": "website",
+    "name": "http://127.0.0.1:62747/terms"
+  },
+  "operation": "web_site_open",
+  "params": {
+    "height": 900,
+    "url": "http://127.0.0.1:62747/terms",
+    "width": 1440
+  },
+  "result": {
+    "browser": "Chrome/157.0.8103.80",
+    "facts": {
+      "elements": 76,
+      "forms": 0,
+      "height": 900,
+      "images": 1,
+      "lang": "en",
+      "links": 9,
+      "ready": "complete",
+      "title": "Terms of Service — Polsia Free v1",
+      "url": "http://127.0.0.1:62747/terms",
+      "width": 1440
+    },
+    "health": {
+      "errors": [],
+      "failed_requests": [
+        {
+          "status": 404,
+          "type": "Stylesheet",
+          "url": "http://127.0.0.1:62747/assets/chat-C5S7xY4X.css"
+        },
+        {
+          "status": 404,
+          "type": "Stylesheet",
+          "url": "http://127.0.0.1:62747/assets/nav-DR_jH_Sm.css"
+        },
+        {
+          "status": 404,
+          "type": "Stylesheet",
+          "url": "http://127.0.0.1:62747/assets/main-Cz3FNNHk.css"
+        },
+        {
+          "status": 404,
+          "type": "Image",
+          "url": "http://127.0.0.1:62747/brand.svg"
+        },
+        {
+          "status": 404,
+          "type": "Script",
+          "url": "http://127.0.0.1:62747/assets/main-Do6ccs56.js"
+        },
+        {
+          "status": 404,
+          "type": "Script",
+          "url": "http://127.0.0.1:62747/assets/chat-DNJH5osX.js"
+        },
+        {
+          "status": 404,
+          "type": "Script",
+          "url": "http://127.0.0.1:62747/docs-data.js"
+        },
+        {
+          "status": 404,
+          "type": "Script",
+          "url": "http://127.0.0.1:62747/assets/nav-CrhAIL8P.js"
+        }
+      ]
+    },
+    "title": "Terms of Service — Polsia Free v1",
+    "url": "http://127.0.0.1:62747/terms"
+  },
+  "summary": "Opened http://127.0.0.1:62747/terms: \"Terms of Service — Polsia Free v1\". While loading: 0 error(s), 8 failed request(s).",
+  "confidence": "observed",
+  "authority": "our-run",
+  "environment": {
+    "clean_room": false,
+    "engine": "cdp",
+    "engine_version": "1.3",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "private_profile",
+      "message": "A fresh private browser: pages behind a login show their signed-out state."
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 1,
+    "total": 1
+  },
+  "locations": [
+    {
+      "kind": "url",
+      "value": "http://127.0.0.1:62747/terms"
+    }
+  ],
+  "links": []
+}

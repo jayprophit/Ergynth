@@ -1,0 +1,60 @@
+{
+  "id": "ev_5bf936db99568e8c6b43394fc30f7ee9b9e964709bc0cfad60316316334f4139",
+  "subject": {
+    "kind": "comparison",
+    "name": "screenshots"
+  },
+  "operation": "web_pixels_compare",
+  "params": {
+    "after_sha256": "8945dc71e2b3400cd9daed300d07950d218f753f941e87ef212f622049af33a4",
+    "before_sha256": "3a45ffb0b58e90d0dce00df31b31444f123cf2702bac22aa97cd84ded1bfb7a1",
+    "common_area": true,
+    "tolerance": 24
+  },
+  "result": {
+    "changed_bounding_box": {
+      "height": 1625,
+      "width": 390,
+      "x": 0,
+      "y": 20
+    },
+    "comparable": true,
+    "difference_fraction": 0.08482355643609843,
+    "differing_pixels": 59083,
+    "height": 1786,
+    "identical": false,
+    "layout_similarity": 0.9960714285714286,
+    "max_channel_delta": 255,
+    "perceptual_similarity": 0.9385992091819384,
+    "sizes": {
+      "after": {
+        "height": 1786,
+        "width": 390
+      },
+      "before": {
+        "height": 1786,
+        "width": 390
+      }
+    },
+    "tolerance": 24,
+    "total_pixels": 696540,
+    "width": 390
+  },
+  "summary": "Over the shared 390×1786 area the layout is 100% alike and the detail 94% (59083 pixel(s) differ exactly).",
+  "confidence": "derived",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "builtin",
+    "engine_version": "0.6.0",
+    "host": "windows-x86_64"
+  },
+  "limitations": [],
+  "coverage": {
+    "status": "complete",
+    "examined": 1,
+    "total": 1
+  },
+  "locations": [],
+  "links": []
+}

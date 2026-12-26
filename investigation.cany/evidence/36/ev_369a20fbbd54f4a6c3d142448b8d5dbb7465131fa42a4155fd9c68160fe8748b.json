@@ -1,0 +1,282 @@
+{
+  "id": "ev_369a20fbbd54f4a6c3d142448b8d5dbb7465131fa42a4155fd9c68160fe8748b",
+  "subject": {
+    "kind": "website",
+    "name": "http://127.0.0.1:65313/"
+  },
+  "operation": "web_site_capture",
+  "params": {
+    "include_html": false,
+    "max_height": 12000,
+    "noise_pass": false,
+    "visitor_view": false,
+    "widths": [
+      1440,
+      768,
+      390
+    ]
+  },
+  "result": {
+    "counts": {
+      "forms": 1,
+      "headings": 1,
+      "images": 1,
+      "links": 12,
+      "outline": 31
+    },
+    "design": {
+      "backgrounds": [
+        {
+          "count": 6,
+          "value": "#ffffff"
+        },
+        {
+          "count": 1,
+          "value": "#000000"
+        }
+      ],
+      "css_variables": {
+        "--pf-accent": "#1f6f5c",
+        "--pf-accent-deep": "#123f35",
+        "--pf-accent-line": "#b9d8cd",
+        "--pf-accent-soft": "#e8f3ef",
+        "--pf-font-art": "Menlo, \"Cascadia Mono\", \"DejaVu Sans Mono\", ui-monospace, monospace",
+        "--pf-font-mono": "\"Suisse Mono\", \"Courier New\", monospace",
+        "--pf-font-serif": "\"Editorial New\", \"Times New Roman\", serif",
+        "--pf-font-serif-old": "\"Editorial Old\", \"Times New Roman\", serif",
+        "--pf-hairline": "#000000",
+        "--pf-ink": "#000000",
+        "--pf-muted": "#888888",
+        "--pf-paper": "#ffffff",
+        "--pf-radius-md": "3px",
+        "--pf-radius-sm": "2px",
+        "--pf-subtle": "#555555"
+      },
+      "font_faces": [
+        {
+          "family": "Suisse Mono",
+          "status": "loaded",
+          "style": "normal",
+          "weight": "400"
+        },
+        {
+          "family": "Editorial New",
+          "status": "loaded",
+          "style": "normal",
+          "weight": "400"
+        },
+        {
+          "family": "Editorial Old",
+          "status": "loaded",
+          "style": "normal",
+          "weight": "400"
+        }
+      ],
+      "font_sizes": [
+        {
+          "count": 21,
+          "value": "11px"
+        },
+        {
+          "count": 4,
+          "value": "12px"
+        },
+        {
+          "count": 2,
+          "value": "16px"
+        },
+        {
+          "count": 2,
+          "value": "17px"
+        },
+        {
+          "count": 1,
+          "value": "24px"
+        }
+      ],
+      "font_weights": [
+        {
+          "count": 29,
+          "value": "400"
+        },
+        {
+          "count": 1,
+          "value": "700"
+        }
+      ],
+      "fonts": [
+        {
+          "count": 26,
+          "value": "\"Suisse Mono\", \"Courier New\", monospace"
+        },
+        {
+          "count": 3,
+          "value": "\"Editorial New\", \"Times New Roman\", serif"
+        },
+        {
+          "count": 1,
+          "value": "\"Editorial Old\", \"Times New Roman\", serif"
+        }
+      ],
+      "max_widths": [
+        {
+          "count": 1,
+          "value": "480px"
+        }
+      ],
+      "radii": [
+        {
+          "count": 5,
+          "value": "2px"
+        },
+        {
+          "count": 2,
+          "value": "3px"
+        }
+      ],
+      "shadows": [
+        {
+          "count": 4,
+          "value": "rgba(255, 255, 255, 0.4) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.4) 0px 1px 0px 0px"
+        },
+        {
+          "count": 1,
+          "value": "rgba(255, 255, 255, 0.25) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.4) 0px 1px 0px 0px"
+        }
+      ],
+      "spacing": [
+        {
+          "count": 19,
+          "value": "12px"
+        },
+        {
+          "count": 12,
+          "value": "10px"
+        },
+        {
+          "count": 11,
+          "value": "20px"
+        },
+        {
+          "count": 9,
+          "value": "4px"
+        },
+        {
+          "count": 6,
+          "value": "24px"
+        },
+        {
+          "count": 6,
+          "value": "14px"
+        },
+        {
+          "count": 6,
+          "value": "6px"
+        },
+        {
+          "count": 4,
+          "value": "40px"
+        },
+        {
+          "count": 4,
+          "value": "17px"
+        },
+        {
+          "count": 2,
+          "value": "8px"
+        },
+        {
+          "count": 1,
+          "value": "19px"
+        }
+      ],
+      "text_colors": [
+        {
+          "count": 19,
+          "value": "#000000"
+        },
+        {
+          "count": 6,
+          "value": "#ffffff"
+        },
+        {
+          "count": 4,
+          "value": "#888888"
+        },
+        {
+          "count": 1,
+          "value": "#555555"
+        }
+      ]
+    },
+    "files": [
+      "README.md",
+      "capture.json"
+    ],
+    "html_bytes": 0,
+    "output_directory": "C:\\Users\\jpowe\\Desktop\\projects\\polsia free v1\\checks\\round-0",
+    "screenshots": [
+      {
+        "css_width": 1440,
+        "cut": false,
+        "file": "screenshot-1440.png",
+        "height": 900,
+        "sha256": "fcc2082e9da570001970d00baa34258d32dacd9a7f6aa16812af6b7513f1dd6c",
+        "width": 1440
+      },
+      {
+        "css_width": 768,
+        "cut": false,
+        "file": "screenshot-768.png",
+        "height": 900,
+        "sha256": "cba891b7ecc746b083a1d3090f64998fc80a1d64c0c86487399f3881d12b4fd5",
+        "width": 768
+      },
+      {
+        "css_width": 390,
+        "cut": false,
+        "file": "screenshot-390.png",
+        "height": 900,
+        "sha256": "9d492ddaaee6a82f5edeb4d02fa69ef3ab188bc9da660b5478435e7f9bcf14f0",
+        "width": 390
+      }
+    ],
+    "title": "Polsia Free v1 — AI That Runs Your Company While You Sleep",
+    "url": "http://127.0.0.1:65313/"
+  },
+  "summary": "Captured http://127.0.0.1:65313/: 3 screenshot(s), 31 outline items, 1 headings, 1 images, 12 links, 1 forms → C:\\Users\\jpowe\\Desktop\\projects\\polsia free v1\\checks\\round-0.",
+  "confidence": "observed",
+  "authority": "our-run",
+  "environment": {
+    "clean_room": false,
+    "engine": "cdp",
+    "engine_version": "1.3",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "one_state",
+      "message": "One state of the page: menus, dialogs and content behind interactions are not opened."
+    },
+    {
+      "code": "cross_origin_css",
+      "message": "CSS custom properties and breakpoints from cross-origin stylesheets can't be read."
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 3,
+    "total": 3
+  },
+  "locations": [
+    {
+      "kind": "url",
+      "value": "http://127.0.0.1:65313/"
+    },
+    {
+      "kind": "path",
+      "value": "C:\\Users\\jpowe\\Desktop\\projects\\polsia free v1\\checks\\round-0"
+    }
+  ],
+  "links": []
+}
