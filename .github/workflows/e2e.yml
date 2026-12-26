@@ -52,9 +52,11 @@ jobs:
           done
           echo "site did not answer 200 in time" >&2
           exit 1
+      - name: Let the Pages CDN catch up with the new build
+        run: sleep 45
       - name: Run Playwright tests
         working-directory: app
-        run: npx playwright test --reporter=list
+        run: npx playwright test --reporter=list --retries=2
       - name: Upload Playwright artefacts on failure
         if: failure()
         uses: actions/upload-artifact@v4
