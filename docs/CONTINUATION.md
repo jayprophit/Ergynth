@@ -2,7 +2,7 @@
 
 ## CURRENT STATUS (single source of truth in this file)
 
-- Repository: jayprophit/Polsia-free-v1-unlimited · working identity **Engynth** (repo `jayprophit/Engynth`; previous working name Ergynth; legacy alias Polsia; `docs/IDENTITY.md`).
+- Repository: jayprophit/Engynth · working identity **Engynth** (repo `jayprophit/Engynth`; previous working name Ergynth; legacy alias Polsia; `docs/IDENTITY.md`).
 - Latest verified checkpoint: 58947b50 + the POL-F104–F109 remediation commit; **121 backend tests**; registry **209 requirements** (see docs/REQUIREMENTS.md for generated metrics) (`docs/REQUIREMENTS.md`).
 - Backend = Python stdlib only, schema v5, spend £0. Paid external inference disabled unless `POLSIA_LIVE_INFERENCE=1` + `POLSIA_ALLOW_PAID=1` + finite `POLSIA_MAX_SPEND_USD>0` + explicit `POLSIA_PRICE_PER_1K_USD>0`, and it requires a tenant-scoped durable reservation (F105). Local/mock inference is unpriced (F104).
 - Fixes this round (Review 3): F110 reservation enforced on execute/execute_stream, F111 order-independent consensus, F112 billing class separate from location (free tiers/subscriptions need no paid opt-in); identity migrated to Engynth (POL-LIC-011); Engynth name screening outstanding (POL-LIC-012).

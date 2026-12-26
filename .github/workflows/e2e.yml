@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      E2E_BASE_URL: https://jayprophit.github.io/Polsia-free-v1-unlimited/
+      E2E_BASE_URL: https://jayprophit.github.io/Engynth/
     steps:
       - name: Checkout (sha256 object format)
         run: |

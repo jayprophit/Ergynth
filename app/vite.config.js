@@ -35,7 +35,7 @@ for (const slug of ['pagemurmur-9jsvs1', 'untitled-l1v2k8']) {
 
 export default defineConfig({
   // GitHub Pages project sites live under /<repo>/; the pages workflow sets
-  // PFV1_BASE=/Polsia-free-v1-unlimited/. Local builds keep the root.
+  // PFV1_BASE=/Engynth/. Local builds keep the root.
   base: process.env.PFV1_BASE || '/',
   build: {
     outDir: 'dist',
