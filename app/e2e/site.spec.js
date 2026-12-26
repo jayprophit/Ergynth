@@ -12,7 +12,10 @@ const BASE_PATH = new URL(process.env.E2E_BASE_URL || 'https://jayprophit.github
 /** Fail the test on any uncaught page error or any 4xx/5xx response. */
 function watchForFailures(page) {
   const problems = [];
-  page.on('pageerror', (err) => problems.push('pageerror: ' + err.message));
+  page.on('pageerror', (err) => {
+    const stack = String((err && err.stack) || '').split('\n').slice(1, 5).map((x) => x.trim()).join(' <- ');
+    problems.push('pageerror: ' + err.message + (stack ? ' [' + stack + ']' : ''));
+  });
   page.on('response', (res) => {
     const status = res.status();
     if (status >= 400) problems.push(status + ' ' + res.url());
