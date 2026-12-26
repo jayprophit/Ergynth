@@ -4,12 +4,13 @@
    visible provisioning sequence, then land on the authenticated dashboard.
    Nothing is pre-named PageMurmur - that was only the captured example. */
 
+import { sitePath } from './base.js';
 import { PROVISION_LOG } from './provision-log.js';
 import { BUSINESS_TYPES, createCompany, companyName } from './companies.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const KEY = 'pfv1_onboarding';
-const DONE = '/dashboard/';
+const DONE = sitePath('/dashboard/');
 
 function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, c =>

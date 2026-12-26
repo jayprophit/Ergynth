@@ -2,6 +2,7 @@
    Everything here is local, free by default and uses the captured theme.
    No secret, token or password is written to browser storage. */
 
+import { sitePath } from './base.js';
 import './gaps.css';
 import { readState, writeState, postMessage } from './actions.js';
 import { ROLES, M } from './studio.js';
@@ -225,7 +226,7 @@ function initLogin() {
     G.liveConnections[G.loginMode] = { mode: G.testMode ? 'test' : 'live', at: new Date().toISOString(), provider: provider.name || G.loginMode };
     saveGaps();
     log('$ ' + (G.testMode ? 'test' : 'live') + ' sign-in intent with ' + (provider.name || G.loginMode));
-    window.location.href = '/studio/';
+    window.location.href = sitePath('/studio/');
   });
 }
 

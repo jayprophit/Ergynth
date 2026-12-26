@@ -1,6 +1,8 @@
+import './base.js'; // deployment base path (GitHub Pages project site)
 import './styles.css';
 import './bridge-client.js'; // optional real-connection bridge
 import './nav.js'; // section 5i — burger + cascading menus on every page
+import { sitePath } from './base.js';
 import { initDocs } from './docs.js';
 import { initStudio } from './studio.js';
 import './chat.js'; // section 5h — floating team chat on every page
@@ -83,7 +85,7 @@ function initEntry() {
     if (!email || !$('#email').checkValidity()) { $('#email')?.focus(); return; }
     localStorage.setItem('pfv1_email', email);
     localStorage.setItem('pfv1_provider', 'email');
-    window.location.href = '/studio/';
+    window.location.href = sitePath('/studio/');
   });
 
   /* Expand/collapse the extra sign-in providers. */
@@ -101,7 +103,7 @@ function initEntry() {
     const gate = e.target.closest('[data-gate]');
     if (gate) {
       localStorage.setItem('pfv1_provider', gate.dataset.gate || 'google');
-      window.location.href = '/studio/';
+      window.location.href = sitePath('/studio/');
       return;
     }
   });

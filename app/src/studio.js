@@ -1,3 +1,4 @@
+import { sitePath } from './base.js';
 import './studio.css';
 import './bridge-client.js'; // optional real-connection bridge
 import { SURFACES } from './dash-data.js';
@@ -2758,7 +2759,7 @@ async function runDoctor() {
   const ids = ['agent-grid', 'board', 'channel', 'task-log', 'gate-cards', 'free-services'];
   const domOk = $$('.studio-panel').length >= 10 && ids.every(id => $('#' + id));
   let routeOk = false;
-  try { const res = await fetch('/studio/', { method: 'HEAD' }); routeOk = res.ok; } catch { routeOk = false; }
+  try { const res = await fetch(sitePath('/studio/'), { method: 'HEAD' }); routeOk = res.ok; } catch { routeOk = false; }
   byId('build').status = domOk ? (routeOk || location.protocol === 'file:' ? 'pass' : 'warn') : 'fail';
   byId('build').note = domOk ? 'Workspace panels present' + (routeOk ? '; /studio/ responds' : '; static route not probed') : 'A workspace panel is missing';
   const registryOk = SKILLS.length >= 8 && HOOKS.length >= 6 && SUBAGENT_TYPES.length >= 4 && WORKFLOWS.length >= 2 && AGENT_TEAMS.length >= 1;

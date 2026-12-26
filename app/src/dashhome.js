@@ -4,6 +4,7 @@
    theme tokens. Every control goes through the shared team action bus, and
    nothing is paid or gated. */
 
+import { sitePath } from './base.js';
 import './styles.css';
 import './bridge-client.js'; // optional real-connection bridge
 import './dashhome.css';
@@ -511,7 +512,7 @@ function wire() {
     const id = btn.dataset.action;
     if (id === 'dh-auto-open') return;
     const rec = bus.dispatch(id, btn.dataset.detail ? { detail: btn.dataset.detail } : {});
-    if (id === 'subscribe') { if (rec) toast(rec.label + ' → opening your team'); setTimeout(() => { location.href = '/studio/'; }, 350); return; }
+    if (id === 'subscribe') { if (rec) toast(rec.label + ' → opening your team'); setTimeout(() => { location.href = sitePath('/studio/'); }, 350); return; }
     if (!rec) return;
     if (id === 'subscribe') toast('Everything is already unlocked — there is nothing to subscribe to.');
     else if (id === 'add-credits') toast('Credits are unlimited — there is nothing to add or buy.');

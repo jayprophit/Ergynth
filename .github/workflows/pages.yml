@@ -37,6 +37,9 @@ jobs:
         working-directory: app
       - run: npm run build
         working-directory: app
+        env:
+          # GitHub Pages project site base path; see app/src/base.js
+          PFV1_BASE: /Polsia-free-v1-unlimited/
       - name: Smoke-check the built site
         working-directory: app
         run: |
@@ -45,6 +48,7 @@ jobs:
           test -f dist/studio/index.html
           test -f dist/dashboard/index.html
           test -f dist/assets && ls dist/assets | grep -q '\.js$'
+          grep -q '/Polsia-free-v1-unlimited/assets/' dist/index.html
           echo "dist pages: $(find dist -name '*.html' | wc -l)"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
