@@ -12,7 +12,9 @@ below). The code that ships is `app/`.
 
 ## Licence, fonts and notices
 
-- Code: **MIT** (`LICENSE`).
+- Code: **MIT** (`LICENSE`; SPDX `MIT`), retained per the licensing remediation
+  register (`LICENSING.md`, `docs/POLSIA-REMEDIATION.md`); AGPL-3.0-only remains a
+  later option.
 - Web fonts: **SIL OFL 1.1** — Instrument Serif, Newsreader, JetBrains Mono ship
   in `app/public/fonts/*.woff2` (declared under the historic CSS names
   "Editorial New/Old", "Suisse Mono"). The previous commercial `.otf` files

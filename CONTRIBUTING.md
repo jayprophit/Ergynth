@@ -37,5 +37,6 @@ Imperative subject, explain the *why* in the body. One concern per commit.
 
 ## Licence
 
-By contributing you agree your work is released under the MIT licence in
+By contributing you agree your work is released under the **MIT** licence in
 `LICENSE`. Fonts are SIL OFL 1.1 (see `docs/THIRD-PARTY-NOTICES.md`).
+The licensing register is `LICENSING.md`.

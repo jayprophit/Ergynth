@@ -17,3 +17,42 @@ No root software license was found on main during the 2026-12-26 audit. Public v
 Release acceptance: all shipped files have verified provenance; required notices and license texts accompany distribution; no unapproved fonts, branding or private data; SBOM and CI license checks pass; build and deployment verified. No blanket relicensing, history rewrite, paid purchase or deletion is authorized by this document itself.
 
 References: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository ; https://www.gnu.org/licenses/agpl-3.0.html ; https://spdx.org/licenses/ ; https://openfontlicense.org/
+
+
+## Status update — 2026-12-26 (main)
+
+After the follow-up review the owner's delegated decision is to **retain MIT**
+for the verified original software for now (no conflicting licence changes
+between agents; AGPL-3.0-only remains a later option if reciprocation is
+wanted). Applied on `main`:
+
+- **LIC-001 — resolved for original code (licence choice: MIT retained).**
+  `LICENSE` is the MIT licence; `README.md`, `CONTRIBUTING.md` and
+  `docs/THIRD-PARTY-NOTICES.md` state it. Ownership of every file still needs
+  the ordinary contributor provenance check.
+- **LIC-002 — resolved.** The six commercial `.otf` files (PP Editorial
+  New/Old, Suisse Mono) were removed from `app/public/fonts`, `app/dist/fonts`
+  and `app/dist.previous/fonts`. The app ships SIL OFL 1.1 fonts as `.woff2`
+  — Instrument Serif, Newsreader, JetBrains Mono — with the **full upstream
+  OFL texts and copyright notices** in `app/public/fonts/licenses/` and a
+  summary in `docs/THIRD-PARTY-NOTICES.md`.
+- **LIC-004 — partially resolved.** Reproducible dependencies
+  (`app/node_modules`), previous builds (`app/dist*`, `app/.smoke`), Python
+  bytecode, evidence folders and local logs are no longer tracked on `main`;
+  CI runs `npm ci`. A CycloneDX SBOM generated from `package-lock.json` is at
+  `app/sbom.cdx.json` (`tools/generate-sbom.py`). A full transitive licence
+  text bundle remains open.
+- **LIC-009 — implemented.** `tools/check-licensing.py` runs in CI: it fails
+  if the licence file or notice files are missing, if a commercial font
+  extension (`.otf`/`.ttf`) returns to `app/public`, if `node_modules` is
+  tracked, or if the SBOM is missing/stale.
+- **LIC-007 — still open.** Git history still contains the earlier oversized
+  snapshot and the removed font files (objects are immutable); a history
+  rewrite/clean clone is a separate, deliberate operation.
+
+Still open and *not* claimed as cleared: **LIC-003** (original-service captures,
+comparison screenshots at the repo root, brand and copied text), **LIC-005**
+(`.hive/knowledge.db` + `knowledge.json` provenance/privacy audit), **LIC-006**
+(model registry / provider terms), **LIC-010** (independent product identity,
+pending the renaming). Unverified captured material and the commercial fonts
+remain excluded from distribution.

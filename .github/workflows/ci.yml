@@ -62,3 +62,30 @@ jobs:
       - name: safety rails are present
         working-directory: app/bridge
         run: python -c "import server; assert server.MAX_BODY > 0; assert not server.origin_allowed('https://evil.example'); assert server.origin_allowed('http://localhost:5173'); assert not server._url_is_public('http://127.0.0.1/x')[0]; print('bridge safety rails OK')"
+
+  licence:
+    name: licence gate (LIC-009)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout (sha256 object format)
+        run: |
+          set -euo pipefail
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch -q --depth=1 origin "${GITHUB_REF}"
+          git checkout -q FETCH_HEAD
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 tools/check-licensing.py
+      - name: SBOM is up to date
+        run: |
+          cp app/sbom.cdx.json /tmp/sbom-before.json
+          python3 tools/generate-sbom.py
+          python3 - <<'PY'
+          import json
+          a=json.load(open('/tmp/sbom-before.json'))['components']
+          b=json.load(open('app/sbom.cdx.json'))['components']
+          assert [(x['name'],x['version']) for x in a]==[(x['name'],x['version']) for x in b], 'SBOM is stale: run tools/generate-sbom.py'
+          print('SBOM matches package-lock.json:', len(b), 'components')
+          PY

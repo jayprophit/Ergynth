@@ -1,5 +1,8 @@
 # Third-party notices
 
+This project's own code is licensed **MIT** (see `LICENSE`, `LICENSING.md`).
+Third-party components keep their own licences.
+
 ## Web fonts — SIL Open Font License 1.1
 
 The application ships open-licensed fonts in `app/public/fonts/`. They are
@@ -13,8 +16,10 @@ names are:
 | Editorial Old | `editorial-old-400.woff2` | Newsreader (Regular) | SIL OFL 1.1 | https://fonts.google.com/specimen/Newsreader |
 | Suisse Mono | `suisse-mono-400.woff2`, `suisse-mono-700.woff2` | JetBrains Mono (Regular, Bold) | SIL OFL 1.1 | https://www.jetbrains.com/lp/mono/ |
 
-The earlier `.otf` files (PP Editorial New/Old, Suisse Mono) were commercial
-typefaces and have been removed from `public/fonts`. The OFL requires that the
+Full upstream licence texts with copyright notices ship in
+`app/public/fonts/licenses/` (`InstrumentSerif-OFL.txt`, `Newsreader-OFL.txt`,
+`JetBrainsMono-OFL.txt`). The earlier `.otf` files (PP Editorial New/Old,
+Suisse Mono) were commercial typefaces and have been removed from `public/fonts`. The OFL requires that the
 fonts not be sold on their own and that this notice is kept with them.
 
 ## Build and test tools (devDependencies, not shipped)
