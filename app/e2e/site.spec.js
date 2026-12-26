@@ -7,7 +7,7 @@ import { test, expect } from '@playwright/test';
  * that the workspace accepts a task, and that the dashboard renders.
  */
 
-const BASE_PATH = new URL(process.env.E2E_BASE_URL || 'https://jayprophit.github.io/Engynth/').pathname;
+const BASE_PATH = new URL(process.env.E2E_BASE_URL || 'https://jayprophit.github.io/Ergynth/').pathname;
 
 /** Fail the test on any uncaught page error or any 4xx/5xx response. */
 function watchForFailures(page) {

@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      OUR_URL: https://jayprophit.github.io/Engynth/
+      OUR_URL: https://jayprophit.github.io/Ergynth/
       PEERS: |
         https://polsia.com/
         https://base44.com/

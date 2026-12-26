@@ -1,8 +1,8 @@
-# Engynth (working name) — Polsia Free v1
+# Ergynth — Polsia Free v1 (legacy name)
 
-> Current product identity: **Engynth** (previous working name Ergynth); Polsia remains the legacy alias. See `docs/IDENTITY.md`. Continuation state: `docs/CONTINUATION.md`.
+> Product identity: **Ergynth** (Ergon + Synthesis). Retired names: Polsia (legacy) and Engynth (brief interim). See `docs/IDENTITY.md`. Continuation state: `docs/CONTINUATION.md`.
 
-# Repository: `jayprophit/Engynth` (legacy name: Polsia Free v1)
+# Repository: `jayprophit/Ergynth` (legacy name: Polsia Free v1)
 
 A free, local-first rebuild of the Polsia AI workspace: a static multi-page web
 app (`app/`) with an optional local Python bridge (`app/bridge/`) for the things
@@ -34,7 +34,7 @@ below). The code that ships is `app/`.
 Published by `.github/workflows/pages.yml` (GitHub Pages, Source: GitHub Actions)
 on every push to `main`:
 
-**https://jayprophit.github.io/Engynth/**
+**https://jayprophit.github.io/Ergynth/**
 
 The workflow builds `app/` (`npm ci && npm run build`), smoke-checks that the
 expected pages exist in `dist/`, and deploys the artifact. No branch is used for

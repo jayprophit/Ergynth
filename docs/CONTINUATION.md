@@ -2,18 +2,18 @@
 
 ## CURRENT STATUS (single source of truth in this file)
 
-- Repository: jayprophit/Engynth · working identity **Engynth** (repo `jayprophit/Engynth`; previous working name Ergynth; legacy alias Polsia; `docs/IDENTITY.md`).
-- Latest verified checkpoint: 58947b50 + the POL-F104–F109 remediation commit; **121 backend tests**; registry **209 requirements** (see docs/REQUIREMENTS.md for generated metrics) (`docs/REQUIREMENTS.md`).
-- Backend = Python stdlib only, schema v5, spend £0. Paid external inference disabled unless `POLSIA_LIVE_INFERENCE=1` + `POLSIA_ALLOW_PAID=1` + finite `POLSIA_MAX_SPEND_USD>0` + explicit `POLSIA_PRICE_PER_1K_USD>0`, and it requires a tenant-scoped durable reservation (F105). Local/mock inference is unpriced (F104).
-- Fixes this round (Review 3): F110 reservation enforced on execute/execute_stream, F111 order-independent consensus, F112 billing class separate from location (free tiers/subscriptions need no paid opt-in); identity migrated to Engynth (POL-LIC-011); Engynth name screening outstanding (POL-LIC-012).
+- Repository: **jayprophit/Ergynth** · product name **Ergynth** · retired names: Engynth (interim), Polsia (legacy). Identity: `docs/IDENTITY.md`.
+- Latest verified checkpoint: 905fbd29 (Engynth URLs) + this Ergynth rename commit; **121 backend tests**; registry **210 requirements** (`docs/REQUIREMENTS.md`); CI 10/10 on the previous commit, re-verified below.
+- Backend = Python stdlib only, schema v5, spend £0. Paid external inference disabled unless live + `POLSIA_ALLOW_PAID=1` + finite `POLSIA_MAX_SPEND_USD>0` + explicit `POLSIA_PRICE_PER_1K_USD>0` + tenant reservation; billing class separate from location (free tiers/subscriptions need no paid opt-in); local/mock free.
+- Fixes landed at 55c0b3d8: F110 reservation enforced at execute/execute_stream, F111 order-independent consensus, F112 billing classification.
 
 ## Open — ordered next work
-0. Engynth rename follow-up: re-screen the name Engynth (POL-LIC-012); check CI/Pages/canonical URLs after the repo rename; replace remaining "Ergynth" wording in docs (history kept).
-1. **POL-F102** ecosystem consumer adapters (priority 1 in the latest directive) — revision-pinned: Genesis, Aetherius ONE, Agent Bridge, local AI, authorised third-party providers; versioning, capability discovery, auth, timeouts, cancellation, recovery, idempotency, provenance; deterministic fixtures + negative tests.
-1. **POL-F102** ecosystem consumer adapters, revision-pinned: Genesis `afe45f43` (`genesis_model/server.py`, `aetherius_bridge.py`; endpoints /health /v1/models /v1/tools /v1/chat/completions /v1/agent), Aetherius ONE `becb3e05` (`harness/programme_control.py`: register/get, lease, heartbeat, complete w/ digests, expiry recovery, dependency scheduling, blockers — file-backed, not distributed), Agent Bridge `5c700d65` (`execution_contract.py`, `bridge.py`: receive→plan→execute→capture→verify→re-evaluate→checkpoint→finalise). Deterministic fixtures + negative tests + timeouts + idempotency + provenance. Consume, never duplicate; never expose Genesis research runtime to public tenants.
-2. **Vertical execution path**: Studio → Core durable task → worker + router → Genesis (if configured) → Agent Bridge execution → verification → dashboard (status, results, receipts, errors, model provenance, cost). Label contract-tested / locally integrated / simulated / live.
-3. Business engines: CRM, commerce/orders, inventory/procurement, planning, statements & multi-company, marketing, HR/workforce, support — deterministic rules + APIs + journey tests.
-4. Webhook receive route + encrypted tenant secret store. 5. Frontend F035–F044 / F012b. 6. Pillar decomposition P01–P30, original Ergynth design/copy (POL-LIC-010 in progress), docs.
+1. **POL-F102** ecosystem consumer adapters (priority 1) — revision-pinned: Genesis `afe45f43`, Aetherius ONE `becb3e05`, Agent Bridge `5c700d65`, local models, authorised third-party providers; capability discovery, auth, timeouts, cancellation, recovery, idempotency, provenance; deterministic fixtures + negative tests.
+2. **First autonomous business workflow** (priority 2): company → objective → durable tasks → model plan → orchestration → Agent Bridge permissions/tools → verify & record → dashboard progress/outputs/errors/cost → resume after interruption. Controlled, non-financial first.
+3. Provider modes (priority 3): genesis, local, third-party, hybrid, hive, consensus, free-first, BYOK, fallback — billing/selection/availability configurable.
+4. Business engines (priority 4): CRM, commerce/invoicing, inventory/procurement, accounting/reporting, HR, marketing, planning, support, projects, multi-company, analytics, assets, compliance — persistence, APIs, tenant isolation, journey tests.
+5. Licensing/identity (priority 5): original design/copy (POL-LIC-010), per-file provenance, knowledge-db ownership/privacy audit, third-party model licences, cross-repo licence boundaries, historical Git object remediation, trademark/domain clearance (POL-LIC-012), controlled website migration.
+6. Webhook receive route + encrypted secret store; frontend hardening F035–F044/F012b; pillar decomposition P01–P30.
 
 ## Rules
 £0 extra spend; no paid inference/financial action without owner authorisation; never present mocks as live; preserve evidence/history/IDs; Stage 61 belongs to Aetherius ONE (separate workstream).

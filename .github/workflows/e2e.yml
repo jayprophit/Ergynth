@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      E2E_BASE_URL: https://jayprophit.github.io/Engynth/
+      E2E_BASE_URL: https://jayprophit.github.io/Ergynth/
     steps:
       - name: Checkout (sha256 object format)
         run: |

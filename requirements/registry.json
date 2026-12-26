@@ -1373,15 +1373,21 @@
         },
         {
           "id": "POL-LIC-011",
-          "title": "Identity migration after repository rename to Engynth: identity registry, README, continuation updated; Ergynth recorded as previous working name; Polsia legacy alias; backward-compatible env vars retained",
+          "title": "Identity migration after first repository rename (to Engynth, now superseded by Ergynth): registry, README, continuation and deployment URLs updated; history retained",
           "status": "IMPLEMENTED",
           "evidence": "docs/IDENTITY.md; README.md; docs/CONTINUATION.md"
         },
         {
           "id": "POL-LIC-012",
-          "title": "Recheck name availability and trademark conflicts for Engynth (previous screening covered Ergynth only)",
+          "title": "Recheck name availability and trademark conflicts for the current name (prior screening rounds covered Ergynth (2026-12-26) and did not cover Engynth); no paid searches made",
           "status": "NOT_STARTED",
           "evidence": "Owner action; no paid searches made"
+        },
+        {
+          "id": "POL-LIC-013",
+          "title": "Second rename migration (Engynth \u2192 Ergynth): identity registry, README, continuation, canonical/og URLs, e2e/benchmark workflows and Pages base references updated; Polsia and Engynth recorded as retired names; permanent IDs/env vars preserved",
+          "status": "IMPLEMENTED",
+          "evidence": "docs/IDENTITY.md; app/*/index.html; .github/workflows/e2e.yml; benchmark.yml"
         }
       ]
     }

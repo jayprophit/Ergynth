@@ -2,7 +2,7 @@
  *
  * The app is authored with root-absolute links ("/studio/", "/terms"). That is
  * correct when it is served from a domain root, but GitHub Pages project sites
- * live under "/<repository>/" (here "/Engynth/"). Vite's
+ * live under "/<repository>/" (here "/Ergynth/"). Vite's
  * `base` option rewrites the JS/CSS/asset URLs it builds; this module does the
  * same for every remaining root-absolute anchor/image in the page, including
  * markup that other modules inject later (team channel, dashboard nav, docs).
