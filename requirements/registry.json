@@ -1316,6 +1316,42 @@
           "title": "README and docs modernised (outdated file/test counts and architecture claims corrected); revision-bound continuation records",
           "status": "IMPLEMENTED",
           "evidence": "README.md Current state; docs/CONTINUATION.md"
+        },
+        {
+          "id": "POL-F104",
+          "title": "Local/mock inference never enters external pricing (no price required for free local models)",
+          "status": "IMPLEMENTED",
+          "evidence": "providers.infer paid=kind=='external'; test_f104"
+        },
+        {
+          "id": "POL-F105",
+          "title": "External inference without tenant context (conn+tenant_id) refused before any transport",
+          "status": "IMPLEMENTED",
+          "evidence": "providers.infer; test_f105"
+        },
+        {
+          "id": "POL-F106",
+          "title": "Non-finite/negative spending limits rejected in reserve, gate and env ceiling",
+          "status": "IMPLEMENTED",
+          "evidence": "jobs.budget_reserve; providers; test_f106"
+        },
+        {
+          "id": "POL-F107",
+          "title": "Consensus: empty/blank answers never count as agreement; lexical only, not factual",
+          "status": "IMPLEMENTED",
+          "evidence": "router.run_consensus; test_f107"
+        },
+        {
+          "id": "POL-F108",
+          "title": "Trial balance reports totals per currency, never summed across currencies",
+          "status": "IMPLEMENTED",
+          "evidence": "finance.trial_balance; test_f108"
+        },
+        {
+          "id": "POL-F109",
+          "title": "Continuation document holds one current revision-bound status block",
+          "status": "IMPLEMENTED",
+          "evidence": "docs/CONTINUATION.md"
         }
       ]
     }

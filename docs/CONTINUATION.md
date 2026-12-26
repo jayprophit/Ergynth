@@ -1,69 +1,17 @@
 # Continuation state (durable — every session is disposable)
 
-Written 2026-12-27 at the end of the Polsia/Ergynth Pi session.
+## CURRENT STATUS (single source of truth in this file)
 
-Update (Ergynth checkpoint review remediation, commit on top of 439e5cfb):
-POL-F096–F101, F103 IMPLEMENTED (pricing required, system-wide cap, reconcile charges,
-distinct router modes, consensus comparison, provider_from_env all 13 kinds,
-finance currency separation, README modernised). Tests: 113. Registry: 198.
-POL-F102 (Genesis/Aetherius ONE/Agent Bridge consumer adapters) NOT_STARTED.
+- Repository: jayprophit/Polsia-free-v1-unlimited · working identity **Ergynth** (Polsia = legacy alias, `docs/IDENTITY.md`).
+- Latest verified checkpoint: 58947b50 + the POL-F104–F109 remediation commit; **118 backend tests**; registry **204 requirements** (`docs/REQUIREMENTS.md`).
+- Backend = Python stdlib only, schema v5, spend £0. Paid external inference disabled unless `POLSIA_LIVE_INFERENCE=1` + `POLSIA_ALLOW_PAID=1` + finite `POLSIA_MAX_SPEND_USD>0` + explicit `POLSIA_PRICE_PER_1K_USD>0`, and it requires a tenant-scoped durable reservation (F105). Local/mock inference is unpriced (F104).
+- Fixes this round: F104 local pricing, F105 mandatory reservation, F106 non-finite limits, F107 empty consensus never agrees, F108 per-currency trial balance, F109 clean continuation file.
 
-## Where things stand (this repository: jayprophit/Polsia-free-v1-unlimited)
+## Open — ordered next work
+1. **POL-F102** ecosystem consumer adapters, revision-pinned: Genesis `afe45f43` (`genesis_model/server.py`, `aetherius_bridge.py`; endpoints /health /v1/models /v1/tools /v1/chat/completions /v1/agent), Aetherius ONE `becb3e05` (`harness/programme_control.py`: register/get, lease, heartbeat, complete w/ digests, expiry recovery, dependency scheduling, blockers — file-backed, not distributed), Agent Bridge `5c700d65` (`execution_contract.py`, `bridge.py`: receive→plan→execute→capture→verify→re-evaluate→checkpoint→finalise). Deterministic fixtures + negative tests + timeouts + idempotency + provenance. Consume, never duplicate; never expose Genesis research runtime to public tenants.
+2. **Vertical execution path**: Studio → Core durable task → worker + router → Genesis (if configured) → Agent Bridge execution → verification → dashboard (status, results, receipts, errors, model provenance, cost). Label contract-tested / locally integrated / simulated / live.
+3. Business engines: CRM, commerce/orders, inventory/procurement, planning, statements & multi-company, marketing, HR/workforce, support — deterministic rules + APIs + journey tests.
+4. Webhook receive route + encrypted tenant secret store. 5. Frontend F035–F044 / F012b. 6. Pillar decomposition P01–P30, original Ergynth design/copy (POL-LIC-010 in progress), docs.
 
-- Latest verified checkpoint: commit `403857cd` (all 10 CI checks green: backend
-  tests 106, frontend↔API Playwright E2E, bridge 71, licence gate, bundle,
-  Lighthouse, Pages build+deploy, deployed-site E2E).
-- Registry: `requirements/registry.json` → 190 requirements; board
-  `docs/REQUIREMENTS.md`; metrics in `docs/requirements-history/`.
-- Real & tested: static app + Pages, hardened API v1 (auth/sessions/tenants/
-  companies/tasks/jobs/workers/finance ledger), durable job queue + worker
-  runtime, provider adapters (13 catalog kinds, Mock default, zero-spend gates),
-  router (10 modes), webhook signature verification, licence gate, SBOM.
-- Gated / not live: any external AI call (needs POLSIA_LIVE_INFERENCE=1 +
-  POLSIA_ALLOW_PAID=1 + spend ceiling), webhook HTTP receive route + encrypted
-  secrets, PostgreSQL, frontend hardening F035–F044 / F012b.
-- Identity: see `docs/IDENTITY.md` (Ergynth umbrella; Polsia = legacy alias).
-
-## Open next steps in THIS repo (auto-selected order)
-
-1. Ecosystem adapters (read-only contracts + fixtures) for Genesis
-   (`genesis_model/server.py`), Aetherius ONE (`harness/programme_control.py`)
-   and Agent Bridge (`bridge.py`) — repos reachable (`jayprophit/Genesis`,
-   `jayprophit/Aetherius_One`, `jayprophit/Agent-Bridge` return 200).
-2. Wire `server/router.py` into worker execution (POL-WP-010h) with provenance
-   and fallback.
-3. Frontend: F012b + F035–F044 (jobs/workers/finance views, HttpOnly sessions,
-   timeouts, idempotent submit, pagination).
-4. Webhook HTTP route + encrypted tenant secret store (POL-WP-014a3).
-5. Finance: statements, periods, multi-company (POL-WP-040e / F095).
-6. More business engines (CRM, inventory, planning) — same pattern as finance.
-7. Decompose POL-P01…P30 into measurable requirements (replaces frozen 20.33%).
-
-## Stage 61 directive received (targets a DIFFERENT repository)
-
-The Stage 60/61 review (Kai) concerns **Aetherius_One** (baseline `d1e78175`
-in `jayprophit/Aetherius_One`, which exists and is readable from this session).
-It was NOT executed in this Polsia session. To resume it in a fresh session
-scoped to Aetherius_One:
-
-- Priority 1: implement `go_task_save` (durable batch/task/worker/attempt IDs,
-  manifests before dispatch, atomic integrity-checked response files with
-  SHA-256 digests, schema validation, strict failure handling, resume) +
-  demonstrate recovery after an intentional interruption.
-- Priority 2: fix S60-F001…F008 in `worker-batch.yml` / `acceptance_review.py`
-  (pipefail, validated inputs, distinct scopes, full-criteria evaluation,
-  mandatory digests/revision binding, stale-decision exclusion, --check must
-  not write, response sanitisation) with negative regression tests.
-- Priority 3: recover the four lost Batch A assignments with the qualified GLM
-  model; quarantine DeepSeek v4.1 Flash from structured routing.
-- Priority 4: keep INF-149 unaccepted; build provider-independent durable
-  leasing (benches: authenticated remote workers, atomic claims, fences,
-  heartbeats, expiry, idempotency) — qualify local/multi-process in CI and
-  multi-host separately.
-- Priority 5: continue dependency-ready reviews with persisted state.
-
-## Rules that carry across sessions
-
-- £0 additional spend; no paid inference/financial actions unless explicitly authorised by the owner.
-- Never present mocks/simulations as live; provenance always recorded.
-- Preserve evidence and history; no destructive rewrites without a verified archive.
+## Rules
+£0 extra spend; no paid inference/financial action without owner authorisation; never present mocks as live; preserve evidence/history/IDs; Stage 61 belongs to Aetherius ONE (separate workstream).

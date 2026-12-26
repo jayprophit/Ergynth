@@ -117,5 +117,65 @@ class TestFinanceIsolation(unittest.TestCase):
         self.assertEqual(eur["total_cents"], 20)
 
 
-if __name__ == "__main__":
-    unittest.main()
+class TestReview2(unittest.TestCase):
+    def setUp(self):
+        self._td, self.database, self.conn = _db()
+    def tearDown(self):
+        self.conn.close(); self._td.cleanup()
+
+    def test_f104_local_inference_is_not_priced(self):
+        q = providers.build_provider("ollama", "llama3")   # kind=local, not Mock
+        env = {"POLSIA_LIVE_INFERENCE": "1", "POLSIA_ALLOW_PAID": "0"}
+        with mock.patch.dict(os.environ, env), mock.patch("server.providers.preflight"), mock.patch("server.providers.execute", return_value=b"{}"), \
+             mock.patch.object(providers.OllamaProvider, "parse_response", return_value={"text": "ok", "usage": {"input_tokens": 3, "output_tokens": 2}, "stop_reason": "stop"}):
+            os.environ.pop("POLSIA_PRICE_PER_1K_USD", None)
+            out = providers.infer(q, [{"role": "user", "content": "hi"}], tenant_id="tn_a", conn=self.conn)
+        self.assertEqual(out["text"], "ok")
+        row = self.conn.execute("SELECT usd_used, tokens_used FROM tenant_budgets WHERE tenant_id='tn_a'").fetchone()
+        self.assertEqual(row["usd_used"], 0.0)
+        self.assertEqual(providers.provenance(q)["kind"], "local")
+
+    def test_f105_external_requires_tenant_context(self):
+        ext = providers.OpenAICompatProvider("https://api.example.com/v1", "m", "sk")
+        env = {"POLSIA_LIVE_INFERENCE": "1", "POLSIA_ALLOW_PAID": "1", "POLSIA_MAX_SPEND_USD": "5", "POLSIA_PRICE_PER_1K_USD": "0.01"}
+        with mock.patch.dict(os.environ, env), mock.patch("server.providers.execute") as ex:
+            with self.assertRaises(providers.ProviderError) as cm:
+                providers.infer(ext, [{"role": "user", "content": "hi"}])
+            self.assertIn("durable budget reservation", str(cm.exception))
+            ex.assert_not_called()
+            with self.assertRaises(providers.ProviderError):
+                providers.infer(ext, [{"role": "user", "content": "hi"}], tenant_id="tn_a", conn=None)
+
+    def test_f106_non_finite_limits_rejected(self):
+        for bad in (float("nan"), float("inf"), float("-inf"), -1.0):
+            self.assertIsNone(jobs.budget_reserve(self.conn, "tn_a", 10, bad))
+        self.assertIsNone(jobs.budget_reserve(self.conn, "tn_a", 10, 1e12))
+        with mock.patch.dict(os.environ, {"POLSIA_MAX_SPEND_USD": "inf", "POLSIA_PRICE_PER_1K_USD": "0.01", "POLSIA_ALLOW_PAID": "1"}):
+            self.assertFalse(providers.spend_allowed(providers.OpenAICompatProvider("https://api.example.com/v1", "m", "sk")))
+        with mock.patch.dict(os.environ, {"POLSIA_MAX_SPEND_USD": "nan"}):
+            self.assertFalse(providers.spend_allowed(providers.OpenAICompatProvider("https://api.example.com/v1", "m", "sk")))
+
+    def test_f107_empty_and_contradictory_consensus(self):
+        empty = lambda k: {"text": "   "}
+        with self.assertRaises(providers.ProviderError):
+            router.run_consensus(["openai", "anthropic"], empty)
+        half = router.run_consensus(["openai", "anthropic"], lambda k: {"text": "something" if k == "openai" else ""})
+        self.assertFalse(half["agreed"]); self.assertEqual(half["similarity"], 0.0)
+        self.assertIn("anthropic", half["empty_providers"]); self.assertIn("not factual", half["note"])
+        contra = router.run_consensus(["openai", "anthropic"], lambda k: {"text": "approve the loan" if k == "openai" else "reject the loan"})
+        self.assertFalse(contra["agreed"]); self.assertLess(contra["similarity"], 0.6)
+
+    def test_f108_trial_balance_never_mixes_currencies(self):
+        finance.create_account(self.conn, "tn_a", "1000", "Cash USD", "asset", currency="USD")
+        finance.create_account(self.conn, "tn_a", "4000", "Rev USD", "income", currency="USD")
+        finance.create_account(self.conn, "tn_a", "1001", "Cash EUR", "asset", currency="EUR")
+        finance.create_account(self.conn, "tn_a", "4001", "Rev EUR", "income", currency="EUR")
+        finance.post_entry(self.conn, "tn_a", "u", [{"account": "1000", "debit_cents": 500}, {"account": "4000", "credit_cents": 500}], currency="USD")
+        finance.post_entry(self.conn, "tn_a", "e", [{"account": "1001", "debit_cents": 900}, {"account": "4001", "credit_cents": 900}], currency="EUR")
+        tb = finance.trial_balance(self.conn, "tn_a")
+        self.assertIsNone(tb["total_debit_cents"])          # mixed currencies: no combined total
+        self.assertEqual(tb["totals_by_currency"]["USD"]["debit_cents"], 500)
+        self.assertEqual(tb["totals_by_currency"]["EUR"]["debit_cents"], 900)
+        self.assertTrue(tb["balanced"])
+        self.assertEqual({a["currency"] for a in tb["accounts"]}, {"USD", "EUR"})
+

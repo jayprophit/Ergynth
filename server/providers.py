@@ -21,6 +21,7 @@ here and is redacted from error strings.
 from __future__ import annotations
 
 import ipaddress
+import math
 import json
 import os
 import socket
@@ -311,7 +312,7 @@ def configured_price_per_1k() -> float | None:
         val = float(raw)
     except ValueError:
         return None
-    return val if val >= 0 else None
+    return val if math.isfinite(val) and val >= 0 else None
 
 
 def spend_allowed(provider) -> bool:
@@ -325,9 +326,10 @@ def spend_allowed(provider) -> bool:
     if os.environ.get("POLSIA_ALLOW_PAID", "") != "1":
         return False
     try:
-        if float(os.environ.get("POLSIA_MAX_SPEND_USD", "0") or 0) <= 0:
-            return False
+        ceiling = float(os.environ.get("POLSIA_MAX_SPEND_USD", "0") or 0)
     except ValueError:
+        return False
+    if not math.isfinite(ceiling) or ceiling <= 0:     # POL-F106
         return False
     price = configured_price_per_1k()
     return price is not None and price > 0
@@ -632,19 +634,30 @@ def infer(provider, messages: list[dict], max_tokens: int = 512, tenant_id: str 
     input_estimate = estimate_input_tokens(messages)
     planned_tokens = input_estimate + int(max_tokens)
     budget_api = __import__("server.jobs", fromlist=["jobs"])
+    paid = prov["kind"] == "external"      # POL-F104: local/mock inference is never priced
     out = None
+    def _finite_ceiling() -> float:
+        # POL-F106: NaN / inf ceilings are rejected, not treated as "no limit"
+        try:
+            c = float(os.environ.get("POLSIA_MAX_SPEND_USD", "0") or 0)
+        except ValueError:
+            return 0.0
+        return c if math.isfinite(c) and c > 0 else 0.0
     try:
         if not isinstance(provider, MockProvider):
             if not _live_enabled():
                 raise ProviderError("live inference is disabled (set POLSIA_LIVE_INFERENCE=1 to allow real provider calls)")
             if not spend_allowed(provider):
-                raise ProviderError("paid inference is blocked by the zero-spend policy (needs POLSIA_ALLOW_PAID=1 and POLSIA_MAX_SPEND_USD>0)")
+                raise ProviderError("paid inference is blocked by the zero-spend policy (needs POLSIA_ALLOW_PAID=1, POLSIA_MAX_SPEND_USD>0 and POLSIA_PRICE_PER_1K_USD>0)")
+        if paid and (conn is None or not tenant_id):
+            # POL-F105: external calls must have a durable, tenant-scoped reservation
+            raise ProviderError("external inference requires a tenant-scoped durable budget reservation (conn + tenant_id)")
         if conn is not None and tenant_id:
-            ceiling = float(os.environ.get("POLSIA_MAX_SPEND_USD", "0") or 0) if not isinstance(provider, MockProvider) else 0.0
+            ceiling = _finite_ceiling() if paid else 0.0
             if ceiling > 0:
                 budget_api.budget_reconcile(conn, older_than_seconds=3600.0)
-            est_usd = price_usd(planned_tokens) if not isinstance(provider, MockProvider) else 0.0
-            if not isinstance(provider, MockProvider) and ceiling > 0 and est_usd > ceiling:
+            est_usd = price_usd(planned_tokens) if paid else 0.0
+            if paid and ceiling > 0 and est_usd > ceiling:
                 raise ProviderError("estimated cost exceeds the POLSIA_MAX_SPEND_USD ceiling")
             reservation = budget_api.budget_reserve(conn, tenant_id, planned_tokens, est_usd)
             if reservation is None:
@@ -661,7 +674,7 @@ def infer(provider, messages: list[dict], max_tokens: int = 512, tenant_id: str 
             usage = (out or {}).get("usage") or {}
             reported = int(usage.get("total_tokens") or usage.get("output_tokens") or 0)
             tokens_used = max(reported, reserved_tokens) if success else input_estimate
-            usd_used = price_usd(tokens_used) if not isinstance(provider, MockProvider) else 0.0
+            usd_used = price_usd(tokens_used) if paid else 0.0
             budget_api.budget_settle(conn, reservation, min(tokens_used, reserved_tokens) if success else min(input_estimate, reserved_tokens), usd_used)
 
 

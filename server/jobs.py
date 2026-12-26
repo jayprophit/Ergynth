@@ -17,6 +17,7 @@ Hardened after review findings POL-F045…F053:
 from __future__ import annotations
 
 import json
+import math
 import os
 import secrets
 from datetime import datetime, timedelta, timezone
@@ -232,7 +233,12 @@ def budget_reserve(conn, tenant_id: str, tokens: int, usd: float = 0.0):
     Reservations are durable rows so settlement is idempotent and a crash
     leaves a reconcilable record; inspect `budget_reconcile` for cleanup.
     """
-    tokens = max(0, int(tokens)); usd = max(0.0, float(usd or 0))
+    tokens = max(0, int(tokens))
+    usd = float(usd or 0.0)
+    if not math.isfinite(usd) or usd < 0:            # POL-F106: NaN/inf/negative rejected
+        return None
+    if usd > 1_000_000:                              # absurd ceiling sanity bound
+        return None
     rid = "br_" + secrets.token_hex(8)
     conn.execute("BEGIN IMMEDIATE")
     try:
@@ -242,7 +248,12 @@ def budget_reserve(conn, tenant_id: str, tokens: int, usd: float = 0.0):
         if row["tokens_used"] + row["tokens_reserved"] + tokens > row["token_limit"]:
             conn.commit(); return None
         try:
-            env_ceiling = float(os.environ.get("POLSIA_MAX_SPEND_USD", "0") or 0)
+            try:
+                env_ceiling = float(os.environ.get("POLSIA_MAX_SPEND_USD", "0") or 0)
+            except ValueError:
+                env_ceiling = 0.0
+            if not math.isfinite(env_ceiling) or env_ceiling <= 0:
+                env_ceiling = 0.0
         except ValueError:
             env_ceiling = 0.0
         ceiling = row["usd_limit"] if row["usd_limit"] > 0 else env_ceiling   # POL-F082

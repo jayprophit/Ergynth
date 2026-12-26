@@ -137,16 +137,29 @@ def post_entry(conn, tenant_id: str, memo: str, lines: list[dict], idempotency_k
 
 def trial_balance(conn, tenant_id: str) -> dict:
     rows = conn.execute(
-        "SELECT a.code, a.name, a.kind, COALESCE(SUM(l.debit_cents), 0) AS debit, COALESCE(SUM(l.credit_cents), 0) AS credit "
+        "SELECT a.code, a.name, a.kind, a.currency, COALESCE(SUM(l.debit_cents), 0) AS debit, COALESCE(SUM(l.credit_cents), 0) AS credit "
         "FROM accounts a LEFT JOIN journal_lines l ON l.account_id = a.id "
         "AND l.entry_id IN (SELECT e.id FROM journal_entries e WHERE e.tenant_id = a.tenant_id) "   # POL-F093
         "WHERE a.tenant_id = ? GROUP BY a.id ORDER BY a.code", (tenant_id,)).fetchall()
-    accounts = [{"code": r["code"], "name": r["name"], "kind": r["kind"],
+    accounts = [{"code": r["code"], "name": r["name"], "kind": r["kind"], "currency": r["currency"],
                  "debit_cents": r["debit"], "credit_cents": r["credit"],
                  "balance_cents": r["debit"] - r["credit"]} for r in rows]
-    td = sum(a["debit_cents"] for a in accounts)
-    tc = sum(a["credit_cents"] for a in accounts)
-    return {"accounts": accounts, "total_debit_cents": td, "total_credit_cents": tc, "balanced": td == tc}
+    # POL-F108: totals are reported per currency and never summed across currencies
+    totals = {}
+    for a in accounts:
+        t = totals.setdefault(a["currency"], {"debit_cents": 0, "credit_cents": 0})
+        t["debit_cents"] += a["debit_cents"]; t["credit_cents"] += a["credit_cents"]
+    for t in totals.values():
+        t["balanced"] = t["debit_cents"] == t["credit_cents"]
+    if len(totals) == 1:
+        c = next(iter(totals)); td, tc = totals[c]["debit_cents"], totals[c]["credit_cents"]
+    elif not totals:
+        td = tc = 0
+    else:
+        td = tc = None
+    return {"accounts": accounts, "currency": list(totals), "totals_by_currency": totals,
+            "total_debit_cents": td, "total_credit_cents": tc,
+            "balanced": all(t["balanced"] for t in totals.values())}
 
 
 def entries(conn, tenant_id: str, limit: int = 50) -> list[dict]:
