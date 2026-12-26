@@ -1,0 +1,62 @@
+name: pages
+
+# Build the app and publish app/dist to GitHub Pages on every push to main.
+# Repo setting: Settings → Pages → Source: GitHub Actions.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+# SHA-256 object-format repo: checkout is done by hand (see ci.yml).
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout (sha256 object format)
+        run: |
+          set -euo pipefail
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch -q --depth=1 origin "${GITHUB_REF}"
+          git checkout -q FETCH_HEAD
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+        working-directory: app
+      - run: npm run build
+        working-directory: app
+      - name: Smoke-check the built site
+        working-directory: app
+        run: |
+          set -euo pipefail
+          test -f dist/index.html
+          test -f dist/studio/index.html
+          test -f dist/dashboard/index.html
+          test -f dist/assets && ls dist/assets | grep -q '\.js$'
+          echo "dist pages: $(find dist -name '*.html' | wc -l)"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: app/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
