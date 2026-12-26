@@ -1,6 +1,6 @@
 {
  "schema": "polsia/requirements-registry/v1",
- "updated": "2026-12-26",
+ "updated": "2026-12-27",
  "status_weights": {
   "NOT_STARTED": 0.0,
   "RESEARCHED": 0.1,
@@ -540,6 +540,77 @@
      "title": "Rollback never masks the original migration exception",
      "status": "IMPLEMENTED",
      "evidence": "db.migrate try/rollback; rollback test asserts original error and atomicity"
+    },
+    {
+     "id": "POL-F025",
+     "title": "Statement splitter handles several statements on one line",
+     "status": "IMPLEMENTED",
+     "evidence": "db.split_statements char-level; tests"
+    },
+    {
+     "id": "POL-F026",
+     "title": "Independent provenance verification of legacy migration backfills",
+     "status": "PARTIAL",
+     "evidence": "backfill records current file checksum; historic bytes not independently verifiable"
+    },
+    {
+     "id": "POL-F027",
+     "title": "Migration lock on platforms without fcntl (Windows)",
+     "status": "PARTIAL",
+     "evidence": "fcntl path tested on Linux; non-fcntl fallback = SQLite busy timeout only"
+    },
+    {
+     "id": "POL-F028",
+     "title": "Explicit shared-memory database lifecycle (close/context manager)",
+     "status": "IMPLEMENTED",
+     "evidence": "Database.close()/__enter__/__exit__"
+    },
+    {
+     "id": "POL-F029",
+     "title": "Backup failure paths always close connections and remove temp files",
+     "status": "IMPLEMENTED",
+     "evidence": "backup() try/finally + cleanup list"
+    },
+    {
+     "id": "POL-F030",
+     "title": "Durable backup publication (fsync file + directory)",
+     "status": "IMPLEMENTED",
+     "evidence": "os.fsync on file and parent dir in backup()"
+    },
+    {
+     "id": "POL-F031",
+     "title": "Readiness verifies migration sequence, checksums and PRAGMA quick_check",
+     "status": "IMPLEMENTED",
+     "evidence": "db.readiness(): migration_errors + integrity; /ready 503 on mismatch"
+    },
+    {
+     "id": "POL-F032",
+     "title": "Reject Transfer-Encoding even when the header value is empty",
+     "status": "IMPLEMENTED",
+     "evidence": "'Transfer-Encoding' in headers; test"
+    },
+    {
+     "id": "POL-F033",
+     "title": "Absolute request deadline (not only socket inactivity timeout)",
+     "status": "NOT_STARTED",
+     "evidence": "socket timeout only; registered backlog"
+    },
+    {
+     "id": "POL-F034",
+     "title": "Backup replacement removes stale destination sidecar files",
+     "status": "IMPLEMENTED",
+     "evidence": "backup() removes dst -wal/-shm/-journal after replace"
+    },
+    {
+     "id": "POL-F012a",
+     "title": "Frontend \u2194 backend vertical slice: /account/ page (register, login, logout, companies, tasks, error states, offline label) wired to /api/v1",
+     "status": "IMPLEMENTED",
+     "evidence": "app/src/account.js, app/account/index.html, e2e/backend-flow.spec.js + e2e-backend workflow"
+    },
+    {
+     "id": "POL-F012b",
+     "title": "All other interfaces (studio, dashboards, settings) connected to the backend",
+     "status": "NOT_STARTED"
     }
    ]
   },

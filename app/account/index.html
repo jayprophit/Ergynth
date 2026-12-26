@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Account — backend account, companies and tasks</title>
+  <link rel="icon" href="/brand.svg">
+  <meta name="description" content="Sign up, sign in, create companies and tasks against the Polsia backend API.">
+</head>
+<body class="account-page" data-page="account">
+  <nav class="polsia-nav">
+    <div class="polsia-nav__brand"><a href="/" aria-label="Polsia Free v1 home"><img src="/brand.svg" alt="Polsia Free v1"></a></div>
+    <div class="polsia-nav__actions"><a class="polsia-button polsia-button--secondary" href="/studio/">OPEN STUDIO</a></div>
+  </nav>
+  <main class="acct-main">
+    <h1>Your account on the real backend</h1>
+    <p class="acct-lead">This page talks to the self-hostable API in <code>server/</code> (SQLite, hashed passwords, server-side sessions, tenant isolation). Without a backend it says so and stays in offline demonstration mode.</p>
+    <p id="acct-status" class="acct-status" role="status" aria-live="polite">Checking connection…</p>
+    <div id="acct-root"></div>
+  </main>
+  <footer class="polsia-footer">
+    <a href="/about">ABOUT</a><a href="/terms">TERMS</a><a href="/privacy">PRIVACY</a>
+    <span class="support">SUPPORT: <a href="mailto:support@polsia.com">SUPPORT@POLSIA.COM</a></span>
+  </footer>
+  <script type="module" src="/src/account.js"></script>
+</body>
+</html>

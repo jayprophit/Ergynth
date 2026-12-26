@@ -73,21 +73,18 @@ def split_statements(sql: str) -> list[str]:
     unlike ``sql.split(';')``.
     """
     stmts, buf = [], ""
-    for line in sql.splitlines(keepends=True):
-        buf += line
-        if sqlite3.complete_statement(buf):
+    for ch in sql:
+        buf += ch
+        if ch == ";" and sqlite3.complete_statement(buf):
             stripped = buf.strip()
             if stripped and stripped != ";":
                 stmts.append(buf)
             buf = ""
     tail = buf.strip()
-    if tail and not tail.startswith("--"):
-        # trailing text without terminator (e.g. a final comment) is ignored,
-        # anything else is a syntax error worth letting SQLite report
-        if sqlite3.complete_statement(tail + ";"):
-            stmts.append(tail + ";")
-        elif tail:
-            stmts.append(tail)
+    if tail and sqlite3.complete_statement(tail + ";"):
+        stmts.append(tail + ";")
+    elif tail and not tail.startswith("--"):
+        stmts.append(tail)   # let SQLite report the syntax error
     return stmts
 
 
@@ -126,6 +123,21 @@ class Database:
             self._anchor = sqlite3.connect(self._memory_uri, uri=True, check_same_thread=False)
             self._anchor.row_factory = sqlite3.Row
             self._anchor.execute("PRAGMA foreign_keys = ON")
+
+    def close(self) -> None:
+        """Close the shared-memory anchor (POL-F028). Safe to call twice."""
+        if self._anchor is not None:
+            try:
+                self._anchor.close()
+            finally:
+                self._anchor = None
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.close()
+        return False
 
     def connect(self) -> sqlite3.Connection:
         if self._memory_uri:
@@ -241,9 +253,32 @@ class Database:
             tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
             required = {"tenants", "users", "sessions", "companies", "tasks", "schema_migrations"}
             missing = sorted(required - tables)
-            ok = (have == want) and not missing
+            checksum_errors = []
+            try:
+                rows = conn.execute("SELECT version, checksum FROM schema_migrations").fetchall()
+                files = {num: path for num, path in _migration_files()}
+                for r in rows:
+                    path = files.get(r["version"])
+                    if path is None:
+                        checksum_errors.append("applied migration %s has no file" % r["version"]); continue
+                    current = hashlib.sha256(path.read_text(encoding="utf-8").encode("utf-8")).hexdigest()
+                    if r["checksum"] and r["checksum"] != current:
+                        checksum_errors.append("migration %s checksum mismatch" % r["version"])
+                recorded = {r["version"] for r in rows}
+                for num in files:
+                    if num not in recorded:
+                        checksum_errors.append("migration %s not applied" % num)
+            except sqlite3.Error as exc:
+                checksum_errors.append(type(exc).__name__)
+            quick = "ok"
+            try:
+                quick = conn.execute("PRAGMA quick_check").fetchone()[0]
+            except sqlite3.Error:
+                quick = "error"
+            ok = (have == want) and not missing and not checksum_errors and quick == "ok"
             return {"ok": ok, "schema_version": have, "expected_schema_version": want,
-                    "missing_tables": missing, "engine": "sqlite"}
+                    "missing_tables": missing, "migration_errors": checksum_errors,
+                    "integrity": quick, "engine": "sqlite"}
         except sqlite3.Error as exc:
             return {"ok": False, "error": type(exc).__name__}
         finally:
@@ -265,30 +300,48 @@ class Database:
         src = self.connect()
         dst = sqlite3.connect(tmp)
         try:
-            src.backup(dst)
-            result = dst.execute("PRAGMA integrity_check").fetchone()[0]
-            if result != "ok":
-                raise DatabaseError("backup integrity check failed: " + str(result))
+            try:
+                src.backup(dst)
+                result = dst.execute("PRAGMA integrity_check").fetchone()[0]
+                if result != "ok":
+                    raise DatabaseError("backup integrity check failed: " + str(result))
+                try:
+                    dst.execute("PRAGMA journal_mode = DELETE")  # self-contained file
+                except sqlite3.Error:
+                    pass
+            finally:
+                dst.close()
+                src.close()
+            for suffix in ("-wal", "-shm", "-journal"):
+                try:
+                    os.remove(tmp + suffix)
+                except OSError:
+                    pass
+            with open(tmp, "rb") as fh:            # F030: flush file data
+                os.fsync(fh.fileno())
+            os.replace(tmp, dst_abs)               # atomic publish
+            # F034: sidecars of the *previous* destination would corrupt the new file
+            for suffix in ("-wal", "-shm", "-journal"):
+                try:
+                    os.remove(dst_abs + suffix)
+                except OSError:
+                    pass
+            try:                                   # F030: persist the directory entry
+                dfd = os.open(parent, os.O_RDONLY)
+                try:
+                    os.fsync(dfd)
+                finally:
+                    os.close(dfd)
+            except OSError:
+                pass
+            return dst_abs
         except Exception:
-            dst.close()
-            try:
-                os.remove(tmp)
-            except OSError:
-                pass
+            for leftover in [tmp] + [tmp + s for s in ("-wal", "-shm", "-journal")]:
+                try:
+                    os.remove(leftover)
+                except OSError:
+                    pass
             raise
-        try:
-            dst.execute("PRAGMA journal_mode = DELETE")  # self-contained backup file
-        except sqlite3.Error:
-            pass
-        dst.close()
-        src.close()
-        for suffix in ("-wal", "-shm", "-journal"):
-            try:
-                os.remove(tmp + suffix)
-            except OSError:
-                pass
-        os.replace(tmp, dst_abs)
-        return dst_abs
 
     @staticmethod
     def verify_backup(path: str) -> dict:

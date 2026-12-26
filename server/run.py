@@ -53,7 +53,7 @@ def validate_framing(headers):
     Transfer-Encoding (chunked bodies are not supported here) and ambiguous or
     invalid Content-Length values.
     """
-    if headers.get("Transfer-Encoding"):
+    if "Transfer-Encoding" in headers:   # present even when empty (POL-F032)
         return 400, "Transfer-Encoding is not supported", 0
     all_cl = headers.get_all("Content-Length") if hasattr(headers, "get_all") else None
     if all_cl is not None and len(all_cl) > 1:
@@ -78,12 +78,32 @@ class Handler(BaseHTTPRequestHandler):
         except OSError:
             pass
 
+    def _allowed_origin(self):
+        allowed = os.environ.get("POLSIA_ALLOWED_ORIGIN", "").strip()
+        origin = self.headers.get("Origin", "")
+        return origin if allowed and origin == allowed else None
+
+    def _cors(self):
+        origin = self._allowed_origin()
+        if origin:
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Vary", "Origin")
+            self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+
+    def do_OPTIONS(self):  # noqa: N802 - CORS preflight
+        self.send_response(204)
+        self._cors()
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
     def _send(self, status: int, payload):
         if status == 204 or payload is None:
             self.send_response(status)
             self.send_header("Content-Length", "0")
             for k, v in _SECURITY_HEADERS.items():
                 self.send_header(k, v)
+            self._cors()
             self.end_headers()
             return
         raw = json.dumps(payload).encode("utf-8")
@@ -92,6 +112,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(raw)))
         for k, v in _SECURITY_HEADERS.items():
             self.send_header(k, v)
+        self._cors()
         self.end_headers()
         try:
             self.wfile.write(raw)

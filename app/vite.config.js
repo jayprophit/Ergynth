@@ -6,6 +6,7 @@ const at = (p) => fileURLToPath(new URL(p, import.meta.url));
 
 const input = {
   main: at('index.html'),
+  account: at('account/index.html'),
   new: at('new/index.html'),
   privacy: at('privacy/index.html'),
   terms: at('terms/index.html'),

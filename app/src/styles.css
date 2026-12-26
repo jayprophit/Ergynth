@@ -1035,3 +1035,18 @@ body[data-page="login"] .polsia-nav__actions { position: relative; top: -1px; }
     padding-top: 7px; padding-bottom: 5px;
   }
 }
+
+/* ---------- /account/ backend panel (POL-F012) ---------- */
+.acct-main { flex: 1 0 auto; width: 100%; max-width: 680px; margin: 0 auto; padding: 28px 20px 60px; font-family: var(--pf-font-mono); font-size: 13px; }
+.acct-main h1 { font-family: var(--pf-font-serif); font-weight: 400; font-size: 30px; margin: 0 0 8px; }
+.acct-lead { color: var(--pf-subtle); line-height: 1.6; margin: 0 0 12px; }
+.acct-status { display: inline-block; margin: 0 0 18px; padding: 4px 8px; border: 1px solid #767676; font-size: 11px; letter-spacing: .03em; }
+.acct-status[data-kind="online"] { border-color: #1b6e3c; color: #1b6e3c; }
+.acct-status[data-kind="error"], .acct-status[data-kind="offline"] { border-color: #9b1c1c; color: #9b1c1c; }
+.acct-card { border: 1px solid var(--pf-accent-line); background: #fff; padding: 16px; margin: 0 0 16px; }
+.acct-card h2 { font-family: var(--pf-font-serif); font-weight: 400; margin: 0 0 10px; font-size: 20px; }
+.acct-card form { display: flex; flex-direction: column; gap: 6px; margin: 0 0 14px; }
+.acct-card ul { margin: 0 0 12px; padding-left: 18px; line-height: 1.7; }
+.acct-card small { color: #767676; }
+.acct-empty { color: #767676; list-style: none; margin-left: -18px; }
+#acct-me { margin: 0 0 10px; }

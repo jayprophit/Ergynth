@@ -1,0 +1,77 @@
+name: e2e-backend
+
+# POL-F012: the built app talking to the real backend (server/) on loopback.
+# Starts the API on 127.0.0.1:8788 (CORS for the preview origin), serves the
+# built app on 127.0.0.1:4173 and runs e2e/backend-flow.spec.js.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend-flow:
+    name: backend integration e2e (frontend ↔ API)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout (sha256 object format)
+        run: |
+          set -euo pipefail
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch -q --depth=1 origin "${GITHUB_REF}"
+          git checkout -q FETCH_HEAD
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: npm ci
+        working-directory: app
+      - name: Build the app pointing at the local API
+        working-directory: app
+        env:
+          VITE_API_BASE: http://127.0.0.1:8788/api/v1
+        run: npm run build
+      - name: Start backend and preview server
+        run: |
+          set -euo pipefail
+          POLSIA_DB=/tmp/polsia-e2e.db PORT=8788 POLSIA_ALLOWED_ORIGIN=http://127.0.0.1:4173             nohup python3 -m server.run > /tmp/backend.log 2>&1 &
+          echo $! > /tmp/backend.pid
+          (cd app && nohup npx vite preview --port 4173 --strictPort > /tmp/preview.log 2>&1 & echo $! > /tmp/preview.pid)
+          ready=0
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:8788/api/v1/ready >/dev/null && curl -sf http://127.0.0.1:4173/ >/dev/null; then ready=1; break; fi
+            sleep 2
+          done
+          cat /tmp/backend.log || true
+          [ "$ready" = "1" ] || { echo "servers did not come up"; cat /tmp/preview.log || true; exit 1; }
+      - name: Install Playwright
+        working-directory: app
+        run: |
+          npm install --no-save @playwright/test
+          npx playwright install --with-deps chromium
+      - name: Backend integration E2E (register, company, task, reload, logout, login)
+        working-directory: app
+        env:
+          E2E_BASE_URL: http://127.0.0.1:4173/
+          E2E_BACKEND: "1"
+        run: npx playwright test e2e/backend-flow.spec.js --reporter=list --retries=1
+      - name: Server logs
+        if: always()
+        run: |
+          echo '--- backend ---'; tail -40 /tmp/backend.log 2>/dev/null || true
+          echo '--- preview ---'; tail -10 /tmp/preview.log 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-backend-results
+          path: app/test-results
+          if-no-files-found: ignore
+          retention-days: 14

@@ -142,6 +142,21 @@ input types, pagination, owner/admin write roles, atomic migrations with
 checksums, `Content-Length` validation, socket timeouts and bounded
 concurrency in the HTTP transport (503 when saturated).
 
+### Account page — real backend slice (POL-F012)
+
+`/account/` (built from `app/account/index.html` + `app/src/account.js`) is the
+reference frontend integration: register, sign in/out, create and list
+companies and tasks against `/api/v1`, with loading/error states, the session
+token kept in `sessionStorage` only, and a clearly labelled offline
+*"demonstration mode"* when the API is unreachable (nothing is faked).
+
+- Same origin: build with `VITE_API_BASE=/api/v1` behind a reverse proxy.
+- Cross origin (CI test): build with `VITE_API_BASE=http://127.0.0.1:8788/api/v1`
+  and run the backend with `POLSIA_ALLOWED_ORIGIN=http://127.0.0.1:4173`.
+- `e2e-backend.yml` starts `python3 -m server.run` + `vite preview` and runs
+  `app/e2e/backend-flow.spec.js` (register → company → task → reload keeps the
+  session → logout → login, plus a wrong-password error check).
+
 Requirements are tracked in `requirements/registry.json` (102 registered
 requirements incl. the POL-F findings and the 30 industrial pillars P01–P30);
 the generated board and metrics are `docs/REQUIREMENTS.md`; dated snapshots

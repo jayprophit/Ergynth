@@ -1,0 +1,42 @@
+{
+ "updated": "2026-12-27",
+ "metrics": {
+  "registered_scope": 114,
+  "scope_coverage_work_packages": 18,
+  "weighted_implementation_progress_pct": 44.5,
+  "fully_completed_pct": 1.8,
+  "any_progress_pct": 66.7,
+  "integration_or_better_pct": 1.8,
+  "tested_or_better_pct": 1.8,
+  "live_or_independent_pct": 1.8,
+  "pillar_weighted_estimate_pct": 20.33
+ },
+ "counts_by_status": {
+  "IMPLEMENTED": 43,
+  "NOT_STARTED": 38,
+  "COMPLETE": 2,
+  "PARTIAL": 25,
+  "SPECIFIED": 2,
+  "SIMULATED": 4
+ },
+ "work_package_pct": {
+  "POL-WP-001": 33.6,
+  "POL-WP-002": 67.5,
+  "POL-WP-003": 75.0,
+  "POL-WP-004": 37.5,
+  "POL-WP-005": 41.7,
+  "POL-WP-006": 45.0,
+  "POL-WP-007": 0.0,
+  "POL-WP-008": 25.0,
+  "POL-WP-009": 0.0,
+  "POL-WP-010": 0.0,
+  "POL-WP-011": 0.0,
+  "POL-WP-012": 0.0,
+  "POL-WP-013": 0.0,
+  "POL-WP-014": 0.0,
+  "POL-WP-015": 0.0,
+  "POL-WP-020": 62.5,
+  "POL-WP-021": 62.2,
+  "POL-WP-030": 41.2
+ }
+}
