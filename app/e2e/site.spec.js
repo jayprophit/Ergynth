@@ -61,6 +61,8 @@ test.describe('deployed site', () => {
 
   test('workspace: team roster renders and a typed task is accepted', async ({ page }) => {
     const problems = watchForFailures(page);
+    const consoleErrors = [];
+    page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
     await page.goto('studio/');
     await expect(page.getByRole('heading', { level: 1, name: 'Polsia Free v1' })).toBeVisible();
     expect(await page.getByRole('tab').count()).toBeGreaterThanOrEqual(15);
@@ -73,8 +75,13 @@ test.describe('deployed site', () => {
     await input.fill('Research three competitors and summarise what they do');
     await page.locator('#task-go').click();
     // the log changes from its idle text once a task is created
-    await expect(page.locator('#task-log')).not.toHaveText(/team ready — type a task to begin/i, { timeout: 20000 });
+    await page.waitForTimeout(2500);
     const logText = (await page.locator('#task-log').innerText()).trim();
+    if (/team ready — type a task to begin/i.test(logText)) {
+      // surface the real reason (script error / console) instead of a bare timeout
+      throw new Error('pressing Go did not create a task.\npage problems: ' + JSON.stringify(problems)
+        + '\nconsole errors: ' + JSON.stringify(consoleErrors.slice(-8)));
+    }
     expect(logText.length).toBeGreaterThan(20);
     expect(problems).toEqual([]);
   });
