@@ -4,11 +4,11 @@
 
 .g-note{font-family:"Suisse Mono","Courier New",monospace;font-size:11px;line-height:1.6;color:#555555;margin:8px 0 14px}
 .g-title{margin:0 0 8px;font-family:"Suisse Mono","Courier New",monospace;font-size:12px;font-weight:normal;letter-spacing:.08em;text-transform:uppercase}
-.g-sub{margin:18px 0 8px;font-family:"Suisse Mono","Courier New",monospace;font-size:11px;color:#888888;text-transform:uppercase;letter-spacing:.06em}
+.g-sub{margin:18px 0 8px;font-family:"Suisse Mono","Courier New",monospace;font-size:11px;color:#767676;text-transform:uppercase;letter-spacing:.06em}
 .g-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
 .g-row>input,.g-row>select{flex:1 1 180px;min-width:0}
 .g-chip{display:inline-block;border:1px solid #000000;border-radius:2px;padding:2px 6px;font-family:"Suisse Mono","Courier New",monospace;font-size:10px;text-transform:uppercase;letter-spacing:.04em}
-.g-chip--soft{border-color:#888888;color:#555555}
+.g-chip--soft{border-color:#767676;color:#555555}
 .g-chip--on{background:#000000;color:#ffffff;border-color:#000000}
 .g-list{list-style:none;margin:8px 0;padding:0}
 .g-item{border:1px solid #000000;border-radius:2px;padding:10px 12px;margin:0 0 8px;font-family:"Suisse Mono","Courier New",monospace;font-size:11px;line-height:1.6}
@@ -20,7 +20,7 @@
 .g-field input,.g-field select{width:100%;box-sizing:border-box}
 .g-btn{font-family:"Suisse Mono","Courier New",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.04em;border:1px solid #000000;border-radius:2px;background:#ffffff;color:#000000;padding:6px 10px;cursor:pointer}
 .g-btn:hover{background:#000000;color:#ffffff}
-.g-btn--ghost{border-color:#888888;color:#555555}
+.g-btn--ghost{border-color:#767676;color:#555555}
 .g-btn--ghost:hover{background:#000000;border-color:#000000;color:#ffffff}
 .g-btn[aria-pressed="true"]{background:#000000;color:#ffffff}
 .g-table{width:100%;border-collapse:collapse;font-family:"Suisse Mono","Courier New",monospace;font-size:11px;margin:10px 0}
@@ -43,7 +43,7 @@
 .pfv1-login-provider{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;border:1px solid #000000;border-radius:2px;background:#ffffff;color:#000000;font-family:"Suisse Mono","Courier New",monospace;font-size:11px;text-align:left;padding:8px 10px;cursor:pointer}
 .pfv1-login-provider:hover{background:#000000;color:#ffffff}
 .pfv1-login-provider__mark{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border:1px solid currentColor;border-radius:2px;font-size:10px;flex:0 0 20px}
-.pfv1-login-note{font-family:"Suisse Mono","Courier New",monospace;font-size:10px;color:#888888;line-height:1.5;margin:4px 0 0}
+.pfv1-login-note{font-family:"Suisse Mono","Courier New",monospace;font-size:10px;color:#767676;line-height:1.5;margin:4px 0 0}
 
 /* New document-style routes: same landmarks and column as the captured pages. */
 .g-page-main{max-width:480px;margin:0 auto;padding:40px 20px;font-family:"Suisse Mono","Courier New",monospace;font-size:14px;line-height:1.7;color:#000000}
@@ -55,10 +55,10 @@
 .g-page-main input,.g-page-main select{max-width:100%;box-sizing:border-box;font-family:inherit;font-size:12px;border:1px solid #000000;border-radius:2px;padding:8px}
 .g-page-main details{border-bottom:1px solid #888888;padding:8px 0}
 .g-page-main summary{cursor:pointer;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
-.g-page-main .g-page-eyebrow{font-size:11px;color:#888888;text-transform:uppercase;letter-spacing:.08em;margin:0 0 8px}
+.g-page-main .g-page-eyebrow{font-size:11px;color:#767676;text-transform:uppercase;letter-spacing:.08em;margin:0 0 8px}
 .g-page-main .g-article{border-bottom:1px solid #888888;padding:8px 0}
 .g-page-main .g-article a{font-size:12px;text-transform:uppercase}
-.g-empty{font-size:11px;color:#888888}
+.g-empty{font-size:11px;color:#767676}
 
 @media (max-width:480px){
   .g-page-main{padding:32px 16px;font-size:14px}

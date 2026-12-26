@@ -144,7 +144,7 @@ function twitterMarkup(state) {
       '<p class="dh-tweet">' + esc(companyCopy().tweet) + '</p>' +
       '<p class="dh-time">19:41 · 11 NOV 2026</p>' +
       '<button type="button" class="dh-tweet-box__copy" data-action="open-tweet" aria-label="Copy tweet link">⧉</button></div>' +
-    '<div class="dh-actions">' + action('tweet', 'TWEET') + action('delete-tweet', '', 'dh-btn--icon dh-btn--danger') + '</div>');
+    '<div class="dh-actions">' + action('tweet', 'TWEET') + '<button type="button" class="dh-btn dh-btn--icon dh-btn--danger" data-action="delete-tweet" aria-label="Delete tweet">✕</button></div>');
 }
 
 function genericSocial(id, title, handle, connectLabel, connectAction, detail) {

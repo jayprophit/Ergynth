@@ -74,7 +74,7 @@
 .board-column h4 { display: flex; justify-content: space-between; align-items: center; margin: 0; padding: 10px 12px; border-bottom: 1px solid var(--pf-accent-line); font-family: var(--pf-font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--pf-accent-deep); }
 .board-column h4 span { display: inline-grid; place-items: center; min-width: 18px; height: 18px; border-radius: 2px; background: var(--pf-accent-soft); }
 .board-drop { min-height: 96px; padding: 10px; }
-.board-empty { margin: 0; color: #aaa; font-size: 11px; }
+.board-empty { margin: 0; color: #767676; font-size: 11px; }
 .board-card { padding: 10px; border: 1px solid var(--pf-accent-line); border-radius: 2px; background: #fff; cursor: pointer; }
 .board-card + .board-card { margin-top: 8px; }
 .board-card:hover { border-color: var(--pf-accent); }

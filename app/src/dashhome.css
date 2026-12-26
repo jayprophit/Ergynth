@@ -152,7 +152,7 @@ body.dashboard-home:not(.dh-chat-hidden) #pfv1-chat { display: none; }
 }
 .dh-card--mail, .dh-card--roadmap { position: relative; }
 .dh-card__date { position: absolute; right: 10px; top: 7px; font-family: var(--pf-font-mono); font-size: 10px; letter-spacing: .06em; color: var(--pf-subtle); }
-.dh-open-arrow { position: absolute; right: 10px; top: 6px; font-family: var(--pf-font-mono); font-size: 14px; color: #888; }
+.dh-open-arrow { position: absolute; right: 10px; top: 6px; font-family: var(--pf-font-mono); font-size: 14px; color: #767676; }
 .dh-card--roadmap .dh-card__body { max-width: calc(100% - 20px); }
 .dh-card__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .dh-credit { font-family: var(--pf-font-mono); font-size: 9px; letter-spacing: .06em; text-transform: uppercase; }
@@ -180,8 +180,8 @@ body.dashboard-home:not(.dh-chat-hidden) #pfv1-chat { display: none; }
 .dh-tweet-box { position: relative; border: 1px solid #d6d6d6; padding: 12px 20px 10px 10px; margin-bottom: 8px; background: #fff; }
 .dh-tweet { font-family: var(--pf-font-serif); font-size: 14px; line-height: 1.45; margin: 0 0 8px; }
 .dh-time { font-family: var(--pf-font-mono); font-size: 10px; color: var(--pf-subtle); letter-spacing: .06em; }
-.dh-tweet-box__x { position: absolute; right: 6px; top: 4px; color: #888; font-size: 12px; }
-.dh-tweet-box__copy { position: absolute; right: 6px; bottom: 6px; appearance: none; border: 0; background: none; color: #888; cursor: pointer; font-size: 12px; }
+.dh-tweet-box__x { position: absolute; right: 6px; top: 4px; color: #767676; font-size: 12px; }
+.dh-tweet-box__copy { position: absolute; right: 6px; bottom: 6px; appearance: none; border: 0; background: none; color: #767676; cursor: pointer; font-size: 12px; }
 .dh-progress { height: 3px; background: #e6e6e6; border-radius: 2px; overflow: hidden; margin: 8px 0; }
 .dh-progress i { display: block; height: 100%; background: #000; }
 .dh-dashed { border: 1px dashed #999; padding: 12px; margin: 10px 0 4px; font-family: var(--pf-font-serif); font-size: 13px; text-align: center; }
@@ -208,7 +208,7 @@ body.dashboard-home:not(.dh-chat-hidden) #pfv1-chat { display: none; }
 .dh-chat__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 0 2px 8px; border-bottom: 1px solid #d8d8d8; }
 .dh-chat__date {
   font-family: var(--pf-font-mono); font-size: 9px; letter-spacing: .1em;
-  text-transform: uppercase; color: #888; flex: 1; padding-top: 4px;
+  text-transform: uppercase; color: #767676; flex: 1; padding-top: 4px;
   display: flex; align-items: center; gap: 10px; white-space: nowrap;
 }
 .dh-chat__date::before, .dh-chat__date::after { content: ''; height: 1px; background: #d8d8d8; flex: 1 1 auto; }
@@ -232,12 +232,12 @@ body.dashboard-home:not(.dh-chat-hidden) #pfv1-chat { display: none; }
 button.dh-chat__bubble { cursor: pointer; border-color: #e0e0e0; background: #e8e8e8; }
 button.dh-chat__bubble:hover { background: #dedede; }
 .dh-chat__bubble a { color: #0645ad; word-break: break-all; }
-.dh-chat__msg time { font-family: var(--pf-font-mono); font-size: 9px; color: #888; letter-spacing: .05em; }
+.dh-chat__msg time { font-family: var(--pf-font-mono); font-size: 9px; color: #767676; letter-spacing: .05em; }
 .dh-chat__composer {
   display: flex; align-items: center; gap: 5px; border: 1px solid #ccc;
   border-radius: 3px; background: #fff; padding: 4px 5px; margin-top: auto;
 }
-.dh-chat__icons { display: inline-flex; align-items: center; gap: 8px; color: #888; white-space: nowrap; }
+.dh-chat__icons { display: inline-flex; align-items: center; gap: 8px; color: #767676; white-space: nowrap; }
 .dh-chat__icons svg { width: 15px; height: 15px; display: block; }
 .dh-chat__composer input {
   flex: 1 1 auto; min-width: 0; border: 0; outline: 0; background: transparent;

@@ -1037,14 +1037,14 @@ function renderRoster() {
   grid.innerHTML = MEMBERS.map((row, i) => {
     const m = M[row[0]];
     const st = state.memberStatus[m.id] || 'idle';
-    return '<article class="agent-card" data-member="' + m.id + '" tabindex="0" role="button" aria-label="Details for ' + esc(m.name) + '">' +
+    return '<div class="agent-card" data-member="' + m.id + '" tabindex="0" role="button" aria-label="Details for ' + esc(m.name) + '">' +
       '<div class="agent-card__top"><span class="avatar">' + esc(m.name[0]) + '</span>' +
         '<span class="status-label ' + st + '"><i class="status-dot ' + (st === 'working' ? 'is-ready' : st === 'blocked' ? 'is-blocked' : st === 'handoff' ? 'is-handoff' : st === 'done' ? 'is-done' : '') + '"></i>' + STATUS_LABEL[st] + '</span></div>' +
       '<h3>' + esc(m.name) + '</h3>' +
       '<p class="role">' + esc(m.role) + '</p>' +
       '<p class="engine">AUTO ENGINE · ' + esc(engineForRole(m.id, state.roleEngines || {}).name) + '</p>' +
       '<div class="subs">' + esc(m.subs) + '</div>' +
-    '</article>';
+    '</div>';
   }).join('');
 }
 

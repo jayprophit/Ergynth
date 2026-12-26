@@ -66,7 +66,10 @@ test.describe('deployed site', () => {
     expect(await page.getByRole('tab').count()).toBeGreaterThanOrEqual(15);
     await expect(page.getByText(/members/).first()).toBeVisible();
 
+    // the task composer lives in the Work room tab (Team is the default tab)
+    await page.getByRole('tab', { name: /Work room/i }).click();
     const input = page.locator('#task-title');
+    await expect(input).toBeVisible();
     await input.fill('Research three competitors and summarise what they do');
     await page.locator('#task-go').click();
     // the log changes from its idle text once a task is created

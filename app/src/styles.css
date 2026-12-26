@@ -44,7 +44,7 @@
   -moz-osx-font-smoothing: grayscale;
   --pf-ink: #000000;
   --pf-paper: #ffffff;
-  --pf-muted: #888888;
+  --pf-muted: #767676; /* 4.54:1 on white — AA for small text */
   --pf-subtle: #555555;
   --pf-hairline: #000000;
   --pf-radius-sm: 2px;
@@ -441,7 +441,7 @@ body.about-page .about-tx__speaker-btn { font-size: 12px; }
   font-family: var(--pf-font-serif);
   font-size: inherit;
 }
-.polsia-labeled-input::placeholder { color: #888; opacity: 1; }
+.polsia-labeled-input::placeholder { color: #767676; opacity: 1; }
 .login-form-note, .login-to-signup {
   margin: 0;
   color: var(--pf-muted);
@@ -515,7 +515,11 @@ body.about-page .about-tx__speaker-btn { font-size: 12px; }
   text-decoration: underline;
   background: none;
   border: 0;
-  padding: 0;
+  /* 24px minimum touch target for the footer links (WCAG 2.2 target size). */
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 4px 2px;
 }
 .polsia-footer .support { display: inline-flex; gap: 6px; }
 /* Captured footer button is 151px wide (the links already match); setting that
