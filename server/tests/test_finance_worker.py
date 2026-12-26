@@ -231,7 +231,7 @@ class WorkerHardening(unittest.TestCase):
         with mock.patch.dict(os.environ, {"POLSIA_LIVE_INFERENCE": "1", "POLSIA_ALLOW_PAID": "1", "POLSIA_MAX_SPEND_USD": "5", "POLSIA_PRICE_PER_1K_USD": "0.01"}), \
              mock.patch("server.providers.preflight"), \
              mock.patch("server.providers._pinned_open", side_effect=fake_pinned):
-            with self.assertRaises(providers.ProviderError) as cm:
+            with providers.reservation_scope("test"), self.assertRaises(providers.ProviderError) as cm:
                 providers.execute(p, req)
             self.assertIn("redirect", str(cm.exception))
 

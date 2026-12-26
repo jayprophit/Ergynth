@@ -105,14 +105,16 @@ def run_consensus(chain: list[str], call, agree=0.6):
             results[kind] = {"error": type(exc).__name__}
     if not texts:
         raise providers.ProviderError("consensus: no provider returned a result")
-    vals = [str(v or "").strip() for v in texts.values()]
+    # POL-F107/F111: emptiness is judged per provider, independent of order
+    nonempty = {k: str(v or "").strip() for k, v in texts.items() if str(v or "").strip()}
     empty = [k for k, v in texts.items() if not str(v or "").strip()]
-    if not vals or not vals[0]:
+    if not nonempty:
         raise providers.ProviderError("consensus: all providers returned empty responses")
-    if len(vals) < 2 or empty:
-        # POL-F107: an empty/missing answer can never count as agreement
-        return {"results": results, "agreed": False, "chosen": vals[0], "similarity": 0.0,
+    chosen = next(iter(nonempty.values()))
+    if len(nonempty) < 2 or empty:
+        return {"results": results, "agreed": False, "chosen": chosen, "similarity": 0.0,
                 "empty_providers": empty, "note": "lexical similarity only; not factual verification"}
+    vals = list(nonempty.values())
     a = set(vals[0].lower().split()); b = set(vals[1].lower().split())
     sim = (len(a & b) / len(a | b)) if (a | b) else 0.0
     return {"results": results, "agreed": sim >= agree, "chosen": vals[0], "similarity": round(sim, 3),

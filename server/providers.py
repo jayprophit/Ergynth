@@ -20,6 +20,8 @@ here and is redacted from error strings.
 """
 from __future__ import annotations
 
+import contextlib
+import contextvars
 import ipaddress
 import math
 import json
@@ -303,6 +305,46 @@ def _live_enabled() -> bool:
     return os.environ.get("POLSIA_LIVE_INFERENCE", "") == "1"
 
 
+_RESERVATION = contextvars.ContextVar("polsia_external_reservation", default=None)
+FREE_BILLING = {"free", "free_tier", "subscription", "included"}
+
+
+@contextlib.contextmanager
+def reservation_scope(token: str = "reserved"):
+    """Mark the current external transport call as covered by a durable budget
+    reservation (set by infer(); POL-F110)."""
+    tok = _RESERVATION.set(token or "reserved")
+    try:
+        yield
+    finally:
+        _RESERVATION.reset(tok)
+
+
+def billing_class(provider) -> str:
+    """POL-F112: billing classification is independent of provider location.
+    mock -> mock; local URL/provider -> local; external -> 'paid' unless the model
+    is a known free variant (e.g. ':free') or POLSIA_PROVIDER_BILLING declares
+    free|free_tier|subscription|included."""
+    if isinstance(provider, MockProvider):
+        return "mock"
+    if provenance(provider)["kind"] == "local":
+        return "local"
+    declared = os.environ.get("POLSIA_PROVIDER_BILLING", "").strip().lower()
+    if declared == "paid":
+        return "paid"
+    if declared in FREE_BILLING:
+        return declared
+    model = str(getattr(provider, "model", "") or "").strip().lower()
+    if model.endswith(":free") or ":free" in model:
+        return "free_tier"
+    return "paid"
+
+
+def requires_payment(provider) -> bool:
+    """Only externally-billed ('paid') calls need a price, ceiling and paid opt-in."""
+    return billing_class(provider) == "paid"
+
+
 def configured_price_per_1k() -> float | None:
     """POL-F096: a missing/invalid price is NOT zero — it is 'unconfigured' (None)."""
     raw = os.environ.get("POLSIA_PRICE_PER_1K_USD", "")
@@ -320,8 +362,7 @@ def spend_allowed(provider) -> bool:
     a positive system-wide ceiling (POLSIA_MAX_SPEND_USD) AND an explicit price
     (POLSIA_PRICE_PER_1K_USD) so costs cannot silently default to zero (POL-F096).
     Local and mock inference are free and always allowed."""
-    kind = provenance(provider)["kind"]
-    if kind != "external":
+    if not requires_payment(provider):      # local, mock, free tier, subscription
         return True
     if os.environ.get("POLSIA_ALLOW_PAID", "") != "1":
         return False
@@ -389,7 +430,9 @@ def execute(provider, req: HttpRequest, timeout: float = 60.0, max_bytes: int = 
     if not _live_enabled():
         raise ProviderError("live inference is disabled (set POLSIA_LIVE_INFERENCE=1 to allow real provider calls)")
     if not spend_allowed(provider):
-        raise ProviderError("paid inference is blocked by the zero-spend policy (needs POLSIA_ALLOW_PAID=1 and POLSIA_MAX_SPEND_USD>0)")
+        raise ProviderError("paid inference is blocked by the zero-spend policy (needs POLSIA_ALLOW_PAID=1, POLSIA_MAX_SPEND_USD>0 and POLSIA_PRICE_PER_1K_USD>0)")
+    if provenance(provider)["kind"] == "external" and _RESERVATION.get() is None:
+        raise ProviderError("external transport requires a durable budget reservation (POL-F110)")
     deadline = time.monotonic() + float(timeout)
 
     def remaining():
@@ -458,7 +501,9 @@ def execute_stream(provider, req: HttpRequest, on_line, timeout: float = 60.0,
     if not _live_enabled():
         raise ProviderError("live inference is disabled (set POLSIA_LIVE_INFERENCE=1 to allow real provider calls)")
     if not spend_allowed(provider):
-        raise ProviderError("paid inference is blocked by the zero-spend policy (needs POLSIA_ALLOW_PAID=1 and POLSIA_MAX_SPEND_USD>0)")
+        raise ProviderError("paid inference is blocked by the zero-spend policy (needs POLSIA_ALLOW_PAID=1, POLSIA_MAX_SPEND_USD>0 and POLSIA_PRICE_PER_1K_USD>0)")
+    if provenance(provider)["kind"] == "external" and _RESERVATION.get() is None:
+        raise ProviderError("external transport requires a durable budget reservation (POL-F110)")
     deadline = time.monotonic() + float(timeout)
     conn = None
     try:
@@ -634,7 +679,8 @@ def infer(provider, messages: list[dict], max_tokens: int = 512, tenant_id: str 
     input_estimate = estimate_input_tokens(messages)
     planned_tokens = input_estimate + int(max_tokens)
     budget_api = __import__("server.jobs", fromlist=["jobs"])
-    paid = prov["kind"] == "external"      # POL-F104: local/mock inference is never priced
+    external = prov["kind"] == "external"                          # F105: external needs a reservation
+    paid = requires_payment(provider)                              # F104/F112: only paid billing is priced
     out = None
     def _finite_ceiling() -> float:
         # POL-F106: NaN / inf ceilings are rejected, not treated as "no limit"
@@ -649,7 +695,7 @@ def infer(provider, messages: list[dict], max_tokens: int = 512, tenant_id: str 
                 raise ProviderError("live inference is disabled (set POLSIA_LIVE_INFERENCE=1 to allow real provider calls)")
             if not spend_allowed(provider):
                 raise ProviderError("paid inference is blocked by the zero-spend policy (needs POLSIA_ALLOW_PAID=1, POLSIA_MAX_SPEND_USD>0 and POLSIA_PRICE_PER_1K_USD>0)")
-        if paid and (conn is None or not tenant_id):
+        if external and (conn is None or not tenant_id):
             # POL-F105: external calls must have a durable, tenant-scoped reservation
             raise ProviderError("external inference requires a tenant-scoped durable budget reservation (conn + tenant_id)")
         if conn is not None and tenant_id:
@@ -664,7 +710,11 @@ def infer(provider, messages: list[dict], max_tokens: int = 512, tenant_id: str 
                 raise ProviderError("tenant budget exceeded")
             reserved_tokens = planned_tokens
         req = provider.build_request(messages, max_tokens=max_tokens, stream=False)
-        raw = req.body if isinstance(provider, MockProvider) else execute(provider, req, timeout=timeout, signal=signal)
+        if isinstance(provider, MockProvider):
+            raw = req.body
+        else:
+            with reservation_scope(reservation or "external"):
+                raw = execute(provider, req, timeout=timeout, signal=signal)
         out = provider.parse_response(raw)
         out["provenance"] = prov
         return out

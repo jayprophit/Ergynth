@@ -1,11 +1,11 @@
 {
  "updated": "2026-12-27",
  "metrics": {
-  "registered_scope": 204,
+  "registered_scope": 209,
   "scope_coverage_work_packages": 20,
-  "weighted_implementation_progress_pct": 52.0,
+  "weighted_implementation_progress_pct": 52.2,
   "fully_completed_pct": 1.0,
-  "any_progress_pct": 74.0,
+  "any_progress_pct": 74.2,
   "integration_or_better_pct": 1.0,
   "tested_or_better_pct": 1.0,
   "live_or_independent_pct": 1.0,

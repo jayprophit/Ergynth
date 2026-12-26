@@ -113,7 +113,7 @@ class TestBudgetFixes(unittest.TestCase):
         env = {"POLSIA_LIVE_INFERENCE": "1", "POLSIA_ALLOW_PAID": "1", "POLSIA_MAX_SPEND_USD": "5", "POLSIA_PRICE_PER_1K_USD": "0.01"}
         with mock.patch.dict(os.environ, env), mock.patch("server.providers.preflight"), \
              mock.patch("server.providers._pinned_open", return_value=(object(), Resp())):
-            with self.assertRaises(providers.ProviderError) as cm:
+            with providers.reservation_scope("test"), self.assertRaises(providers.ProviderError) as cm:
                 providers.execute_stream(p, req, lambda line: None)
             self.assertIn("64 KiB", str(cm.exception))
 
