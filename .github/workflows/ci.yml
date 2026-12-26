@@ -30,7 +30,7 @@ jobs:
           echo "checked out ${GITHUB_SHA} as $(git rev-parse --short=12 HEAD) ($(git rev-parse --show-object-format))"
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
           cache-dependency-path: app/package-lock.json
       - run: npm ci

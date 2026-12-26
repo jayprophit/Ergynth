@@ -20,8 +20,9 @@ npm run build      # gen routes → snapshot dist → vite build  → app/dist
 npm test           # vitest (jsdom) — 8 suites
 ```
 
-- Requires Node 18+ (CI uses Node 20). `vite`, `vitest`, `jsdom` are the only
-  dev dependencies.
+- Requires Node 22.22+ (CI uses Node 24): `jsdom@31` and `vitest@5` refuse to
+  run on older Node — on Node 20 the test workers crash in `undici` before any
+  test runs. `vite`, `vitest`, `jsdom` are the only dev dependencies.
 - `npm run build` regenerates one `dashboard/<slug>/index.html` per surface in
   `src/dash-data.js`, snapshots the previous `dist/` to `dist.previous/`, then
   builds the site into `dist/`. `dist/` is committed as the last built output.
