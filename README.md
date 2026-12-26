@@ -125,7 +125,7 @@ packages are needed to run or test it:
 
 ```bash
 python3 -m server.run                       # http://127.0.0.1:8788  (POLSIA_DB=./polsia.db)
-python3 -m unittest discover -s server/tests -p "test_*.py" -v   # 51 offline tests
+python3 -m unittest discover -s server/tests -p "test_*.py" -v   # 74 offline tests
 ```
 
 Routes (`/api/v1`): `GET /health`, `POST /auth/register`, `POST /auth/login`,
@@ -172,8 +172,23 @@ token kept in `sessionStorage` only, and a clearly labelled offline
   raw body + timestamp, constant-time compare, ±300 s window, replay table.
 
 ```bash
-python3 -m unittest discover -s server/tests -p "test_*.py" -v   # 51 offline tests
+python3 -m unittest discover -s server/tests -p "test_*.py" -v   # 74 offline tests
 ```
+
+### Worker runtime (POL-WP-011b)
+
+```bash
+POLSIA_DB=./polsia.db python3 -m server.worker --once     # one job then exit
+POLSIA_DB=./polsia.db python3 -m server.worker            # continuous until SIGINT
+```
+
+The worker leases jobs atomically (tenant id comes from the lease), runs the
+configured provider (`POLSIA_PROVIDER=mock` by default — results carry
+`provenance: {kind: "mock", simulated: true}`; set `POLSIA_REQUIRE_REAL_PROVIDER=1`
+to refuse mock inference), honours cancellation and always records the
+provenance in the job result. Live provider calls need
+`POLSIA_LIVE_INFERENCE=1` **and** credentials — nothing calls a paid API by
+default.
 
 Requirements are tracked in `requirements/registry.json` (102 registered
 requirements incl. the POL-F findings and the 30 industrial pillars P01–P30);

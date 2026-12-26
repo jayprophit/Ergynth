@@ -320,8 +320,8 @@
     {
      "id": "POL-WP-011b",
      "title": "Worker daemon / runner loop that leases jobs and executes kind handlers (task.execute -> provider -> result)",
-     "status": "PARTIAL",
-     "evidence": "end-to-end execution shown with MockProvider in tests; no long-running worker process yet"
+     "status": "IMPLEMENTED",
+     "evidence": "server/worker.py (Worker/Runner, --once/--max-jobs/poll loop, provenance, mock-refusal, cancel check); tests"
     },
     {
      "id": "POL-WP-011c",
@@ -703,6 +703,144 @@
      "title": "Reliable initial connection/readiness detection with no token",
      "status": "NOT_STARTED",
      "evidence": ""
+    },
+    {
+     "id": "POL-F045",
+     "title": "Lease enforces max_attempts; crash-loopers marked dead",
+     "status": "IMPLEMENTED",
+     "evidence": "jobs.lease marks exhausted jobs dead; F045 test"
+    },
+    {
+     "id": "POL-F046",
+     "title": "Expired/stale workers cannot heartbeat, complete or fail",
+     "status": "IMPLEMENTED",
+     "evidence": "lease_expires > now + fence in SQL; F046 test"
+    },
+    {
+     "id": "POL-F047",
+     "title": "No JSON truncation: validated serialisation with explicit limits",
+     "status": "IMPLEMENTED",
+     "evidence": "jobs._dump/_detail; JobError tests"
+    },
+    {
+     "id": "POL-F048",
+     "title": "Lease result carries tenant_id",
+     "status": "IMPLEMENTED",
+     "evidence": "jobs.lease; test"
+    },
+    {
+     "id": "POL-F049",
+     "title": "events() is tenant-scoped inside the function",
+     "status": "IMPLEMENTED",
+     "evidence": "jobs.events(job, tenant) required; test"
+    },
+    {
+     "id": "POL-F050",
+     "title": "enqueue rolls back on failure",
+     "status": "IMPLEMENTED",
+     "evidence": "try/except rollback"
+    },
+    {
+     "id": "POL-F051",
+     "title": "Idempotency key at the job runtime",
+     "status": "IMPLEMENTED",
+     "evidence": "jobs.idempotency_key unique per tenant (migration 003); test"
+    },
+    {
+     "id": "POL-F052",
+     "title": "Tenant fairness + per-tenant running-job quota",
+     "status": "IMPLEMENTED",
+     "evidence": "lease() quota + prefers fewer running jobs; test"
+    },
+    {
+     "id": "POL-F053",
+     "title": "Cancellation propagated to running execution",
+     "status": "PARTIAL",
+     "evidence": "worker checks cancel_requested before/after work and discards result; in-flight HTTP only via optional signal callback"
+    },
+    {
+     "id": "POL-F054",
+     "title": "Provider SSRF: DNS answers validated, not just literals",
+     "status": "IMPLEMENTED",
+     "evidence": "providers.resolve_public_host/preflight; mocked getaddrinfo tests"
+    },
+    {
+     "id": "POL-F055",
+     "title": "HTTPS required for remote providers",
+     "status": "IMPLEMENTED",
+     "evidence": "Provider._scheme_ok; test"
+    },
+    {
+     "id": "POL-F056",
+     "title": "Atomic token-budget reservation and settlement",
+     "status": "IMPLEMENTED",
+     "evidence": "jobs.budget_reserve/budget_settle + tenant_budgets; test"
+    },
+    {
+     "id": "POL-F057",
+     "title": "Streaming assembles tool calls, usage, finish reason",
+     "status": "IMPLEMENTED",
+     "evidence": "providers.StreamCollector (OpenAI + Anthropic tests)"
+    },
+    {
+     "id": "POL-F058",
+     "title": "Normalised tool-call format across providers",
+     "status": "PARTIAL",
+     "evidence": "openai/anthropic normalised to {id,name,arguments}; ollama tool calls not yet"
+    },
+    {
+     "id": "POL-F059",
+     "title": "Secret redaction enforced through the transport layer",
+     "status": "IMPLEMENTED",
+     "evidence": "providers.execute redacts errors; test"
+    },
+    {
+     "id": "POL-F060",
+     "title": "Transport deadlines, size caps, cancellation, live-call gate",
+     "status": "IMPLEMENTED",
+     "evidence": "providers.execute (POLSIA_LIVE_INFERENCE gate, timeout, max_bytes, signal); mock opener test"
+    },
+    {
+     "id": "POL-F061",
+     "title": "Explicit simulation provenance on every inference result",
+     "status": "IMPLEMENTED",
+     "evidence": "providers.provenance + worker result; test"
+    },
+    {
+     "id": "POL-F062",
+     "title": "Webhook delivery record written atomically with replay claim",
+     "status": "IMPLEMENTED",
+     "evidence": "webhook_deliveries PK insert in verify(); tests"
+    },
+    {
+     "id": "POL-F063",
+     "title": "Signature format validated before compare_digest (no exceptions)",
+     "status": "IMPLEMENTED",
+     "evidence": "HEX64 check; non-ASCII test"
+    },
+    {
+     "id": "POL-F064",
+     "title": "Replay-record retention and purge",
+     "status": "IMPLEMENTED",
+     "evidence": "webhooks.purge_older_than; test"
+    },
+    {
+     "id": "POL-F065",
+     "title": "Stable event identity + durable processing state",
+     "status": "IMPLEMENTED",
+     "evidence": "event_id evt_\u2026; pending()/mark_processed(); test"
+    },
+    {
+     "id": "POL-WP-014a3",
+     "title": "Webhook secrets stored encrypted / in a secrets manager (not hashed)",
+     "status": "NOT_STARTED",
+     "evidence": "HMAC needs the original secret \u2014 encrypted store pending"
+    },
+    {
+     "id": "POL-WP-010e",
+     "title": "Live transport execution (providers.execute) with live-call gate",
+     "status": "IMPLEMENTED",
+     "evidence": "tested with a fake opener only; no real provider contacted"
     }
    ]
   },

@@ -1,20 +1,18 @@
-"""Durable job runtime (POL-WP-011) on the SQLite backend. Standard library only.
+"""Durable job runtime (POL-WP-011) on SQLite. Standard library only.
 
-Semantics
----------
-* A job is a row in ``jobs`` (tenant scoped). Creating one is a transaction;
-  nothing is "executed" until a worker leases it.
-* Leasing is atomic (``BEGIN IMMEDIATE`` … ``UPDATE … WHERE``): a worker gets a
-  job only if it is queued, retryable, or its lease has expired. Each lease
-  bumps ``fence`` — the **fencing token**. Completion/failure/heartbeat must
-  present the current fence, so a worker whose lease expired can never write a
-  result over a newer worker's claim.
-* Failures retry up to ``max_attempts`` with exponential backoff
-  (``lease_expires`` in the future = not yet eligible); after that the job goes
-  to ``dead`` (dead-letter) and stays inspectable.
-* Every transition writes a row to ``job_events`` (audit/evidence trail).
-* Crash recovery = the same lease-expiry rule: a job whose worker died becomes
-  leasable again once its lease has passed.
+Hardened after review findings POL-F045…F053:
+* lease enforces ``attempts < max_attempts`` and marks exhausted crash-looping
+  jobs ``dead`` before choosing (F045);
+* heartbeat / complete / fail require the worker's fence **and** an unexpired
+  lease of that worker (F046);
+* payloads, results and event details are validated JSON with explicit limits —
+  never sliced strings (F047);
+* the lease result carries ``tenant_id`` (F048); ``events()`` is tenant-scoped
+  itself (F049); ``enqueue`` rolls back on failure (F050);
+* idempotency keys dedupe submissions per tenant (F051);
+* leases prefer tenants with fewer running jobs and respect a per-tenant quota
+  (F052);
+* cancellation is visible to running workers via ``cancel_requested`` (F053).
 """
 from __future__ import annotations
 
@@ -22,46 +20,95 @@ import json
 import secrets
 from datetime import datetime, timedelta, timezone
 
-TERMINAL = {"done", "dead", "cancelled"}
+MAX_PAYLOAD_BYTES = 100_000
+MAX_RESULT_BYTES = 200_000
+MAX_DETAIL_CHARS = 2000
+DEFAULT_TENANT_QUOTA = 5
+
+
+class JobError(ValueError):
+    pass
 
 
 def _now(delta_seconds: float = 0.0) -> str:
     return (datetime.now(timezone.utc) + timedelta(seconds=delta_seconds)).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
 
+def _dump(obj, limit: int, what: str) -> str:
+    try:
+        text = json.dumps(obj if obj is not None else {})
+    except (TypeError, ValueError) as exc:
+        raise JobError("%s is not JSON-serialisable: %s" % (what, exc)) from exc
+    if len(text) > limit:
+        raise JobError("%s exceeds the %d byte limit" % (what, limit))
+    return text
+
+
+def _detail(obj) -> str:
+    """Event details are JSON-safe and short — never a cut-off JSON string."""
+    text = json.dumps(obj if obj is not None else {})
+    if len(text) > MAX_DETAIL_CHARS:
+        return json.dumps({"_truncated": True, "preview": text[:MAX_DETAIL_CHARS - 60]})
+    return text
+
+
 def _event(conn, job_id, event, worker_id=None, detail=None):
     conn.execute("INSERT INTO job_events (job_id, at, event, worker_id, detail) VALUES (?, ?, ?, ?, ?)",
-                 (job_id, _now(), event, worker_id, (json.dumps(detail)[:500] if detail is not None else None)))
+                 (job_id, _now(), event, worker_id, _detail(detail)))
 
 
-def enqueue(conn, tenant_id: str, kind: str, payload: dict | None = None, max_attempts: int = 3) -> str:
-    job_id = "jb_" + secrets.token_hex(8)
-    conn.execute("BEGIN IMMEDIATE")
-    conn.execute(
-        "INSERT INTO jobs (id, tenant_id, kind, payload, status, attempts, max_attempts, fence, created_at, updated_at) "
-        "VALUES (?, ?, ?, ?, 'queued', 0, ?, 0, ?, ?)",
-        (job_id, tenant_id, kind[:80], json.dumps(payload or {})[:20000], int(max_attempts), _now(), _now()))
-    _event(conn, job_id, "queued")
-    conn.commit()
-    return job_id
+def enqueue(conn, tenant_id: str, kind: str, payload: dict | None = None, max_attempts: int = 3,
+            idempotency_key: str | None = None) -> str:
+    body = _dump(payload or {}, MAX_PAYLOAD_BYTES, "payload")
+    if idempotency_key is not None:
+        idempotency_key = str(idempotency_key)[:200]
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        if idempotency_key:
+            row = conn.execute("SELECT id FROM jobs WHERE tenant_id = ? AND idempotency_key = ?",
+                               (tenant_id, idempotency_key)).fetchone()
+            if row is not None:
+                conn.commit()
+                return row["id"]
+        job_id = "jb_" + secrets.token_hex(8)
+        conn.execute(
+            "INSERT INTO jobs (id, tenant_id, kind, payload, status, attempts, max_attempts, fence, created_at, updated_at, idempotency_key) "
+            "VALUES (?, ?, ?, ?, 'queued', 0, ?, 0, ?, ?, ?)",
+            (job_id, tenant_id, kind[:80], body, int(max_attempts), _now(), _now(), idempotency_key))
+        _event(conn, job_id, "queued")
+        conn.commit()
+        return job_id
+    except Exception:
+        conn.rollback()
+        raise
 
 
-def lease(conn, worker_id: str, lease_seconds: float = 30.0, kinds: list[str] | None = None):
-    """Atomically claim one runnable job. Returns a dict or None."""
+def lease(conn, worker_id: str, lease_seconds: float = 30.0, kinds: list[str] | None = None,
+          tenant_quota: int = DEFAULT_TENANT_QUOTA):
     now = _now()
     conn.execute("BEGIN IMMEDIATE")
     try:
-        params = [now, now]
+        # F045: crash-looping jobs that exhausted their attempts never get leased again
+        conn.execute(
+            "UPDATE jobs SET status = 'dead', lease_expires = NULL, updated_at = ? "
+            "WHERE status IN ('queued', 'running') AND attempts >= max_attempts "
+            "AND (lease_expires IS NULL OR lease_expires < ?) AND (worker_id IS NOT NULL)", (now, now))
+        kind_params = []
         kind_sql = ""
         if kinds:
-            kind_sql = " AND kind IN (%s)" % ",".join("?" * len(kinds))
-            params += list(kinds)
+            kind_sql = " AND j.kind IN (%s)" % ",".join("?" * len(kinds))
+            kind_params = list(kinds)
         row = conn.execute(
-            "SELECT id, kind, payload, attempts, max_attempts FROM jobs "
-            "WHERE status IN ('queued', 'running') "
-            "AND (status = 'queued' OR lease_expires IS NULL OR lease_expires < ?) "
-            "AND (lease_expires IS NULL OR lease_expires <= ?) " + kind_sql +
-            " ORDER BY created_at, id LIMIT 1", params).fetchone()
+            "SELECT j.id, j.tenant_id, j.kind, j.payload, j.attempts, j.max_attempts FROM jobs j "
+            "WHERE j.status IN ('queued', 'running') "
+            "AND j.attempts < j.max_attempts "
+            "AND (j.status = 'queued' OR j.lease_expires IS NULL OR j.lease_expires < ?) "
+            "AND (j.lease_expires IS NULL OR j.lease_expires <= ?) "
+            "AND (SELECT COUNT(*) FROM jobs r WHERE r.tenant_id = j.tenant_id AND r.status = 'running' "
+            "     AND r.lease_expires IS NOT NULL AND r.lease_expires >= ?) < ? " + kind_sql +
+            " ORDER BY (SELECT COUNT(*) FROM jobs q WHERE q.tenant_id = j.tenant_id AND q.status = 'running' "
+            "           AND q.lease_expires >= ?), j.created_at, j.id LIMIT 1",
+            [now, now, now, int(tenant_quota)] + kind_params + [now]).fetchone()
         if row is None:
             conn.commit()
             return None
@@ -72,29 +119,34 @@ def lease(conn, worker_id: str, lease_seconds: float = 30.0, kinds: list[str] | 
             "WHERE id = ?", (worker_id, _now(lease_seconds), fence, attempts, now, row["id"]))
         _event(conn, row["id"], "leased", worker_id, {"attempt": attempts, "fence": fence})
         conn.commit()
-        return {"id": row["id"], "kind": row["kind"], "payload": json.loads(row["payload"]),
-                "attempts": attempts, "max_attempts": row["max_attempts"], "fence": fence, "worker_id": worker_id}
+        return {"id": row["id"], "tenant_id": row["tenant_id"], "kind": row["kind"],
+                "payload": json.loads(row["payload"]), "attempts": attempts,
+                "max_attempts": row["max_attempts"], "fence": fence, "worker_id": worker_id}
     except Exception:
         conn.rollback()
         raise
 
 
 def heartbeat(conn, job_id: str, worker_id: str, fence: int, lease_seconds: float = 30.0) -> bool:
+    """Extend the lease — only by the worker that holds it, with its fence, before expiry (F046)."""
+    now = _now()
     cur = conn.execute(
-        "UPDATE jobs SET lease_expires = ?, updated_at = ? WHERE id = ? AND worker_id = ? AND fence = ? AND status = 'running'",
-        (_now(lease_seconds), _now(), job_id, worker_id, fence))
+        "UPDATE jobs SET lease_expires = ?, updated_at = ? WHERE id = ? AND worker_id = ? AND fence = ? "
+        "AND status = 'running' AND lease_expires IS NOT NULL AND lease_expires > ?",
+        (_now(lease_seconds), now, job_id, worker_id, fence, now))
     conn.commit()
     return cur.rowcount == 1
 
 
 def complete(conn, job_id: str, worker_id: str, fence: int, result: dict | None = None) -> bool:
-    """Mark done — only if this worker still holds the current fence."""
+    body = _dump(result or {}, MAX_RESULT_BYTES, "result")
     conn.execute("BEGIN IMMEDIATE")
     try:
         cur = conn.execute(
             "UPDATE jobs SET status = 'done', result = ?, lease_expires = NULL, updated_at = ? "
-            "WHERE id = ? AND worker_id = ? AND fence = ? AND status = 'running'",
-            (json.dumps(result or {})[:20000], _now(), job_id, worker_id, fence))
+            "WHERE id = ? AND worker_id = ? AND fence = ? AND status = 'running' "
+            "AND lease_expires IS NOT NULL AND lease_expires > ?",
+            (body, _now(), job_id, worker_id, fence, _now()))
         if cur.rowcount == 1:
             _event(conn, job_id, "done", worker_id, {"fence": fence})
         conn.commit()
@@ -105,11 +157,12 @@ def complete(conn, job_id: str, worker_id: str, fence: int, result: dict | None 
 
 
 def fail(conn, job_id: str, worker_id: str, fence: int, error: str, retry_delay: float | None = None) -> str:
-    """Record a failure. Returns the new status: 'retrying', 'dead' or 'stale'."""
+    """Record a failure: 'retrying' | 'dead' | 'stale' (fence/lease no longer ours)."""
     conn.execute("BEGIN IMMEDIATE")
     try:
-        row = conn.execute("SELECT attempts, max_attempts FROM jobs WHERE id = ? AND worker_id = ? AND fence = ? AND status = 'running'",
-                           (job_id, worker_id, fence)).fetchone()
+        row = conn.execute(
+            "SELECT attempts, max_attempts FROM jobs WHERE id = ? AND worker_id = ? AND fence = ? AND status = 'running' "
+            "AND lease_expires IS NOT NULL AND lease_expires > ?", (job_id, worker_id, fence, _now())).fetchone()
         if row is None:
             conn.commit()
             return "stale"
@@ -143,6 +196,12 @@ def cancel(conn, tenant_id: str, job_id: str) -> bool:
     return cur.rowcount == 1
 
 
+def cancel_requested(conn, job_id: str) -> bool:
+    """Cooperative cancellation flag polled by a running worker (F053)."""
+    row = conn.execute("SELECT status FROM jobs WHERE id = ?", (job_id,)).fetchone()
+    return row is None or row["status"] in ("cancelled", "dead")
+
+
 def get(conn, tenant_id: str, job_id: str):
     row = conn.execute("SELECT * FROM jobs WHERE id = ? AND tenant_id = ?", (job_id, tenant_id)).fetchone()
     return dict(row) if row else None
@@ -154,5 +213,37 @@ def listing(conn, tenant_id: str, limit: int = 50, offset: int = 0):
     return [dict(r) for r in rows]
 
 
-def events(conn, job_id: str):
-    return [dict(r) for r in conn.execute("SELECT at, event, worker_id, detail FROM job_events WHERE job_id = ? ORDER BY id", (job_id,))]
+def events(conn, job_id: str, tenant_id: str | None = None):
+    """Job events; when tenant_id is given the query itself is tenant-scoped (F049)."""
+    if tenant_id is None:
+        raise JobError("tenant_id is required to read job events")
+    rows = conn.execute(
+        "SELECT e.at, e.event, e.worker_id, e.detail FROM job_events e JOIN jobs j ON j.id = e.job_id "
+        "WHERE e.job_id = ? AND j.tenant_id = ? ORDER BY e.id", (job_id, tenant_id)).fetchall()
+    return [dict(r) for r in rows]
+
+
+# ---- tenant token budgets (POL-F056, used by providers.reserve) ----
+def budget_reserve(conn, tenant_id: str, tokens: int) -> bool:
+    """Atomically reserve tokens against the tenant's limit. False when it would exceed it."""
+    tokens = max(0, int(tokens))
+    conn.execute("BEGIN IMMEDIATE")
+    try:
+        conn.execute("INSERT OR IGNORE INTO tenant_budgets (tenant_id) VALUES (?)", (tenant_id,))
+        row = conn.execute("SELECT token_limit, tokens_reserved, tokens_used FROM tenant_budgets WHERE tenant_id = ?",
+                           (tenant_id,)).fetchone()
+        if row["tokens_used"] + row["tokens_reserved"] + tokens > row["token_limit"]:
+            conn.commit()
+            return False
+        conn.execute("UPDATE tenant_budgets SET tokens_reserved = tokens_reserved + ? WHERE tenant_id = ?", (tokens, tenant_id))
+        conn.commit()
+        return True
+    except Exception:
+        conn.rollback()
+        raise
+
+
+def budget_settle(conn, tenant_id: str, reserved: int, used: int) -> None:
+    conn.execute("UPDATE tenant_budgets SET tokens_reserved = MAX(tokens_reserved - ?, 0), tokens_used = tokens_used + ? "
+                 "WHERE tenant_id = ?", (max(0, int(reserved)), max(0, int(used)), tenant_id))
+    conn.commit()

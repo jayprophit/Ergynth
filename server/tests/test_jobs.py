@@ -72,7 +72,7 @@ class JobCase(unittest.TestCase):
         self.assertEqual(jobs.fail(self.conn, jid, "w1", c["fence"], "boom again", retry_delay=0), "dead")
         self.assertEqual(jobs.get(self.conn, "tn_a", jid)["status"], "dead")
         self.assertIsNone(jobs.lease(self.conn, "w1", lease_seconds=0))
-        names = [e["event"] for e in jobs.events(self.conn, jid)]
+        names = [e["event"] for e in jobs.events(self.conn, jid, "tn_a")]
         self.assertEqual(names[0], "queued")
         self.assertIn("retry_scheduled", names)
         self.assertEqual(names[-1], "dead")
@@ -85,13 +85,14 @@ class JobCase(unittest.TestCase):
 
     def test_heartbeat_extends_lease_and_cancel(self):
         jid = jobs.enqueue(self.conn, "tn_a", "k", {})
-        c = jobs.lease(self.conn, "w1", lease_seconds=0)
+        c = jobs.lease(self.conn, "w1", lease_seconds=30)
         self.assertTrue(jobs.heartbeat(self.conn, jid, "w1", c["fence"], lease_seconds=60))
         self.assertIsNone(jobs.lease(self.conn, "w2"))           # still held
         self.assertTrue(jobs.cancel(self.conn, "tn_a", jid))
         self.assertEqual(jobs.get(self.conn, "tn_a", jid)["status"], "cancelled")
         self.assertFalse(jobs.cancel(self.conn, "tn_a", jid))
-        self.assertTrue(jobs.heartbeat(self.conn, jid, "w1", c["fence"]) is False or True)  # no crash after cancel
+        self.assertFalse(jobs.heartbeat(self.conn, jid, "w1", c["fence"]))  # cancelled → renewal refused (F046)
+        self.assertTrue(jobs.cancel_requested(self.conn, jid))
 
     def test_tenant_isolation_of_jobs(self):
         jid = jobs.enqueue(self.conn, "tn_a", "k", {})
@@ -236,32 +237,32 @@ class TestWebhooks(unittest.TestCase):
     def test_valid_signature_is_accepted_once(self):
         raw = b'{"event":"order.paid","id":1}'
         ts = int(time.time())
-        ok, code, _ = webhooks.verify(self.conn, "tn_a", self.secret, raw, self.headers(raw, ts), now=ts)
-        self.assertTrue(ok); self.assertEqual(code, "ok")
+        ok, code, _m, event_id = webhooks.verify(self.conn, "tn_a", self.secret, raw, self.headers(raw, ts), now=ts)
+        self.assertTrue(ok); self.assertEqual(code, "ok"); self.assertTrue(event_id.startswith("evt_"))
         again = webhooks.verify(self.conn, "tn_a", self.secret, raw, self.headers(raw, ts), now=ts)
         self.assertEqual(again[:2], (False, "replay"))
 
     def test_body_tampering_and_wrong_secret_fail(self):
         raw = b'{"amount":10}'
         ts = int(time.time()); h = self.headers(raw, ts)
-        ok, code, _ = webhooks.verify(self.conn, "tn_a", self.secret, b'{"amount":1000}', h, now=ts)
+        ok, code, _m, _e = webhooks.verify(self.conn, "tn_a", self.secret, b'{"amount":1000}', h, now=ts)
         self.assertEqual((ok, code), (False, "invalid_signature"))
-        ok, code, _ = webhooks.verify(self.conn, "tn_a", "other-secret", raw, h, now=ts)
+        ok, code, _m, _e = webhooks.verify(self.conn, "tn_a", "other-secret", raw, h, now=ts)
         self.assertEqual((ok, code), (False, "invalid_signature"))
 
     def test_timestamp_window_and_missing_headers(self):
         raw = b"x"; ts = int(time.time())
-        ok, code, _ = webhooks.verify(self.conn, "tn_a", self.secret, raw, self.headers(raw, ts - 301), now=ts)
+        ok, code, _m, _e = webhooks.verify(self.conn, "tn_a", self.secret, raw, self.headers(raw, ts - 301), now=ts)
         self.assertEqual((ok, code), (False, "stale_timestamp"))
-        ok, code, _ = webhooks.verify(self.conn, "tn_a", self.secret, raw, {}, now=ts)
+        ok, code, _m, _e = webhooks.verify(self.conn, "tn_a", self.secret, raw, {}, now=ts)
         self.assertEqual((ok, code), (False, "missing_headers"))
-        ok, code, _ = webhooks.verify(self.conn, "tn_a", self.secret, raw, {webhooks.HEADER_TS: "abc", webhooks.HEADER_SIG: "x"}, now=ts)
+        ok, code, _m, _e = webhooks.verify(self.conn, "tn_a", self.secret, raw, {webhooks.HEADER_TS: "abc", webhooks.HEADER_SIG: "x"}, now=ts)
         self.assertEqual((ok, code), (False, "invalid_timestamp"))
 
     def test_signature_is_per_tenant_no_cross_acceptance(self):
         raw = b"{}"; ts = int(time.time()); h = self.headers(raw, ts)
-        ok_a, _, _ = webhooks.verify(self.conn, "tn_a", self.secret, raw, h, now=ts)
-        ok_b, code_b, _ = webhooks.verify(self.conn, "tn_b", "different-secret", raw, h, now=ts)
+        ok_a, _c, _m, _e = webhooks.verify(self.conn, "tn_a", self.secret, raw, h, now=ts)
+        ok_b, code_b, _m, _e = webhooks.verify(self.conn, "tn_b", "different-secret", raw, h, now=ts)
         self.assertTrue(ok_a); self.assertEqual((ok_b, code_b), (False, "invalid_signature"))
 
 

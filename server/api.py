@@ -248,7 +248,7 @@ class Api:
                 if len(parts) == 1 and method == "GET":
                     return 200, {"data": job}
                 if len(parts) == 2 and parts[1] == "events" and method == "GET":
-                    return 200, {"data": jobs_mod.events(conn, job_id)}
+                    return 200, {"data": jobs_mod.events(conn, job_id, user["tenant_id"])}
                 if len(parts) == 2 and parts[1] == "cancel" and method == "POST":
                     if user["role"] not in WRITE_ROLES:
                         return err(403, "forbidden", "Your role cannot cancel jobs")
