@@ -150,13 +150,16 @@ class TestJobHardening(Base):
         self.assertEqual(second["tenant_id"], "tn_b")   # A is at quota → B gets a turn (fairness)
 
     def test_budget_reservation_is_atomic_and_bounded(self):
-        self.assertTrue(jobs.budget_reserve(self.conn, "tn_a", 60000))
-        self.assertTrue(jobs.budget_reserve(self.conn, "tn_a", 40000))
-        self.assertFalse(jobs.budget_reserve(self.conn, "tn_a", 1))      # 100000 limit reached
-        jobs.budget_settle(self.conn, "tn_a", 60000, 5000)
-        self.assertTrue(jobs.budget_reserve(self.conn, "tn_a", 5000))
+        a = jobs.budget_reserve(self.conn, "tn_a", 60000)
+        b = jobs.budget_reserve(self.conn, "tn_a", 40000)
+        self.assertTrue(a and b)
+        self.assertIsNone(jobs.budget_reserve(self.conn, "tn_a", 1))      # 100000 limit reached
+        self.assertTrue(jobs.budget_settle(self.conn, a, 5000, 0.0))
+        self.assertFalse(jobs.budget_settle(self.conn, a, 9999, 0.0))    # idempotent: second settle ignored
+        self.assertIsNotNone(jobs.budget_reserve(self.conn, "tn_a", 55000))
         row = self.conn.execute("SELECT tokens_reserved, tokens_used FROM tenant_budgets WHERE tenant_id='tn_a'").fetchone()
         self.assertEqual(row["tokens_used"], 5000)
+        self.assertEqual(row["tokens_reserved"], 40000 + 55000)
 
 
 class TestProviderHardening(unittest.TestCase):

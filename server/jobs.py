@@ -17,6 +17,7 @@ Hardened after review findings POL-F045…F053:
 from __future__ import annotations
 
 import json
+import os
 import secrets
 from datetime import datetime, timedelta, timezone
 
@@ -223,27 +224,71 @@ def events(conn, job_id: str, tenant_id: str | None = None):
     return [dict(r) for r in rows]
 
 
-# ---- tenant token budgets (POL-F056, used by providers.reserve) ----
-def budget_reserve(conn, tenant_id: str, tokens: int) -> bool:
-    """Atomically reserve tokens against the tenant's limit. False when it would exceed it."""
-    tokens = max(0, int(tokens))
+# ---- tenant budgets with durable reservation ids (POL-F056/074/081/082/083) ----
+def budget_reserve(conn, tenant_id: str, tokens: int, usd: float = 0.0):
+    """Atomically reserve tokens (and USD) for one inference call.
+
+    Returns a reservation id (str) or None when the limit would be exceeded.
+    Reservations are durable rows so settlement is idempotent and a crash
+    leaves a reconcilable record; inspect `budget_reconcile` for cleanup.
+    """
+    tokens = max(0, int(tokens)); usd = max(0.0, float(usd or 0))
+    rid = "br_" + secrets.token_hex(8)
     conn.execute("BEGIN IMMEDIATE")
     try:
         conn.execute("INSERT OR IGNORE INTO tenant_budgets (tenant_id) VALUES (?)", (tenant_id,))
-        row = conn.execute("SELECT token_limit, tokens_reserved, tokens_used FROM tenant_budgets WHERE tenant_id = ?",
-                           (tenant_id,)).fetchone()
+        row = conn.execute("SELECT token_limit, tokens_reserved, tokens_used, usd_limit, usd_reserved, usd_used "
+                           "FROM tenant_budgets WHERE tenant_id = ?", (tenant_id,)).fetchone()
         if row["tokens_used"] + row["tokens_reserved"] + tokens > row["token_limit"]:
-            conn.commit()
-            return False
-        conn.execute("UPDATE tenant_budgets SET tokens_reserved = tokens_reserved + ? WHERE tenant_id = ?", (tokens, tenant_id))
+            conn.commit(); return None
+        try:
+            env_ceiling = float(os.environ.get("POLSIA_MAX_SPEND_USD", "0") or 0)
+        except ValueError:
+            env_ceiling = 0.0
+        ceiling = row["usd_limit"] if row["usd_limit"] > 0 else env_ceiling   # POL-F082
+        if usd > 0 and (ceiling <= 0 or row["usd_used"] + row["usd_reserved"] + usd > ceiling + 1e-9):
+            conn.commit(); return None
+        conn.execute("INSERT INTO budget_reservations (id, tenant_id, tokens, usd, created_at) VALUES (?, ?, ?, ?, ?)",
+                     (rid, tenant_id, tokens, usd, _now()))
+        conn.execute("UPDATE tenant_budgets SET tokens_reserved = tokens_reserved + ?, usd_reserved = usd_reserved + ? WHERE tenant_id = ?",
+                     (tokens, usd, tenant_id))
         conn.commit()
-        return True
+        return rid
     except Exception:
-        conn.rollback()
-        raise
+        conn.rollback(); raise
 
 
-def budget_settle(conn, tenant_id: str, reserved: int, used: int) -> None:
-    conn.execute("UPDATE tenant_budgets SET tokens_reserved = MAX(tokens_reserved - ?, 0), tokens_used = tokens_used + ? "
-                 "WHERE tenant_id = ?", (max(0, int(reserved)), max(0, int(used)), tenant_id))
-    conn.commit()
+def budget_settle(conn, reservation_id: str, tokens_used: int = 0, usd_used: float = 0.0) -> bool:
+    """Settle a reservation exactly once. Returns False if unknown or already settled."""
+    tokens_used = max(0, int(tokens_used)); usd_used = max(0.0, float(usd_used or 0))
+    conn.execute("BEGIN IMMEDIATE")
+    try:
+        row = conn.execute("SELECT tenant_id, tokens, usd, settled_at FROM budget_reservations WHERE id = ?",
+                           (reservation_id,)).fetchone()
+        if row is None or row["settled_at"]:
+            conn.commit(); return False
+        t_used = min(tokens_used, row["tokens"]); u_used = min(usd_used, row["usd"])
+        conn.execute("UPDATE budget_reservations SET settled_at = ?, tokens_used = ?, usd_used = ? WHERE id = ?",
+                     (_now(), t_used, u_used, reservation_id))
+        conn.execute("UPDATE tenant_budgets SET tokens_reserved = MAX(tokens_reserved - ?, 0), tokens_used = tokens_used + ?, "
+                     "usd_reserved = MAX(usd_reserved - ?, 0), usd_used = usd_used + ? WHERE tenant_id = ?",
+                     (row["tokens"], t_used, row["usd"], u_used, row["tenant_id"]))
+        conn.commit(); return True
+    except Exception:
+        conn.rollback(); raise
+
+
+def budget_reconcile(conn, older_than_seconds: float = 3600.0, usd_limit: float | None = None) -> int:
+    """Crash recovery: settle stale open reservations (releasing their hold).
+
+    With usd_limit given, also sets tenant_budgets.usd_limit (POL-F082 ceiling).
+    """
+    if usd_limit is not None:
+        conn.execute("UPDATE tenant_budgets SET usd_limit = ?", (float(usd_limit),)); conn.commit()
+    cutoff = _now(-older_than_seconds)
+    rows = conn.execute("SELECT id FROM budget_reservations WHERE settled_at IS NULL AND created_at < ?", (cutoff,)).fetchall()
+    n = 0
+    for r in rows:
+        if budget_settle(conn, r["id"], 0, 0.0):
+            n += 1
+    return n

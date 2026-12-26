@@ -94,11 +94,17 @@ class Provider:
     name = "base"
     supports_tools = False
 
-    def __init__(self, url: str, model: str, api_key: str = ""):
-        if not _url_ok(url):
-            raise ProviderError("provider URL rejected (must be public http(s); set POLSIA_ALLOW_PRIVATE_PROVIDERS=1 for local inference): " + url[:120])
-        if not _scheme_ok(url):
-            raise ProviderError("remote provider URLs must use https (plain http is only allowed for local inference with POLSIA_ALLOW_PRIVATE_PROVIDERS=1)")
+    def __init__(self, url: str, model: str, api_key: str = "", local: bool = False):
+        # ``local=True`` is only passed by build_provider() for catalogue entries that are
+        # explicitly loopback services (ollama/llamacpp/bitnet); remote hosts stay guarded.
+        if local and _is_local_url(url):
+            if urllib.parse.urlparse(url).scheme not in ("http", "https"):
+                raise ProviderError("local provider URL must be http(s)")
+        else:
+            if not _url_ok(url):
+                raise ProviderError("provider URL rejected (must be public http(s); set POLSIA_ALLOW_PRIVATE_PROVIDERS=1 for local inference): " + url[:120])
+            if not _scheme_ok(url):
+                raise ProviderError("remote provider URLs must use https (plain http is only allowed for local inference with POLSIA_ALLOW_PRIVATE_PROVIDERS=1)")
         self.url = url.rstrip("/")
         self.model = model
         self._key = api_key
@@ -156,6 +162,9 @@ class OpenAICompatProvider(Provider):
 
 class OllamaProvider(Provider):
     name = "ollama"
+
+    def __init__(self, url: str, model: str, api_key: str = "", local: bool = False):
+        super().__init__(url, model, api_key, local=local)
 
     def build_request(self, messages, max_tokens=512, tools=None, stream=True):
         body = {"model": self.model, "messages": messages, "stream": stream, "options": {"num_predict": max_tokens}}
@@ -328,8 +337,11 @@ def _pinned_open(method, url, headers, body, timeout, context_ssl=None):
     parsed = urllib.parse.urlparse(url)
     host = parsed.hostname
     port = parsed.port or (443 if parsed.scheme == "https" else 80)
-    ips = resolve_public_host(host)                 # fresh validation, then pin the answer
-    ip = ips[0]
+    if PRIVATE_ALLOWED and _is_local_url(url):      # POL-F084: explicit local inference opt-in
+        ip = host
+    else:
+        ips = resolve_public_host(host)             # fresh validation, then pin the answer
+        ip = ips[0]
     path = parsed.path or "/"
     if parsed.query:
         path += "?" + parsed.query
@@ -442,9 +454,11 @@ def execute_stream(provider, req: HttpRequest, on_line, timeout: float = 60.0,
                 raise ProviderError("cancelled")
             if deadline - time.monotonic() <= 0:
                 raise ProviderError("provider stream exceeded its %.1fs deadline" % timeout)
-            line = resp.readline()
+            line = resp.readline(65537)             # POL-F086: never read an unbounded line
             if not line:
                 break
+            if len(line) > 65536:
+                raise ProviderError("provider stream line exceeded 64 KiB")
             total += len(line)
             if total > max_bytes:
                 raise ProviderError("provider stream exceeded %d bytes" % max_bytes)
@@ -572,43 +586,152 @@ def estimate_input_tokens(messages: list[dict]) -> int:
     return max(1, total)
 
 
+def price_usd(tokens: int) -> float:
+    """Estimated USD cost of ``tokens`` using POLSIA_PRICE_PER_1K_USD (0 by default)."""
+    try:
+        per_1k = float(os.environ.get("POLSIA_PRICE_PER_1K_USD", "0") or 0)
+    except ValueError:
+        per_1k = 0.0
+    return max(0.0, per_1k) * (max(0, int(tokens)) / 1000.0)
+
+
 def infer(provider, messages: list[dict], max_tokens: int = 512, tenant_id: str | None = None,
           conn=None, timeout: float = 60.0, signal=None) -> dict:
     """One non-streaming inference through a provider adapter (POL-WP-010).
 
-    * provenance is attached to every result;
-    * token budget = estimated input + max_tokens, reserved atomically for the
-      tenant and **always settled** (success, failure or cancellation) so a
-      failed call never leaves tokens locked (POL-F056/074/075);
-    * live providers additionally require POLSIA_LIVE_INFERENCE=1 and pass the
-      zero-spend gate (POL-F076);
-    * ``signal`` is polled by the transport for cancellation (POL-F069).
+    Budget handling (POL-F056/074/075/081/082/083):
+    * the reservation id only exists when the reservation actually succeeded —
+      a rejected reserve can never release someone else's tokens;
+    * settlement is by reservation id and idempotent; it runs on success,
+      failure and cancellation (input tokens count as spent on failure);
+    * external providers are blocked by the zero-spend gate and must fit the
+      tenant's USD ceiling (POLSIA_MAX_SPEND_USD → tenant_budgets.usd_limit,
+      estimated with POLSIA_PRICE_PER_1K_USD).
     """
     prov = provenance(provider)
-    reserved, used = 0, 0
-    budget_api = __import__("server.jobs", fromlist=["jobs"])
+    reservation = None
+    reserved_tokens = 0
     input_estimate = estimate_input_tokens(messages)
+    planned_tokens = input_estimate + int(max_tokens)
+    budget_api = __import__("server.jobs", fromlist=["jobs"])
+    out = None
     try:
         if not isinstance(provider, MockProvider):
             if not _live_enabled():
                 raise ProviderError("live inference is disabled (set POLSIA_LIVE_INFERENCE=1 to allow real provider calls)")
             if not spend_allowed(provider):
                 raise ProviderError("paid inference is blocked by the zero-spend policy (needs POLSIA_ALLOW_PAID=1 and POLSIA_MAX_SPEND_USD>0)")
-        req = provider.build_request(messages, max_tokens=max_tokens, stream=False)
         if conn is not None and tenant_id:
-            reserved = input_estimate + int(max_tokens)
-            if not budget_api.budget_reserve(conn, tenant_id, reserved):
-                raise ProviderError("tenant token budget exceeded")
-        if isinstance(provider, MockProvider):
-            raw = req.body
-        else:
-            raw = execute(provider, req, timeout=timeout, signal=signal)
+            ceiling = float(os.environ.get("POLSIA_MAX_SPEND_USD", "0") or 0) if not isinstance(provider, MockProvider) else 0.0
+            if ceiling > 0:
+                budget_api.budget_reconcile(conn, older_than_seconds=3600.0)
+            est_usd = price_usd(planned_tokens) if not isinstance(provider, MockProvider) else 0.0
+            if not isinstance(provider, MockProvider) and ceiling > 0 and est_usd > ceiling:
+                raise ProviderError("estimated cost exceeds the POLSIA_MAX_SPEND_USD ceiling")
+            reservation = budget_api.budget_reserve(conn, tenant_id, planned_tokens, est_usd)
+            if reservation is None:
+                raise ProviderError("tenant budget exceeded")
+            reserved_tokens = planned_tokens
+        req = provider.build_request(messages, max_tokens=max_tokens, stream=False)
+        raw = req.body if isinstance(provider, MockProvider) else execute(provider, req, timeout=timeout, signal=signal)
         out = provider.parse_response(raw)
         out["provenance"] = prov
-        usage = out.get("usage") or {}
-        reported = int(usage.get("total_tokens") or usage.get("output_tokens") or 0)
-        used = max(reported, input_estimate + len(str(out.get("text", ""))) // 4)
         return out
     finally:
-        if reserved and conn is not None and tenant_id:
-            budget_api.budget_settle(conn, tenant_id, reserved, min(used, reserved))
+        if reservation is not None and conn is not None and tenant_id:
+            success = out is not None
+            usage = (out or {}).get("usage") or {}
+            reported = int(usage.get("total_tokens") or usage.get("output_tokens") or 0)
+            tokens_used = max(reported, reserved_tokens) if success else input_estimate
+            usd_used = price_usd(tokens_used) if not isinstance(provider, MockProvider) else 0.0
+            budget_api.budget_settle(conn, reservation, min(tokens_used, reserved_tokens) if success else min(input_estimate, reserved_tokens), usd_used)
+
+
+class GeminiProvider(Provider):
+    """Google Gemini generateContent API (POL-WP-010 multi-model directive)."""
+    name = "gemini"
+    supports_tools = True
+
+    def build_request(self, messages, max_tokens=512, tools=None, stream=True):
+        system = " ".join(m.get("content", "") for m in messages if m.get("role") == "system")
+        contents = [{"role": "model" if m.get("role") == "assistant" else "user",
+                     "parts": [{"text": str(m.get("content", ""))}]} for m in messages if m.get("role") != "system"]
+        body = {"contents": contents, "generationConfig": {"maxOutputTokens": max_tokens}}
+        if system:
+            body["systemInstruction"] = {"parts": [{"text": system}]}
+        sep = "&" if "?" in self.url else "?"
+        url = self.url + "/models/" + self.model + ":generateContent" + sep + "key=" + self._key
+        headers = {"Content-Type": "application/json"}
+        return HttpRequest("POST", url, headers, json.dumps(body).encode())
+
+    def parse_response(self, raw):
+        data = json.loads(raw) if isinstance(raw, (str, bytes)) else raw
+        cand = (data.get("candidates") or [{}])[0]
+        parts = (cand.get("content") or {}).get("parts") or []
+        text = "".join(p.get("text", "") for p in parts)
+        tools = [p.get("functionCall") for p in parts if p.get("functionCall")]
+        um = data.get("usageMetadata") or {}
+        return {"text": text, "tool_calls": [{"id": "", "name": t.get("name", ""), "arguments": json.dumps(t.get("args", {}))} for t in tools],
+                "usage": {"total_tokens": um.get("totalTokenCount")}, "finish_reason": cand.get("finishReason")}
+
+    def parse_stream_line(self, line):
+        line = (line or "").strip()
+        if line.startswith("data:"):
+            line = line[5:].strip()
+        if not line or line == "[DONE]":
+            return None
+        try:
+            obj = json.loads(line)
+        except ValueError:
+            return None
+        cand = (obj.get("candidates") or [{}])[0]
+        return "".join(p.get("text", "") for p in ((cand.get("content") or {}).get("parts") or [])) or None
+
+    def redact(self, text):
+        text = super().redact(text)
+        if self._key:
+            text = text.replace(urllib.parse.quote(self._key, safe=""), "***")
+        return text
+
+
+# Model catalogue: every entry is OpenAI-compatible unless noted (POL-WP-010 multi-model).
+CATALOG = {
+    "genesis":  {"adapter": "genesis",  "url": "", "local": False, "free": False, "note": "Genesis native models via the Hive Mind runtime (integration pending)"},
+    "openai":   {"adapter": "openai",   "url": "https://api.openai.com/v1", "free": False},
+    "anthropic": {"adapter": "anthropic", "url": "https://api.anthropic.com", "free": False},
+    "gemini":   {"adapter": "gemini",   "url": "https://generativelanguage.googleapis.com/v1beta", "free": True},
+    "deepseek": {"adapter": "openai",   "url": "https://api.deepseek.com/v1", "free": False},
+    "xai":      {"adapter": "openai",   "url": "https://api.x.ai/v1", "free": False},
+    "mistral":  {"adapter": "openai",   "url": "https://api.mistral.ai/v1", "free": True},
+    "openrouter": {"adapter": "openai", "url": "https://openrouter.ai/api/v1", "free": True},
+    "groq":     {"adapter": "openai",   "url": "https://api.groq.com/openai/v1", "free": True},
+    "huggingface": {"adapter": "openai", "url": "https://api-inference.huggingface.co/v1", "free": True},
+    "ollama":   {"adapter": "ollama",   "url": "http://127.0.0.1:11434", "local": True, "free": True},
+    "llamacpp": {"adapter": "openai",   "url": "http://127.0.0.1:8080/v1", "local": True, "free": True},
+    "bitnet":   {"adapter": "openai",   "url": "http://127.0.0.1:8081/v1", "local": True, "free": True},
+}
+
+
+def build_provider(kind: str, model: str = "default", key: str = "", url: str = "", local: bool = False):
+    """Instantiate a provider from the catalogue. Local kinds are allowed to use
+    http://127.0.0.1 only when POLSIA_ALLOW_PRIVATE_PROVIDERS=1 (or the private
+    address is passed explicitly with local=True for tests)."""
+    kind = (kind or "").strip().lower()
+    entry = CATALOG.get(kind)
+    if entry is None:
+        raise ProviderError("unknown provider kind: " + kind)
+    base = url or entry.get("url") or ""
+    adapter = entry["adapter"]
+    if adapter == "ollama":
+        return OllamaProvider(base, model, local=bool(entry.get("local")))
+    if adapter == "openai" and entry.get("local"):
+        return OpenAICompatProvider(base, model, key, local=True)
+    if adapter == "anthropic":
+        return AnthropicProvider(base, model, key)
+    if adapter == "gemini":
+        return GeminiProvider(base, model, key)
+    if adapter == "genesis":
+        if not base:
+            raise ProviderError("Genesis native models need POLSIA_PROVIDER_URL (Hive Mind runtime endpoint)")
+        return OpenAICompatProvider(base, model, key)
+    return OpenAICompatProvider(base, model, key)

@@ -218,7 +218,11 @@ class Api:
                 return err(405, "method_not_allowed", "Use GET or POST")
 
             if route == "/workers" and method == "GET":
-                rows = conn.execute("SELECT worker_id, hostname, pid, kinds, provider, status, started_at, last_heartbeat, processed FROM workers ORDER BY started_at DESC LIMIT 100").fetchall()
+                # POL-F088: infrastructure details are admin-only and never expose host/pid
+                if user["role"] not in WRITE_ROLES:
+                    return err(403, "forbidden", "Worker monitoring is restricted to owner/admin roles")
+                rows = conn.execute("SELECT worker_id, kinds, provider, status, started_at, last_heartbeat, processed "
+                                    "FROM workers ORDER BY started_at DESC LIMIT 100").fetchall()
                 return 200, {"data": [dict(r) for r in rows]}
 
             if route == "/accounts":
@@ -238,7 +242,9 @@ class Api:
                 if user["role"] not in WRITE_ROLES:
                     return err(403, "forbidden", "Your role cannot post journal entries")
                 try:
-                    entry = fin_mod.post_entry(conn, user["tenant_id"], data.get("memo", ""), data.get("lines"))
+                    entry = fin_mod.post_entry(conn, user["tenant_id"], data.get("memo", ""), data.get("lines"),
+                                               idempotency_key=data.get("idempotency_key"),
+                                               currency=data.get("currency", "USD"))
                 except fin_mod.LedgerError as exc:
                     return err(422, "invalid_entry", str(exc))
                 return 201, {"data": entry}

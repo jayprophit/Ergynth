@@ -185,16 +185,13 @@ class WorkerHardening(unittest.TestCase):
             worker.Worker(self.database, worker_id="bad", lease_seconds=0)
 
     def test_f069_f074_provider_signal_and_budget_settle_on_failure(self):
-        self.assertTrue(jobs.budget_reserve(self.conn, "tn_a", 1000))
-        jobs.budget_settle(self.conn, "tn_a", 1000, 0)
-        before = self.conn.execute("SELECT tokens_reserved, tokens_used FROM tenant_budgets WHERE tenant_id='tn_a'").fetchone()
-        self.assertEqual((before["tokens_reserved"], before["tokens_used"]), (0, 0))
         p = providers.MockProvider(reply="x")
         with mock.patch.object(providers.MockProvider, "parse_response", side_effect=RuntimeError("boom")):
             with self.assertRaises(RuntimeError):
                 providers.infer(p, [{"role": "user", "content": "hi"}], max_tokens=100, tenant_id="tn_a", conn=self.conn)
         after = self.conn.execute("SELECT tokens_reserved, tokens_used FROM tenant_budgets WHERE tenant_id='tn_a'").fetchone()
         self.assertEqual(after["tokens_reserved"], 0)          # F074: reservation released on failure
+        self.assertGreater(after["tokens_used"], 0)             # F083: failed call still counts its input tokens
 
     def test_f075_input_tokens_counted_and_settled(self):
         out = providers.infer(providers.MockProvider(reply="ok"), [{"role": "user", "content": "x" * 400}],

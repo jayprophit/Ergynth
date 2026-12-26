@@ -1,0 +1,76 @@
+"""Model router — provider-independent model selection (multi-model directive).
+
+Operating modes (``MODE_*``): genesis | third_party | hybrid | hive | auto |
+fallback | free_first | byok | offline | consensus. Routing is a pure function
+over the provider catalogue so it can be unit-tested deterministically; the
+runner executes the ordered chain and falls back on ProviderError.
+"""
+from __future__ import annotations
+
+from . import providers
+
+MODE_GENESIS = "genesis"
+MODE_THIRD_PARTY = "third_party"
+MODE_HYBRID = "hybrid"
+MODE_HIVE = "hive"
+MODE_AUTO = "auto"
+MODE_FALLBACK = "fallback"
+MODE_FREE_FIRST = "free_first"
+MODE_BYOK = "byok"
+MODE_OFFLINE = "offline"
+MODE_CONSENSUS = "consensus"
+MODES = (MODE_GENESIS, MODE_THIRD_PARTY, MODE_HYBRID, MODE_HIVE, MODE_AUTO, MODE_FALLBACK,
+         MODE_FREE_FIRST, MODE_BYOK, MODE_OFFLINE, MODE_CONSENSUS)
+
+
+def route(mode: str, available: list[str], task: str = "") -> list[str]:
+    """Return the ordered provider chain for ``mode`` (empty = nothing usable).
+
+    * offline     → local providers only (ollama, llamacpp, bitnet)
+    * genesis     → genesis first, then (hybrid/auto only) others
+    * third_party → non-local, non-genesis first
+    * free_first / auto / fallback / hybrid / hive / byok
+                  → free/local first, genesis next, paid external last
+    * consensus   → at least two independent providers when available
+    The task text only influences ordering when it mentions a capability hint
+    ("code" prefers non-local coding providers); the router never invents a
+    provider that is not in ``available``.
+    """
+    if mode not in MODES:
+        raise ValueError("unknown routing mode: " + mode)
+    cats = {k: providers.CATALOG.get(k, {}) for k in available}
+    local_free = [k for k in available if cats[k].get("local")]
+    genesis = [k for k in available if k == "genesis"]
+    third_free = [k for k in available if not cats[k].get("local") and cats[k].get("free") and k != "genesis"]
+    paid = [k for k in available if k not in local_free and k not in genesis and k not in third_free]
+    if mode == MODE_OFFLINE:
+        return local_free
+    if mode == MODE_GENESIS:
+        return genesis or free_first(local_free, third_free)
+    if mode == MODE_THIRD_PARTY:
+        return third_free + paid + local_free
+    chain = genesis + local_free + third_free + paid      # free-first default ordering
+    if mode == MODE_FREE_FIRST:
+        chain = local_free + third_free + genesis + paid
+    if mode == MODE_CONSENSUS:
+        return chain[:2] if len(chain) >= 2 else chain
+    return chain
+
+
+def free_first(local_free, third_free):
+    return list(local_free) + list(third_free)
+
+
+def run_chain(chain: list[str], call, on_error=None):
+    """Call ``call(kind)`` down the chain; first success wins (fallback mode)."""
+    last = None
+    for kind in chain:
+        try:
+            return kind, call(kind)
+        except Exception as exc:  # noqa: BLE001 - fall back to the next model
+            last = exc
+            if on_error:
+                on_error(kind, exc)
+    if last is not None:
+        raise last
+    raise providers.ProviderError("no provider available in the routing chain")

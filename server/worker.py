@@ -127,6 +127,8 @@ class Worker:
                     while not stop_hb.wait(interval):
                         try:
                             ok = jobs.heartbeat(hb_conn, job["id"], self.worker_id, job["fence"], lease_seconds=self.lease_seconds)
+                            hb_conn.execute("UPDATE workers SET last_heartbeat = ? WHERE worker_id = ?", (jobs._now(), self.worker_id))
+                            hb_conn.commit()
                         except Exception:
                             ok = False
                         if not ok:
@@ -199,6 +201,19 @@ class Worker:
         self._stop.set()
 
 
+def safe_summary(summary, limit: int = 1500) -> dict:
+    """A valid, bounded summary for logs — never a truncated JSON string (POL-F090)."""
+    if not isinstance(summary, dict):
+        return {"status": "unknown"}
+    out = {k: v for k, v in summary.items() if k != "result"}
+    res = summary.get("result")
+    if isinstance(res, dict):
+        out["result"] = {k: (str(v)[:limit] if isinstance(v, str) else v) for k, v in res.items()}
+    if isinstance(out.get("error"), str):
+        out["error"] = out["error"][:300]
+    return out
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Polsia durable worker")
     parser.add_argument("--once", action="store_true", help="process at most one job and exit")
@@ -221,13 +236,13 @@ def main(argv=None):
             if args.max_jobs == 0:
                 print(json.dumps({"status": "no_job"}), flush=True)
                 return 0
-            print(json.dumps(worker.run_once() or {"status": "no_job"})[:2000], flush=True)
+            print(json.dumps(safe_summary(worker.run_once() or {"status": "no_job"})), flush=True)
             return 0
         if args.max_jobs != 0:
             signal_mod.signal(signal_mod.SIGINT, lambda *_: worker.stop())
             signal_mod.signal(signal_mod.SIGTERM, lambda *_: worker.stop())
             for summary in worker.run(poll_interval=args.poll, max_jobs=args.max_jobs):
-                print(json.dumps(summary)[:2000], flush=True)      # streamed as each job finishes
+                print(json.dumps(safe_summary(summary)), flush=True)      # streamed, always valid JSON
     finally:
         worker.close()
         print(json.dumps({"worker": worker.worker_id, "processed": worker.processed, "status": "stopped"}), flush=True)

@@ -125,7 +125,7 @@ packages are needed to run or test it:
 
 ```bash
 python3 -m server.run                       # http://127.0.0.1:8788  (POLSIA_DB=./polsia.db)
-python3 -m unittest discover -s server/tests -p "test_*.py" -v   # 89 offline tests
+python3 -m unittest discover -s server/tests -p "test_*.py" -v   # 106 offline tests
 ```
 
 Routes (`/api/v1`): `GET /health`, `POST /auth/register`, `POST /auth/login`,
@@ -172,7 +172,7 @@ token kept in `sessionStorage` only, and a clearly labelled offline
   raw body + timestamp, constant-time compare, ±300 s window, replay table.
 
 ```bash
-python3 -m unittest discover -s server/tests -p "test_*.py" -v   # 89 offline tests
+python3 -m unittest discover -s server/tests -p "test_*.py" -v   # 106 offline tests
 ```
 
 ### Worker runtime (POL-WP-011b)
@@ -204,6 +204,19 @@ default.
   absolute deadlines, incremental `execute_stream`, zero-spend gate
   (`POLSIA_ALLOW_PAID=1` + `POLSIA_MAX_SPEND_USD>0` required for external
   providers), token budgets settled on every outcome (input tokens counted).
+
+### Multi-model providers and router (POL-WP-010)
+
+`server/providers.py` has a `CATALOG` of provider kinds — `openai`, `anthropic`,
+`gemini` (native generateContent adapter), `deepseek`, `xai`, `mistral`,
+`openrouter`, `groq`, `huggingface`, `ollama`, `llamacpp`, `bitnet`, `genesis`
+(endpoint via `POLSIA_PROVIDER_URL`) — all OpenAI-compatible except where noted.
+`build_provider(kind, model, key)` instantiates one. `server/router.py` is the
+provider-independent selector: modes `genesis`, `third_party`, `hybrid`,
+`hive`, `auto`, `fallback`, `free_first`, `byok`, `offline`, `consensus`;
+`route(mode, available)` returns the ordered chain (free/local first) and
+`run_chain(chain, call)` falls back on failure.  Tests cover routing modes,
+fallback, the catalogue and the Gemini wire format.
 
 Requirements are tracked in `requirements/registry.json` (102 registered
 requirements incl. the POL-F findings and the 30 industrial pillars P01–P30);

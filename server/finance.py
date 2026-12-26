@@ -20,21 +20,53 @@ class LedgerError(ValueError):
     pass
 
 
+CURRENCIES = ("USD", "EUR", "GBP")
+
+
 def _now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def create_account(conn, tenant_id: str, code: str, name: str, kind: str) -> dict:
+def _cents(value, field: str) -> int:
+    """Strict integer-cents parsing (POL-F091): ints or digit strings only.
+
+    Floats (1.5), booleans, negatives and arbitrary strings are rejected —
+    money is never silently coerced."""
+    if value is None or value == "":
+        return 0
+    if isinstance(value, bool):
+        raise LedgerError(field + " must be integer cents")
+    if isinstance(value, int):
+        n = value
+    elif isinstance(value, str) and value.strip().isdigit():
+        n = int(value.strip())
+    else:
+        raise LedgerError(field + " must be integer cents (no decimals or floats)")
+    if n < 0 or n > 10 ** 13:
+        raise LedgerError(field + " must be between 0 and 10^13 cents")
+    return n
+
+
+def _currency(value) -> str:
+    cur = str(value or "USD").strip().upper()
+    if cur not in CURRENCIES:
+        raise LedgerError("currency must be one of: " + ", ".join(CURRENCIES))
+    return cur
+
+
+def create_account(conn, tenant_id: str, code: str, name: str, kind: str, currency: str = "USD",
+                   company_id: str | None = None) -> dict:
     code = str(code or "").strip()[:20]
     name = str(name or "").strip()[:120]
     if not code or not name:
         raise LedgerError("account code and name are required")
     if kind not in KINDS:
         raise LedgerError("kind must be one of: " + ", ".join(KINDS))
+    cur = _currency(currency)
     aid = "ac_" + secrets.token_hex(6)
     try:
-        conn.execute("INSERT INTO accounts (id, tenant_id, code, name, kind, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-                     (aid, tenant_id, code, name, kind, _now()))
+        conn.execute("INSERT INTO accounts (id, tenant_id, code, name, kind, created_at, currency, company_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                     (aid, tenant_id, code, name, kind, _now(), cur, company_id))
         conn.commit()
     except Exception as exc:
         conn.rollback()
@@ -45,7 +77,7 @@ def create_account(conn, tenant_id: str, code: str, name: str, kind: str) -> dic
 
 
 def list_accounts(conn, tenant_id: str) -> list[dict]:
-    rows = conn.execute("SELECT id, code, name, kind FROM accounts WHERE tenant_id = ? ORDER BY code", (tenant_id,)).fetchall()
+    rows = conn.execute("SELECT id, code, name, kind, currency, company_id FROM accounts WHERE tenant_id = ? ORDER BY code", (tenant_id,)).fetchall()
     return [dict(r) for r in rows]
 
 
@@ -56,8 +88,16 @@ def _resolve_account(conn, tenant_id: str, ref: str) -> str:
     return row["id"]
 
 
-def post_entry(conn, tenant_id: str, memo: str, lines: list[dict]) -> dict:
-    """Post a balanced journal entry. Each line: {account, debit_cents?|credit_cents?}."""
+def post_entry(conn, tenant_id: str, memo: str, lines: list[dict], idempotency_key: str | None = None,
+               currency: str = "USD") -> dict:
+    """Post a balanced journal entry (idempotent when a key is given — POL-F094)."""
+    cur = _currency(currency)
+    if idempotency_key:
+        key = str(idempotency_key)[:200]
+        row = conn.execute("SELECT id FROM journal_entries WHERE tenant_id = ? AND idempotency_key = ?",
+                           (tenant_id, key)).fetchone()
+        if row is not None:
+            return {"id": row["id"], "duplicate": True}
     if not isinstance(lines, list) or len(lines) < 2:
         raise LedgerError("a journal entry needs at least two lines")
     if len(lines) > 200:
@@ -67,10 +107,8 @@ def post_entry(conn, tenant_id: str, memo: str, lines: list[dict]) -> dict:
     for ln in lines:
         if not isinstance(ln, dict):
             raise LedgerError("each line must be an object")
-        debit = int(ln.get("debit_cents") or 0)
-        credit = int(ln.get("credit_cents") or 0)
-        if debit < 0 or credit < 0:
-            raise LedgerError("amounts cannot be negative")
+        debit = _cents(ln.get("debit_cents"), "debit_cents")
+        credit = _cents(ln.get("credit_cents"), "credit_cents")
         if (debit == 0) == (credit == 0):
             raise LedgerError("each line must have exactly one of debit_cents or credit_cents > 0")
         aid = _resolve_account(conn, tenant_id, ln.get("account") or ln.get("account_id") or "")
@@ -82,8 +120,8 @@ def post_entry(conn, tenant_id: str, memo: str, lines: list[dict]) -> dict:
     entry_id = "je_" + secrets.token_hex(8)
     try:
         conn.execute("BEGIN IMMEDIATE")
-        conn.execute("INSERT INTO journal_entries (id, tenant_id, memo, created_at) VALUES (?, ?, ?, ?)",
-                     (entry_id, tenant_id, str(memo or "")[:300], _now()))
+        conn.execute("INSERT INTO journal_entries (id, tenant_id, memo, created_at, idempotency_key, currency) VALUES (?, ?, ?, ?, ?, ?)",
+                     (entry_id, tenant_id, str(memo or "")[:300], _now(), (str(idempotency_key)[:200] if idempotency_key else None), cur))
         for aid, debit, credit in resolved:
             conn.execute("INSERT INTO journal_lines (entry_id, account_id, debit_cents, credit_cents) VALUES (?, ?, ?, ?)",
                          (entry_id, aid, debit, credit))
@@ -98,7 +136,7 @@ def trial_balance(conn, tenant_id: str) -> dict:
     rows = conn.execute(
         "SELECT a.code, a.name, a.kind, COALESCE(SUM(l.debit_cents), 0) AS debit, COALESCE(SUM(l.credit_cents), 0) AS credit "
         "FROM accounts a LEFT JOIN journal_lines l ON l.account_id = a.id "
-        "LEFT JOIN journal_entries e ON e.id = l.entry_id AND e.tenant_id = a.tenant_id "
+        "AND l.entry_id IN (SELECT e.id FROM journal_entries e WHERE e.tenant_id = a.tenant_id) "   # POL-F093
         "WHERE a.tenant_id = ? GROUP BY a.id ORDER BY a.code", (tenant_id,)).fetchall()
     accounts = [{"code": r["code"], "name": r["name"], "kind": r["kind"],
                  "debit_cents": r["debit"], "credit_cents": r["credit"],
