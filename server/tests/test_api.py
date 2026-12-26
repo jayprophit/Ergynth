@@ -91,8 +91,8 @@ class TestMigrations(BackendCase):
         self.assertTrue(self.database.health()["ok"])
         status, payload = self.call("GET", "/api/v1/health")
         self.assertEqual(status, 200)
-        self.assertEqual(payload["schema_version"], 1)
         self.assertEqual(payload["api"], "v1")
+        self.assertEqual(self.call("GET", "/api/v1/ready")[0], 200)
 
 
 class TestAuth(BackendCase):

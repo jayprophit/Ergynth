@@ -1,14 +1,14 @@
 {
  "updated": "2026-12-26",
  "metrics": {
-  "registered_scope": 93,
+  "registered_scope": 102,
   "scope_coverage_work_packages": 18,
-  "weighted_implementation_progress_pct": 39.8,
-  "fully_completed_pct": 2.2,
-  "any_progress_pct": 61.3,
-  "integration_or_better_pct": 2.2,
-  "tested_or_better_pct": 2.2,
-  "live_or_independent_pct": 2.2,
+  "weighted_implementation_progress_pct": 42.9,
+  "fully_completed_pct": 2.0,
+  "any_progress_pct": 64.7,
+  "integration_or_better_pct": 2.0,
+  "tested_or_better_pct": 2.0,
+  "live_or_independent_pct": 2.0,
   "pillar_weighted_estimate_pct": 20.33
  }
 }

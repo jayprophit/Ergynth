@@ -123,8 +123,14 @@ class Api:
             return err(400, "bad_request", "Body must be a JSON object of at most 1 MiB")
 
         if route == "/health" and method == "GET":
+            # liveness only: the process answers (no schema claim)
             return 200, {"ok": True, "service": "polsia-backend", "api": "v1",
-                         "schema_version": self.db.schema_version(), "database": self.db.health(), "time": _now()}
+                         "database": self.db.health(), "time": _now()}
+
+        if route == "/ready" and method == "GET":
+            # readiness: reachable AND schema at the expected version (POL-F023)
+            r = self.db.readiness()
+            return (200 if r["ok"] else 503), {"ok": r["ok"], "readiness": r, "time": _now()}
 
         if route in ("/auth/register", "/auth/login") and method == "POST":
             if not self.auth_limiter.allow("auth:" + client):

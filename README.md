@@ -125,7 +125,7 @@ packages are needed to run or test it:
 
 ```bash
 python3 -m server.run                       # http://127.0.0.1:8788  (POLSIA_DB=./polsia.db)
-python3 -m unittest discover -s server/tests -p "test_*.py" -v   # 20 offline tests
+python3 -m unittest discover -s server/tests -p "test_*.py" -v   # 33 offline tests
 ```
 
 Routes (`/api/v1`): `GET /health`, `POST /auth/register`, `POST /auth/login`,
@@ -142,7 +142,7 @@ input types, pagination, owner/admin write roles, atomic migrations with
 checksums, `Content-Length` validation, socket timeouts and bounded
 concurrency in the HTTP transport (503 when saturated).
 
-Requirements are tracked in `requirements/registry.json` (93 registered
+Requirements are tracked in `requirements/registry.json` (102 registered
 requirements incl. the POL-F findings and the 30 industrial pillars P01–P30);
 the generated board and metrics are `docs/REQUIREMENTS.md`; dated snapshots
 live in `docs/requirements-history/`. Removed evidence and the history-rewrite plan:

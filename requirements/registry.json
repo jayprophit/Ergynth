@@ -486,6 +486,60 @@
      "title": "Session lifecycle: expiry, rotation, revocation, cleanup",
      "status": "IMPLEMENTED",
      "evidence": "auth.rotate_session / cleanup_expired_sessions; tests"
+    },
+    {
+     "id": "POL-F016",
+     "title": "Robust SQL statement splitting for migrations (sqlite3.complete_statement, not split(';'))",
+     "status": "IMPLEMENTED",
+     "evidence": "db.split_statements(); trigger + string tests"
+    },
+    {
+     "id": "POL-F017",
+     "title": "Legacy migrations without checksums verified and backfilled",
+     "status": "IMPLEMENTED",
+     "evidence": "migrate() backfills NULL checksum; test"
+    },
+    {
+     "id": "POL-F018",
+     "title": "Concurrent migration startup serialised (advisory file lock)",
+     "status": "IMPLEMENTED",
+     "evidence": "db.Database._migration_lock (fcntl.flock); two-thread barrier test applies once"
+    },
+    {
+     "id": "POL-F019",
+     "title": "Bounded request handling before thread creation (503 when full)",
+     "status": "IMPLEMENTED",
+     "evidence": "run.BoundedThreadingHTTPServer.process_request; socketpair test"
+    },
+    {
+     "id": "POL-F020",
+     "title": "Reject Transfer-Encoding and ambiguous Content-Length framing",
+     "status": "IMPLEMENTED",
+     "evidence": "run.validate_framing(); tests for TE, duplicate CL, negative, oversize"
+    },
+    {
+     "id": "POL-F021",
+     "title": ":memory: databases persist across per-request connections (shared-cache anchor)",
+     "status": "IMPLEMENTED",
+     "evidence": "Database(':memory:') anchor; register+me test"
+    },
+    {
+     "id": "POL-F022",
+     "title": "Backup: validated destination, integrity check, atomic publish, restore verification",
+     "status": "IMPLEMENTED",
+     "evidence": "db.Database.backup/verify_backup; tests refuse live file/bad dir, atomic replace, restore"
+    },
+    {
+     "id": "POL-F023",
+     "title": "Liveness (/health) separated from readiness (/ready: schema version + required tables)",
+     "status": "IMPLEMENTED",
+     "evidence": "api /ready 200/503 + db.readiness(); tests"
+    },
+    {
+     "id": "POL-F024",
+     "title": "Rollback never masks the original migration exception",
+     "status": "IMPLEMENTED",
+     "evidence": "db.migrate try/rollback; rollback test asserts original error and atomicity"
     }
    ]
   },
