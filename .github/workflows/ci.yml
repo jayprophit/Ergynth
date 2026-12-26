@@ -4,49 +4,47 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+# This repository uses SHA-256 object ids. actions/checkout@v4 creates a SHA-1
+# repository and cannot fetch from a SHA-256 remote ("mismatched algorithms" /
+# "couldn't find remote ref"), so each job checks out through
+# .github/checkout-sha256.sh instead.
 jobs:
   app:
     name: app (vitest + vite build)
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: app
     steps:
-      # This repository uses SHA-256 object ids, and fetch-by-object-id is not
-      # available for them; checking out the branch ref works where the
-      # default checkout (which fetches the raw commit id) fails.
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref }}
-          fetch-depth: 1
+      - name: Checkout (sha256 object format)
+        run: bash .github/checkout-sha256.sh
       - uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: npm
           cache-dependency-path: app/package-lock.json
       - run: npm ci
+        working-directory: app
       - run: npm test
+        working-directory: app
       - run: npm run build
+        working-directory: app
 
   bridge:
     name: bridge (python unittest)
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: app/bridge
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref }}
-          fetch-depth: 1
+      - name: Checkout (sha256 object format)
+        run: bash .github/checkout-sha256.sh
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: python -m py_compile server.py payments.py connectors.py
+        working-directory: app/bridge
       - run: python -m unittest discover -p "test_*.py" -v
+        working-directory: app/bridge
       - name: safety rails are present
+        working-directory: app/bridge
         run: python -c "import server; assert server.MAX_BODY > 0; assert not server.origin_allowed('https://evil.example'); assert server.origin_allowed('http://localhost:5173'); assert not server._url_is_public('http://127.0.0.1/x')[0]; print('bridge safety rails OK')"
