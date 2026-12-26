@@ -284,17 +284,24 @@
    "requirements": [
     {
      "id": "POL-WP-010a",
-     "title": "Server-side provider adapters (OpenAI-compatible, Ollama, Anthropic)",
-     "status": "NOT_STARTED"
+     "title": "Provider adapters (OpenAI-compatible, Ollama, Anthropic): request build, response parse, SSE stream parse, MockProvider, SSRF guard, key redaction, token budget helper",
+     "status": "IMPLEMENTED",
+     "evidence": "server/providers.py; contract tests (no network, zero spend)"
     },
     {
      "id": "POL-WP-010b",
-     "title": "Streaming + contract tests with mocked providers",
-     "status": "NOT_STARTED"
+     "title": "Live external provider qualification (real credentials)",
+     "status": "NOT_STARTED",
+     "evidence": "external prerequisite: credentials"
     },
     {
      "id": "POL-WP-010c",
-     "title": "Client BYOK standalone mode",
+     "title": "Client-side BYOK standalone mode",
+     "status": "NOT_STARTED"
+    },
+    {
+     "id": "POL-WP-010d",
+     "title": "Provider routing/fallback through Aetherius ONE",
      "status": "NOT_STARTED"
     }
    ]
@@ -306,8 +313,27 @@
    "requirements": [
     {
      "id": "POL-WP-011a",
-     "title": "Job queue, retries, cancellation, idempotency",
-     "status": "NOT_STARTED"
+     "title": "Durable job store: enqueue, atomic lease with fencing token, heartbeat, complete, retry with backoff, dead-letter, cancel, events (migration 002)",
+     "status": "IMPLEMENTED",
+     "evidence": "server/jobs.py + 002_jobs_webhooks.sql; tests incl. 4-worker race and fencing"
+    },
+    {
+     "id": "POL-WP-011b",
+     "title": "Worker daemon / runner loop that leases jobs and executes kind handlers (task.execute -> provider -> result)",
+     "status": "PARTIAL",
+     "evidence": "end-to-end execution shown with MockProvider in tests; no long-running worker process yet"
+    },
+    {
+     "id": "POL-WP-011c",
+     "title": "Crash recovery via lease expiry (deterministic test)",
+     "status": "IMPLEMENTED",
+     "evidence": "expired lease re-leased; stale worker fenced out"
+    },
+    {
+     "id": "POL-WP-011d",
+     "title": "API routes POST/GET /jobs, GET /jobs/{id}, /events, /cancel; task creation enqueues task.execute",
+     "status": "IMPLEMENTED",
+     "evidence": "server/api.py; tests"
     }
    ]
   },
@@ -342,12 +368,18 @@
    "requirements": [
     {
      "id": "POL-WP-014a",
-     "title": "Inbound webhooks with signature verification",
-     "status": "NOT_STARTED"
+     "title": "Inbound webhook verification: HMAC-SHA256 over raw body + timestamp, constant-time compare, \u00b1300 s window, replay table, tenant scoping",
+     "status": "IMPLEMENTED",
+     "evidence": "server/webhooks.py + webhook_events; tests (valid, tamper, wrong secret, stale, replay, cross-tenant)"
     },
     {
      "id": "POL-WP-014b",
      "title": "OAuth connector contracts + local test providers",
+     "status": "NOT_STARTED"
+    },
+    {
+     "id": "POL-WP-014a2",
+     "title": "HTTP webhook receive route + per-tenant secret storage/rotation",
      "status": "NOT_STARTED"
     }
    ]
@@ -611,6 +643,66 @@
      "id": "POL-F012b",
      "title": "All other interfaces (studio, dashboards, settings) connected to the backend",
      "status": "NOT_STARTED"
+    },
+    {
+     "id": "POL-F035",
+     "title": "Session tokens accessible to injected JS \u2014 move to HttpOnly cookie sessions + CSRF",
+     "status": "NOT_STARTED",
+     "evidence": "needs cookie auth in the backend"
+    },
+    {
+     "id": "POL-F036",
+     "title": "API requests: timeout, cancellation, bounded retries",
+     "status": "NOT_STARTED",
+     "evidence": ""
+    },
+    {
+     "id": "POL-F037",
+     "title": "Logout must distinguish local sign-out from confirmed server revocation",
+     "status": "NOT_STARTED",
+     "evidence": ""
+    },
+    {
+     "id": "POL-F038",
+     "title": "Failed list retrieval must not render as empty success",
+     "status": "NOT_STARTED",
+     "evidence": ""
+    },
+    {
+     "id": "POL-F039",
+     "title": "Prevent duplicate submission (disable controls, idempotency key)",
+     "status": "NOT_STARTED",
+     "evidence": ""
+    },
+    {
+     "id": "POL-F040",
+     "title": "Explicit company selection for task creation",
+     "status": "NOT_STARTED",
+     "evidence": ""
+    },
+    {
+     "id": "POL-F041",
+     "title": "Resolve concurrent response / session-expiry races",
+     "status": "NOT_STARTED",
+     "evidence": ""
+    },
+    {
+     "id": "POL-F042",
+     "title": "Strict API response schema validation in the frontend",
+     "status": "NOT_STARTED",
+     "evidence": ""
+    },
+    {
+     "id": "POL-F043",
+     "title": "Pagination controls in lists",
+     "status": "NOT_STARTED",
+     "evidence": ""
+    },
+    {
+     "id": "POL-F044",
+     "title": "Reliable initial connection/readiness detection with no token",
+     "status": "NOT_STARTED",
+     "evidence": ""
     }
    ]
   },

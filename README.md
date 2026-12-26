@@ -125,7 +125,7 @@ packages are needed to run or test it:
 
 ```bash
 python3 -m server.run                       # http://127.0.0.1:8788  (POLSIA_DB=./polsia.db)
-python3 -m unittest discover -s server/tests -p "test_*.py" -v   # 33 offline tests
+python3 -m unittest discover -s server/tests -p "test_*.py" -v   # 51 offline tests
 ```
 
 Routes (`/api/v1`): `GET /health`, `POST /auth/register`, `POST /auth/login`,
@@ -156,6 +156,24 @@ token kept in `sessionStorage` only, and a clearly labelled offline
 - `e2e-backend.yml` starts `python3 -m server.run` + `vite preview` and runs
   `app/e2e/backend-flow.spec.js` (register → company → task → reload keeps the
   session → logout → login, plus a wrong-password error check).
+
+### Durable jobs, provider adapters and webhooks (POL-WP-010/011/014a)
+
+- `server/jobs.py` + migration `002_jobs_webhooks.sql`: durable, tenant-scoped
+  job queue — atomic lease with **fencing token**, lease expiry/crash
+  recovery, heartbeat, retry with backoff, dead-letter, cancel, event trail.
+  `POST /api/v1/tasks` also enqueues a `task.execute` job and returns `job_id`;
+  routes: `GET|POST /api/v1/jobs`, `GET /api/v1/jobs/{id}`,
+  `GET /api/v1/jobs/{id}/events`, `POST /api/v1/jobs/{id}/cancel`.
+- `server/providers.py`: provider-independent adapters (OpenAI-compatible,
+  Ollama, Anthropic) with request/response/SSE parsing, `MockProvider`
+  (default, zero network/spend), SSRF guard on provider URLs, key redaction.
+- `server/webhooks.py`: inbound webhook verification — HMAC-SHA256 over the
+  raw body + timestamp, constant-time compare, ±300 s window, replay table.
+
+```bash
+python3 -m unittest discover -s server/tests -p "test_*.py" -v   # 51 offline tests
+```
 
 Requirements are tracked in `requirements/registry.json` (102 registered
 requirements incl. the POL-F findings and the 30 industrial pillars P01–P30);

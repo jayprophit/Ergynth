@@ -25,6 +25,7 @@ from datetime import datetime, timezone
 
 from . import auth
 from . import db as db_mod
+from . import jobs as jobs_mod
 
 API_PREFIX = "/api/v1"
 WRITE_ROLES = {"owner", "admin"}
@@ -145,7 +146,7 @@ class Api:
                 auth.revoke_session(conn, token)
                 return 204, None
 
-            if route not in ("/me", "/companies", "/tasks"):
+            if route not in ("/me", "/companies", "/tasks", "/jobs") and not route.startswith("/jobs/"):
                 return err(404, "not_found", "Unknown route")
 
             if not token:
@@ -211,8 +212,51 @@ class Api:
                         "INSERT INTO tasks (id, tenant_id, company_id, title, status, created_at) VALUES (?, ?, ?, ?, 'todo', ?)",
                         (tid, user["tenant_id"], company_id, title, _now()))
                     conn.commit()
-                    return 201, {"data": {"id": tid, "title": title, "status": "todo", "company_id": company_id}}
+                    job_id = jobs_mod.enqueue(conn, user["tenant_id"], "task.execute", {"task_id": tid, "title": title})
+                    return 201, {"data": {"id": tid, "title": title, "status": "todo", "company_id": company_id, "job_id": job_id}}
                 return err(405, "method_not_allowed", "Use GET or POST")
+
+            if route == "/jobs":
+                if method == "GET":
+                    page = self._page(query)
+                    if page is None:
+                        return err(422, "invalid_pagination", "limit 0-%d, offset >= 0" % MAX_LIMIT)
+                    _, limit, offset = page
+                    return 200, {"data": jobs_mod.listing(conn, user["tenant_id"], limit or DEFAULT_LIMIT, offset),
+                                 "page": {"limit": limit or DEFAULT_LIMIT, "offset": offset}}
+                if method == "POST":
+                    if user["role"] not in WRITE_ROLES:
+                        return err(403, "forbidden", "Your role cannot create jobs")
+                    kind = self._s(data, "kind", 80)
+                    if kind is False or not kind:
+                        return err(422, "invalid_kind", "kind must be a string of 1-80 characters")
+                    payload = data.get("payload", {})
+                    if not isinstance(payload, dict):
+                        return err(422, "invalid_payload", "payload must be an object")
+                    jid = jobs_mod.enqueue(conn, user["tenant_id"], kind, payload)
+                    return 201, {"data": {"id": jid, "kind": kind, "status": "queued"}}
+                return err(405, "method_not_allowed", "Use GET or POST")
+
+            if route.startswith("/jobs/"):
+                parts = [p for p in route[len("/jobs/"):].split("/") if p]
+                if not parts or not parts[0].startswith("jb_") or len(parts[0]) > 40:
+                    return err(404, "not_found", "Unknown job")
+                job_id = parts[0]
+                job = jobs_mod.get(conn, user["tenant_id"], job_id)
+                if job is None:
+                    return err(404, "not_found", "Unknown job")
+                if len(parts) == 1 and method == "GET":
+                    return 200, {"data": job}
+                if len(parts) == 2 and parts[1] == "events" and method == "GET":
+                    return 200, {"data": jobs_mod.events(conn, job_id)}
+                if len(parts) == 2 and parts[1] == "cancel" and method == "POST":
+                    if user["role"] not in WRITE_ROLES:
+                        return err(403, "forbidden", "Your role cannot cancel jobs")
+                    if not jobs_mod.cancel(conn, user["tenant_id"], job_id):
+                        return err(409, "not_cancellable", "Job is already finished")
+                    return 200, {"data": {"id": job_id, "status": "cancelled"}}
+                return err(405, "method_not_allowed", "Unsupported job route")
+
             return err(404, "not_found", "Unknown route")
         except Exception:
             try:
