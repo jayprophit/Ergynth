@@ -25,6 +25,7 @@ from datetime import datetime, timezone
 
 from . import auth
 from . import db as db_mod
+from . import finance as fin_mod
 from . import jobs as jobs_mod
 
 API_PREFIX = "/api/v1"
@@ -146,7 +147,7 @@ class Api:
                 auth.revoke_session(conn, token)
                 return 204, None
 
-            if route not in ("/me", "/companies", "/tasks", "/jobs") and not route.startswith("/jobs/"):
+            if route not in ("/me", "/companies", "/tasks", "/jobs", "/accounts", "/journal", "/trial-balance", "/workers") and not route.startswith("/jobs/"):
                 return err(404, "not_found", "Unknown route")
 
             if not token:
@@ -215,6 +216,35 @@ class Api:
                     job_id = jobs_mod.enqueue(conn, user["tenant_id"], "task.execute", {"task_id": tid, "title": title})
                     return 201, {"data": {"id": tid, "title": title, "status": "todo", "company_id": company_id, "job_id": job_id}}
                 return err(405, "method_not_allowed", "Use GET or POST")
+
+            if route == "/workers" and method == "GET":
+                rows = conn.execute("SELECT worker_id, hostname, pid, kinds, provider, status, started_at, last_heartbeat, processed FROM workers ORDER BY started_at DESC LIMIT 100").fetchall()
+                return 200, {"data": [dict(r) for r in rows]}
+
+            if route == "/accounts":
+                if method == "GET":
+                    return 200, {"data": fin_mod.list_accounts(conn, user["tenant_id"])}
+                if method == "POST":
+                    if user["role"] not in WRITE_ROLES:
+                        return err(403, "forbidden", "Your role cannot create accounts")
+                    try:
+                        acc = fin_mod.create_account(conn, user["tenant_id"], data.get("code"), data.get("name"), data.get("kind"))
+                    except fin_mod.LedgerError as exc:
+                        return err(422, "invalid_account", str(exc))
+                    return 201, {"data": acc}
+                return err(405, "method_not_allowed", "Use GET or POST")
+
+            if route == "/journal" and method == "POST":
+                if user["role"] not in WRITE_ROLES:
+                    return err(403, "forbidden", "Your role cannot post journal entries")
+                try:
+                    entry = fin_mod.post_entry(conn, user["tenant_id"], data.get("memo", ""), data.get("lines"))
+                except fin_mod.LedgerError as exc:
+                    return err(422, "invalid_entry", str(exc))
+                return 201, {"data": entry}
+
+            if route == "/trial-balance" and method == "GET":
+                return 200, {"data": fin_mod.trial_balance(conn, user["tenant_id"])}
 
             if route == "/jobs":
                 if method == "GET":

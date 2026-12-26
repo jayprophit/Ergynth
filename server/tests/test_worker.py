@@ -89,7 +89,7 @@ class TestWorker(Base):
     def test_run_loop_processes_max_jobs(self):
         self.task_job(title="one"); self.task_job(title="two")
         w = worker.Worker(self.database, worker_id="w1")
-        out = w.run(poll_interval=0.01, max_jobs=2)
+        out = list(w.run(poll_interval=0.01, max_jobs=2))
         self.assertEqual(len(out), 2)
         self.assertTrue(all(s["status"] == "done" for s in out))
 
@@ -189,7 +189,7 @@ class TestProviderHardening(unittest.TestCase):
 
         def boom(*a, **k):
             raise OSError("connect failed for sk-secret-key")
-        with mock.patch.dict(os.environ, {"POLSIA_LIVE_INFERENCE": "1"}), \
+        with mock.patch.dict(os.environ, {"POLSIA_LIVE_INFERENCE": "1", "POLSIA_ALLOW_PAID": "1", "POLSIA_MAX_SPEND_USD": "5"}), \
              mock.patch("server.providers.socket.getaddrinfo", return_value=fake_public):
             with self.assertRaises(providers.ProviderError) as cm2:
                 providers.execute(p, req, opener=boom)

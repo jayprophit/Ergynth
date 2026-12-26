@@ -1,23 +1,27 @@
 #!/usr/bin/env python3
-"""Continuous worker runtime (POL-WP-011b). Standard library only.
+"""Continuous worker runtime (POL-WP-011b; hardened per POL-F066…F080).
 
-    python3 -m server.worker --once            # process at most one job and exit
-    python3 -m server.worker --max-jobs 5      # process up to five, then exit
+    python3 -m server.worker --once            # at most one job, then exit
+    python3 -m server.worker --max-jobs 5      # up to five, streaming each summary
     python3 -m server.worker                   # run until SIGINT/SIGTERM
 
-The worker leases jobs atomically (tenant identity comes from the lease),
-renews the lease while a handler runs, honours cooperative cancellation,
-records results/errors and always states the inference **provenance** — a
-mocked provider result is marked ``simulated: true`` and is never presented as
-a real AI business operation. Set POLSIA_REQUIRE_REAL_PROVIDER=1 to make the
-worker refuse mocked inference outright (job fails with a clear error).
+Lifecycle: registered in ``workers`` (id, pid, host…), heartbeat row updated
+every poll; while a job runs a background thread on its **own connection**
+renews the lease every third of the lease duration (F066). If renewal fails
+(lease lost / job cancelled) the loss flag flips, the provider transport's
+cancellation callback sees it (F069) and any result is discarded. Summaries
+are yielded as a generator — nothing accumulates in memory (F067) and the CLI
+prints each one immediately (F068). ``--max-jobs 0`` processes nothing and
+negative values are rejected (F080).
 """
 from __future__ import annotations
 
 import argparse
 import json
 import os
+import platform
 import signal as signal_mod
+import socket
 import threading
 import time
 import uuid
@@ -29,34 +33,75 @@ HANDLED_KINDS = ("task.execute",)
 LEASE_SECONDS = float(os.environ.get("POLSIA_WORKER_LEASE", "30"))
 
 
-class Cancelled(Exception):
-    pass
-
-
 class Worker:
     def __init__(self, database: db_mod.Database, worker_id: str | None = None, provider=None,
-                 lease_seconds: float = LEASE_SECONDS, kinds=None, tenant_quota: int = jobs.DEFAULT_TENANT_QUOTA):
+                 lease_seconds: float = LEASE_SECONDS, kinds=None, tenant_quota: int = jobs.DEFAULT_TENANT_QUOTA,
+                 register: bool = True):
+        if lease_seconds <= 0:
+            raise ValueError("lease_seconds must be positive")
         self.db = database
         self.worker_id = worker_id or ("worker-" + uuid.uuid4().hex[:8])
         self.provider = provider or providers.provider_from_env()
-        self.lease_seconds = lease_seconds
+        self.lease_seconds = float(lease_seconds)
         self.kinds = list(kinds) if kinds else list(HANDLED_KINDS)
         self.tenant_quota = tenant_quota
         self._stop = threading.Event()
         self.processed = 0
+        if register:
+            self._register()
+
+    # ---------- registry / health (F078) ----------
+    def _register(self):
+        conn = self.db.connect()
+        try:
+            conn.execute(
+                "INSERT OR REPLACE INTO workers (worker_id, hostname, pid, kinds, provider, status, started_at, last_heartbeat, processed) "
+                "VALUES (?, ?, ?, ?, ?, 'idle', ?, ?, 0)",
+                (self.worker_id, socket.gethostname()[:80], os.getpid(), json.dumps(self.kinds),
+                 json.dumps(providers.provenance(self.provider)), jobs._now(), jobs._now()))
+            conn.commit()
+        finally:
+            conn.close()
+
+    def _set_status(self, status: str):
+        conn = self.db.connect()
+        try:
+            conn.execute("UPDATE workers SET status = ?, last_heartbeat = ?, processed = ? WHERE worker_id = ?",
+                         (status, jobs._now(), self.processed, self.worker_id))
+            conn.commit()
+        finally:
+            conn.close()
+
+    def health(self) -> dict:
+        conn = self.db.connect()
+        try:
+            row = conn.execute("SELECT * FROM workers WHERE worker_id = ?", (self.worker_id,)).fetchone()
+        finally:
+            conn.close()
+        return {"worker_id": self.worker_id, "alive": not self._stop.is_set(),
+                "provider": providers.provenance(self.provider), "kinds": self.kinds,
+                "processed": self.processed, "registered": dict(row) if row else None}
+
+    def close(self):
+        self._stop.set()
+        try:
+            self._set_status("stopped")
+        except Exception:
+            pass
 
     # ---------- handlers ----------
-    def handle(self, conn, job: dict) -> dict:
+    def handle(self, conn, job: dict, signal=None) -> dict:
         if job["kind"] == "task.execute":
-            title = str((job["payload"] or {}).get("title") or "")[:2000]
             if providers.provenance(self.provider).get("simulated") and os.environ.get("POLSIA_REQUIRE_REAL_PROVIDER") == "1":
                 raise RuntimeError("mock provider refused: POLSIA_REQUIRE_REAL_PROVIDER=1 requires a real provider")
+            title = str((job["payload"] or {}).get("title") or "")[:2000]
             messages = [
                 {"role": "system", "content": "You are the planning member of an autonomous business team. Answer concisely."},
                 {"role": "user", "content": title or "Summarise the task."},
             ]
             out = providers.infer(self.provider, messages, max_tokens=int((job["payload"] or {}).get("max_tokens", 256)),
-                                  tenant_id=job["tenant_id"], conn=conn)
+                                  tenant_id=job["tenant_id"], conn=conn, signal=signal,
+                                  timeout=self.lease_seconds * 0.8)
             return {"task_id": (job["payload"] or {}).get("task_id"), "text": out.get("text", ""),
                     "usage": out.get("usage", {}), "provenance": out.get("provenance")}
         raise RuntimeError("no handler for job kind: " + job["kind"])
@@ -64,55 +109,94 @@ class Worker:
     # ---------- one job ----------
     def run_once(self):
         conn = self.db.connect()
+        lost = threading.Event()
+        stop_hb = threading.Event()
+        hb_thread = None
         try:
             job = jobs.lease(conn, self.worker_id, lease_seconds=self.lease_seconds, kinds=self.kinds,
                              tenant_quota=self.tenant_quota)
             if job is None:
                 return None
-            if jobs.cancel_requested(conn, job["id"]):
-                return {"id": job["id"], "status": "cancelled_before_start"}
+            self._set_status("busy")
+
+            def heartbeat_loop():
+                # own connection, created in this thread (sqlite connections are thread-affine)
+                hb_conn = self.db.connect()
+                try:
+                    interval = max(0.1, self.lease_seconds / 4.0)
+                    while not stop_hb.wait(interval):
+                        try:
+                            ok = jobs.heartbeat(hb_conn, job["id"], self.worker_id, job["fence"], lease_seconds=self.lease_seconds)
+                        except Exception:
+                            ok = False
+                        if not ok:
+                            lost.set()                      # lease lost → cancel work (F066/F069)
+                            return
+                finally:
+                    try:
+                        hb_conn.close()
+                    except Exception:
+                        pass
+            hb_thread = threading.Thread(target=heartbeat_loop, daemon=True)
+            hb_thread.start()
+
+            def cancelled():
+                if lost.is_set():
+                    return True
+                c = self.db.connect()
+                try:
+                    return jobs.cancel_requested(c, job["id"])
+                finally:
+                    c.close()
+
             try:
-                result = self.handle(conn, job)
-            except Cancelled:
-                jobs.fail(conn, job["id"], self.worker_id, job["fence"], "cancelled", retry_delay=0)
-                return {"id": job["id"], "status": "cancelled"}
-            except Exception as exc:  # handler failure → retry or dead-letter
-                status = jobs.fail(conn, job["id"], self.worker_id, job["fence"],
-                                   type(exc).__name__ + ": " + str(exc))
-                return {"id": job["id"], "status": status, "error": str(exc)[:200]}
-            # cancellation may have arrived while the handler was running (POL-F053)
-            if jobs.cancel_requested(conn, job["id"]):
-                return {"id": job["id"], "status": "cancelled_after_work_discarded"}
+                result = self.handle(conn, job, signal=cancelled)
+            except Exception as exc:
+                if lost.is_set():
+                    return {"id": job["id"], "status": "lease_lost"}
+                msg = self.provider.redact(str(exc))
+                status = jobs.fail(conn, job["id"], self.worker_id, job["fence"], type(exc).__name__ + ": " + msg[:300])
+                return {"id": job["id"], "status": status, "error": msg[:200]}
+            finally:
+                stop_hb.set()
+                if hb_thread is not None:
+                    hb_thread.join(timeout=1.0)
+            if lost.is_set():
+                return {"id": job["id"], "status": "lease_lost"}      # discard result (F066)
+            c = self.db.connect()
+            try:
+                if jobs.cancel_requested(c, job["id"]):
+                    return {"id": job["id"], "status": "cancelled_after_work_discarded"}
+            finally:
+                c.close()
             if not jobs.complete(conn, job["id"], self.worker_id, job["fence"], result):
-                return {"id": job["id"], "status": "stale"}   # lease lost / fenced
+                return {"id": job["id"], "status": "lease_lost"}
             self.processed += 1
+            self._set_status("idle")
             return {"id": job["id"], "status": "done", "result": result}
         finally:
+            stop_hb.set()
             conn.close()
 
-    # ---------- loop ----------
+    # ---------- loop (generator: no accumulation — F067/F068) ----------
     def run(self, poll_interval: float = 0.5, max_jobs: int | None = None, stop: threading.Event | None = None):
+        if max_jobs is not None and max_jobs < 0:
+            raise ValueError("max_jobs must be zero or positive")
         stop = stop or self._stop
-        summaries = []
+        done = 0
         while not stop.is_set():
+            if max_jobs is not None and done >= max_jobs:
+                return
+            self._set_status("idle")
             summary = self.run_once()
             if summary is not None:
-                summaries.append(summary)
-                if max_jobs is not None and len(summaries) >= max_jobs:
-                    break
+                done += 1
+                yield summary
                 continue
-            if max_jobs is not None and max_jobs == 0:
-                break
             stop.wait(poll_interval)
-        return summaries
 
     def stop(self):
         self._stop.set()
-
-    def health(self) -> dict:
-        return {"worker_id": self.worker_id, "alive": not self._stop.is_set(),
-                "provider": providers.provenance(self.provider), "kinds": self.kinds,
-                "processed": self.processed}
 
 
 def main(argv=None):
@@ -122,21 +206,31 @@ def main(argv=None):
     parser.add_argument("--poll", type=float, default=0.5)
     parser.add_argument("--worker-id", default=None)
     args = parser.parse_args(argv)
+    if args.max_jobs is not None and args.max_jobs < 0:
+        parser.error("--max-jobs must be zero or positive")
+    if args.poll <= 0:
+        parser.error("--poll must be positive")
 
     database = db_mod.Database(os.environ.get("POLSIA_DB"))
     database.migrate()
     worker = Worker(database, worker_id=args.worker_id)
     print(json.dumps({"worker": worker.worker_id, "provider": providers.provenance(worker.provider),
                       "kinds": worker.kinds}), flush=True)
-
-    if args.once:
-        print(json.dumps(worker.run_once() or {"status": "no_job"}), flush=True)
-        return 0
-    signal_mod.signal(signal_mod.SIGINT, lambda *_: worker.stop())
-    signal_mod.signal(signal_mod.SIGTERM, lambda *_: worker.stop())
-    for summary in worker.run(poll_interval=args.poll, max_jobs=args.max_jobs):
-        print(json.dumps(summary)[:1000], flush=True)
-    print(json.dumps(worker.health()), flush=True)
+    try:
+        if args.once:
+            if args.max_jobs == 0:
+                print(json.dumps({"status": "no_job"}), flush=True)
+                return 0
+            print(json.dumps(worker.run_once() or {"status": "no_job"})[:2000], flush=True)
+            return 0
+        if args.max_jobs != 0:
+            signal_mod.signal(signal_mod.SIGINT, lambda *_: worker.stop())
+            signal_mod.signal(signal_mod.SIGTERM, lambda *_: worker.stop())
+            for summary in worker.run(poll_interval=args.poll, max_jobs=args.max_jobs):
+                print(json.dumps(summary)[:2000], flush=True)      # streamed as each job finishes
+    finally:
+        worker.close()
+        print(json.dumps({"worker": worker.worker_id, "processed": worker.processed, "status": "stopped"}), flush=True)
     return 0
 
 

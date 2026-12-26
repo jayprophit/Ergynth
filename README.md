@@ -125,7 +125,7 @@ packages are needed to run or test it:
 
 ```bash
 python3 -m server.run                       # http://127.0.0.1:8788  (POLSIA_DB=./polsia.db)
-python3 -m unittest discover -s server/tests -p "test_*.py" -v   # 74 offline tests
+python3 -m unittest discover -s server/tests -p "test_*.py" -v   # 89 offline tests
 ```
 
 Routes (`/api/v1`): `GET /health`, `POST /auth/register`, `POST /auth/login`,
@@ -172,7 +172,7 @@ token kept in `sessionStorage` only, and a clearly labelled offline
   raw body + timestamp, constant-time compare, ±300 s window, replay table.
 
 ```bash
-python3 -m unittest discover -s server/tests -p "test_*.py" -v   # 74 offline tests
+python3 -m unittest discover -s server/tests -p "test_*.py" -v   # 89 offline tests
 ```
 
 ### Worker runtime (POL-WP-011b)
@@ -189,6 +189,21 @@ to refuse mock inference), honours cancellation and always records the
 provenance in the job result. Live provider calls need
 `POLSIA_LIVE_INFERENCE=1` **and** credentials — nothing calls a paid API by
 default.
+
+### Finance ledger (POL-WP-040) and worker hardening
+
+- `server/finance.py` + migration `004`: real double-entry ledger — accounts,
+  balanced journal entries in integer cents, trial balance. API:
+  `GET|POST /api/v1/accounts`, `POST /api/v1/journal`,
+  `GET /api/v1/trial-balance` (owner/admin only), plus `GET /api/v1/workers`
+  (persistent worker registry).
+- Worker: active **lease heartbeat** during execution (own connection),
+  lease-loss/cancel signal into provider transport, streaming generator
+  summaries (no memory growth), persistent `workers` registry.
+- Provider transport: DNS-validated **pinned** connections, redirects refused,
+  absolute deadlines, incremental `execute_stream`, zero-spend gate
+  (`POLSIA_ALLOW_PAID=1` + `POLSIA_MAX_SPEND_USD>0` required for external
+  providers), token budgets settled on every outcome (input tokens counted).
 
 Requirements are tracked in `requirements/registry.json` (102 registered
 requirements incl. the POL-F findings and the 30 industrial pillars P01–P30);

@@ -24,6 +24,7 @@ import ipaddress
 import json
 import os
 import socket
+import time
 import urllib.parse
 from dataclasses import dataclass, field
 
@@ -293,44 +294,171 @@ def _live_enabled() -> bool:
     return os.environ.get("POLSIA_LIVE_INFERENCE", "") == "1"
 
 
+def spend_allowed(provider) -> bool:
+    """POL-F076 zero-spend policy: external providers need BOTH an explicit
+    opt-in and a positive spend ceiling; local and mock inference are free."""
+    kind = provenance(provider)["kind"]
+    if kind != "external":
+        return True
+    if os.environ.get("POLSIA_ALLOW_PAID", "") != "1":
+        return False
+    try:
+        return float(os.environ.get("POLSIA_MAX_SPEND_USD", "0") or 0) > 0
+    except ValueError:
+        return False
+
+
+class _PinnedHTTPSConnection(__import__("http.client", fromlist=["HTTPSConnection"]).HTTPSConnection):
+    """HTTPS connection to a pre-validated IP, with SNI/Host set to the real name (POL-F071)."""
+
+    def __init__(self, ip, port, real_host, timeout, context):
+        super().__init__(ip, port=port, timeout=timeout, context=context)
+        self._real_host = real_host
+
+    def connect(self):
+        import ssl as _ssl
+        sock = socket.create_connection((self.host, self.port), self.timeout)
+        ctx = self._context or _ssl.create_default_context()
+        self.sock = ctx.wrap_socket(sock, server_hostname=self._real_host)
+
+
+def _pinned_open(method, url, headers, body, timeout, context_ssl=None):
+    """Open a request against the validated address. Redirects are never followed (POL-F072)."""
+    import http.client
+    parsed = urllib.parse.urlparse(url)
+    host = parsed.hostname
+    port = parsed.port or (443 if parsed.scheme == "https" else 80)
+    ips = resolve_public_host(host)                 # fresh validation, then pin the answer
+    ip = ips[0]
+    path = parsed.path or "/"
+    if parsed.query:
+        path += "?" + parsed.query
+    h = dict(headers or {})
+    h["Host"] = host if port in (80, 443) else "%s:%d" % (host, port)
+    if parsed.scheme == "https":
+        conn = _PinnedHTTPSConnection(ip, port, host, timeout, context_ssl)
+    else:
+        conn = http.client.HTTPConnection(ip, port=port, timeout=timeout)
+    conn.request(method, path, body=body, headers=h)
+    return conn, conn.getresponse()
+
+
 def execute(provider, req: HttpRequest, timeout: float = 60.0, max_bytes: int = 2_000_000,
             signal=None, opener=None):
-    """Perform a provider HTTP request with hard limits (POL-F060).
+    """Perform a provider HTTP request with hard limits (POL-F060/071/072/073/076).
 
-    * refuses unless POLSIA_LIVE_INFERENCE=1 (no accidental paid calls);
-    * DNS preflight (POL-F054); HTTPS enforced at construction;
-    * wall-clock deadline (timeout), response size cap, cancellation callback;
-    * errors are redacted (POL-F059).
-    Raises ProviderError on any violation.
+    * refuses unless POLSIA_LIVE_INFERENCE=1; external providers additionally
+      need POLSIA_ALLOW_PAID=1 and POLSIA_MAX_SPEND_USD>0 (zero-spend policy);
+    * the hostname is resolved once, validated (all answers public) and the
+      connection is **pinned to the validated IP** (no DNS rebinding);
+    * redirects are never followed; an absolute wall-clock deadline covers the
+      whole exchange; the response is size-capped; errors are redacted.
     """
     if isinstance(provider, MockProvider):
         raise ProviderError("MockProvider makes no network calls")
     if not _live_enabled():
         raise ProviderError("live inference is disabled (set POLSIA_LIVE_INFERENCE=1 to allow real provider calls)")
-    preflight(provider)
-    import urllib.request
-    import urllib.error
+    if not spend_allowed(provider):
+        raise ProviderError("paid inference is blocked by the zero-spend policy (needs POLSIA_ALLOW_PAID=1 and POLSIA_MAX_SPEND_USD>0)")
+    deadline = time.monotonic() + float(timeout)
+
+    def remaining():
+        rem = deadline - time.monotonic()
+        if rem <= 0:
+            raise ProviderError("provider request exceeded its %.1fs deadline" % timeout)
+        return rem
+
     if signal is not None and signal():
         raise ProviderError("cancelled")
-    request = urllib.request.Request(req.url, data=req.body, method=req.method, headers=req.headers)
-    do_open = opener or urllib.request.urlopen
-    try:
+    if opener is not None:                        # test seam: no network
         try:
-            resp = do_open(request, timeout=timeout)
-        except urllib.error.HTTPError as exc:
-            body = exc.read(max_bytes)[:2000] if hasattr(exc, "read") else b""
-            raise ProviderError(provider.redact("provider HTTP %s: %s" % (exc.code, body.decode("utf8", "replace")[:300]))) from exc
-        with resp:
-            raw = resp.read(max_bytes + 1)
+            resp = opener(req, timeout=remaining())
+            raw = resp.read(max_bytes + 1) if hasattr(resp, "read") else bytes(resp)
+        except ProviderError:
+            raise
+        except Exception as exc:
+            raise ProviderError(provider.redact(type(exc).__name__ + ": " + str(exc)[:200])) from exc
         if len(raw) > max_bytes:
             raise ProviderError("provider response exceeded %d bytes" % max_bytes)
         if signal is not None and signal():
             raise ProviderError("cancelled")
         return raw
+    conn = None
+    try:
+        preflight(provider)
+        conn, resp = _pinned_open(req.method, req.url, req.headers, req.body, remaining())
+        if 300 <= resp.status < 400:
+            raise ProviderError("provider redirect (%d) refused: redirects are not followed" % resp.status)
+        if resp.status >= 400:
+            detail = resp.read(min(2000, max_bytes)).decode("utf8", "replace")
+            raise ProviderError(provider.redact("provider HTTP %d: %s" % (resp.status, detail[:300])))
+        chunks, total = [], 0
+        while True:
+            if signal is not None and signal():
+                raise ProviderError("cancelled")
+            remaining()
+            chunk = resp.read(65536)
+            if not chunk:
+                break
+            total += len(chunk)
+            if total > max_bytes:
+                raise ProviderError("provider response exceeded %d bytes" % max_bytes)
+            chunks.append(chunk)
+        return b"".join(chunks)
     except ProviderError:
         raise
     except Exception as exc:
         raise ProviderError(provider.redact(type(exc).__name__ + ": " + str(exc)[:200])) from exc
+    finally:
+        try:
+            if conn is not None:
+                conn.close()
+        except Exception:
+            pass
+
+
+def execute_stream(provider, req: HttpRequest, on_line, timeout: float = 60.0,
+                   max_bytes: int = 2_000_000, signal=None):
+    """Incremental streaming transport (POL-F070): each line is handed to
+    ``on_line`` as soon as it arrives; same gates and deadline as ``execute``."""
+    if isinstance(provider, MockProvider):
+        for line in req.body.decode("utf8", "replace").splitlines():
+            on_line(line)
+        return
+    if not _live_enabled():
+        raise ProviderError("live inference is disabled (set POLSIA_LIVE_INFERENCE=1 to allow real provider calls)")
+    if not spend_allowed(provider):
+        raise ProviderError("paid inference is blocked by the zero-spend policy (needs POLSIA_ALLOW_PAID=1 and POLSIA_MAX_SPEND_USD>0)")
+    deadline = time.monotonic() + float(timeout)
+    conn = None
+    try:
+        preflight(provider)
+        conn, resp = _pinned_open(req.method, req.url, req.headers, req.body, max(0.5, deadline - time.monotonic()))
+        if 300 <= resp.status < 400 or resp.status >= 400:
+            raise ProviderError("provider returned HTTP %d (redirects are not followed)" % resp.status)
+        total = 0
+        while True:
+            if signal is not None and signal():
+                raise ProviderError("cancelled")
+            if deadline - time.monotonic() <= 0:
+                raise ProviderError("provider stream exceeded its %.1fs deadline" % timeout)
+            line = resp.readline()
+            if not line:
+                break
+            total += len(line)
+            if total > max_bytes:
+                raise ProviderError("provider stream exceeded %d bytes" % max_bytes)
+            on_line(line.decode("utf8", "replace"))
+    except ProviderError:
+        raise
+    except Exception as exc:
+        raise ProviderError(provider.redact(type(exc).__name__ + ": " + str(exc)[:200])) from exc
+    finally:
+        try:
+            if conn is not None:
+                conn.close()
+        except Exception:
+            pass
 
 
 class StreamCollector:
@@ -436,28 +564,51 @@ class StreamCollector:
                 "events": self.events}
 
 
-def infer(provider, messages: list[dict], max_tokens: int = 512, tenant_id: str | None = None,
-          conn=None, timeout: float = 60.0) -> dict:
-    """One non-streaming inference through a provider adapter.
+def estimate_input_tokens(messages: list[dict]) -> int:
+    """Cheap, conservative input-token estimate (chars/4 + 8 per message)."""
+    total = 0
+    for m in messages or []:
+        total += len(str(m.get("content", ""))) // 4 + 8
+    return max(1, total)
 
-    MockProvider runs locally (no network, result labelled simulated). Any live
-    provider additionally requires POLSIA_LIVE_INFERENCE=1 and, when ``conn``
-    and ``tenant_id`` are given, an atomic token-budget reservation (POL-F056).
+
+def infer(provider, messages: list[dict], max_tokens: int = 512, tenant_id: str | None = None,
+          conn=None, timeout: float = 60.0, signal=None) -> dict:
+    """One non-streaming inference through a provider adapter (POL-WP-010).
+
+    * provenance is attached to every result;
+    * token budget = estimated input + max_tokens, reserved atomically for the
+      tenant and **always settled** (success, failure or cancellation) so a
+      failed call never leaves tokens locked (POL-F056/074/075);
+    * live providers additionally require POLSIA_LIVE_INFERENCE=1 and pass the
+      zero-spend gate (POL-F076);
+    * ``signal`` is polled by the transport for cancellation (POL-F069).
     """
     prov = provenance(provider)
-    req = provider.build_request(messages, max_tokens=max_tokens, stream=False)
-    reserved = 0
-    if isinstance(provider, MockProvider):
-        raw = req.body
-    else:
-        if tenant_id and conn is not None:
-            if not budget_ok(0, 1) or not __import__("server.jobs", fromlist=["jobs"]).budget_reserve(conn, tenant_id, max_tokens):
+    reserved, used = 0, 0
+    budget_api = __import__("server.jobs", fromlist=["jobs"])
+    input_estimate = estimate_input_tokens(messages)
+    try:
+        if not isinstance(provider, MockProvider):
+            if not _live_enabled():
+                raise ProviderError("live inference is disabled (set POLSIA_LIVE_INFERENCE=1 to allow real provider calls)")
+            if not spend_allowed(provider):
+                raise ProviderError("paid inference is blocked by the zero-spend policy (needs POLSIA_ALLOW_PAID=1 and POLSIA_MAX_SPEND_USD>0)")
+        req = provider.build_request(messages, max_tokens=max_tokens, stream=False)
+        if conn is not None and tenant_id:
+            reserved = input_estimate + int(max_tokens)
+            if not budget_api.budget_reserve(conn, tenant_id, reserved):
                 raise ProviderError("tenant token budget exceeded")
-            reserved = max_tokens
-        raw = execute(provider, req, timeout=timeout)
-    out = provider.parse_response(raw)
-    out["provenance"] = prov
-    if reserved and tenant_id and conn is not None:
-        used = int((out.get("usage") or {}).get("total_tokens") or reserved)
-        __import__("server.jobs", fromlist=["jobs"]).budget_settle(conn, tenant_id, reserved, min(used, reserved))
-    return out
+        if isinstance(provider, MockProvider):
+            raw = req.body
+        else:
+            raw = execute(provider, req, timeout=timeout, signal=signal)
+        out = provider.parse_response(raw)
+        out["provenance"] = prov
+        usage = out.get("usage") or {}
+        reported = int(usage.get("total_tokens") or usage.get("output_tokens") or 0)
+        used = max(reported, input_estimate + len(str(out.get("text", ""))) // 4)
+        return out
+    finally:
+        if reserved and conn is not None and tenant_id:
+            budget_api.budget_settle(conn, tenant_id, reserved, min(used, reserved))

@@ -762,7 +762,7 @@
      "id": "POL-F054",
      "title": "Provider SSRF: DNS answers validated, not just literals",
      "status": "IMPLEMENTED",
-     "evidence": "providers.resolve_public_host/preflight; mocked getaddrinfo tests"
+     "evidence": "DNS answers validated + validated IP pinned for the connection (POL-F071)"
     },
     {
      "id": "POL-F055",
@@ -774,7 +774,7 @@
      "id": "POL-F056",
      "title": "Atomic token-budget reservation and settlement",
      "status": "IMPLEMENTED",
-     "evidence": "jobs.budget_reserve/budget_settle + tenant_budgets; test"
+     "evidence": "atomic reserve/settle incl. input tokens + zero-spend gate (F074-F076)"
     },
     {
      "id": "POL-F057",
@@ -841,6 +841,96 @@
      "title": "Live transport execution (providers.execute) with live-call gate",
      "status": "IMPLEMENTED",
      "evidence": "tested with a fake opener only; no real provider contacted"
+    },
+    {
+     "id": "POL-F066",
+     "title": "Active lease heartbeat during execution (own-connection thread); lease loss discards the result",
+     "status": "IMPLEMENTED",
+     "evidence": "worker.py heartbeat_loop; tests (long job keeps lease, lease-lost path)"
+    },
+    {
+     "id": "POL-F067",
+     "title": "Worker does not accumulate summaries in memory (generator)",
+     "status": "IMPLEMENTED",
+     "evidence": "Worker.run yields; test checks generator"
+    },
+    {
+     "id": "POL-F068",
+     "title": "CLI prints each summary as it completes",
+     "status": "IMPLEMENTED",
+     "evidence": "main() iterates the generator and prints"
+    },
+    {
+     "id": "POL-F069",
+     "title": "Cancellation / lease-loss signal passed into provider inference",
+     "status": "IMPLEMENTED",
+     "evidence": "infer(signal=\u2026) \u2192 execute(signal=\u2026); worker wraps cancelled()"
+    },
+    {
+     "id": "POL-F070",
+     "title": "Incremental streaming transport (execute_stream \u2192 on_line)",
+     "status": "IMPLEMENTED",
+     "evidence": "providers.execute_stream; mock path tested; live gated"
+    },
+    {
+     "id": "POL-F071",
+     "title": "DNS pinning: validated IP used for the connection (HTTPS SNI = host)",
+     "status": "IMPLEMENTED",
+     "evidence": "_PinnedHTTPSConnection + _pinned_open(resolve once); redirect test uses fake pinned open"
+    },
+    {
+     "id": "POL-F072",
+     "title": "Redirects refused, never followed",
+     "status": "IMPLEMENTED",
+     "evidence": "execute() rejects 3xx; test"
+    },
+    {
+     "id": "POL-F073",
+     "title": "Absolute wall-clock deadline across connect/read",
+     "status": "IMPLEMENTED",
+     "evidence": "deadline/remaining() in execute/execute_stream"
+    },
+    {
+     "id": "POL-F074",
+     "title": "Budget reservation always settled (success, failure, cancel)",
+     "status": "IMPLEMENTED",
+     "evidence": "infer() finally-settle; failure test"
+    },
+    {
+     "id": "POL-F075",
+     "title": "Input tokens estimated and counted toward usage",
+     "status": "IMPLEMENTED",
+     "evidence": "estimate_input_tokens; used = max(reported, input+output); test"
+    },
+    {
+     "id": "POL-F076",
+     "title": "Monetary zero-spend gate for external providers",
+     "status": "IMPLEMENTED",
+     "evidence": "spend_allowed(): needs POLSIA_ALLOW_PAID=1 and POLSIA_MAX_SPEND_USD>0; test"
+    },
+    {
+     "id": "POL-F077",
+     "title": "Secret redaction in worker error summaries and job errors",
+     "status": "IMPLEMENTED",
+     "evidence": "worker redacts with provider.redact; test"
+    },
+    {
+     "id": "POL-F078",
+     "title": "Persistent worker registry (workers table, health/status)",
+     "status": "IMPLEMENTED",
+     "evidence": "migration 004 workers; Worker._register/_set_status/health; GET /api/v1/workers"
+    },
+    {
+     "id": "POL-F079",
+     "title": "Multi-step planning and tool-execution loop in the worker",
+     "status": "NOT_STARTED",
+     "evidence": "architectural: needs Genesis Hive Mind orchestration contract + Agent Bridge tool boundary"
+    },
+    {
+     "id": "POL-F080",
+     "title": "max_jobs=0 processes nothing; negative rejected; invalid lease rejected",
+     "status": "IMPLEMENTED",
+     "evidence": "run()/CLI validation; tests"
     }
    ]
   },
@@ -1028,6 +1118,42 @@
      "title": "Continuous learning and self-improvement",
      "status": "NOT_STARTED",
      "evidence": "registered pillar"
+    }
+   ]
+  },
+  {
+   "id": "POL-WP-040",
+   "title": "Finance engine \u2014 double-entry ledger (POL-P12)",
+   "priority": "P1",
+   "requirements": [
+    {
+     "id": "POL-WP-040a",
+     "title": "Chart of accounts per tenant (code, name, kind asset|liability|equity|income|expense)",
+     "status": "IMPLEMENTED",
+     "evidence": "server/finance.py create_account/list_accounts; migration 004"
+    },
+    {
+     "id": "POL-WP-040b",
+     "title": "Journal entries: \u22652 lines, one side each, integer cents, debits == credits, single transaction",
+     "status": "IMPLEMENTED",
+     "evidence": "finance.post_entry; unit + API tests"
+    },
+    {
+     "id": "POL-WP-040c",
+     "title": "Trial balance + per-account balances",
+     "status": "IMPLEMENTED",
+     "evidence": "finance.trial_balance; tests"
+    },
+    {
+     "id": "POL-WP-040d",
+     "title": "HTTP API: GET|POST /api/v1/accounts, POST /api/v1/journal, GET /api/v1/trial-balance (owner/admin writes)",
+     "status": "IMPLEMENTED",
+     "evidence": "server/api.py; API tests incl. viewer 403 and 422 for unbalanced"
+    },
+    {
+     "id": "POL-WP-040e",
+     "title": "Financial statements (P&L, balance sheet), periods, tax, reconciliation",
+     "status": "NOT_STARTED"
     }
    ]
   }
