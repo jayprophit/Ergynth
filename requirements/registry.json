@@ -1418,7 +1418,7 @@
           "id": "POL-F116",
           "title": "Correct Genesis request/response schemas tested against its HTTP handler",
           "status": "IMPLEMENTED",
-          "evidence": "Genesis: task field, choices[0].message.content; fallback ONLY on 404/405/501 or empty agent output \u2014 transport errors propagate; test_profiles TestF116F118"
+          "evidence": "Genesis task field + choices[0].message.content; fallback ONLY on definitive 404/405/501; transport errors propagate; empty agent result raises (never interpreted as \"no work\") \u2014 see test_offline_blocks + TestF116F118"
         },
         {
           "id": "POL-F117",
@@ -1470,7 +1470,7 @@
           "id": "POL-WP-051d",
           "title": "Offline profile blocks live inference even when POLSIA_LIVE_INFERENCE=1",
           "status": "IMPLEMENTED",
-          "evidence": "profiles.live_inference_allowed; test_offline_blocks_live_inference"
+          "evidence": "profiles + enforcement in providers.execute/execute_stream/infer/spend_allowed: offline blocks external network inference; local on-device inference still permitted with POLSIA_LIVE_INFERENCE=1; unknown profile fails closed"
         },
         {
           "id": "POL-WP-051e",
@@ -1485,7 +1485,8 @@
         {
           "id": "POL-WP-051g",
           "title": "Provider builder respects offline profile (only local/mock providers constructible)",
-          "status": "NOT_STARTED"
+          "status": "PARTIAL",
+          "evidence": "Provider/transport gate consults runtime profile (offline blocks external, local allowed); provider_from_env builder still constructs any catalogue kind and relies on the execution gate \u2014 builder-level restriction open"
         }
       ]
     },

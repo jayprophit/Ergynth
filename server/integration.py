@@ -144,8 +144,11 @@ class GenesisClient(EcosystemClient):
             out = data.get("result") or data.get("output") or data.get("text") or ""
             if isinstance(out, dict):
                 out = out.get("text") or json.dumps(out, sort_keys=True)
-            if out:
-                return str(out)
+            if not out:
+                # F116: an empty agent result is NOT evidence that no operation ran
+                raise UpstreamError("genesis agent returned an empty result (not reinterpreted as absent work)",
+                                    status=200, upstream=self.upstream)
+            return str(out)
         except UpstreamError as exc:
             # F116: fall back to chat ONLY when the agent endpoint is definitively
             # absent (404/405/501). Transport errors (status None) and other

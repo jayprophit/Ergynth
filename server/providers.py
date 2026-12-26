@@ -306,6 +306,26 @@ def _live_enabled() -> bool:
     return os.environ.get("POLSIA_LIVE_INFERENCE", "") == "1"
 
 
+def _profile():
+    """Runtime profile (POLSIA_PROFILE; WP-051). Imported lazily to avoid cycles."""
+    from . import profiles
+    return profiles.current()
+
+
+def _profile_allows_external() -> bool:
+    try:
+        return bool(_profile()["allow_live_inference"])
+    except Exception:  # noqa: BLE001 — unknown profile must never fail open
+        return False
+
+
+def _profile_name() -> str:
+    try:
+        return _profile()["name"]
+    except Exception:  # noqa: BLE001
+        return "unknown"
+
+
 _RESERVATION = contextvars.ContextVar("polsia_external_reservation", default=None)
 FREE_BILLING = {"free", "free_tier", "subscription", "included"}
 
@@ -420,6 +440,8 @@ def spend_allowed(provider) -> bool:
     Local and mock inference are free and always allowed."""
     if not requires_payment(provider):      # local, mock, free tier, subscription
         return True
+    if not _profile_allows_external():      # offline profile blocks external billing (WP-051d)
+        return False
     if os.environ.get("POLSIA_ALLOW_PAID", "") != "1":
         return False
     try:
@@ -485,6 +507,8 @@ def execute(provider, req: HttpRequest, timeout: float = 60.0, max_bytes: int = 
         raise ProviderError("MockProvider makes no network calls")
     if not _live_enabled():
         raise ProviderError("live inference is disabled (set POLSIA_LIVE_INFERENCE=1 to allow real provider calls)")
+    if provenance(provider)["kind"] == "external" and not _profile_allows_external():
+        raise ProviderError("runtime profile '%s' blocks external network inference (WP-051d/g)" % _profile_name())
     if not spend_allowed(provider):
         raise ProviderError("paid inference is blocked by the zero-spend policy (needs POLSIA_ALLOW_PAID=1, POLSIA_MAX_SPEND_USD>0 and POLSIA_PRICE_PER_1K_USD>0)")
     scope = _RESERVATION.get()
@@ -557,6 +581,8 @@ def execute_stream(provider, req: HttpRequest, on_line, timeout: float = 60.0,
         return
     if not _live_enabled():
         raise ProviderError("live inference is disabled (set POLSIA_LIVE_INFERENCE=1 to allow real provider calls)")
+    if provenance(provider)["kind"] == "external" and not _profile_allows_external():
+        raise ProviderError("runtime profile '%s' blocks external network inference (WP-051d/g)" % _profile_name())
     if not spend_allowed(provider):
         raise ProviderError("paid inference is blocked by the zero-spend policy (needs POLSIA_ALLOW_PAID=1, POLSIA_MAX_SPEND_USD>0 and POLSIA_PRICE_PER_1K_USD>0)")
     scope = _RESERVATION.get()
@@ -751,6 +777,8 @@ def infer(provider, messages: list[dict], max_tokens: int = 512, tenant_id: str 
         if not isinstance(provider, MockProvider):
             if not _live_enabled():
                 raise ProviderError("live inference is disabled (set POLSIA_LIVE_INFERENCE=1 to allow real provider calls)")
+            if prov["kind"] == "external" and not _profile_allows_external():
+                raise ProviderError("runtime profile '%s' blocks external network inference (WP-051d/g)" % _profile_name())
             if not spend_allowed(provider):
                 raise ProviderError("paid inference is blocked by the zero-spend policy (needs POLSIA_ALLOW_PAID=1, POLSIA_MAX_SPEND_USD>0 and POLSIA_PRICE_PER_1K_USD>0)")
         if external and (conn is None or not tenant_id):

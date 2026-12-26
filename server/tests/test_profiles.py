@@ -50,6 +50,59 @@ class TestProfiles(unittest.TestCase):
             self.assertEqual(profiles.ecosystem_clients(genesis_url="http://g", transport=t), {})
 
 
+class TestRuntimeEnforcement(unittest.TestCase):
+    ENV = {"POLSIA_LIVE_INFERENCE": "1", "POLSIA_ALLOW_PAID": "1", "POLSIA_MAX_SPEND_USD": "5", "POLSIA_PRICE_PER_1K_USD": "0.01"}
+
+    def test_offline_blocks_external_transport_in_providers(self):
+        from server import providers
+        p = providers.OpenAICompatProvider("https://api.example.com/v1", "m", "sk")
+        req = p.build_request([{"role": "user", "content": "hi"}], stream=True)
+        env = dict(self.ENV, POLSIA_PROFILE="offline")
+        with mock.patch.dict(os.environ, env), mock.patch("server.providers.preflight") as pf, \
+             mock.patch("server.providers._pinned_open") as po:
+            with self.assertRaises(providers.ProviderError) as cm:
+                providers.execute(p, req)
+            self.assertIn("offline", str(cm.exception))
+            with self.assertRaises(providers.ProviderError):
+                providers.execute_stream(p, req, lambda l: None)
+            pf.assert_not_called(); po.assert_not_called()
+            self.assertFalse(providers.spend_allowed(p))
+            with self.assertRaises(providers.ProviderError) as cm2:
+                providers.infer(p, [{"role": "user", "content": "hi"}], tenant_id="t", conn=object())
+            self.assertIn("offline", str(cm2.exception))
+        # offline still permits explicitly authorised on-device (local) inference
+        loc = providers.build_provider("ollama", "m")
+        lreq = loc.build_request([{"role": "user", "content": "hi"}])
+        with mock.patch.dict(os.environ, {"POLSIA_LIVE_INFERENCE": "1", "POLSIA_PROFILE": "offline"}), \
+             mock.patch("server.providers.preflight") as pf2, \
+             mock.patch("server.providers._pinned_open", side_effect=OSError("refused")):
+            with self.assertRaises(providers.ProviderError):
+                providers.execute(loc, lreq)
+            pf2.assert_called_once()
+
+    def test_online_profiles_allow_external_when_gates_set(self):
+        from server import providers
+        p = providers.OpenAICompatProvider("https://api.example.com/v1", "m", "sk")
+        req = p.build_request([{"role": "user", "content": "hi"}])
+        for prof in ("standalone", "ecosystem", "hybrid"):
+            with mock.patch.dict(os.environ, dict(self.ENV, POLSIA_PROFILE=prof)), \
+                 mock.patch("server.providers.preflight") as pf, \
+                 mock.patch("server.providers._pinned_open", side_effect=OSError("refused")):
+                with providers.reservation_scope(conn=__import__("server.tests._scope", fromlist=["x"])._db(), reservation="br_00000000000000aa"):
+                    with self.assertRaises(providers.ProviderError):
+                        providers.execute(p, req)
+                pf.assert_called_once()
+
+    def test_unknown_profile_fails_closed(self):
+        from server import providers
+        p = providers.OpenAICompatProvider("https://api.example.com/v1", "m", "sk")
+        self.assertFalse(providers._profile_allows_external()) if False else None
+        with mock.patch.dict(os.environ, dict(self.ENV, POLSIA_PROFILE="mystery")):
+            self.assertFalse(providers.spend_allowed(p))
+            with self.assertRaises(providers.ProviderError):
+                providers.execute(p, p.build_request([{"role": "user", "content": "x"}]))
+
+
 class TestF116F118(unittest.TestCase):
     def test_f116_no_fallback_on_transport_error_or_empty(self):
         def boom(*a): raise TimeoutError()
@@ -64,7 +117,10 @@ class TestF116F118(unittest.TestCase):
             if url.endswith("/v1/agent"): return 200, {"X-Upstream-Revision": I.PINS["genesis"]}, {"result": ""}
             return 200, {"X-Upstream-Revision": I.PINS["genesis"]}, {"choices": [{"message": {"content": "chat"}}]}
         g2 = I.GenesisClient("http://g", transport=empty)
-        self.assertEqual(g2.run("plan", idempotency_key="k2"), "chat")   # only empty result falls back
+        with self.assertRaises(I.UpstreamError) as cm2:                 # F116: empty result is not "no work"
+            g2.run("plan", idempotency_key="k2")
+        self.assertIn("empty", str(cm2.exception))
+        self.assertEqual(sum(1 for c in g2.calls if c["path"] == "/v1/chat/completions"), 0)
         def missing(method, url, headers, body):
             if url.endswith("/v1/agent"): return 404, {"X-Upstream-Revision": I.PINS["genesis"]}, {"error": "no route"}
             return 200, {"X-Upstream-Revision": I.PINS["genesis"]}, {"choices": [{"message": {"content": "chat"}}]}
