@@ -8,6 +8,7 @@ import tempfile
 import time
 import unittest
 from unittest import mock
+from server.tests import _scope
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
@@ -194,7 +195,7 @@ class TestProviderHardening(unittest.TestCase):
             raise OSError("connect failed for sk-secret-key")
         with mock.patch.dict(os.environ, {"POLSIA_LIVE_INFERENCE": "1", "POLSIA_ALLOW_PAID": "1", "POLSIA_MAX_SPEND_USD": "5", "POLSIA_PRICE_PER_1K_USD": "0.01"}), \
              mock.patch("server.providers.socket.getaddrinfo", return_value=fake_public):
-            with providers.reservation_scope("test-fixture-1"), self.assertRaises(providers.ProviderError) as cm2:
+            with _scope.active_scope(), self.assertRaises(providers.ProviderError) as cm2:
                 providers.execute(p, req, opener=boom)
         self.assertIn("***", str(cm2.exception))
         self.assertNotIn("sk-secret-key", str(cm2.exception))

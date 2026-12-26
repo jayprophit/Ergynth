@@ -7,6 +7,11 @@ from server import providers, router
 
 
 class TestReview3(unittest.TestCase):
+    def setUp(self):
+        # isolate from ambient shell env so results are deterministic
+        for k in ("POLSIA_ENTITLEMENTS", "POLSIA_PROVIDER_BILLING", "POLSIA_ALLOW_PAID", "POLSIA_MAX_SPEND_USD", "POLSIA_PRICE_PER_1K_USD"):
+            os.environ.pop(k, None)
+
     ENV = {"POLSIA_LIVE_INFERENCE": "1", "POLSIA_ALLOW_PAID": "1", "POLSIA_MAX_SPEND_USD": "5", "POLSIA_PRICE_PER_1K_USD": "0.01"}
 
     def test_f110_low_level_transports_require_reservation(self):
@@ -75,6 +80,14 @@ class TestReview3(unittest.TestCase):
             self.assertEqual(providers.billing_class(paid), "mystery")
             self.assertTrue(providers.requires_payment(paid))
             self.assertFalse(providers.spend_allowed(paid))
+        # F120: provider-wide grants are NOT honoured (model must be named)
+        with mock.patch.dict(os.environ, {"POLSIA_ALLOW_PAID": "0", "POLSIA_ENTITLEMENTS": '{"openai": "subscription", "openai-compatible": "subscription"}'}):
+            self.assertEqual(providers.billing_class(paid), "paid")
+            self.assertFalse(providers.spend_allowed(paid))
+        # F120: ':free' suffix only trusted on OpenRouter hosts
+        fake_free = providers.OpenAICompatProvider("https://api.example.com/v1", "model:free", "sk")
+        self.assertEqual(providers.billing_class(fake_free), "paid")
+        self.assertEqual(providers.billing_class(orfree), "free_tier")
         # the retired global override no longer affects unrelated providers
         with mock.patch.dict(os.environ, {"POLSIA_ALLOW_PAID": "0", "POLSIA_PROVIDER_BILLING": "subscription", "POLSIA_ENTITLEMENTS": ""}):
             self.assertEqual(providers.billing_class(anthropic), "paid")
@@ -87,7 +100,7 @@ class TestReview3(unittest.TestCase):
         p = providers.OpenAICompatProvider("https://api.example.com/v1", "m", "sk")
         req = p.build_request([{"role": "user", "content": "hi"}], stream=True)
         with mock.patch.dict(os.environ, self.ENV), mock.patch("server.providers.preflight") as pf, mock.patch("server.providers._pinned_open") as po:
-            for bad in ("reserved", "anything", "", "br_deadbeefdeadbeef"):
+            for bad in ("reserved", "anything", "", "br_deadbeefdeadbeef", "test-fixture-1"):
                 with self.assertRaises(providers.ProviderError):
                     with providers.reservation_scope(bad):
                         providers.execute(p, req)

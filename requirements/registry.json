@@ -1406,13 +1406,230 @@
           "id": "POL-F115",
           "title": "Reservation scope cannot use arbitrary identifiers: execute/execute_stream accept a scope only when validated against a live (unsettled) budget_reservations row or an explicit test-fixture scope; streaming budget accounting (F087) still open",
           "status": "PARTIAL",
-          "evidence": "providers.reservation_scope/_reservation_active; test_f115"
+          "evidence": "providers.reservation_scope/_reservation_active: scope must be DB-verified (unsettled budget_reservations row); test-fixture exception removed (F119). Still PARTIAL: reservation ownership/expiry/settlement across execution and streaming accounting (F087) not enforced."
         },
         {
           "id": "POL-WP-050",
           "title": "First integrated business workflow: company \u2192 objective \u2192 durable tasks \u2192 model plan \u2192 orchestration (Aetherius ONE) \u2192 Agent Bridge permissioned execution \u2192 verification/persistence \u2192 dashboard (status, provenance, cost) \u2192 recovery \u2014 deterministic end-to-end test",
           "status": "NOT_STARTED",
           "evidence": ""
+        },
+        {
+          "id": "POL-F116",
+          "title": "Correct Genesis request/response schemas tested against its HTTP handler",
+          "status": "NOT_STARTED"
+        },
+        {
+          "id": "POL-F117",
+          "title": "Bind Aetherius ONE and Agent Bridge adapters to their real implementations",
+          "status": "NOT_STARTED"
+        },
+        {
+          "id": "POL-F118",
+          "title": "Full revision pins, mandatory verification, real deadlines, safe retries",
+          "status": "NOT_STARTED"
+        },
+        {
+          "id": "POL-F119",
+          "title": "Remove test-fixture reservation exception; require verified scope",
+          "status": "NOT_STARTED"
+        },
+        {
+          "id": "POL-F120",
+          "title": "Tighten billing entitlement matching (no provider-wide grants, restricted :free)",
+          "status": "NOT_STARTED"
+        }
+      ]
+    },
+    {
+      "id": "POL-WP-051",
+      "title": "Independent runtime profiles (standalone / ecosystem / hybrid / offline) sharing one codebase; standalone must run with ecosystem repos absent",
+      "priority": "P0",
+      "requirements": [
+        {
+          "id": "POL-WP-051a",
+          "title": "Independent runtime profiles (standalone / ecosystem / hybrid / offline) sharing one codebase; standalone must run with ecosystem repos absent",
+          "status": "NOT_STARTED"
+        }
+      ]
+    },
+    {
+      "id": "POL-WP-052",
+      "title": "Standalone agent harness: planner, task decomposition, agent manager, coordinator, context/memory, tool registry, MCP client, verification, learning, recovery, scheduler, human oversight \u2014 reusing jobs/worker/providers/router",
+      "priority": "P0",
+      "requirements": [
+        {
+          "id": "POL-WP-052a",
+          "title": "Standalone agent harness: planner, task decomposition, agent manager, coordinator, context/memory, tool registry, MCP client, verification, learning, recovery, scheduler, human oversight \u2014 reusing jobs/worker/providers/router",
+          "status": "NOT_STARTED"
+        }
+      ]
+    },
+    {
+      "id": "POL-WP-053",
+      "title": "Third-party model and agent integrations (OpenAI, Anthropic, Gemini, DeepSeek, Qwen, Mistral, xAI, Azure, NVIDIA, Meta, Zhipu/GLM, OpenRouter, OpenCode Go, Ollama, llama.cpp, BitNet, HuggingFace, custom) and optional external harness adapters (LangGraph, AutoGen, CrewAI, PydanticAI, agent SDKs) \u2014 never mandatory",
+      "priority": "P0",
+      "requirements": [
+        {
+          "id": "POL-WP-053a",
+          "title": "Third-party model and agent integrations (OpenAI, Anthropic, Gemini, DeepSeek, Qwen, Mistral, xAI, Azure, NVIDIA, Meta, Zhipu/GLM, OpenRouter, OpenCode Go, Ollama, llama.cpp, BitNet, HuggingFace, custom) and optional external harness adapters (LangGraph, AutoGen, CrewAI, PydanticAI, agent SDKs) \u2014 never mandatory",
+          "status": "NOT_STARTED"
+        }
+      ]
+    },
+    {
+      "id": "POL-WP-054",
+      "title": "Security, sandboxing and permissions: RBAC/capabilities, approval gates, emergency stop, encrypted secrets, tool sandbox, audit evidence",
+      "priority": "P0",
+      "requirements": [
+        {
+          "id": "POL-WP-054a",
+          "title": "Security, sandboxing and permissions: RBAC/capabilities, approval gates, emergency stop, encrypted secrets, tool sandbox, audit evidence",
+          "status": "NOT_STARTED"
+        }
+      ]
+    },
+    {
+      "id": "POL-WP-055",
+      "title": "Independent business workflow executed standalone without any ecosystem repository",
+      "priority": "P0",
+      "requirements": [
+        {
+          "id": "POL-WP-055a",
+          "title": "Independent business workflow executed standalone without any ecosystem repository",
+          "status": "NOT_STARTED"
+        }
+      ]
+    },
+    {
+      "id": "POL-WP-056",
+      "title": "Model routing and cost governance by capability/availability/quality/billing entitlement; no silent switch to paid inference",
+      "priority": "P1",
+      "requirements": [
+        {
+          "id": "POL-WP-056a",
+          "title": "Model routing and cost governance by capability/availability/quality/billing entitlement; no silent switch to paid inference",
+          "status": "NOT_STARTED"
+        }
+      ]
+    },
+    {
+      "id": "POL-WP-057",
+      "title": "Web and installable PWA deployment (manifest, service worker, offline shell)",
+      "priority": "P1",
+      "requirements": [
+        {
+          "id": "POL-WP-057a",
+          "title": "Web and installable PWA deployment (manifest, service worker, offline shell)",
+          "status": "NOT_STARTED"
+        }
+      ]
+    },
+    {
+      "id": "POL-WP-058",
+      "title": "iPad and tablet optimisation: responsive layouts, touch targets, keyboard shortcuts",
+      "priority": "P1",
+      "requirements": [
+        {
+          "id": "POL-WP-058a",
+          "title": "iPad and tablet optimisation: responsive layouts, touch targets, keyboard shortcuts",
+          "status": "NOT_STARTED"
+        }
+      ]
+    },
+    {
+      "id": "POL-WP-059",
+      "title": "Desktop application packaging (Tauri)",
+      "priority": "P1",
+      "requirements": [
+        {
+          "id": "POL-WP-059a",
+          "title": "Desktop application packaging (Tauri)",
+          "status": "NOT_STARTED"
+        }
+      ]
+    },
+    {
+      "id": "POL-WP-060",
+      "title": "iOS and Android application packaging (Capacitor)",
+      "priority": "P1",
+      "requirements": [
+        {
+          "id": "POL-WP-060a",
+          "title": "iOS and Android application packaging (Capacitor)",
+          "status": "NOT_STARTED"
+        }
+      ]
+    },
+    {
+      "id": "POL-WP-061",
+      "title": "Offline operation and durable data synchronisation",
+      "priority": "P1",
+      "requirements": [
+        {
+          "id": "POL-WP-061a",
+          "title": "Offline operation and durable data synchronisation",
+          "status": "NOT_STARTED"
+        }
+      ]
+    },
+    {
+      "id": "POL-WP-062",
+      "title": "Cloud and virtual infrastructure deployment packages (Docker/OCI, headless server)",
+      "priority": "P1",
+      "requirements": [
+        {
+          "id": "POL-WP-062a",
+          "title": "Cloud and virtual infrastructure deployment packages (Docker/OCI, headless server)",
+          "status": "NOT_STARTED"
+        }
+      ]
+    },
+    {
+      "id": "POL-WP-063",
+      "title": "Distributed workers and mesh computing",
+      "priority": "P1",
+      "requirements": [
+        {
+          "id": "POL-WP-063a",
+          "title": "Distributed workers and mesh computing",
+          "status": "NOT_STARTED"
+        }
+      ]
+    },
+    {
+      "id": "POL-WP-064",
+      "title": "Smart devices and wearable integrations (read-only/approval clients)",
+      "priority": "P1",
+      "requirements": [
+        {
+          "id": "POL-WP-064a",
+          "title": "Smart devices and wearable integrations (read-only/approval clients)",
+          "status": "NOT_STARTED"
+        }
+      ]
+    },
+    {
+      "id": "POL-WP-065",
+      "title": "Plugin marketplace, APIs and SDKs",
+      "priority": "P1",
+      "requirements": [
+        {
+          "id": "POL-WP-065a",
+          "title": "Plugin marketplace, APIs and SDKs",
+          "status": "NOT_STARTED"
+        }
+      ]
+    },
+    {
+      "id": "POL-WP-066",
+      "title": "Standalone acceptance gate: clean-environment install with ecosystem repos absent, end-to-end workflow, interruption recovery, tenant isolation, expenditure controls, package tests",
+      "priority": "P1",
+      "requirements": [
+        {
+          "id": "POL-WP-066a",
+          "title": "Standalone acceptance gate: clean-environment install with ecosystem repos absent, end-to-end workflow, interruption recovery, tenant isolation, expenditure controls, package tests",
+          "status": "NOT_STARTED"
         }
       ]
     }

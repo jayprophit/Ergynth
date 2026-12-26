@@ -12,6 +12,7 @@ opened unless a production transport is explicitly supplied.
 """
 from __future__ import annotations
 
+import concurrent.futures
 import json
 import time
 import urllib.parse
@@ -61,8 +62,13 @@ class EcosystemClient:
         for attempt in range(retries + 1):
             started = time.monotonic()
             try:
-                status, headers, data = self.transport(method, url, self._headers(idempotency_key), payload)
-            except TimeoutError as exc:
+                pool = concurrent.futures.ThreadPoolExecutor(max_workers=1)
+                fut = pool.submit(self.transport, method, url, self._headers(idempotency_key), payload)
+                try:
+                    status, headers, data = fut.result(timeout=self.timeout)   # actual deadline (F118)
+                finally:
+                    pool.shutdown(wait=False)
+            except (TimeoutError, concurrent.futures.TimeoutError) as exc:
                 self._record(method, path, None, started, idempotency_key, "timeout")
                 last = UpstreamError("timeout after %.1fs" % self.timeout, upstream=self.upstream)
                 break                                    # timeouts are not retried blindly
@@ -70,13 +76,18 @@ class EcosystemClient:
                 self._record(method, path, None, started, idempotency_key, "error")
                 raise UpstreamError("transport error: " + type(exc).__name__, upstream=self.upstream) from exc
             self._record(method, path, status, started, idempotency_key)
-            if status in (429, 502, 503, 504) and attempt < retries:
-                continue                                 # bounded retry for transient failures only
+            retry_safe = (method == "GET") or bool(idempotency_key)
+            if status in (429, 502, 503, 504) and retry_safe and attempt < retries:
+                continue                                 # F118: state-changing calls without an idempotency key are never retried
             if isinstance(headers, dict):
                 got = headers.get("X-Upstream-Revision") or headers.get("x-upstream-revision")
-                if status == 200 and require_pin and got and not str(got).startswith(self.revision[:7]):
-                    raise UpstreamError("upstream revision %s does not match pinned %s" % (got, self.revision),
-                                        status=status, upstream=self.upstream)
+                if status == 200 and require_pin:
+                    if not got:
+                        raise UpstreamError("upstream did not report a revision; pin %s cannot be verified" % self.revision,
+                                            status=status, upstream=self.upstream)
+                    if not (str(got) == self.revision or str(got).startswith(self.revision) or self.revision.startswith(str(got))):
+                        raise UpstreamError("upstream revision %s does not match pinned %s" % (got, self.revision),
+                                            status=status, upstream=self.upstream)
             if status != 200:
                 msg = ""
                 if isinstance(data, dict):
@@ -106,13 +117,39 @@ class GenesisClient(EcosystemClient):
     def models(self): return self._call("GET", "/v1/models")
     def tools(self): return self._call("GET", "/v1/tools")
     def chat(self, messages, model: str = "", idempotency_key: str | None = None):
-        return self._call("POST", "/v1/chat/completions", {"messages": messages, "model": model}, idempotency_key)
-    def agent(self, prompt: str, session_id: str = "", idempotency_key: str | None = None):
+        """POST /v1/chat/completions → upstream returns OpenAI-style
+        {"choices": [{"message": {"content": ...}}]}; normalised to {"text": ...}."""
+        data = self._call("POST", "/v1/chat/completions", {"messages": messages, "model": model}, idempotency_key)
+        try:
+            text = data["choices"][0]["message"]["content"]
+        except (KeyError, IndexError, TypeError):
+            raise UpstreamError("genesis chat response missing choices[0].message.content", upstream=self.upstream)
+        return {"text": text, "raw": data}
+
+    def agent(self, task: str, idempotency_key: str, context: dict | None = None):
+        """POST /v1/agent with the upstream field name ``task`` (POL-F116)."""
         if not idempotency_key:
             raise UpstreamError("genesis.agent requires an idempotency key", upstream=self.upstream)
-        return self._call("POST", "/v1/agent", {"prompt": prompt, "session_id": session_id}, idempotency_key)
-    def run(self, prompt: str, **kw):
-        return (self.agent(prompt, **kw).get("output") or self.chat([{"role": "user", "content": prompt}], **kw).get("text") or "")
+        body = {"task": task}
+        if context:
+            body["context"] = context
+        return self._call("POST", "/v1/agent", body, idempotency_key)
+
+    def run(self, prompt: str, idempotency_key: str = "", context: dict | None = None) -> str:
+        """Agent first, then chat fallback; returns plain text."""
+        if not idempotency_key:
+            raise UpstreamError("genesis.run requires an idempotency key", upstream=self.upstream)
+        try:
+            data = self.agent(prompt, idempotency_key, context)
+            out = data.get("result") or data.get("output") or data.get("text") or ""
+            if isinstance(out, dict):
+                out = out.get("text") or json.dumps(out, sort_keys=True)
+            if out:
+                return str(out)
+        except UpstreamError as exc:
+            if exc.status not in (404, 405, 501) and exc.status is not None:
+                raise
+        return self.chat([{"role": "user", "content": prompt}], idempotency_key=idempotency_key)["text"]
 
 
 class AetheriusOneClient(EcosystemClient):

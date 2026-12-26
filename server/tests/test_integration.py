@@ -24,8 +24,8 @@ class Router:
         if path == "health": return 200, {"X-Upstream-Revision": rev}, {"status": "ok"}
         if path == "v1/models": return 200, {"X-Upstream-Revision": rev}, {"data": [{"id": "genesis-native"}]}
         if path == "v1/tools": return 200, {"X-Upstream-Revision": rev}, {"tools": []}
-        if path == "v1/agent": return 200, {"X-Upstream-Revision": rev}, {"output": "plan: step 1"}
-        if path == "v1/chat/completions": return 200, {"X-Upstream-Revision": rev}, {"text": "chat answer"}
+        if path == "v1/agent": return 200, {"X-Upstream-Revision": rev}, {"result": "plan: step 1"}
+        if path == "v1/chat/completions": return 200, {"X-Upstream-Revision": rev}, {"choices": [{"message": {"content": "chat answer"}}]}
         if path == "programme/tasks": return 200, {"X-Upstream-Revision": rev}, {"task_id": "t-1"}
         if path.endswith("/lease"): return 200, {"X-Upstream-Revision": rev}, {"lease_token": "fence-1", "expires_in": 60}
         if path.endswith("/heartbeat"): return 200, {"X-Upstream-Revision": rev}, {"ok": True}
@@ -52,32 +52,55 @@ class TestGenesis(unittest.TestCase):
         r = Router(); g = I.GenesisClient("http://127.0.0.1:9000", transport=r)
         self.assertEqual(g.health()["status"], "ok")
         self.assertEqual(g.models()["data"][0]["id"], "genesis-native")
-        self.assertIn("plan", g.agent("make a plan", session_id="s1", idempotency_key="k-1")["output"])
+        out = g.agent("make a plan", idempotency_key="k-1")
+        self.assertIn("plan", out["result"])
+        body = r.requests[-1]["body"]
+        self.assertEqual(body, {"task": "make a plan"})                  # F116: upstream field is 'task'
+        self.assertNotIn("prompt", body)
         self.assertEqual(r.requests[-1]["headers"]["X-Idempotency-Key"], "k-1")
         self.assertEqual(r.requests[-1]["headers"]["X-Ergynth-Pin"], "afe45f43")
+        self.assertEqual(g.run("make a plan", idempotency_key="k-2"), "plan: step 1")
+        self.assertEqual(g.chat([{"role": "user", "content": "hi"}])["text"], "chat answer")   # choices[0].message.content
         prov = g.provenance()
-        self.assertEqual(prov["state"], "contract-tested"); self.assertEqual(prov["calls"], 3)
+        self.assertEqual(prov["state"], "contract-tested"); self.assertEqual(prov["calls"], 5)
         self.assertFalse(any("sk-" in json.dumps(c) for c in g.calls))
 
     def test_negative_cases(self):
         r = Router(); g = I.GenesisClient("http://127.0.0.1:9000", transport=r)
-        with self.assertRaises(I.UpstreamError): g.agent("x")                 # idempotency key required
+        with self.assertRaises(I.UpstreamError): g.agent("x", "")
+        with self.assertRaises(I.UpstreamError): g.run("x")              # idempotency key required for run
         r.revision = "ffffffff"
-        with self.assertRaises(I.UpstreamError) as cm: g.models()             # revision mismatch refused
+        with self.assertRaises(I.UpstreamError) as cm: g.models()      # revision mismatch refused
         self.assertIn("does not match pinned", str(cm.exception))
         r.revision = "afe45f43"; r.timeout = {"v1/models"}
-        with self.assertRaises(I.UpstreamError) as cm: g.models()             # timeout, not retried
+        with self.assertRaises(I.UpstreamError) as cm: g.models()      # real deadline, not retried
         self.assertIn("timeout", str(cm.exception))
-        self.assertEqual(len(g.calls), 2)                                      # no retry on timeout
-        with self.assertRaises(I.UpstreamError): I.GenesisClient("http://x").health()   # no transport → refused
+        self.assertEqual(len(g.calls), 2)                              # revision-mismatch call + timeout call
+        with self.assertRaises(I.UpstreamError): I.GenesisClient("http://x").health()
+
+    def test_f118_missing_revision_header_is_refused(self):
+        calls = {"n": 0}
+        def no_rev(method, url, headers, body):
+            calls["n"] += 1
+            return 200, {}, {"data": []}
+        g = I.GenesisClient("http://127.0.0.1:9000", transport=no_rev)
+        with self.assertRaises(I.UpstreamError) as cm: g.models()
+        self.assertIn("did not report a revision", str(cm.exception))
+        self.assertEqual(calls["n"], 1)                                 # 200 with missing pin: no retry
 
     def test_transient_retry_is_bounded(self):
         r = Router(); g = I.GenesisClient("http://127.0.0.1:9000", transport=r)
         r.statuses["v1/models"] = [503]
-        self.assertIn("data", g.models())                                     # 503 then success
+        self.assertIn("data", g.models())                               # GET 503 then success
+        self.assertEqual(sum(1 for c in g.calls if c["path"] == "/v1/models"), 2)
         r.statuses["v1/models"] = [503, 503]
         with self.assertRaises(I.UpstreamError) as cm: g.models()
-        self.assertEqual(cm.exception.status, 503)                             # only one retry
+        self.assertEqual(cm.exception.status, 503)
+        # F118: state-changing call without idempotency key is never retried
+        r.statuses["programme/tasks"] = [503]
+        a = I.AetheriusOneClient("http://127.0.0.1:9100", transport=r); r.revision = "becb3e05"
+        with self.assertRaises(I.UpstreamError): a._call("POST", "/programme/tasks", {"x": 1}, None)
+        self.assertEqual(sum(1 for c in a.calls if c["path"] == "/programme/tasks"), 1)
 
 
 class TestAetheriusOne(unittest.TestCase):

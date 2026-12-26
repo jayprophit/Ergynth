@@ -327,14 +327,11 @@ def reservation_scope(token: str = "", conn=None, reservation: str | None = None
     reservation (POL-F110). POL-F115: when a connection is supplied the scope is
     validated against the live reservation row; an arbitrary string is refused."""
     rid = reservation or token
-    if conn is not None:
-        if not rid or not _reservation_active(conn, rid):
-            raise ProviderError("reservation scope invalid: no active durable reservation for " + str(rid or "<empty>"))
-        payload = {"id": rid, "verified": True}
-    elif isinstance(rid, str) and rid.startswith("test-fixture-"):
-        payload = {"id": rid, "verified": False}
-    else:
+    if conn is None:
         raise ProviderError("reservation scope requires a validated durable reservation (POL-F115)")
+    if not rid or not _reservation_active(conn, rid):
+        raise ProviderError("reservation scope invalid: no active durable reservation for " + str(rid or "<empty>"))
+    payload = {"id": rid, "verified": True, "conn": conn}
     tok = _RESERVATION.set(payload)
     try:
         yield
@@ -343,8 +340,9 @@ def reservation_scope(token: str = "", conn=None, reservation: str | None = None
 
 
 def _entitlement_key(provider) -> list[str]:
-    """POL-F114: entitlement keys, most specific first: provider/model#cred8,
-    provider/model, provider#cred8, provider."""
+    """POL-F114/F120 entitlement keys, most specific first:
+    provider/model#cred8 then provider/model. Bare provider-wide grants are NOT
+    accepted; a model must always be named (hostname aliases allowed e.g. 'openai')."""
     name = str(getattr(provider, "name", "") or "").lower()
     model = str(getattr(provider, "model", "") or "").lower()
     key = str(getattr(provider, "_key", "") or getattr(provider, "api_key", "") or "")
@@ -354,11 +352,9 @@ def _entitlement_key(provider) -> list[str]:
     vendor = parts[0] if parts else name
     names = [name] + ([vendor] if vendor and vendor != name else [])
     keys = []
-    for n in names:
-        if model:
+    if model:
+        for n in names:
             keys += [f"{n}/{model}#{cred}", f"{n}/{model}"]
-        keys.append(f"{n}#{cred}")
-    keys += names
     return keys
 
 
@@ -388,9 +384,13 @@ def billing_class(provider) -> str:
     for k in _entitlement_key(provider):
         if k in table:
             return table[k]
+    # F120: ':free' is only trusted for vendors whose free variants are documented
+    # (OpenRouter); exact suffix, no substring match elsewhere.
     model = str(getattr(provider, "model", "") or "").strip().lower()
-    if model.endswith(":free") or ":free" in model:
-        return "free_tier"
+    host = (urllib.parse.urlparse(getattr(provider, "url", "") or "").hostname or "").lower()
+    if host == "openrouter.ai" or host.endswith(".openrouter.ai"):
+        if model.endswith(":free"):
+            return "free_tier"
     return "paid"
 
 
@@ -487,8 +487,9 @@ def execute(provider, req: HttpRequest, timeout: float = 60.0, max_bytes: int = 
         raise ProviderError("live inference is disabled (set POLSIA_LIVE_INFERENCE=1 to allow real provider calls)")
     if not spend_allowed(provider):
         raise ProviderError("paid inference is blocked by the zero-spend policy (needs POLSIA_ALLOW_PAID=1, POLSIA_MAX_SPEND_USD>0 and POLSIA_PRICE_PER_1K_USD>0)")
-    if provenance(provider)["kind"] == "external" and _RESERVATION.get() is None:
-        raise ProviderError("external transport requires a durable budget reservation (POL-F110)")
+    scope = _RESERVATION.get()
+    if provenance(provider)["kind"] == "external" and not (isinstance(scope, dict) and scope.get("verified")):
+        raise ProviderError("external transport requires a validated durable budget reservation (POL-F110/F115)")
     deadline = time.monotonic() + float(timeout)
 
     def remaining():
@@ -558,8 +559,9 @@ def execute_stream(provider, req: HttpRequest, on_line, timeout: float = 60.0,
         raise ProviderError("live inference is disabled (set POLSIA_LIVE_INFERENCE=1 to allow real provider calls)")
     if not spend_allowed(provider):
         raise ProviderError("paid inference is blocked by the zero-spend policy (needs POLSIA_ALLOW_PAID=1, POLSIA_MAX_SPEND_USD>0 and POLSIA_PRICE_PER_1K_USD>0)")
-    if provenance(provider)["kind"] == "external" and _RESERVATION.get() is None:
-        raise ProviderError("external transport requires a durable budget reservation (POL-F110)")
+    scope = _RESERVATION.get()
+    if provenance(provider)["kind"] == "external" and not (isinstance(scope, dict) and scope.get("verified")):
+        raise ProviderError("external transport requires a validated durable budget reservation (POL-F110/F115)")
     deadline = time.monotonic() + float(timeout)
     conn = None
     try:
@@ -774,7 +776,7 @@ def infer(provider, messages: list[dict], max_tokens: int = 512, tenant_id: str 
             elif external:
                 raise ProviderError("external inference requires a durable budget reservation")
             else:
-                ctx = reservation_scope("test-fixture-local")
+                ctx = contextlib.nullcontext()      # free local/mock call: no paid reservation needed
             with ctx:
                 raw = execute(provider, req, timeout=timeout, signal=signal)
         out = provider.parse_response(raw)

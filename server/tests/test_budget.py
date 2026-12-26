@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 from unittest import mock
+from server.tests import _scope
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
@@ -113,7 +114,7 @@ class TestBudgetFixes(unittest.TestCase):
         env = {"POLSIA_LIVE_INFERENCE": "1", "POLSIA_ALLOW_PAID": "1", "POLSIA_MAX_SPEND_USD": "5", "POLSIA_PRICE_PER_1K_USD": "0.01"}
         with mock.patch.dict(os.environ, env), mock.patch("server.providers.preflight"), \
              mock.patch("server.providers._pinned_open", return_value=(object(), Resp())):
-            with providers.reservation_scope("test-fixture-1"), self.assertRaises(providers.ProviderError) as cm:
+            with _scope.active_scope(), self.assertRaises(providers.ProviderError) as cm:
                 providers.execute_stream(p, req, lambda line: None)
             self.assertIn("64 KiB", str(cm.exception))
 
