@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jayprophit.github.io/Polsia-free-v1-unlimited/sitemap.xml

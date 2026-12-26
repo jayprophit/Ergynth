@@ -2,40 +2,16 @@
    Polsia Free v1 — theme tokens
    Colours, type, spacing and breakpoints taken from capture.json.
    ============================================================ */
-@font-face {
-  font-family: "Suisse Mono";
-  src: url('/fonts/SuisseMono-Regular.otf') format('opentype');
-  font-weight: 400; font-style: normal; font-display: swap;
-}
-@font-face {
-  font-family: "Editorial New";
-  src: url('/fonts/PPEditorialNew-Regular.otf') format('opentype');
-  font-weight: 400; font-style: normal; font-display: swap;
-}
-@font-face {
-  font-family: "Editorial New";
-  src: url('/fonts/PPEditorialNew-Bold.otf') format('opentype');
-  font-weight: 700; font-style: normal; font-display: swap;
-}
-@font-face {
-  font-family: "Editorial New";
-  src: url('/fonts/PPEditorialNew-Italic.otf') format('opentype');
-  font-weight: 400; font-style: italic; font-display: swap;
-}
-@font-face {
-  font-family: "Editorial Old";
-  src: url('/fonts/PPEditorialOld-Regular.otf') format('opentype');
-  font-weight: 400; font-style: normal; font-display: swap;
-}
-@font-face {
-  font-family: "Suisse Mono";
-  src: url('/fonts/SuisseMono-Bold.otf') format('opentype');
-  font-weight: 700; font-style: normal; font-display: swap;
-}
-/* Only faces backed by files in public/fonts are declared. The original
-   also declared Geist, Geist Mono, BlackletterBit and Editorial Old
-   light/italic faces that were never shipped; those rules produced 404s
-   (and vite build warnings) so they are intentionally omitted. */
+/* Open-licensed faces (SIL OFL 1.1) — see docs/THIRD-PARTY-NOTICES.md.
+   The family names are kept ("Editorial New", "Editorial Old", "Suisse Mono")
+   because every rule in the app refers to them through the CSS variables below;
+   the files behind them are Instrument Serif, Newsreader and JetBrains Mono. */
+@font-face { font-family: "Suisse Mono"; src: url('/fonts/suisse-mono-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Suisse Mono"; src: url('/fonts/suisse-mono-700.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Editorial New"; src: url('/fonts/editorial-new-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Editorial New"; src: url('/fonts/editorial-new-700.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Editorial New"; src: url('/fonts/editorial-new-400-italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Editorial Old"; src: url('/fonts/editorial-old-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
 
 :root {
   font-synthesis: none;
@@ -407,6 +383,15 @@ body.about-page .about-tx__speaker-btn { font-size: 12px; }
   text-transform: uppercase;
 }
 .login-tos-notice a { color: #000; text-decoration: underline; }
+.login-demo-note {
+  margin: 0 0 18px;
+  text-align: center;
+  color: var(--pf-subtle);
+  font-size: 10px;
+  line-height: 1.5;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
 .or-divider {
   display: flex;
   align-items: center;

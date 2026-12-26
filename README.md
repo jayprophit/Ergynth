@@ -10,6 +10,19 @@ The repo is a full snapshot of the working folder, including the agent
 scaffolding and evidence that was produced while building it (see *Folders*
 below). The code that ships is `app/`.
 
+## Licence, fonts and notices
+
+- Code: **MIT** (`LICENSE`).
+- Web fonts: **SIL OFL 1.1** — Instrument Serif, Newsreader, JetBrains Mono ship
+  in `app/public/fonts/*.woff2` (declared under the historic CSS names
+  "Editorial New/Old", "Suisse Mono"). The previous commercial `.otf` files
+  (PP Editorial, Suisse Mono) are no longer distributed. See
+  `docs/THIRD-PARTY-NOTICES.md`.
+- Security policy: `SECURITY.md` · contributing: `CONTRIBUTING.md` · conduct:
+  `CODE_OF_CONDUCT.md` · gap analysis vs mass-adopted peers:
+  `docs/GAPS-VS-MASS-MARKET.md`.
+- The sign-in screen is labelled as a **local demo**: no account is created.
+
 ## Live site
 
 Published by `.github/workflows/pages.yml` (GitHub Pages, Source: GitHub Actions)
@@ -112,7 +125,18 @@ regression stops the pipeline while normal variance does not.
   Offline, stdlib only, no sockets. Includes `test_security.py` for the origin
   allowlist, CORS behaviour, body limits, error containment and page-reader URL
   validation.
-- `.github/workflows/ci.yml` runs both on every push and pull request.
+- `.github/workflows/ci.yml` runs both on every push and pull request;
+  `quality.yml` runs the bundle budget + Lighthouse (error thresholds, audits
+  listed when points are lost); `pages.yml` deploys `app/dist` to GitHub Pages;
+  `e2e.yml` runs Playwright against the deployed site after Pages finishes;
+  `benchmark.yml` weekly compares our site with polsia.com / base44.com / bolt.new.
+- `app/tests/studio-flow.test.js` loads the real `studio/index.html` into jsdom
+  and drives the task form end to end (the class of bug the pure-export tests
+  missed). `app/bridge/test_http.py` covers `/health`, 404s, the shared token,
+  capability forwarding and idempotent replay at the handler level.
+- SEO: `app/public/robots.txt`, `app/public/sitemap.xml`, canonical + Open
+  Graph/Twitter tags on every page (base URL is the GitHub Pages address — update
+  when a custom domain or new name is set).
 
 ## Conventions
 

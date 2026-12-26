@@ -95,8 +95,10 @@ python3 -m unittest discover -p "test_*.py" -v
 ```
 
 `test_search.py`, `test_web.py`, `test_idempotency.py`, `test_security.py`,
-`test_payments.py` and `test_connectors.py` run offline with the standard
-library only (no sockets are opened, no subprocess is started). `test_payments.py` covers invoice/receipt/crypto/trading/card
+`test_payments.py`, `test_connectors.py` and `test_http.py` run offline with the
+standard library only (no sockets are opened, no subprocess is started).
+`test_http.py` exercises `/health`, unknown routes, the shared token check,
+capability forwarding and idempotent replay through the real handler. `test_payments.py` covers invoice/receipt/crypto/trading/card
 validation: amounts must be finite and positive, quantities bounded, currency
 codes sanitised, HTML output escaped, and every provider call stopped before
 any network request when an input or key is missing.
