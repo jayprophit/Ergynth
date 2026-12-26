@@ -9,17 +9,25 @@ on:
 permissions:
   contents: read
 
-# This repository uses SHA-256 object ids. actions/checkout@v4 creates a SHA-1
-# repository and cannot fetch from a SHA-256 remote ("mismatched algorithms" /
-# "couldn't find remote ref"), so each job checks out through
-# .github/checkout-sha256.sh instead.
+# This repository uses SHA-256 object ids. actions/checkout@v4 initialises a
+# SHA-1 repository and cannot fetch from a SHA-256 remote ("mismatched
+# algorithms: client sha1; server sha256"), and a raw object id cannot be
+# fetched either ("couldn't find remote ref <sha>"). So each job inits a
+# SHA-256 repo and fetches the ref given by the runner.
+# (.github/checkout-sha256.sh holds the same commands for local use.)
 jobs:
   app:
     name: app (vitest + vite build)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout (sha256 object format)
-        run: bash .github/checkout-sha256.sh
+        run: |
+          set -euo pipefail
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch -q --depth=1 origin "${GITHUB_REF}"
+          git checkout -q FETCH_HEAD
+          echo "checked out ${GITHUB_SHA} as $(git rev-parse --short=12 HEAD) ($(git rev-parse --show-object-format))"
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -37,7 +45,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout (sha256 object format)
-        run: bash .github/checkout-sha256.sh
+        run: |
+          set -euo pipefail
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch -q --depth=1 origin "${GITHUB_REF}"
+          git checkout -q FETCH_HEAD
+          echo "checked out ${GITHUB_SHA} as $(git rev-parse --short=12 HEAD) ($(git rev-parse --show-object-format))"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
