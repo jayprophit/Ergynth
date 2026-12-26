@@ -79,6 +79,10 @@ def validate_plan(plan, capabilities, limits: dict | None = None) -> dict:
         title = st.get("title")
         if not isinstance(title, str) or not title.strip():
             errs.append(where + " title is required")
+        elif len(title) > 300:
+            errs.append(where + " title exceeds 300 characters")
+        if len(key) > 64:
+            errs.append(where + " key exceeds 64 characters")
         cap = st.get("capability")
         if not isinstance(cap, str) or cap not in caps:
             errs.append("%s capability %r is not registered/authorised" % (where, cap))
@@ -87,17 +91,19 @@ def validate_plan(plan, capabilities, limits: dict | None = None) -> dict:
             errs.append(where + " depends_on must be a list of step keys")
             deps = []
         acc = st.get("acceptance_criteria")
-        if not isinstance(acc, list) or not acc or any(not isinstance(a, str) or not a.strip() for a in acc):
-            errs.append(where + " needs at least one non-empty acceptance criterion")
+        if not isinstance(acc, list) or not acc or any(not isinstance(a, str) or len(a.strip()) < 3 or len(a) > 500 for a in acc):
+            errs.append(where + " needs acceptance criteria (3-500 chars each, measurable)")
             acc = []
+        elif len(acc) > 20:
+            errs.append(where + " has too many acceptance criteria (max 20)")
         est = st.get("estimated_tokens", 0)
         if isinstance(est, bool) or not isinstance(est, int) or est < 0:
             errs.append(where + " estimated_tokens must be a non-negative integer")
             est = 0
         total += est
         agent = st.get("agent", "")
-        if not isinstance(agent, str):
-            errs.append(where + " agent must be a string")
+        if not isinstance(agent, str) or len(agent) > 64:
+            errs.append(where + " agent must be a string up to 64 chars")
             agent = ""
         norm.append({"key": key, "title": (title or "").strip(), "capability": cap or "",
                      "depends_on": list(dict.fromkeys(deps)),
@@ -167,6 +173,12 @@ def save_plan(conn, tenant_id: str, objective: str, plan: dict, capabilities,
     for s in plan["steps"]:
         if not s["title"]:
             raise PlannerError("step %s has no title" % s["key"])
+    if status not in ("approved", "draft"):
+        raise PlannerError("plan status must be 'approved' (or 'draft')")
+    if company_id is not None:
+        own = conn.execute("SELECT 1 FROM companies WHERE id = ? AND tenant_id = ?", (company_id, tenant_id)).fetchone()
+        if own is None:
+            raise PlannerError("company does not belong to this tenant")
     fp = _fingerprint(tenant_id, company_id, objective, plan, int(revision))
     row = conn.execute("SELECT id, status FROM plans WHERE tenant_id = ? AND fingerprint = ?", (tenant_id, fp)).fetchone()
     if row is not None:
@@ -178,6 +190,8 @@ def save_plan(conn, tenant_id: str, objective: str, plan: dict, capabilities,
         conn.execute("INSERT INTO plans (id, tenant_id, company_id, objective, revision, status, plan_json, fingerprint, created_at, updated_at) "
                      "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                      (pid, tenant_id, company_id, objective, int(revision), status, json.dumps(plan, sort_keys=True), fp, now, now))
+        conn.execute("INSERT INTO plan_revisions (id, plan_id, tenant_id, revision, plan_json, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+                     ("pr_" + secrets.token_hex(8), pid, tenant_id, int(revision), json.dumps(plan, sort_keys=True), now))
         for i, s in enumerate(plan["steps"]):
             conn.execute("INSERT INTO plan_steps (plan_id, tenant_id, step_key, position, title, capability, depends_on, acceptance, agent, est_tokens, status, updated_at) "
                          "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)",
@@ -211,6 +225,8 @@ def decompose(conn, tenant_id: str, plan_id: str) -> dict:
     steps are enqueued; dependents follow via complete_step(). Idempotent per step."""
     from . import jobs
     plan = get_plan(conn, tenant_id, plan_id)
+    if plan["status"] != "approved":
+        raise PlannerError("only an approved plan can be decomposed (status=%s)" % plan["status"])
     done = {s["key"] for s in plan["steps"] if s["status"] == "done"}
     enqueued = []
     for s in plan["steps"]:
@@ -219,7 +235,7 @@ def decompose(conn, tenant_id: str, plan_id: str) -> dict:
         if all(d in done for d in s["depends_on"]):
             payload = {"plan_id": plan_id, "step_key": s["key"], "capability": s["capability"],
                        "acceptance_criteria": s["acceptance_criteria"]}
-            jid = jobs.enqueue(conn, tenant_id, "plan.step", payload, idempotency_key="%s:%s" % (plan_id, s["key"]))
+            jid = jobs.enqueue(conn, tenant_id, "plan.step", payload, idempotency_key="%s:r%d:%s" % (plan_id, plan["revision"], s["key"]))
             conn.execute("UPDATE plan_steps SET status = 'queued', job_id = ?, updated_at = ? WHERE plan_id = ? AND tenant_id = ? AND step_key = ?",
                          (jid, _now(), plan_id, tenant_id, s["key"]))
             conn.commit()
@@ -227,17 +243,29 @@ def decompose(conn, tenant_id: str, plan_id: str) -> dict:
     return {"plan_id": plan_id, "enqueued": enqueued}
 
 
-def complete_step(conn, tenant_id: str, plan_id: str, step_key: str, ok: bool = True) -> dict:
-    """Record a step result, enqueue newly unblocked dependents and complete the
-    plan when every step is done. Idempotent on repeated success."""
+def complete_step(conn, tenant_id: str, plan_id: str, step_key: str, job_id: str = "",
+                  evidence_digest: str = "", ok: bool = True) -> dict:
+    """POL-F122: a step may only complete against its own queued job, with every
+    dependency done and (for success) a sha256 evidence digest. Idempotent."""
     plan = get_plan(conn, tenant_id, plan_id)
     step = next((s for s in plan["steps"] if s["key"] == step_key), None)
     if step is None:
         raise PlannerError("unknown step: " + str(step_key))
     if step["status"] == "done" and ok:
         return {"plan_id": plan_id, "step": step_key, "already": True, "unblocked": []}
+    if not job_id or job_id != (step["job_id"] or ""):
+        raise PlannerError("completion must reference the step's current queued job")
+    if step["status"] != "queued":
+        raise PlannerError("step is not in a queued state (status=%s)" % step["status"])
+    done = {s["key"] for s in plan["steps"] if s["status"] == "done"}
+    if not all(d in done for d in step["depends_on"]):
+        raise PlannerError("step dependencies are not all done")
+    if ok and not re.match(r"^sha256:[0-9a-f]{64}$", str(evidence_digest or "")):
+        raise PlannerError("successful completion requires a sha256:<64 hex> evidence digest")
     conn.execute("UPDATE plan_steps SET status = ?, updated_at = ? WHERE plan_id = ? AND tenant_id = ? AND step_key = ?",
                  ("done" if ok else "failed", _now(), plan_id, tenant_id, step_key))
+    conn.execute("INSERT INTO plan_step_events (plan_id, tenant_id, revision, step_key, event, job_id, evidence_digest, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                 (plan_id, tenant_id, plan["revision"], step_key, "done" if ok else "failed", job_id, evidence_digest or "", _now()))
     conn.commit()
     if not ok:
         return {"plan_id": plan_id, "step": step_key, "failed": True, "unblocked": [], "plan_completed": False}
@@ -250,6 +278,12 @@ def complete_step(conn, tenant_id: str, plan_id: str, step_key: str, ok: bool = 
     return {"plan_id": plan_id, "step": step_key, "unblocked": unblocked, "plan_completed": False}
 
 
+def revisions(conn, tenant_id: str, plan_id: str) -> list[dict]:
+    rows = conn.execute("SELECT revision, plan_json, created_at FROM plan_revisions WHERE plan_id = ? AND tenant_id = ? ORDER BY revision",
+                        (plan_id, tenant_id)).fetchall()
+    return [{"revision": r["revision"], "plan": json.loads(r["plan_json"]), "created_at": r["created_at"]} for r in rows]
+
+
 def revise(conn, tenant_id: str, plan_id: str, new_plan: dict, capabilities) -> dict:
     """Validate and store a new revision of a plan (steps reset to pending)."""
     old = get_plan(conn, tenant_id, plan_id)
@@ -260,6 +294,8 @@ def revise(conn, tenant_id: str, plan_id: str, new_plan: dict, capabilities) -> 
     try:
         conn.execute("UPDATE plans SET revision = ?, plan_json = ?, status = 'approved', updated_at = ? WHERE id = ? AND tenant_id = ?",
                      (rev, json.dumps(new_plan, sort_keys=True), now, plan_id, tenant_id))
+        conn.execute("INSERT INTO plan_revisions (id, plan_id, tenant_id, revision, plan_json, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+                     ("pr_" + secrets.token_hex(8), plan_id, tenant_id, rev, json.dumps(new_plan, sort_keys=True), now))
         conn.execute("DELETE FROM plan_steps WHERE plan_id = ? AND tenant_id = ?", (plan_id, tenant_id))
         for i, s in enumerate(new_plan["steps"]):
             conn.execute("INSERT INTO plan_steps (plan_id, tenant_id, step_key, position, title, capability, depends_on, acceptance, agent, est_tokens, status, updated_at) "

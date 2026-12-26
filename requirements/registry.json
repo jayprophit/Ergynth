@@ -1440,6 +1440,42 @@
           "id": "POL-F120",
           "title": "Tighten billing entitlement matching (no provider-wide grants, restricted :free)",
           "status": "NOT_STARTED"
+        },
+        {
+          "id": "POL-F121",
+          "title": "POL-F121",
+          "status": "IMPLEMENTED",
+          "evidence": "Job idempotency key includes plan revision (plan:rN:step) so a revised step never reuses an obsolete job; test_f121"
+        },
+        {
+          "id": "POL-F122",
+          "title": "POL-F122",
+          "status": "IMPLEMENTED",
+          "evidence": "complete_step requires the step's own queued job_id, queued status, all dependencies done and a sha256:<64hex> evidence digest for success; records plan_step_events; idempotent; test_f122"
+        },
+        {
+          "id": "POL-F123",
+          "title": "POL-F123",
+          "status": "PARTIAL",
+          "evidence": "Step-state update and dependent enqueue happen after a commit (not one transaction); reconciliation after interruption not yet implemented; crash window is idempotent-protected by job/step keys only"
+        },
+        {
+          "id": "POL-F124",
+          "title": "POL-F124",
+          "status": "IMPLEMENTED",
+          "evidence": "save_plan validates company ownership by tenant; decompose refuses non-approved plans; status limited to approved|draft; test_f124"
+        },
+        {
+          "id": "POL-F125",
+          "title": "POL-F125",
+          "status": "IMPLEMENTED",
+          "evidence": "Migration 007: immutable plan_revisions snapshots on save/revise + plan_step_events (job id, evidence digest); revisions() accessor; prior revisions preserved"
+        },
+        {
+          "id": "POL-F126",
+          "title": "POL-F126",
+          "status": "IMPLEMENTED",
+          "evidence": "Length/type limits: title \u2264300, key \u226464, agent \u226464, acceptance criteria 3\u2013500 chars \u00d7 \u226420, measurable criteria required; tests"
         }
       ]
     },

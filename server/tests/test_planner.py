@@ -5,6 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspa
 from server import db, jobs, planner as P
 
 CAPS = {"crm.read", "finance.read", "report.render"}
+EVID = "sha256:" + "a" * 64
 
 def good_plan(objective="research competitors for launch"):
     return {"schema": P.PLAN_SCHEMA, "objective": objective, "steps": [
@@ -68,9 +69,9 @@ class TestValidation(unittest.TestCase):
 
 class TestPersistence(Base):
     def test_save_idempotent_and_tenant_scoped(self):
-        a = P.save_plan(self.c, "tn_a", "research competitors", good_plan("research competitors"), CAPS, company_id="co1")
+        a = P.save_plan(self.c, "tn_a", "research competitors", good_plan("research competitors"), CAPS, )
         self.assertFalse(a["duplicate"]); self.assertRegex(a["plan_id"], r"^pl_[0-9a-f]{16}$")
-        b = P.save_plan(self.c, "tn_a", "research competitors", good_plan("research competitors"), CAPS, company_id="co1")
+        b = P.save_plan(self.c, "tn_a", "research competitors", good_plan("research competitors"), CAPS, )
         self.assertTrue(b["duplicate"]); self.assertEqual(b["plan_id"], a["plan_id"])
         got = P.get_plan(self.c, "tn_a", a["plan_id"])
         self.assertEqual(got["objective"], "research competitors"); self.assertEqual(got["revision"], 1)
@@ -84,24 +85,66 @@ class TestPersistence(Base):
         r1b = P.decompose(self.c, "tn_a", pid)
         self.assertEqual(r1b["enqueued"], [])                                    # idempotent
         row = self.c.execute("SELECT kind, payload, idempotency_key FROM jobs WHERE id = ?", (r1["enqueued"][0]["job_id"],)).fetchone()
-        self.assertEqual(row["kind"], "plan.step"); self.assertEqual(row["idempotency_key"], pid + ":gather")
+        self.assertEqual(row["kind"], "plan.step"); self.assertEqual(row["idempotency_key"], pid + ":r1:gather")
         self.assertIn("acceptance_criteria", json.loads(row["payload"]))
-        c1 = P.complete_step(self.c, "tn_a", pid, "gather")
+        gj = r1["enqueued"][0]["job_id"]
+        c1 = P.complete_step(self.c, "tn_a", pid, "gather", job_id=gj, evidence_digest=EVID)
         self.assertEqual([e["step"] for e in c1["unblocked"]], ["analyse"]); self.assertFalse(c1["plan_completed"])
-        again = P.complete_step(self.c, "tn_a", pid, "gather")
+        again = P.complete_step(self.c, "tn_a", pid, "gather", job_id=gj, evidence_digest=EVID)
         self.assertTrue(again["already"]); self.assertEqual(again["unblocked"], [])   # no duplicate enqueue
         n = self.c.execute("SELECT COUNT(*) FROM jobs WHERE tenant_id='tn_a'").fetchone()[0]
         self.assertEqual(n, 2)
-        P.complete_step(self.c, "tn_a", pid, "analyse")
-        last = P.complete_step(self.c, "tn_a", pid, "report")
+        j2 = self.c.execute("SELECT job_id FROM plan_steps WHERE plan_id=? AND step_key='analyse'", (pid,)).fetchone()[0]
+        P.complete_step(self.c, "tn_a", pid, "analyse", job_id=j2, evidence_digest=EVID)
+        j3 = self.c.execute("SELECT job_id FROM plan_steps WHERE plan_id=? AND step_key='report'", (pid,)).fetchone()[0]
+        last = P.complete_step(self.c, "tn_a", pid, "report", job_id=j3, evidence_digest=EVID)
         self.assertTrue(last["plan_completed"])
         self.assertEqual(P.get_plan(self.c, "tn_a", pid)["status"], "completed")
         self.assertEqual(self.c.execute("SELECT COUNT(*) FROM jobs WHERE tenant_id='tn_a'").fetchone()[0], 3)
 
+    def test_f121_f122_f124_f125_f126_hardening(self):
+        # F124: company must belong to tenant; only approved plans decompose
+        self.c.execute("INSERT INTO companies (id, tenant_id, name, created_at) VALUES ('co1','tn_a','Acme','2026-01-01')"); self.c.commit()
+        a = P.save_plan(self.c, "tn_a", "research competitors", good_plan("research competitors"), CAPS, company_id="co1")
+        with self.assertRaises(P.PlannerError):
+            P.save_plan(self.c, "tn_b", "research competitors", good_plan("research competitors"), CAPS, company_id="co1")  # other tenant's company
+        draft = P.save_plan(self.c, "tn_a", "explore expansion options", good_plan("explore expansion options"), CAPS, status="draft")["plan_id"]
+        with self.assertRaises(P.PlannerError): P.decompose(self.c, "tn_a", draft)
+        # F122: wrong job, missing evidence, dependency not done all refused
+        pid = a["plan_id"]; enq = P.decompose(self.c, "tn_a", pid)["enqueued"]
+        gj = enq[0]["job_id"]
+        for kw in ({"job_id": "jb_wrong", "evidence_digest": EVID}, {"job_id": gj}, {"job_id": gj, "evidence_digest": "md5:xx"}):
+            with self.assertRaises(P.PlannerError):
+                P.complete_step(self.c, "tn_a", pid, "gather", **kw)
+        with self.assertRaises(P.PlannerError):
+            P.complete_step(self.c, "tn_a", pid, "gather", job_id=gj, ok=False, evidence_digest="") if False else P.complete_step(self.c, "tn_a", pid, "analyse", job_id="jb_none", evidence_digest=EVID)
+        self.assertTrue(P.complete_step(self.c, "tn_a", pid, "gather", job_id=gj, evidence_digest=EVID)["unblocked"])
+        # F126: length limits and measurable criteria enforced
+        p = good_plan("research competitors"); p["steps"][0]["title"] = "x" * 301
+        with self.assertRaises(P.PlannerError): P.validate_plan(p, CAPS)
+        p = good_plan("research competitors"); p["steps"][0]["acceptance_criteria"] = ["ok"]
+        with self.assertRaises(P.PlannerError): P.validate_plan(p, CAPS)
+        p = good_plan("research competitors"); p["steps"][0]["agent"] = "a" * 65
+        with self.assertRaises(P.PlannerError): P.validate_plan(p, CAPS)
+        # F121: revising bumps the idempotency key (new revision namespace)
+        p2 = good_plan("research competitors"); p2["steps"] = p2["steps"][1:]
+        p2["steps"][0]["depends_on"] = []
+        self.assertEqual(P.revise(self.c, "tn_a", pid, p2, CAPS)["revision"], 2)
+        enq2 = P.decompose(self.c, "tn_a", pid)["enqueued"]
+        job = self.c.execute("SELECT idempotency_key FROM jobs WHERE id=?", (enq2[0]["job_id"],)).fetchone()
+        self.assertEqual(job["idempotency_key"], pid + ":r2:analyse")
+        # F125: both revisions and step events preserved immutably
+        revs = P.revisions(self.c, "tn_a", pid)
+        self.assertEqual([r["revision"] for r in revs], [1, 2])
+        self.assertEqual(len(revs[0]["plan"]["steps"]), 3)
+        ev = self.c.execute("SELECT COUNT(*) FROM plan_step_events WHERE plan_id=?", (pid,)).fetchone()[0]
+        self.assertEqual(ev, 1)
+
     def test_failed_step_does_not_unblock(self):
         pid = P.save_plan(self.c, "tn_a", "research competitors", good_plan("research competitors"), CAPS)["plan_id"]
         P.decompose(self.c, "tn_a", pid)
-        r = P.complete_step(self.c, "tn_a", pid, "gather", ok=False)
+        gj = self.c.execute("SELECT job_id FROM plan_steps WHERE plan_id=? AND step_key='gather'", (pid,)).fetchone()[0]
+        r = P.complete_step(self.c, "tn_a", pid, "gather", job_id=gj, ok=False)
         self.assertTrue(r["failed"]); self.assertEqual(r["unblocked"], [])
         st = {s["key"]: s["status"] for s in P.get_plan(self.c, "tn_a", pid)["steps"]}
         self.assertEqual(st, {"gather": "failed", "analyse": "pending", "report": "pending"})

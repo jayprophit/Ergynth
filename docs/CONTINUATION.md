@@ -3,7 +3,7 @@
 ## CURRENT STATUS (single source of truth in this file)
 
 - Repository: **jayprophit/Ergynth** · product **Ergynth** (retired names: Engynth interim, Polsia legacy). Identity: `docs/IDENTITY.md`.
-- Latest work: commit 080a46bf + this commit: **148 backend tests**. WP-051 runtime profiles IMPLEMENTED (server/profiles.py: standalone/ecosystem/hybrid/offline; standalone disables ecosystem clients; offline blocks live inference). WP-051/WP-052 decomposed into testable sub-requirements (051e–g, 052a–n NOT_STARTED). F116/F118 tightened (no fallback on transport errors; exact SHA pins).
+- Latest work: commit 080a46bf + this commit: **149 backend tests**. WP-051 runtime profiles IMPLEMENTED (server/profiles.py: standalone/ecosystem/hybrid/offline; standalone disables ecosystem clients; offline blocks live inference). WP-051/WP-052 decomposed into testable sub-requirements (051e–g, 052a–n NOT_STARTED). F116/F118 tightened (no fallback on transport errors; exact SHA pins).
 - Backend = Python stdlib only, schema v5, spend £0. Paid inference disabled unless live + allow-paid + finite ceiling + explicit price + DB-verified active reservation. Entitlements: `POLSIA_ENTITLEMENTS` JSON keyed `provider/model` or `provider/model#cred8` only (F120); ':free' only trusted on openrouter.ai.
 - Findings F116/F118/F119/F120 IMPLEMENTED and tested this round. F117 NOT_STARTED (real upstream bindings). F115 PARTIAL (ownership/expiry/settlement + streaming accounting F087 open).
 - POL-F102 remains PARTIAL: Genesis schemas corrected (task / choices[0].message.content); Aetherius ONE and Agent Bridge adapters are fixture-only HTTP contracts, not bound to ProgrammeControlStore / execution_contract.py.
@@ -12,6 +12,7 @@
 
 
 - **WP-052a/b IMPLEMENTED** (this commit): `server/planner.py` — objective validation; versioned plan schema `ergynth.plan/1`; capability allowlist; measurable acceptance criteria per step; token/step/depth limits; dependency graph validation (unknown/none/self/cycles); governance fields (grant/permissions/roles) rejected; persistence via migration 006 (schema v6); idempotent `save_plan`; tenant-scoped `get_plan`; `decompose` enqueues only dependency-ready steps as durable jobs with idempotency keys; `complete_step` unblocks dependents, ignores duplicates, completes plan; `revise` stores validated new revision. spend_allowed now checks offline profile before free-tier classification.
+- **Planner hardening (this commit)**: F121 revision-scoped job keys; F122 completion requires matching queued job + dependencies done + sha256 evidence digest; F124 company ownership + approved-only decomposition; F125 immutable plan_revisions + plan_step_events (migration 007, schema v7); F126 title/key/agent/criteria length + measurability limits. F123 remains PARTIAL (atomic step-update+enqueue not yet one transaction / no reconciliation sweep).
 - **Next**: WP-052c–d (agent manager/coordinator), WP-052h (tool registry + permissions), WP-052j (verification), WP-052l (recovery), WP-052n (oversight), WP-055 first standalone workflow (research + operational planning), API routes + dashboard for plans, decomposition of remaining WPs, PWA/iPad, packaging, licensing.
 
 ## Next (dependency order — standalone first per revised priorities)
