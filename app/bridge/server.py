@@ -388,12 +388,22 @@ BROWSE_ALLOWED = {"navigate", "snapshot", "extract", "click", "fill", "screensho
                   "scroll", "wait_for", "tabs", "press", "hover", "execute"}
 
 
+EVAL_TOOLS = {"eval", "execute"}
+
+
 def browser_action(body: dict) -> dict:
     """Execute an allowlisted browse CLI tool for a browser-automation intent.
 
     The CLI is invoked with an argument list (no shell), so intents cannot run
-    arbitrary commands. Only the person's own browser is driven.
+    arbitrary commands. Only the person's own browser is driven. `eval` and
+    `execute` run script inside pages, so they require confirm: true for that
+    call (gate "browserEvalConfirm").
     """
+    requested = str(body.get("tool", "")).strip().lower()
+    if requested in EVAL_TOOLS and not body.get("confirm"):
+        return {"ok": False, "gate": "browserEvalConfirm",
+                "output": "eval/execute run script in your own browser and need explicit "
+                          "confirmation (confirm: true) for this call."}
     if not os.path.exists(BROWSE_CLI):
         tool = str(body.get("tool", "")).strip().lower()
         if tool not in BROWSE_ALLOWED:

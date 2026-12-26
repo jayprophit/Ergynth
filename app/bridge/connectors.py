@@ -9,9 +9,18 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
+
+ACTION_RE = re.compile(r"^[a-z][a-z_]{1,29}$")
+# Read/query actions. Anything else must be one of the mutating actions below
+# and needs an explicit per-transaction confirm: true.
+READ_ACTIONS = {"status", "list", "get", "quote", "balance", "history", "search", "fetch"}
+CONFIRM_ACTIONS = {"order", "cancel", "send", "submit", "dispute", "refund",
+                   "create", "update", "post", "message", "publish", "transfer"}
+MAX_PAYLOAD_BYTES = 64_000
 
 CONNECTORS = {
     "binance": ("cex", ["BINANCE_API_KEY", "BINANCE_API_SECRET"]),
@@ -34,11 +43,18 @@ CONNECTORS = {
 
 
 def status(body: dict) -> dict:
+    """Which connectors have their environment keys set. Names only, no values."""
     out = {}
     for cid, (group, keys) in CONNECTORS.items():
+        if group in ("wallet", "dex"):
+            # Wallets and DEXs are approved in the person's own wallet; the
+            # bridge never holds those keys, so it is never "configured" here.
+            out[cid] = {"group": group, "configured": False, "required": False,
+                        "keys": [], "note": "approved in your own wallet; the bridge holds no keys"}
+            continue
         out[cid] = {
             "group": group,
-            "configured": all(os.environ.get(k, "").strip() for k in keys) if keys else group in ("wallet", "dex"),
+            "configured": bool(keys) and all(os.environ.get(k, "").strip() for k in keys),
             "required": False,
             "keys": [k for k in keys if not os.environ.get(k, "").strip()],
         }
@@ -59,13 +75,23 @@ def call(body: dict) -> dict:
     if group in ("wallet", "dex"):
         return {"ok": False, "configured": False,
                 "output": "Wallet/DEX actions are approved in the person's own wallet; this bridge does not hold keys."}
+    if not ACTION_RE.fullmatch(action) or action not in (READ_ACTIONS | CONFIRM_ACTIONS):
+        return {"ok": False,
+                "output": "Action must be one of: " + ", ".join(sorted(READ_ACTIONS | CONFIRM_ACTIONS)) + "."}
+    if action in CONFIRM_ACTIONS and not body.get("confirm"):
+        return {"ok": False, "gate": "connectorConfirm",
+                "output": "This action needs explicit confirmation (confirm: true) for this transaction."}
+    payload_in = body.get("payload", {})
+    if payload_in is None:
+        payload_in = {}
+    if not isinstance(payload_in, (dict, list)):
+        return {"ok": False, "output": "payload must be a JSON object or array."}
+    if len(json.dumps(payload_in)) > MAX_PAYLOAD_BYTES:
+        return {"ok": False, "output": "payload is too large (limit " + str(MAX_PAYLOAD_BYTES) + " bytes)."}
     missing = [k for k in keys if not os.environ.get(k, "").strip()]
     if missing:
         return {"ok": False, "configured": False,
                 "output": "Not configured. Set " + ", ".join(missing) + " in the bridge environment. No feature is gated."}
-    if action in ("order", "send", "submit", "dispute", "refund") and not body.get("confirm"):
-        return {"ok": False, "gate": "connectorConfirm",
-                "output": "This action needs explicit confirmation for this transaction."}
 
     url_var = next((k for k in keys if k.endswith("_URL")), None)
     url = os.environ.get(url_var, "") if url_var else ""
@@ -74,7 +100,7 @@ def call(body: dict) -> dict:
                 "output": "No endpoint URL configured for " + cid + ". No feature is gated."}
     payload = {
         "connector": cid, "action": action,
-        "payload": body.get("payload", {}),
+        "payload": payload_in,
         "at": datetime.now(timezone.utc).isoformat(timespec="seconds")
     }
     headers = {"Content-Type": "application/json"}

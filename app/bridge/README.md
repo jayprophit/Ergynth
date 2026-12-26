@@ -94,9 +94,9 @@ cd app/bridge
 python3 -m unittest discover -p "test_*.py" -v
 ```
 
-`test_search.py`, `test_web.py`, `test_idempotency.py`, `test_security.py` and
-`test_payments.py` run offline with the standard library only (no sockets are
-opened). `test_payments.py` covers invoice/receipt/crypto/trading/card
+`test_search.py`, `test_web.py`, `test_idempotency.py`, `test_security.py`,
+`test_payments.py` and `test_connectors.py` run offline with the standard
+library only (no sockets are opened, no subprocess is started). `test_payments.py` covers invoice/receipt/crypto/trading/card
 validation: amounts must be finite and positive, quantities bounded, currency
 codes sanitised, HTML output escaped, and every provider call stopped before
 any network request when an input or key is missing.
@@ -111,3 +111,21 @@ Payments and trading rules:
 - Records write JSON + HTML always; PDF is added when the optional `fpdf`
   package is installed (a missing PDF library never fails an invoice/receipt).
 - HTML copies (invoice, receipt, Web3 request) are fully escaped.
+
+Connector rules (`connectors.py`):
+
+- A connector `action` must be a lower-case word from an allowlist:
+  read actions `status, list, get, quote, balance, history, search, fetch`
+  (no confirmation), and mutating actions `order, cancel, send, submit,
+  dispute, refund, create, update, post, message, publish, transfer` — these
+  require `confirm: true` for that specific call (gate `connectorConfirm`).
+- `payload` must be a JSON object/array of at most 64,000 bytes.
+- Wallet/DEX entries (metamask, walletconnect, phantom, uniswap, pancakeswap)
+  are never reported as configured and never called: keys stay in your wallet.
+- `status()` returns only key **names** that are still missing; values are
+  never echoed.
+
+Browser tools: `eval` and `execute` run script inside pages and therefore need
+`confirm: true` on that call (gate `browserEvalConfirm`). The other allowlisted
+tools (`navigate, snapshot, extract, click, fill, screenshot, scroll, wait_for,
+tabs, press, hover`) are not additionally gated.
