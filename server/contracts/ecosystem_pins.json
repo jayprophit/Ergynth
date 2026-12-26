@@ -1,0 +1,29 @@
+{
+  "schema": "ergynth.ecosystem-contracts/1",
+  "note": "Revision-pinned consumer contracts. Ergynth consumes these authorities; it does not reimplement them.",
+  "upstreams": {
+    "genesis": {
+      "repo": "jayprophit/Genesis", "pinned_revision": "afe45f43",
+      "sources": ["genesis_model/server.py", "genesis_model/aetherius_bridge.py"],
+      "endpoints": ["GET /health", "GET /v1/models", "GET /v1/tools", "POST /v1/chat/completions", "POST /v1/agent"],
+      "auth": "internal network only; never exposed to public tenants",
+      "status": "contract-tested (deterministic fixtures); live binding not qualified"
+    },
+    "aetherius_one": {
+      "repo": "jayprophit/Aetherius_One", "pinned_revision": "becb3e05",
+      "sources": ["harness/programme_control.py"],
+      "operations": ["register_task", "get_task", "acquire_lease", "heartbeat", "complete(evidence_digest)", "recover_expired", "dependency scheduling", "blockers"],
+      "auth": "internal service credential (not yet provisioned)",
+      "limitations": "upstream is file-backed; not a qualified distributed leasing service",
+      "status": "contract-tested (deterministic fixtures); live binding not qualified"
+    },
+    "agent_bridge": {
+      "repo": "jayprophit/Agent-Bridge", "pinned_revision": "5c700d65",
+      "sources": ["execution_contract.py", "bridge.py"],
+      "lifecycle": ["receive", "plan", "authorised_execute", "capture", "verify", "re_evaluate", "checkpoint", "finalise"],
+      "auth": "capability-scoped bridge token (not yet provisioned)",
+      "status": "contract-tested (deterministic fixtures); live binding not qualified"
+    }
+  },
+  "integration_states": ["contract-tested", "locally-integrated", "simulated", "live"]
+}

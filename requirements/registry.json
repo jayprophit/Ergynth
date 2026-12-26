@@ -1309,7 +1309,8 @@
         {
           "id": "POL-F102",
           "title": "Consumer adapters for Genesis / Aetherius ONE / Agent Bridge actual contracts (fixture-tested)",
-          "status": "NOT_STARTED"
+          "status": "PARTIAL",
+          "evidence": "server/integration.py (GenesisClient, AetheriusOneClient, AgentBridgeClient) + server/contracts/ecosystem_pins.json + server/tests/test_integration.py (6 tests: contract fixtures, revision pin mismatch, timeout, bounded 503 retry, mandatory idempotency key/digest). Contract-tested only; no live transport/credentials provisioned."
         },
         {
           "id": "POL-F103",
@@ -1388,6 +1389,30 @@
           "title": "Second rename migration (Engynth \u2192 Ergynth): identity registry, README, continuation, canonical/og URLs, e2e/benchmark workflows and Pages base references updated; Polsia and Engynth recorded as retired names; permanent IDs/env vars preserved",
           "status": "IMPLEMENTED",
           "evidence": "docs/IDENTITY.md; app/*/index.html; .github/workflows/e2e.yml; benchmark.yml"
+        },
+        {
+          "id": "POL-F113",
+          "title": "Sitemap and all public URL references migrated to the Ergynth repository/Pages path",
+          "status": "IMPLEMENTED",
+          "evidence": "app/public/sitemap.xml: 41 URLs updated; verified zero old references"
+        },
+        {
+          "id": "POL-F114",
+          "title": "Billing entitlements scoped per provider/model/credential fingerprint (POLSIA_ENTITLEMENTS, 'provider/model#cred8', 'provider/model', 'provider'); unknown classes never free; retired global override ignored for unrelated providers",
+          "status": "IMPLEMENTED",
+          "evidence": "providers._entitlement_key/entitlement_table/billing_class/requires_payment; test_f112_f114"
+        },
+        {
+          "id": "POL-F115",
+          "title": "Reservation scope cannot use arbitrary identifiers: execute/execute_stream accept a scope only when validated against a live (unsettled) budget_reservations row or an explicit test-fixture scope; streaming budget accounting (F087) still open",
+          "status": "PARTIAL",
+          "evidence": "providers.reservation_scope/_reservation_active; test_f115"
+        },
+        {
+          "id": "POL-WP-050",
+          "title": "First integrated business workflow: company \u2192 objective \u2192 durable tasks \u2192 model plan \u2192 orchestration (Aetherius ONE) \u2192 Agent Bridge permissioned execution \u2192 verification/persistence \u2192 dashboard (status, provenance, cost) \u2192 recovery \u2014 deterministic end-to-end test",
+          "status": "NOT_STARTED",
+          "evidence": ""
         }
       ]
     }

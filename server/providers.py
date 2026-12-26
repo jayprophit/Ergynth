@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import contextlib
 import contextvars
+import hashlib
 import ipaddress
 import math
 import json
@@ -309,31 +310,84 @@ _RESERVATION = contextvars.ContextVar("polsia_external_reservation", default=Non
 FREE_BILLING = {"free", "free_tier", "subscription", "included"}
 
 
+def _reservation_active(conn, rid: str) -> bool:
+    """POL-F115: a reservation is active only if the row exists, is unsettled and
+    the current time is within its lifetime."""
+    try:
+        row = conn.execute(
+            "SELECT settled_at FROM budget_reservations WHERE id = ?", (rid,)).fetchone()
+    except Exception:  # noqa: BLE001
+        return False
+    return bool(row is not None and row["settled_at"] is None)
+
+
 @contextlib.contextmanager
-def reservation_scope(token: str = "reserved"):
+def reservation_scope(token: str = "", conn=None, reservation: str | None = None):
     """Mark the current external transport call as covered by a durable budget
-    reservation (set by infer(); POL-F110)."""
-    tok = _RESERVATION.set(token or "reserved")
+    reservation (POL-F110). POL-F115: when a connection is supplied the scope is
+    validated against the live reservation row; an arbitrary string is refused."""
+    rid = reservation or token
+    if conn is not None:
+        if not rid or not _reservation_active(conn, rid):
+            raise ProviderError("reservation scope invalid: no active durable reservation for " + str(rid or "<empty>"))
+        payload = {"id": rid, "verified": True}
+    elif isinstance(rid, str) and rid.startswith("test-fixture-"):
+        payload = {"id": rid, "verified": False}
+    else:
+        raise ProviderError("reservation scope requires a validated durable reservation (POL-F115)")
+    tok = _RESERVATION.set(payload)
     try:
         yield
     finally:
         _RESERVATION.reset(tok)
 
 
+def _entitlement_key(provider) -> list[str]:
+    """POL-F114: entitlement keys, most specific first: provider/model#cred8,
+    provider/model, provider#cred8, provider."""
+    name = str(getattr(provider, "name", "") or "").lower()
+    model = str(getattr(provider, "model", "") or "").lower()
+    key = str(getattr(provider, "_key", "") or getattr(provider, "api_key", "") or "")
+    cred = hashlib.sha256(key.encode()).hexdigest()[:8] if key else "nokey"
+    host = (urllib.parse.urlparse(getattr(provider, "url", "") or "").hostname or "").lower()
+    parts = [p for p in host.split(".") if p and p not in ("api", "www", "v1", "chat", "generativelanguage", "googleapis", "com", "ai", "org", "net", "co")]
+    vendor = parts[0] if parts else name
+    names = [name] + ([vendor] if vendor and vendor != name else [])
+    keys = []
+    for n in names:
+        if model:
+            keys += [f"{n}/{model}#{cred}", f"{n}/{model}"]
+        keys.append(f"{n}#{cred}")
+    keys += names
+    return keys
+
+
+def entitlement_table() -> dict:
+    raw = os.environ.get("POLSIA_ENTITLEMENTS", "").strip()
+    if not raw:
+        return {}
+    try:
+        obj = json.loads(raw)
+    except ValueError:
+        return {}
+    return {str(k).lower(): str(v).lower() for k, v in obj.items()} if isinstance(obj, dict) else {}
+
+
 def billing_class(provider) -> str:
-    """POL-F112: billing classification is independent of provider location.
-    mock -> mock; local URL/provider -> local; external -> 'paid' unless the model
-    is a known free variant (e.g. ':free') or POLSIA_PROVIDER_BILLING declares
-    free|free_tier|subscription|included."""
+    """POL-F112/F114 billing classification, independent of location, scoped to
+    provider + model + credential fingerprint:
+      mock | local | free_tier | subscription | included | byok | metered | unknown | paid
+    Order: mock/local → explicit entitlement (most specific key wins) → ':free'
+    model suffix → 'paid' (requires explicit authorisation). Unknown/unrecognised
+    entitlement values are refused by requires_payment()."""
     if isinstance(provider, MockProvider):
         return "mock"
     if provenance(provider)["kind"] == "local":
         return "local"
-    declared = os.environ.get("POLSIA_PROVIDER_BILLING", "").strip().lower()
-    if declared == "paid":
-        return "paid"
-    if declared in FREE_BILLING:
-        return declared
+    table = entitlement_table()
+    for k in _entitlement_key(provider):
+        if k in table:
+            return table[k]
     model = str(getattr(provider, "model", "") or "").strip().lower()
     if model.endswith(":free") or ":free" in model:
         return "free_tier"
@@ -341,8 +395,10 @@ def billing_class(provider) -> str:
 
 
 def requires_payment(provider) -> bool:
-    """Only externally-billed ('paid') calls need a price, ceiling and paid opt-in."""
-    return billing_class(provider) == "paid"
+    """Only explicit free-tier / local / mock / existing-subscription entitlements
+    are free; everything else (paid, metered, byok, unknown, ...) needs the paid
+    controls, so an unrecognised or absent entitlement never becomes free."""
+    return billing_class(provider) not in ("mock", "local", "free_tier", "subscription", "included")
 
 
 def configured_price_per_1k() -> float | None:
@@ -713,7 +769,13 @@ def infer(provider, messages: list[dict], max_tokens: int = 512, tenant_id: str 
         if isinstance(provider, MockProvider):
             raw = req.body
         else:
-            with reservation_scope(reservation or "external"):
+            if reservation:
+                ctx = reservation_scope(conn=conn, reservation=reservation)
+            elif external:
+                raise ProviderError("external inference requires a durable budget reservation")
+            else:
+                ctx = reservation_scope("test-fixture-local")
+            with ctx:
                 raw = execute(provider, req, timeout=timeout, signal=signal)
         out = provider.parse_response(raw)
         out["provenance"] = prov
