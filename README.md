@@ -1,3 +1,7 @@
+# Ergynth (working name) — Polsia Free v1
+
+> Proposed product identity: **Ergynth**; Polsia remains the legacy alias. See `docs/IDENTITY.md`. Continuation state: `docs/CONTINUATION.md`.
+
 # Polsia Free v1 — `Polsia-free-v1-unlimited`
 
 A free, local-first rebuild of the Polsia AI workspace: a static multi-page web
