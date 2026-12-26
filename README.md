@@ -65,6 +65,30 @@ Optional third-party modules are imported lazily: `fpdf` (PDF invoices),
 > without touching `app/` — see `.gitignore` for what a fresh checkout would
 > normally exclude.
 
+## Quality gates (free, open-source, run on GitHub Actions)
+
+Two workflows run on every push/PR beside `ci.yml`:
+
+| Workflow | What it proves |
+|---|---|
+| `ci.yml` | `npm ci`, `npm test` (vitest, 8 suites), `npm run build`, and the Python bridge suite (60 tests) |
+| `quality.yml` → **bundle budget** | gzip sizes of `app/dist` stay inside `BUDGETS_KB` in `app/scripts/check-bundle.mjs` (JS total ≤ 300 KB, single JS ≤ 120 KB, CSS ≤ 60 KB, HTML ≤ 160 KB; today ≈ 164 KB JS gzip) |
+| `quality.yml` → **lighthouse** | Lighthouse CI (open source) audits 6 built pages on the mobile preset — performance, accessibility, best-practices, SEO — writes the score table to the run summary and uploads the HTML reports as an artifact |
+
+Run them locally with Node 22+:
+
+```bash
+cd app
+npm run build
+npm run check:bundle          # prints the budget table, exits 1 when over
+npm run audit:lighthouse      # needs Chrome; writes .lighthouseci/ + reports
+node scripts/lighthouse-summary.mjs
+```
+
+The Lighthouse assertions start as **warnings** (`app/lighthouserc.json`), so
+the gate reports without blocking while the baseline is established; tighten a
+threshold to `"error"` once the score is known.
+
 ## Tests and CI
 
 - JS: `cd app && npm test` (vitest + jsdom). Covers roles/engines, the ten

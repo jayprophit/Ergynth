@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:bridge": "python3 -m unittest discover -s bridge -p \"test_*.py\""
+    "test:bridge": "python3 -m unittest discover -s bridge -p \"test_*.py\"",
+    "check:bundle": "node scripts/check-bundle.mjs",
+    "audit:lighthouse": "npx --yes @lhci/cli@0.14.x autorun"
   },
   "devDependencies": {
     "jsdom": "^31.0.1",
