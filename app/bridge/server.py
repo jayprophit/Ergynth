@@ -28,6 +28,7 @@ import os
 import shlex
 import shutil
 import smtplib
+import socket
 import sqlite3
 import ssl
 import subprocess
@@ -47,9 +48,37 @@ PORT = int(os.environ.get("PORT", "8787"))
 TOKEN = os.environ.get("BRIDGE_TOKEN", "")  # optional shared secret
 AUDIT = os.environ.get("BRIDGE_AUDIT", "bridge-audit.log")
 
+# Browser origins allowed to call the bridge. The app is served from localhost,
+# 127.0.0.1 or opened straight from disk (Origin "null"); anything else -- any
+# other website the person happens to visit -- is refused, so a random page
+# cannot drive the local bridge. Non-browser clients (curl, scripts) send no
+# Origin header and are unaffected.
 ALLOWED_ORIGINS = {
     "http://localhost", "http://127.0.0.1", "null", "file://"
 }
+LOCAL_HOSTNAMES = {"localhost", "127.0.0.1", "::1"}
+MAX_BODY = 2 * 1024 * 1024          # request bodies above this are refused (413)
+WEB_FETCH_MAX_BYTES = 1024 * 1024   # page reader reads at most 1 MiB
+WEB_FETCH_MAX_REDIRECTS = 5
+WEB_FETCH_PORTS = {None, 80, 443}
+
+
+def origin_allowed(origin: str) -> bool:
+    """True when a browser Origin may talk to this bridge (empty = non-browser)."""
+    if not origin:
+        return True
+    origin = origin.strip()
+    if origin in ALLOWED_ORIGINS or origin == "file://":
+        return True
+    try:
+        parts = urllib.parse.urlparse(origin)
+        scheme = (parts.scheme or "").lower()
+        host = (parts.hostname or "").lower()
+    except ValueError:
+        return False
+    if scheme not in ("http", "https"):
+        return False
+    return host in LOCAL_HOSTNAMES
 
 
 def configured(name: str) -> bool:
@@ -535,31 +564,112 @@ class _PageReader(HTMLParser):
             self.parts.append(value)
 
 
+def _ip_blocked(address: ipaddress._BaseAddress) -> bool:
+    """Loopback, private, link-local, multicast, reserved or unspecified."""
+    if isinstance(address, ipaddress.IPv6Address) and address.ipv4_mapped is not None:
+        address = address.ipv4_mapped
+    return bool(address.is_private or address.is_loopback or address.is_link_local
+                or address.is_multicast or address.is_reserved or address.is_unspecified)
+
+
+def _url_is_public(url: str):
+    """Validate a URL for the page reader. Returns (ok, reason).
+
+    Blocks non-http(s) schemes, credentials in the URL, unusual ports,
+    local hostnames, private/loopback literals, and any hostname that
+    *resolves* to a private address (DNS rebinding / internal names).
+    """
+    if len(url) > 2000:
+        return False, "URL is too long."
+    try:
+        parsed = urllib.parse.urlparse(url)
+        host = (parsed.hostname or "").lower()
+        port = parsed.port
+    except ValueError:
+        return False, "That URL is not valid."
+    if parsed.scheme not in ("http", "https") or not host or parsed.username or parsed.password:
+        return False, "Only public http(s) URLs without credentials are allowed."
+    if port not in WEB_FETCH_PORTS:
+        return False, "Only default http/https ports are readable."
+    if host == "localhost" or host.endswith((".local", ".internal", ".localhost", ".home.arpa")):
+        return False, "Private or local addresses are not readable."
+    try:
+        return (False, "Private or local addresses are not readable.") if _ip_blocked(ipaddress.ip_address(host)) else (True, "")
+    except ValueError:
+        pass
+    try:
+        infos = socket.getaddrinfo(host, port or (443 if parsed.scheme == "https" else 80),
+                                   type=socket.SOCK_STREAM)
+    except OSError:
+        return False, "The host name could not be resolved."
+    if not infos:
+        return False, "The host name could not be resolved."
+    for info in infos:
+        try:
+            address = ipaddress.ip_address(info[4][0].split("%")[0])
+        except ValueError:
+            return False, "The host name resolved to an unusable address."
+        if _ip_blocked(address):
+            return False, "Private or local addresses are not readable."
+    return True, ""
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Refuse automatic redirects so each hop can be re-validated."""
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def _open_public(url: str):
+    """Open a vetted public URL, following up to 5 re-validated redirects.
+
+    Returns (response_or_None, final_url, error_text). The response object has
+    not been read yet; the caller must close it.
+    """
+    opener = urllib.request.build_opener(_NoRedirect)
+    current = url
+    for _ in range(WEB_FETCH_MAX_REDIRECTS + 1):
+        ok, reason = _url_is_public(current)
+        if not ok:
+            return None, current, reason
+        req = urllib.request.Request(
+            current, headers={"User-Agent": "PolsiaFreeV1/1.0 public-page-reader",
+                              "Accept": "text/html,text/plain;q=0.9,*/*;q=0.1"})
+        try:
+            return opener.open(req, timeout=15), current, ""
+        except urllib.error.HTTPError as exc:
+            location = exc.headers.get("Location") if exc.headers else None
+            if exc.code in (301, 302, 303, 307, 308) and location:
+                nxt = urllib.parse.urljoin(current, location)
+                exc.close()
+                current = nxt
+                continue
+            return None, current, "Fetch failed: HTTPError: HTTP Error " + str(exc.code)
+        except Exception as exc:  # noqa: BLE001
+            return None, current, "Fetch failed: " + type(exc).__name__ + ": " + str(exc)[:160]
+    return None, current, "Too many redirects."
+
+
 def web_fetch(body: dict) -> dict:
     """Read a public http(s) page as text and links.
 
-    Public pages only: no localhost/private ranges, no credentials, no cookies,
-    no auth headers, bounded bytes and time. Respect robots.txt and site terms
-    before reusing anything. Nothing is gated if this is not configured.
+    Public pages only: no localhost/private ranges (checked for literals, DNS
+    answers and every redirect hop), no credentials, no cookies, no auth
+    headers, bounded bytes and time. Respect robots.txt and site terms before
+    reusing anything. Nothing is gated if this is not configured.
     """
     url = str(body.get("url", "")).strip()
     if len(url) > 2000:
         return {"ok": False, "output": "URL is too long."}
-    parsed = urllib.parse.urlparse(url)
-    host = (parsed.hostname or "").lower()
-    if parsed.scheme not in ("http", "https") or not host or parsed.username or parsed.password:
-        return {"ok": False, "output": "Only public http(s) URLs without credentials are allowed."}
+    ok, reason = _url_is_public(url)
+    if not ok:
+        return {"ok": False, "output": reason}
+    response, final_url, error = _open_public(url)
+    if response is None:
+        return {"ok": False, "configured": True, "output": error}
     try:
-        address = ipaddress.ip_address(host)
-    except ValueError:
-        address = None
-    if (host == "localhost" or host.endswith(".local") or
-            (address and (address.is_private or address.is_loopback or address.is_link_local))):
-        return {"ok": False, "output": "Private or local addresses are not readable."}
-    req = urllib.request.Request(url, headers={"User-Agent": "PolsiaFreeV1/1.0 public-page-reader"})
-    try:
-        with urllib.request.urlopen(req, timeout=15) as response:
-            raw = response.read(1024 * 1024)
+        with response:
+            raw = response.read(WEB_FETCH_MAX_BYTES)
             content_type = response.headers.get("Content-Type", "")
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "configured": True,
@@ -569,8 +679,8 @@ def web_fetch(body: dict) -> dict:
     reader = _PageReader()
     reader.feed(raw.decode("utf-8", errors="replace"))
     return {"ok": True, "configured": True,
-            "output": "Read " + str(len(raw)) + " bytes from " + url[:160] + ".",
-            "data": {"url": url, "title": " ".join(reader.title)[:200],
+            "output": "Read " + str(len(raw)) + " bytes from " + final_url[:160] + ".",
+            "data": {"url": final_url, "title": " ".join(reader.title)[:200],
                      "text": " ".join(reader.parts)[:8000],
                      "links": reader.links[:50], "bytes": len(raw),
                      "note": "Respect robots.txt and site terms; verify facts at the source."}}
@@ -609,11 +719,25 @@ ROUTES = {
 class Handler(BaseHTTPRequestHandler):
     server_version = "PolsiaBridge/1.0"
 
+    def _origin(self) -> str:
+        return (self.headers.get("Origin", "") or "").strip()
+
     def _cors(self):
-        self.send_header("Access-Control-Allow-Origin", "*")
+        """Only local origins are reflected; never a wildcard.
+
+        A page on some other site must not be able to read answers or drive
+        the bridge (email, payments, browser actions) from the person's
+        browser. Non-browser callers send no Origin and are unaffected.
+        """
+        origin = self._origin()
+        if origin and origin_allowed(origin):
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Vary", "Origin")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Bridge-Token")
         self.send_header("Access-Control-Max-Age", "86400")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
 
     def _json(self, code: int, payload: dict):
         raw = json.dumps(payload).encode("utf-8")
@@ -625,12 +749,23 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(raw)
 
     def do_OPTIONS(self):  # noqa: N802
-        self._json(204, {})
+        # Preflight: no body (204 must not carry one).
+        self.send_response(204)
+        self._cors()
+        self.end_headers()
 
     def do_GET(self):  # noqa: N802
         route = self.path.split("?", 1)[0]
+        origin = self._origin()
+        if origin and not origin_allowed(origin):
+            audit(route, False, "origin refused")
+            self._json(403, {"ok": False, "output": "Origin not allowed."})
+            return
         if route == "/health":
-            self._json(200, ROUTES[route]({}))
+            try:
+                self._json(200, ROUTES[route]({}))
+            except Exception as exc:  # noqa: BLE001
+                self._json(500, {"ok": False, "output": "Bridge error: " + type(exc).__name__ + ": " + str(exc)[:160]})
         else:
             self._json(404, {"ok": False, "output": "Unknown route."})
 
@@ -641,12 +776,27 @@ class Handler(BaseHTTPRequestHandler):
             audit(route, False, "unknown route")
             self._json(404, {"ok": False, "output": "Unknown route."})
             return
+        origin = self._origin()
+        if origin and not origin_allowed(origin):
+            audit(route, False, "origin refused: " + origin[:80])
+            self._json(403, {"ok": False, "output": "Origin not allowed: only the local app may call the bridge."})
+            return
         if TOKEN and self.headers.get("X-Bridge-Token") != TOKEN:
             audit(route, False, "bad token")
             self._json(401, {"ok": False, "output": "Bridge token rejected."})
             return
         try:
-            length = int(self.headers.get("Content-Length", "0"))
+            length = int(self.headers.get("Content-Length", "0") or "0")
+        except ValueError:
+            length = -1
+        if length < 0:
+            self._json(400, {"ok": False, "output": "Invalid Content-Length."})
+            return
+        if length > MAX_BODY:
+            audit(route, False, "body too large: " + str(length))
+            self._json(413, {"ok": False, "output": "Request body is too large (limit " + str(MAX_BODY) + " bytes)."})
+            return
+        try:
             body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
             if not isinstance(body, dict):
                 raise ValueError("body must be a JSON object")
@@ -660,7 +810,13 @@ class Handler(BaseHTTPRequestHandler):
                 audit(route, True, "duplicate execution suppressed by idempotency key")
                 self._json(200, dict(cached["result"], duplicate=True, idempotencyKey=key))
                 return
-        result = fn(body)
+        try:
+            result = fn(body)
+        except Exception as exc:  # noqa: BLE001 - never drop the connection with a traceback
+            audit(route, False, "handler error: " + type(exc).__name__)
+            result = {"ok": False, "output": "Bridge error: " + type(exc).__name__ + ": " + str(exc)[:160]}
+        if not isinstance(result, dict):
+            result = {"ok": False, "output": "Bridge handler returned an unexpected result."}
         if key and result.get("ok"):
             store = idem_load()
             store[key] = {"result": result, "at": datetime.now(timezone.utc).isoformat(timespec="seconds")}

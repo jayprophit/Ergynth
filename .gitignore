@@ -1,0 +1,30 @@
+# Dependencies and build output of the app
+app/node_modules/
+app/dist/
+app/dist.previous/
+app/.smoke/
+app/node_modules/.vitest-cache/
+
+# Local bridge runtime state — never commit real secrets or records
+app/bridge/.env
+app/bridge/records/
+app/bridge/bridge-audit.log
+app/bridge/__pycache__/
+**/__pycache__/
+*.pyc
+
+# Graphify build cache (graph.json/GRAPH_REPORT.md are kept on purpose)
+graphify-out/cache/
+graphify-out/.graphify_partition_cache.json
+
+# Working artefacts and investigation evidence (large, not part of the product)
+attachments/
+.ghpush-state/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+.idea/
+.vscode/

@@ -4,9 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "vite",
     "build": "node scripts/gen-routes.mjs && node scripts/snapshot-dist.mjs && vite build",
+    "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:bridge": "python3 -m unittest discover -s bridge -p \"test_*.py\""
   },
   "devDependencies": {
     "jsdom": "^31.0.1",

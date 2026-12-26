@@ -62,6 +62,30 @@ The client forwards the app's existing intents (`pfv1:payment-checkout`,
 - Binds to `127.0.0.1` by default — not reachable from the network.
 - Optional `BRIDGE_TOKEN` shared secret via `X-Bridge-Token`.
 - Only allowlisted paths exist; unknown paths return 404.
+- **Browser origins are checked**: only the local app (`http://localhost…`,
+  `http://127.0.0.1…`, or a page opened from disk, Origin `null`/`file://`) may
+  call the bridge. A request carrying any other `Origin` is refused with 403
+  and written to the audit log, and CORS headers never use a wildcard. Without
+  this, any website you visit could try to drive your local bridge. Non-browser
+  clients (curl, scripts) send no Origin and are unaffected.
+- **Request bodies are capped at 2 MiB** (413 above that) and a malformed body
+  gets a 400 without running the route. A route that raises returns a clean
+  `{"ok": false, ...}` with HTTP 200 instead of dropping the connection.
+- **`/api/web/fetch` only reads public pages**: http/https on the default port
+  only, no credentials in the URL, local host names refused, private/loopback/
+  link-local literals refused, the hostname is resolved and every answer must
+  be public, and redirects are followed manually (max 5) with the same checks
+  on every hop. At most 1 MiB is read per page.
 - No secrets are logged; `bridge-audit.log` records route, result and a short
   human-readable detail only.
 - Use provider **test/sandbox** keys first. You own the keys and the charges.
+
+## Tests
+
+```bash
+cd app/bridge
+python3 -m unittest discover -p "test_*.py" -v
+```
+
+`test_search.py`, `test_web.py`, `test_idempotency.py` and `test_security.py`
+run offline with the standard library only (no sockets are opened).

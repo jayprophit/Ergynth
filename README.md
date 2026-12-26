@@ -1,0 +1,89 @@
+# Polsia Free v1 — `Polsia-free-v1-unlimited`
+
+A free, local-first rebuild of the Polsia AI workspace: a static multi-page web
+app (`app/`) with an optional local Python bridge (`app/bridge/`) for the things
+a static page cannot safely hold (SMTP, payment provider keys, OAuth refresh).
+No paid service is required to run it, and no feature is gated behind a key or
+a payment — a missing key just means `configured: false` with a clear message.
+
+The repo is a full snapshot of the working folder, including the agent
+scaffolding and evidence that was produced while building it (see *Folders*
+below). The code that ships is `app/`.
+
+## Quick start (the app)
+
+```bash
+cd app
+npm install
+npm run dev        # local dev server (vite)
+npm run build      # gen routes → snapshot dist → vite build  → app/dist
+npm test           # vitest (jsdom) — 8 suites
+```
+
+- Requires Node 18+ (CI uses Node 20). `vite`, `vitest`, `jsdom` are the only
+  dev dependencies.
+- `npm run build` regenerates one `dashboard/<slug>/index.html` per surface in
+  `src/dash-data.js`, snapshots the previous `dist/` to `dist.previous/`, then
+  builds the site into `dist/`. `dist/` is committed as the last built output.
+
+## Optional local bridge (Python, standard library only)
+
+```bash
+cd app/bridge
+cp .env.example .env     # fill only what you need, then export those variables
+python3 server.py        # http://127.0.0.1:8787  (GET /health)
+python3 -m unittest discover -p "test_*.py" -v   # 25 offline tests
+```
+
+Routes are allowlisted (see `app/bridge/README.md`), bind to `127.0.0.1` by
+default, require `confirm: true` for every real payment, check the browser
+`Origin` (foreign websites get 403), cap request bodies, and the page reader
+only fetches public URLs (DNS answers and every redirect hop are validated).
+Optional third-party modules are imported lazily: `fpdf` (PDF invoices),
+`Pillow` (image card), `edge-tts` (speech), `faster-whisper` (transcription),
+`playwright` (browser actions), plus `ffmpeg` on PATH for slideshow video.
+
+## Folders
+
+| Path | What it is |
+|---|---|
+| `app/` | The product: Vite multi-page app (`src/`, HTML routes, `public/`), `bridge/`, `tests/`, `scripts/`, `dist/`, `dist.previous/`, `node_modules/` |
+| `app/src/` | The engine and UI modules — `studio.js` (roles, task matching, team loop), `dashhome.js`/`dashboard.js`, `gaps.js`, `chat.js`, `actions.js` (event bus), `registries.js`, `dash-data.js`, `nav.js`, `docs.js`, `onboarding.js`, plus the reference registries (finance, treasury, governance, security, connectors, …) |
+| `app/bridge/` | Optional local bridge: `server.py`, `payments.py`, `connectors.py`, `client.js`, its tests and `.env.example` |
+| `AGENTS.md` | Instructions for AI coding agents working here (graphify rules) |
+| `graphify-out/` | Knowledge graph of the codebase (`graph.json`, `graph.html`, `GRAPH_REPORT.md`, `manifest.json`, cache/) — rebuilt by `graphify update .` |
+| `reference/` | `TEAM-BRIEF.md` (the feature brief the studio was built from) and `CLAUDE-CODE-DEEP-DIVE.md` |
+| `investigation.cany/` | Agent investigation evidence (journal, evidence, annotations) — large, reference only |
+| `checks/`, `capture/` | Screenshot/capture rounds used to compare the rebuild against the original site |
+| `.opencode/`, `inbox/` | graphify skill/plugin and working notes |
+| `.hive/` | `knowledge.json` + `knowledge.db` (SQLite index of the knowledge graph — 51.7 MB, also copied at the root) |
+| `attachments/`, `craft.json`, `feed.json`, `build-activity.log`, `.hive/knowledge.db` (root) | Working artefacts from the build; not needed to run the app |
+
+> The evidence/working folders add up to several hundred MB and `node_modules/`
+> is committed so the snapshot runs as-is. They can be removed from the repo
+> without touching `app/` — see `.gitignore` for what a fresh checkout would
+> normally exclude.
+
+## Tests and CI
+
+- JS: `cd app && npm test` (vitest + jsdom). Covers roles/engines, the ten
+  inter-agent languages, automatic task matching (no member picker), the free
+  capability defaults, the dashboard action registry, contract intel, treasury
+  backtest, REA targets, governance and the human-fabric/team loop.
+- Python: `cd app/bridge && python3 -m unittest discover -p "test_*.py" -v`.
+  Offline, stdlib only, no sockets. Includes `test_security.py` for the origin
+  allowlist, CORS behaviour, body limits, error containment and page-reader URL
+  validation.
+- `.github/workflows/ci.yml` runs both on every push and pull request.
+
+## Conventions
+
+- No secrets in the repo or the browser. Keys live only in environment
+  variables of the bridge process; `.env.example` is a template with
+  placeholders.
+- The app works fully in local/test mode without the bridge.
+- Every real payment / irreversible action requires `confirm: true` on that
+  specific call.
+- Content Security: the static app has no cookies-based tracking; the consent
+  banner writes only to `localStorage` (`pfv1_consent`).
+- Commit messages: imperative subject line, explain the *why* in the body.
