@@ -10,6 +10,17 @@ The repo is a full snapshot of the working folder, including the agent
 scaffolding and evidence that was produced while building it (see *Folders*
 below). The code that ships is `app/`.
 
+## Live site
+
+Published by `.github/workflows/pages.yml` (GitHub Pages, Source: GitHub Actions)
+on every push to `main`:
+
+**https://jayprophit.github.io/Polsia-free-v1-unlimited/**
+
+The workflow builds `app/` (`npm ci && npm run build`), smoke-checks that the
+expected pages exist in `dist/`, and deploys the artifact. No branch is used for
+publishing — `gh-pages` is not needed.
+
 ## Quick start (the app)
 
 ```bash
