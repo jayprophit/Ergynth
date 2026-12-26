@@ -1,0 +1,69 @@
+name: benchmark
+
+# Lighthouse benchmark of the deployed site against mass-adopted peers.
+# Runs weekly and on demand; never blocks a push (measurement only).
+on:
+  schedule:
+    - cron: "23 5 * * 1"     # Mondays 05:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lighthouse-benchmark:
+    name: lighthouse benchmark (ours vs peers)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OUR_URL: https://jayprophit.github.io/Polsia-free-v1-unlimited/
+      PEERS: |
+        https://polsia.com/
+        https://base44.com/
+        https://bolt.new/
+    steps:
+      - name: Checkout (sha256 object format)
+        run: |
+          set -euo pipefail
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch -q --depth=1 origin "${GITHUB_REF}"
+          git checkout -q FETCH_HEAD
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Collect Lighthouse results (our site + peers)
+        run: |
+          set -uo pipefail
+          url_args=(--collect.url="$OUR_URL")
+          while IFS= read -r u; do
+            [ -n "$u" ] || continue
+            url_args+=(--collect.url="$u")
+          done <<< "$PEERS"
+          npx --yes @lhci/cli@0.14.x collect \
+            "${url_args[@]}" \
+            --collect.numberOfRuns=1 \
+            --collect.settings.chromeFlags="--headless=new --no-sandbox --disable-dev-shm-usage" \
+            --collect.settings.onlyCategories=performance,accessibility,best-practices,seo \
+            --upload.target=filesystem \
+            --upload.outputDir=./.lh-bench \
+            --upload.reportFilenamePattern='%%HOSTNAME%%-%%DATETIME%%.report.%%EXTENSION%%' || echo "collect finished with warnings"
+          ls -la ./.lh-bench 2>/dev/null | head -20 || true
+      - name: Benchmark table
+        run: |
+          set -euo pipefail
+          node app/scripts/lighthouse-summary.mjs --dir .lh-bench --audits | tee benchmark.md
+          {
+            echo '### Lighthouse benchmark — ours vs mass-adopted peers (mobile preset)'
+            echo ''
+            cat benchmark.md
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload benchmark reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-benchmark
+          path: .lh-bench
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 30

@@ -35,21 +35,38 @@ jobs:
           cache-dependency-path: app/package-lock.json
       - run: npm ci
         working-directory: app
+      - name: Resolve the site base path
+        id: base
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # A custom domain serves the site from the root ("/"); without one,
+          # GitHub Pages serves a project site under "/<repository>/".
+          cname=$(gh api "repos/${GITHUB_REPOSITORY}/pages" --jq '.cname // ""' 2>/dev/null || true)
+          if [ -n "$cname" ]; then
+            echo "base=/" >> "$GITHUB_OUTPUT"
+            echo "custom domain set (${cname}): serving from /"
+          else
+            echo "base=/${GITHUB_REPOSITORY#*/}/" >> "$GITHUB_OUTPUT"
+            echo "no custom domain: serving from /${GITHUB_REPOSITORY#*/}/"
+          fi
       - run: npm run build
         working-directory: app
         env:
-          # GitHub Pages project site base path; see app/src/base.js
-          PFV1_BASE: /Polsia-free-v1-unlimited/
+          # Site base path; see app/src/base.js
+          PFV1_BASE: ${{ steps.base.outputs.base }}
       - name: Smoke-check the built site
         working-directory: app
+        env:
+          BASE: ${{ steps.base.outputs.base }}
         run: |
           set -euo pipefail
           test -f dist/index.html
           test -f dist/studio/index.html
           test -f dist/dashboard/index.html
           test -f dist/assets && ls dist/assets | grep -q '\.js$'
-          grep -q '/Polsia-free-v1-unlimited/assets/' dist/index.html
-          echo "dist pages: $(find dist -name '*.html' | wc -l)"
+          grep -q "${BASE}assets/" dist/index.html
+          echo "base: ${BASE} · dist pages: $(find dist -name '*.html' | wc -l)"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

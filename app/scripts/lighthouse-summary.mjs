@@ -1,48 +1,113 @@
-/* Print Lighthouse category scores from .lighthouseci as a markdown table.
- * Used by the quality workflow; also useful locally after `lhci autorun`.
- *   node scripts/lighthouse-summary.mjs            # markdown to stdout
+/* Print Lighthouse results as a markdown comparison table, plus the audits
+ * that cost points, so a low score comes with its reason.
+ *
+ *   node scripts/lighthouse-summary.mjs                 # reads ./.lighthouseci (relative to app/)
+ *   node scripts/lighthouse-summary.mjs --dir ../.lh-bench
+ *   node scripts/lighthouse-summary.mjs --audits        # also list failing audits
+ *   node scripts/lighthouse-summary.mjs --markdown      # wrap output for $GITHUB_STEP_SUMMARY
  */
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const dir = resolve(import.meta.dirname, '..', '.lighthouseci');
+const argv = process.argv.slice(2);
+const argOf = (name, fallback) => {
+  const i = argv.indexOf(name);
+  return i >= 0 && argv[i + 1] ? argv[i + 1] : fallback;
+};
+const dirArg = argOf('--dir', '.lighthouseci');
+const dir = dirArg === '.lighthouseci' ? resolve(import.meta.dirname, '..', '.lighthouseci') : resolve(process.cwd(), dirArg);
+const showAudits = argv.includes('--audits');
+const markdown = argv.includes('--markdown');
+
 if (!existsSync(dir)) {
-  console.log('No .lighthouseci directory — run `npx @lhci/cli@0.14.x autorun` first.');
+  console.log('No Lighthouse results in ' + dir + ' — run `npx @lhci/cli@0.14.x autorun` first.');
   process.exit(0);
 }
 
+// Collect the LHR json files: prefer manifest.json, fall back to scanning.
+let files = [];
 const manifestPath = resolve(dir, 'manifest.json');
-let lhrFiles = [];
 if (existsSync(manifestPath)) {
-  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
-  lhrFiles = manifest.map((m) => m.jsonPath).filter(Boolean);
-} else {
-  lhrFiles = readdirSync(dir).filter((f) => f.endsWith('.json') && f.includes('lhr')).map((f) => resolve(dir, f));
+  try {
+    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+    files = manifest.map((m) => m.jsonPath).filter(Boolean);
+  } catch { files = []; }
+}
+if (files.length === 0) {
+  files = readdirSync(dir).filter((f) => f.startsWith('lhr-') && f.endsWith('.json')).map((f) => resolve(dir, f));
 }
 
 const rows = [];
-for (const file of lhrFiles) {
+for (const file of files) {
   let lhr;
-  try { lhr = JSON.parse(readFileSync(file, 'utf8')); } catch { continue; }
+  try { lhr = JSON.parse(readFileSync(resolve(dir, file), 'utf8')); } catch { continue; }
   if (!lhr.categories) continue;
   const score = (k) => (lhr.categories[k] && typeof lhr.categories[k].score === 'number'
-    ? Math.round(lhr.categories[k].score * 100) : '–');
+    ? Math.round(lhr.categories[k].score * 100) : null);
+  const audit = (id) => (lhr.audits && lhr.audits[id] ? lhr.audits[id] : null);
+  const failing = {};
+  for (const cat of ['accessibility', 'seo', 'best-practices', 'performance']) {
+    const c = lhr.categories[cat];
+    if (!c) continue;
+    failing[cat] = (c.auditRefs || [])
+      .map((ref) => ({ id: ref.id, weight: ref.weight, a: audit(ref.id) }))
+      .filter((x) => x.weight > 0 && x.a && x.a.score !== null && x.a.score < 0.9)
+      .map((x) => ({ id: x.id, title: x.a.title, score: x.a.score }));
+  }
   rows.push({
-    url: (lhr.finalDisplayedUrl || lhr.requestedUrl || '?').replace(/^https?:\/\/[^/]+/,
-      ''),
+    url: lhr.finalDisplayedUrl || lhr.requestedUrl || '?',
     perf: score('performance'), a11y: score('accessibility'),
     bp: score('best-practices'), seo: score('seo'),
-    lcp: lhr.audits && lhr.audits['largest-contentful-paint'] ? lhr.audits['largest-contentful-paint'].displayValue : '–',
-    tbt: lhr.audits && lhr.audits['total-blocking-time'] ? lhr.audits['total-blocking-time'].displayValue : '–',
+    lcp: audit('largest-contentful-paint') ? audit('largest-contentful-paint').displayValue : '–',
+    tbt: audit('total-blocking-time') ? audit('total-blocking-time').displayValue : '–',
+    cls: audit('cumulative-layout-shift') ? audit('cumulative-layout-shift').displayValue : '–',
+    failing,
   });
 }
 
-if (rows.length === 0) { console.log('No Lighthouse JSON reports found.'); process.exit(0); }
-console.log('| page | performance | accessibility | best-practices | seo | LCP | TBT |');
-console.log('|---|---|---|---|---|---|---|');
+if (rows.length === 0) { console.log('No Lighthouse JSON reports found in ' + dir); process.exit(0); }
+
+const short = (u) => {
+  try {
+    const x = new URL(u);
+    return (x.hostname === 'localhost' ? 'local' : x.hostname) + (x.pathname === '/' ? '' : x.pathname);
+  } catch { return u; }
+};
+const num = (v) => (v === null ? '–' : String(v));
+
+console.log('| site / page | performance | accessibility | best-practices | seo | LCP | TBT | CLS |');
+console.log('|---|---|---|---|---|---|---|---|');
 for (const r of rows) {
-  console.log(`| ${r.url} | ${r.perf} | ${r.a11y} | ${r.bp} | ${r.seo} | ${r.lcp} | ${r.tbt} |`);
+  console.log(`| ${short(r.url)} | ${num(r.perf)} | ${num(r.a11y)} | ${num(r.bp)} | ${num(r.seo)} | ${r.lcp} | ${r.tbt} | ${r.cls} |`);
 }
-const avg = (k) => Math.round(rows.reduce((s, r) => s + (typeof r[k] === 'number' ? r[k] : 0), 0) / rows.length);
+const avg = (k) => {
+  const xs = rows.map((r) => r[k]).filter((v) => typeof v === 'number');
+  return xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : '–';
+};
 console.log('');
 console.log(`Average over ${rows.length} page(s): performance ${avg('perf')}, accessibility ${avg('a11y')}, best-practices ${avg('bp')}, seo ${avg('seo')}.`);
+
+if (showAudits) {
+  const seen = new Map();
+  for (const r of rows) {
+    for (const cat of ['accessibility', 'seo']) {
+      for (const f of (r.failing[cat] || [])) {
+        const key = cat + ':' + f.id;
+        if (!seen.has(key)) seen.set(key, { cat, ...f, pages: [] });
+        seen.get(key).pages.push(short(r.url));
+      }
+    }
+  }
+  if (seen.size) {
+    console.log('');
+    console.log('Audits costing accessibility / SEO points:');
+    for (const v of [...seen.values()].sort((a, b) => a.cat.localeCompare(b.cat) || a.score - b.score)) {
+      console.log(`- [${v.cat}] ${v.id}: ${v.title} (score ${v.score}) — ${v.pages.length} page(s): ${v.pages.slice(0, 4).join(', ')}`);
+    }
+  }
+}
+
+if (markdown) {
+  console.log('');
+  console.log('<!-- generated by scripts/lighthouse-summary.mjs -->');
+}

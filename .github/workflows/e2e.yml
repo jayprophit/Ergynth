@@ -1,0 +1,62 @@
+name: e2e
+
+# Playwright end-to-end tests against the DEPLOYED GitHub Pages site.
+# Runs after a push to main (the deployed site is content-stable, so a run that
+# beats the newest Pages deploy still exercises the live product) and on demand.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  playwright:
+    name: playwright e2e (deployed site)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      E2E_BASE_URL: https://jayprophit.github.io/Polsia-free-v1-unlimited/
+    steps:
+      - name: Checkout (sha256 object format)
+        run: |
+          set -euo pipefail
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch -q --depth=1 origin "${GITHUB_REF}"
+          git checkout -q FETCH_HEAD
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+        working-directory: app
+      - name: Install Playwright (not a project dependency)
+        working-directory: app
+        run: |
+          npm install --no-save @playwright/test
+          npx playwright install --with-deps chromium
+      - name: Wait for the Pages site to answer
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 30); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$E2E_BASE_URL" || true)
+            echo "attempt $i: HTTP $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 4
+          done
+          echo "site did not answer 200 in time" >&2
+          exit 1
+      - name: Run Playwright tests
+        working-directory: app
+        run: npx playwright test --reporter=list
+      - name: Upload Playwright artefacts on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: app/test-results
+          if-no-files-found: ignore
+          retention-days: 14
