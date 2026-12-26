@@ -44,7 +44,7 @@ jobs:
           set -euo pipefail
           POLSIA_DB=/tmp/polsia-e2e.db PORT=8788 POLSIA_ALLOWED_ORIGIN=http://127.0.0.1:4173             nohup python3 -m server.run > /tmp/backend.log 2>&1 &
           echo $! > /tmp/backend.pid
-          (cd app && nohup npx vite preview --port 4173 --strictPort > /tmp/preview.log 2>&1 & echo $! > /tmp/preview.pid)
+          (cd app && nohup npx vite preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/preview.log 2>&1 & echo $! > /tmp/preview.pid)
           ready=0
           for i in $(seq 1 30); do
             if curl -sf http://127.0.0.1:8788/api/v1/ready >/dev/null && curl -sf http://127.0.0.1:4173/ >/dev/null; then ready=1; break; fi
