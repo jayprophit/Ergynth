@@ -85,7 +85,7 @@ class EcosystemClient:
                     if not got:
                         raise UpstreamError("upstream did not report a revision; pin %s cannot be verified" % self.revision,
                                             status=status, upstream=self.upstream)
-                    if not (str(got) == self.revision or str(got).startswith(self.revision) or self.revision.startswith(str(got))):
+                    if str(got) != self.revision:
                         raise UpstreamError("upstream revision %s does not match pinned %s" % (got, self.revision),
                                             status=status, upstream=self.upstream)
             if status != 200:
@@ -147,7 +147,10 @@ class GenesisClient(EcosystemClient):
             if out:
                 return str(out)
         except UpstreamError as exc:
-            if exc.status not in (404, 405, 501) and exc.status is not None:
+            # F116: fall back to chat ONLY when the agent endpoint is definitively
+            # absent (404/405/501). Transport errors (status None) and other
+            # failures propagate instead of silently switching endpoint.
+            if exc.status not in (404, 405, 501):
                 raise
         return self.chat([{"role": "user", "content": prompt}], idempotency_key=idempotency_key)["text"]
 

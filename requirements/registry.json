@@ -1417,7 +1417,8 @@
         {
           "id": "POL-F116",
           "title": "Correct Genesis request/response schemas tested against its HTTP handler",
-          "status": "NOT_STARTED"
+          "status": "IMPLEMENTED",
+          "evidence": "Genesis: task field, choices[0].message.content; fallback ONLY on 404/405/501 or empty agent output \u2014 transport errors propagate; test_profiles TestF116F118"
         },
         {
           "id": "POL-F117",
@@ -1427,7 +1428,8 @@
         {
           "id": "POL-F118",
           "title": "Full revision pins, mandatory verification, real deadlines, safe retries",
-          "status": "NOT_STARTED"
+          "status": "IMPLEMENTED",
+          "evidence": "Exact SHA pin equality, missing revision header refused, bounded-wait deadline, retries only for safe/idempotent calls. NOTE: thread timeout does not kill a blocked transport (documented limitation)."
         },
         {
           "id": "POL-F119",
@@ -1448,7 +1450,41 @@
       "requirements": [
         {
           "id": "POL-WP-051a",
-          "title": "Independent runtime profiles (standalone / ecosystem / hybrid / offline) sharing one codebase; standalone must run with ecosystem repos absent",
+          "title": "Four runtime profiles defined (standalone, ecosystem, hybrid, offline) with declared capabilities",
+          "status": "IMPLEMENTED",
+          "evidence": "server/profiles.py PROFILES; test_profiles"
+        },
+        {
+          "id": "POL-WP-051b",
+          "title": "Profile selected by POLSIA_PROFILE (default standalone) with validation of unknown values",
+          "status": "IMPLEMENTED",
+          "evidence": "profiles.resolve/current; test_env_selection_and_invalid"
+        },
+        {
+          "id": "POL-WP-051c",
+          "title": "Standalone disables ecosystem clients by construction (no Genesis/Aetherius/Agent Bridge dependency)",
+          "status": "IMPLEMENTED",
+          "evidence": "profiles.ecosystem_clients returns {} unless profile allows; WP-051 test"
+        },
+        {
+          "id": "POL-WP-051d",
+          "title": "Offline profile blocks live inference even when POLSIA_LIVE_INFERENCE=1",
+          "status": "IMPLEMENTED",
+          "evidence": "profiles.live_inference_allowed; test_offline_blocks_live_inference"
+        },
+        {
+          "id": "POL-WP-051e",
+          "title": "Profile exposed through the public HTTP API and shown in the UI",
+          "status": "NOT_STARTED"
+        },
+        {
+          "id": "POL-WP-051f",
+          "title": "Switching profile preserves company data, accounts, settings and workflows",
+          "status": "NOT_STARTED"
+        },
+        {
+          "id": "POL-WP-051g",
+          "title": "Provider builder respects offline profile (only local/mock providers constructible)",
           "status": "NOT_STARTED"
         }
       ]
@@ -1460,7 +1496,72 @@
       "requirements": [
         {
           "id": "POL-WP-052a",
-          "title": "Standalone agent harness: planner, task decomposition, agent manager, coordinator, context/memory, tool registry, MCP client, verification, learning, recovery, scheduler, human oversight \u2014 reusing jobs/worker/providers/router",
+          "title": "Autonomous planner: objective \u2192 structured, schema-validated plan (steps, capabilities, success criteria)",
+          "status": "NOT_STARTED"
+        },
+        {
+          "id": "POL-WP-052b",
+          "title": "Task decomposition: plan steps \u2192 durable jobs with dependencies",
+          "status": "NOT_STARTED"
+        },
+        {
+          "id": "POL-WP-052c",
+          "title": "Agent manager: create/assign/monitor/terminate agent runs with tenant scoping",
+          "status": "NOT_STARTED"
+        },
+        {
+          "id": "POL-WP-052d",
+          "title": "Multi-agent coordinator: dependency-aware scheduling and specialist role assignment",
+          "status": "NOT_STARTED"
+        },
+        {
+          "id": "POL-WP-052e",
+          "title": "Context manager: bounded prompt assembly, conversation continuity, truncation policy",
+          "status": "NOT_STARTED"
+        },
+        {
+          "id": "POL-WP-052f",
+          "title": "Memory engine: short-term, long-term, semantic and organisational memory with tenant isolation",
+          "status": "NOT_STARTED"
+        },
+        {
+          "id": "POL-WP-052g",
+          "title": "Knowledge retrieval: document indexing, classification and retrieval over tenant data",
+          "status": "NOT_STARTED"
+        },
+        {
+          "id": "POL-WP-052h",
+          "title": "Tool registry and permission-checked execution (capability scopes, approval gates)",
+          "status": "NOT_STARTED"
+        },
+        {
+          "id": "POL-WP-052i",
+          "title": "MCP client for authorised external MCP tools",
+          "status": "NOT_STARTED"
+        },
+        {
+          "id": "POL-WP-052j",
+          "title": "Verification engine: deterministic checks on outputs, receipts and evidence records",
+          "status": "NOT_STARTED"
+        },
+        {
+          "id": "POL-WP-052k",
+          "title": "Learning engine: outcome recording and evaluated improvement proposals (never auto-deployed)",
+          "status": "NOT_STARTED"
+        },
+        {
+          "id": "POL-WP-052l",
+          "title": "Recovery engine: checkpoints, retries, rollback and restart continuation without duplicate side effects",
+          "status": "NOT_STARTED"
+        },
+        {
+          "id": "POL-WP-052m",
+          "title": "Scheduler: recurring tasks, event triggers and background execution",
+          "status": "NOT_STARTED"
+        },
+        {
+          "id": "POL-WP-052n",
+          "title": "Human oversight: approval gates, cancellation and emergency stop",
           "status": "NOT_STARTED"
         }
       ]
