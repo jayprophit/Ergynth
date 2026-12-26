@@ -81,11 +81,12 @@ def list_accounts(conn, tenant_id: str) -> list[dict]:
     return [dict(r) for r in rows]
 
 
-def _resolve_account(conn, tenant_id: str, ref: str) -> str:
-    row = conn.execute("SELECT id FROM accounts WHERE tenant_id = ? AND (id = ? OR code = ?)", (tenant_id, ref, ref)).fetchone()
+def _resolve_account(conn, tenant_id: str, ref: str):
+    row = conn.execute("SELECT id, currency FROM accounts WHERE tenant_id = ? AND (id = ? OR code = ?)",
+                       (tenant_id, ref, ref)).fetchone()
     if row is None:
         raise LedgerError("unknown account: " + str(ref))
-    return row["id"]
+    return row["id"], row["currency"]
 
 
 def post_entry(conn, tenant_id: str, memo: str, lines: list[dict], idempotency_key: str | None = None,
@@ -111,7 +112,9 @@ def post_entry(conn, tenant_id: str, memo: str, lines: list[dict], idempotency_k
         credit = _cents(ln.get("credit_cents"), "credit_cents")
         if (debit == 0) == (credit == 0):
             raise LedgerError("each line must have exactly one of debit_cents or credit_cents > 0")
-        aid = _resolve_account(conn, tenant_id, ln.get("account") or ln.get("account_id") or "")
+        aid, acct_cur = _resolve_account(conn, tenant_id, ln.get("account") or ln.get("account_id") or "")
+        if acct_cur != cur:                                # POL-F101 currency separation
+            raise LedgerError("account currency %s does not match entry currency %s" % (acct_cur, cur))
         total_debit += debit
         total_credit += credit
         resolved.append((aid, debit, credit))

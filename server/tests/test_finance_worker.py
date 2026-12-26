@@ -212,7 +212,7 @@ class WorkerHardening(unittest.TestCase):
                 providers.execute(p, req)
             self.assertIn("zero-spend", str(cm.exception))
             os.environ.pop("POLSIA_LIVE_INFERENCE", None)
-        with mock.patch.dict(os.environ, {"POLSIA_ALLOW_PAID": "1", "POLSIA_MAX_SPEND_USD": "5"}):
+        with mock.patch.dict(os.environ, {"POLSIA_ALLOW_PAID": "1", "POLSIA_MAX_SPEND_USD": "5", "POLSIA_PRICE_PER_1K_USD": "0.01"}):
             self.assertTrue(providers.spend_allowed(p))
         self.assertTrue(providers.spend_allowed(providers.MockProvider()))
 
@@ -228,7 +228,7 @@ class WorkerHardening(unittest.TestCase):
         def fake_pinned(method, url, headers, body, timeout, context_ssl=None):
             return object(), FakeResp()
 
-        with mock.patch.dict(os.environ, {"POLSIA_LIVE_INFERENCE": "1", "POLSIA_ALLOW_PAID": "1", "POLSIA_MAX_SPEND_USD": "5"}), \
+        with mock.patch.dict(os.environ, {"POLSIA_LIVE_INFERENCE": "1", "POLSIA_ALLOW_PAID": "1", "POLSIA_MAX_SPEND_USD": "5", "POLSIA_PRICE_PER_1K_USD": "0.01"}), \
              mock.patch("server.providers.preflight"), \
              mock.patch("server.providers._pinned_open", side_effect=fake_pinned):
             with self.assertRaises(providers.ProviderError) as cm:

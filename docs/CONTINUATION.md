@@ -2,6 +2,12 @@
 
 Written 2026-12-27 at the end of the Polsia/Ergynth Pi session.
 
+Update (Ergynth checkpoint review remediation, commit on top of 439e5cfb):
+POL-F096–F101, F103 IMPLEMENTED (pricing required, system-wide cap, reconcile charges,
+distinct router modes, consensus comparison, provider_from_env all 13 kinds,
+finance currency separation, README modernised). Tests: 113. Registry: 198.
+POL-F102 (Genesis/Aetherius ONE/Agent Bridge consumer adapters) NOT_STARTED.
+
 ## Where things stand (this repository: jayprophit/Polsia-free-v1-unlimited)
 
 - Latest verified checkpoint: commit `403857cd` (all 10 CI checks green: backend

@@ -77,7 +77,7 @@ class TestBudgetFixes(unittest.TestCase):
 
     def test_f083_failed_external_call_settles_and_counts_input(self):
         p = providers.OpenAICompatProvider("https://api.example.com/v1", "m", "sk-x")
-        env = {"POLSIA_LIVE_INFERENCE": "1", "POLSIA_ALLOW_PAID": "1", "POLSIA_MAX_SPEND_USD": "100"}
+        env = {"POLSIA_LIVE_INFERENCE": "1", "POLSIA_ALLOW_PAID": "1", "POLSIA_MAX_SPEND_USD": "100", "POLSIA_PRICE_PER_1K_USD": "0.01"}
         with mock.patch.dict(os.environ, env), mock.patch("server.providers.execute", side_effect=providers.ProviderError("boom")):
             with self.assertRaises(providers.ProviderError):
                 providers.infer(p, [{"role": "user", "content": "hello world " * 20}], max_tokens=50, tenant_id="tn_a", conn=self.conn)
@@ -110,7 +110,7 @@ class TestBudgetFixes(unittest.TestCase):
             def read(self, n=None): return b""
         p = providers.OpenAICompatProvider("https://api.example.com/v1", "m", "sk-x")
         req = p.build_request([{"role": "user", "content": "hi"}], stream=True)
-        env = {"POLSIA_LIVE_INFERENCE": "1", "POLSIA_ALLOW_PAID": "1", "POLSIA_MAX_SPEND_USD": "5"}
+        env = {"POLSIA_LIVE_INFERENCE": "1", "POLSIA_ALLOW_PAID": "1", "POLSIA_MAX_SPEND_USD": "5", "POLSIA_PRICE_PER_1K_USD": "0.01"}
         with mock.patch.dict(os.environ, env), mock.patch("server.providers.preflight"), \
              mock.patch("server.providers._pinned_open", return_value=(object(), Resp())):
             with self.assertRaises(providers.ProviderError) as cm:
@@ -186,7 +186,11 @@ class TestFinanceHardening(unittest.TestCase):
     def test_f095_currency_and_company_fields(self):
         with self.assertRaises(finance.LedgerError):
             finance.post_entry(self.conn, "tn_a", "x", [{"account": "1000", "debit_cents": 1}, {"account": "4000", "credit_cents": 1}], currency="XYZ")
-        e = finance.post_entry(self.conn, "tn_a", "eur sale", [{"account": "1000", "debit_cents": 100}, {"account": "4000", "credit_cents": 100}], currency="EUR")
+        with self.assertRaises(finance.LedgerError):   # USD accounts cannot be used in a EUR entry
+            finance.post_entry(self.conn, "tn_a", "eur sale", [{"account": "1000", "debit_cents": 100}, {"account": "4000", "credit_cents": 100}], currency="EUR")
+        finance.create_account(self.conn, "tn_a", "1002", "Cash EUR", "asset", currency="EUR")
+        finance.create_account(self.conn, "tn_a", "4002", "Revenue EUR", "income", currency="EUR")
+        e = finance.post_entry(self.conn, "tn_a", "eur sale", [{"account": "1002", "debit_cents": 100}, {"account": "4002", "credit_cents": 100}], currency="EUR")
         self.assertEqual(e["total_cents"], 100)
         acc = finance.list_accounts(self.conn, "tn_a")
         self.assertEqual(acc[0]["currency"], "USD")

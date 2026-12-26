@@ -49,7 +49,19 @@ def route(mode: str, available: list[str], task: str = "") -> list[str]:
         return genesis or free_first(local_free, third_free)
     if mode == MODE_THIRD_PARTY:
         return third_free + paid + local_free
-    chain = genesis + local_free + third_free + paid      # free-first default ordering
+    if mode == MODE_HYBRID:                                # POL-F099 modes are distinct
+        return genesis + third_free + local_free + paid
+    if mode == MODE_HIVE:                                  # diverse vendors first (adapter spread)
+        ordered, seen = [], set()
+        pool = genesis + third_free + local_free + paid
+        for k in pool:
+            adapter = (providers.CATALOG.get(k) or {}).get("adapter", "openai")
+            if adapter not in seen:
+                seen.add(adapter); ordered.append(k)
+        return ordered + [k for k in pool if k not in ordered]
+    if mode == MODE_BYOK:                                  # user-supplied keys: third-party first
+        return third_free + paid + genesis + local_free
+    chain = genesis + local_free + third_free + paid      # auto / fallback default ordering
     if mode == MODE_FREE_FIRST:
         chain = local_free + third_free + genesis + paid
     if mode == MODE_CONSENSUS:
@@ -74,3 +86,28 @@ def run_chain(chain: list[str], call, on_error=None):
     if last is not None:
         raise last
     raise providers.ProviderError("no provider available in the routing chain")
+
+
+def run_consensus(chain: list[str], call, agree=0.6):
+    """Run the top candidates independently and compare their answers (POL-F100).
+
+    Returns {results: {kind: text}, agreed: bool, chosen: text, similarity: float}.
+    similarity = token-set Jaccard of the normalised answers; agreed when it is
+    ≥ ``agree`` and both candidates succeeded. Never silently drops a failure —
+    failures are recorded as {"error": ...} per provider."""
+    results, texts = {}, {}
+    for kind in chain[:2]:
+        try:
+            out = call(kind)
+            results[kind] = out if isinstance(out, str) else (out or {}).get("text", "")
+            texts[kind] = results[kind]
+        except Exception as exc:  # noqa: BLE001
+            results[kind] = {"error": type(exc).__name__}
+    if not texts:
+        raise providers.ProviderError("consensus: no provider returned a result")
+    vals = list(texts.values())
+    if len(vals) < 2:
+        return {"results": results, "agreed": False, "chosen": vals[0], "similarity": 0.0}
+    a = set(vals[0].lower().split()); b = set(vals[1].lower().split())
+    sim = (len(a & b) / len(a | b)) if (a | b) else 1.0
+    return {"results": results, "agreed": sim >= agree, "chosen": vals[0], "similarity": round(sim, 3)}

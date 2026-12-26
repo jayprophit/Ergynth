@@ -256,20 +256,19 @@ class MockProvider(Provider):
 
 
 def provider_from_env() -> Provider:
-    """Build the configured provider. Default: MockProvider (no network, no spend)."""
+    """Build the configured provider. Default: MockProvider (no network, no spend).
+    Every catalogue kind is reachable here (POL-F099): openai, anthropic, gemini,
+    deepseek, xai, mistral, openrouter, groq, huggingface, ollama, llamacpp,
+    bitnet, genesis."""
     kind = os.environ.get("POLSIA_PROVIDER", "mock").strip().lower()
     if kind == "mock":
         return MockProvider()
     url = os.environ.get("POLSIA_PROVIDER_URL", "").strip()
     model = os.environ.get("POLSIA_PROVIDER_MODEL", "").strip() or "default"
     key = os.environ.get("POLSIA_PROVIDER_KEY", "").strip()
-    if kind == "openai":
-        return OpenAICompatProvider(url or "https://api.openai.com/v1", model, key)
-    if kind == "ollama":
-        return OllamaProvider(url or "http://127.0.0.1:11434", model)
-    if kind == "anthropic":
-        return AnthropicProvider(url or "https://api.anthropic.com", model, key)
-    raise ProviderError("unknown POLSIA_PROVIDER: " + kind)
+    if kind not in CATALOG:
+        raise ProviderError("unknown POLSIA_PROVIDER: " + kind)
+    return build_provider(kind, model, key, url=url)
 
 
 def budget_ok(usage_tokens: int, limit_tokens: int) -> bool:
@@ -303,18 +302,35 @@ def _live_enabled() -> bool:
     return os.environ.get("POLSIA_LIVE_INFERENCE", "") == "1"
 
 
+def configured_price_per_1k() -> float | None:
+    """POL-F096: a missing/invalid price is NOT zero — it is 'unconfigured' (None)."""
+    raw = os.environ.get("POLSIA_PRICE_PER_1K_USD", "")
+    if raw is None or str(raw).strip() == "":
+        return None
+    try:
+        val = float(raw)
+    except ValueError:
+        return None
+    return val if val >= 0 else None
+
+
 def spend_allowed(provider) -> bool:
-    """POL-F076 zero-spend policy: external providers need BOTH an explicit
-    opt-in and a positive spend ceiling; local and mock inference are free."""
+    """Zero-spend policy for external providers: explicit opt-in (POLSIA_ALLOW_PAID=1),
+    a positive system-wide ceiling (POLSIA_MAX_SPEND_USD) AND an explicit price
+    (POLSIA_PRICE_PER_1K_USD) so costs cannot silently default to zero (POL-F096).
+    Local and mock inference are free and always allowed."""
     kind = provenance(provider)["kind"]
     if kind != "external":
         return True
     if os.environ.get("POLSIA_ALLOW_PAID", "") != "1":
         return False
     try:
-        return float(os.environ.get("POLSIA_MAX_SPEND_USD", "0") or 0) > 0
+        if float(os.environ.get("POLSIA_MAX_SPEND_USD", "0") or 0) <= 0:
+            return False
     except ValueError:
         return False
+    price = configured_price_per_1k()
+    return price is not None and price > 0
 
 
 class _PinnedHTTPSConnection(__import__("http.client", fromlist=["HTTPSConnection"]).HTTPSConnection):
@@ -586,13 +602,15 @@ def estimate_input_tokens(messages: list[dict]) -> int:
     return max(1, total)
 
 
-def price_usd(tokens: int) -> float:
-    """Estimated USD cost of ``tokens`` using POLSIA_PRICE_PER_1K_USD (0 by default)."""
-    try:
-        per_1k = float(os.environ.get("POLSIA_PRICE_PER_1K_USD", "0") or 0)
-    except ValueError:
-        per_1k = 0.0
-    return max(0.0, per_1k) * (max(0, int(tokens)) / 1000.0)
+def price_usd(tokens: int, active: bool = True) -> float:
+    """Estimated USD cost of ``tokens``. 0 for mock/local (free); for an active
+    external call an unconfigured price raises instead of silently returning 0."""
+    if not active:
+        return 0.0
+    per_1k = configured_price_per_1k()
+    if per_1k is None:
+        raise ProviderError("POLSIA_PRICE_PER_1K_USD is not configured — monetary accounting is unavailable")
+    return per_1k * (max(0, int(tokens)) / 1000.0)
 
 
 def infer(provider, messages: list[dict], max_tokens: int = 512, tenant_id: str | None = None,

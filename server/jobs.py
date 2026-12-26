@@ -248,6 +248,11 @@ def budget_reserve(conn, tenant_id: str, tokens: int, usd: float = 0.0):
         ceiling = row["usd_limit"] if row["usd_limit"] > 0 else env_ceiling   # POL-F082
         if usd > 0 and (ceiling <= 0 or row["usd_used"] + row["usd_reserved"] + usd > ceiling + 1e-9):
             conn.commit(); return None
+        if usd > 0:
+            # POL-F097: the ceiling is also a SYSTEM-WIDE cap across all tenants
+            totals = conn.execute("SELECT COALESCE(SUM(usd_used + usd_reserved), 0) FROM tenant_budgets").fetchone()[0]
+            if totals + usd > env_ceiling + 1e-9:
+                conn.commit(); return None
         conn.execute("INSERT INTO budget_reservations (id, tenant_id, tokens, usd, created_at) VALUES (?, ?, ?, ?, ?)",
                      (rid, tenant_id, tokens, usd, _now()))
         conn.execute("UPDATE tenant_budgets SET tokens_reserved = tokens_reserved + ?, usd_reserved = usd_reserved + ? WHERE tenant_id = ?",
@@ -289,6 +294,9 @@ def budget_reconcile(conn, older_than_seconds: float = 3600.0, usd_limit: float 
     rows = conn.execute("SELECT id FROM budget_reservations WHERE settled_at IS NULL AND created_at < ?", (cutoff,)).fetchall()
     n = 0
     for r in rows:
-        if budget_settle(conn, r["id"], 0, 0.0):
+        # POL-F098: an interrupted external request may already have incurred cost —
+        # settle at the reserved amount (worst case) rather than clearing it at zero.
+        row = conn.execute("SELECT tokens, usd FROM budget_reservations WHERE id = ?", (r["id"],)).fetchone()
+        if budget_settle(conn, r["id"], row["tokens"] if row else 0, row["usd"] if row else 0.0):
             n += 1
     return n

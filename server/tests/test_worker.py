@@ -192,7 +192,7 @@ class TestProviderHardening(unittest.TestCase):
 
         def boom(*a, **k):
             raise OSError("connect failed for sk-secret-key")
-        with mock.patch.dict(os.environ, {"POLSIA_LIVE_INFERENCE": "1", "POLSIA_ALLOW_PAID": "1", "POLSIA_MAX_SPEND_USD": "5"}), \
+        with mock.patch.dict(os.environ, {"POLSIA_LIVE_INFERENCE": "1", "POLSIA_ALLOW_PAID": "1", "POLSIA_MAX_SPEND_USD": "5", "POLSIA_PRICE_PER_1K_USD": "0.01"}), \
              mock.patch("server.providers.socket.getaddrinfo", return_value=fake_public):
             with self.assertRaises(providers.ProviderError) as cm2:
                 providers.execute(p, req, opener=boom)

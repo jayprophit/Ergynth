@@ -1,1483 +1,1537 @@
 {
- "schema": "polsia/requirements-registry/v1",
- "updated": "2026-12-27",
- "status_weights": {
-  "NOT_STARTED": 0.0,
-  "RESEARCHED": 0.1,
-  "SPECIFIED": 0.2,
-  "BLOCKED": 0.0,
-  "PARTIAL": 0.5,
-  "IMPLEMENTED": 0.75,
-  "TESTED": 0.9,
-  "SIMULATED": 0.9,
-  "INTEGRATED": 0.95,
-  "LIVE_VERIFIED": 1.0,
-  "INDEPENDENTLY_VERIFIED": 1.0,
-  "COMPLETE": 1.0
- },
- "work_packages": [
-  {
-   "id": "POL-WP-001",
-   "title": "Licensing remediation",
-   "priority": "P0",
-   "requirements": [
+  "schema": "polsia/requirements-registry/v1",
+  "updated": "2026-12-27",
+  "status_weights": {
+    "NOT_STARTED": 0.0,
+    "RESEARCHED": 0.1,
+    "SPECIFIED": 0.2,
+    "BLOCKED": 0.0,
+    "PARTIAL": 0.5,
+    "IMPLEMENTED": 0.75,
+    "TESTED": 0.9,
+    "SIMULATED": 0.9,
+    "INTEGRATED": 0.95,
+    "LIVE_VERIFIED": 1.0,
+    "INDEPENDENTLY_VERIFIED": 1.0,
+    "COMPLETE": 1.0
+  },
+  "work_packages": [
     {
-     "id": "POL-LIC-001",
-     "title": "Licence selected for original code (MIT retained)",
-     "status": "IMPLEMENTED",
-     "evidence": "LICENSE; LICENSING.md"
+      "id": "POL-WP-001",
+      "title": "Licensing remediation",
+      "priority": "P0",
+      "requirements": [
+        {
+          "id": "POL-LIC-001",
+          "title": "Licence selected for original code (MIT retained)",
+          "status": "IMPLEMENTED",
+          "evidence": "LICENSE; LICENSING.md"
+        },
+        {
+          "id": "POL-LIC-001b",
+          "title": "Per-file copyright / contribution provenance verified",
+          "status": "NOT_STARTED",
+          "evidence": "reassessed in review #3: licence choice does not prove ownership"
+        },
+        {
+          "id": "POL-LIC-002",
+          "title": "Commercial fonts replaced by SIL OFL fonts with full OFL texts",
+          "status": "COMPLETE",
+          "evidence": "app/public/fonts/*.woff2 + licenses/*-OFL.txt; tools/check-licensing.py"
+        },
+        {
+          "id": "POL-LIC-003",
+          "title": "Copied brand/text/captures replaced with original identity",
+          "status": "NOT_STARTED"
+        },
+        {
+          "id": "POL-LIC-004",
+          "title": "Dependency SBOM + third-party notices",
+          "status": "PARTIAL",
+          "evidence": "app/sbom.cdx.json (111 components); transitive licence texts pending"
+        },
+        {
+          "id": "POL-LIC-005",
+          "title": "Knowledge DB ownership/privacy audit",
+          "status": "NOT_STARTED",
+          "evidence": "original file preserved at .hive/knowledge.db (sha256 3eeb2705...)"
+        },
+        {
+          "id": "POL-LIC-006",
+          "title": "Model licences / provider terms registered",
+          "status": "NOT_STARTED"
+        },
+        {
+          "id": "POL-LIC-007",
+          "title": "Historic git objects (old fonts / oversized snapshot) remediated",
+          "status": "SPECIFIED",
+          "evidence": "docs/PRESERVATION.md plan; no rewrite performed"
+        },
+        {
+          "id": "POL-LIC-008",
+          "title": "Licence boundaries documented (own code vs third-party)",
+          "status": "PARTIAL",
+          "evidence": "docs/THIRD-PARTY-NOTICES.md"
+        },
+        {
+          "id": "POL-LIC-009",
+          "title": "Automated licence gate in CI",
+          "status": "IMPLEMENTED",
+          "evidence": "tools/check-licensing.py + ci.yml job 'licence gate'; file/compat checks still basic"
+        },
+        {
+          "id": "POL-LIC-010",
+          "title": "Independent product name, brand and design system",
+          "status": "NOT_STARTED"
+        }
+      ]
     },
     {
-     "id": "POL-LIC-001b",
-     "title": "Per-file copyright / contribution provenance verified",
-     "status": "NOT_STARTED",
-     "evidence": "reassessed in review #3: licence choice does not prove ownership"
+      "id": "POL-WP-002",
+      "title": "Repository preservation and optimisation",
+      "priority": "P0",
+      "requirements": [
+        {
+          "id": "POL-WP-002a",
+          "title": "Evidence/captures/deps removed from main tree",
+          "status": "IMPLEMENTED",
+          "evidence": "commit f1992651 (~8,900 entries removed)"
+        },
+        {
+          "id": "POL-WP-002b",
+          "title": "Removed evidence recoverable (history + private archive)",
+          "status": "IMPLEMENTED",
+          "evidence": "docs/PRESERVATION.md"
+        },
+        {
+          "id": "POL-WP-002c",
+          "title": "History rewrite / clean clone",
+          "status": "SPECIFIED",
+          "evidence": "docs/PRESERVATION.md (not executed)"
+        },
+        {
+          "id": "POL-WP-002d",
+          "title": ".hive/knowledge.db preserved unmodified",
+          "status": "COMPLETE",
+          "evidence": "sha256 3eeb270537c143312321d337112165076b8b969a25d90ad2632fe2bee1579ceb"
+        }
+      ]
     },
     {
-     "id": "POL-LIC-002",
-     "title": "Commercial fonts replaced by SIL OFL fonts with full OFL texts",
-     "status": "COMPLETE",
-     "evidence": "app/public/fonts/*.woff2 + licenses/*-OFL.txt; tools/check-licensing.py"
+      "id": "POL-WP-003",
+      "title": "Requirements registry and completion tracking",
+      "priority": "P0",
+      "requirements": [
+        {
+          "id": "POL-WP-003a",
+          "title": "Machine-readable registry with permanent IDs",
+          "status": "IMPLEMENTED",
+          "evidence": "requirements/registry.json"
+        },
+        {
+          "id": "POL-WP-003b",
+          "title": "Generated human-readable board with computed percentages",
+          "status": "IMPLEMENTED",
+          "evidence": "tools/gen-requirements-board.py -> docs/REQUIREMENTS.md"
+        },
+        {
+          "id": "POL-WP-003c",
+          "title": "CI check: registry valid and board up to date",
+          "status": "IMPLEMENTED",
+          "evidence": "tools/check-requirements.py in ci.yml"
+        }
+      ]
     },
     {
-     "id": "POL-LIC-003",
-     "title": "Copied brand/text/captures replaced with original identity",
-     "status": "NOT_STARTED"
+      "id": "POL-WP-004",
+      "title": "Backend and API gateway",
+      "priority": "P0",
+      "requirements": [
+        {
+          "id": "POL-WP-004a",
+          "title": "Versioned JSON API core (transport-free, unit-testable)",
+          "status": "IMPLEMENTED",
+          "evidence": "server/api.py /api/v1: health, auth, companies, tasks; 14 tests"
+        },
+        {
+          "id": "POL-WP-004b",
+          "title": "Self-hostable HTTP transport",
+          "status": "IMPLEMENTED",
+          "evidence": "server/run.py (stdlib ThreadingHTTPServer, JSON logs)"
+        },
+        {
+          "id": "POL-WP-004c",
+          "title": "OpenAPI specification generated from the routes",
+          "status": "NOT_STARTED"
+        },
+        {
+          "id": "POL-WP-004d",
+          "title": "Rate limiting / API keys",
+          "status": "NOT_STARTED"
+        }
+      ]
     },
     {
-     "id": "POL-LIC-004",
-     "title": "Dependency SBOM + third-party notices",
-     "status": "PARTIAL",
-     "evidence": "app/sbom.cdx.json (111 components); transitive licence texts pending"
+      "id": "POL-WP-005",
+      "title": "Database, migrations and persistence",
+      "priority": "P0",
+      "requirements": [
+        {
+          "id": "POL-WP-005a",
+          "title": "SQLite schema + numbered migrations + idempotent migrate()",
+          "status": "IMPLEMENTED",
+          "evidence": "server/db.py, server/migrations/001_init.sql"
+        },
+        {
+          "id": "POL-WP-005b",
+          "title": "PostgreSQL adapter",
+          "status": "PARTIAL",
+          "evidence": "server/db.py pg_connect (optional psycopg; untested in CI)"
+        },
+        {
+          "id": "POL-WP-005c",
+          "title": "Backup / restore tooling",
+          "status": "NOT_STARTED"
+        }
+      ]
     },
     {
-     "id": "POL-LIC-005",
-     "title": "Knowledge DB ownership/privacy audit",
-     "status": "NOT_STARTED",
-     "evidence": "original file preserved at .hive/knowledge.db (sha256 3eeb2705...)"
+      "id": "POL-WP-006",
+      "title": "Authentication, authorisation and tenant isolation",
+      "priority": "P0",
+      "requirements": [
+        {
+          "id": "POL-WP-006a",
+          "title": "Password hashing (PBKDF2-SHA256) + registration/login",
+          "status": "IMPLEMENTED",
+          "evidence": "server/auth.py, server/api.py"
+        },
+        {
+          "id": "POL-WP-006b",
+          "title": "Server-side sessions with expiry and revocation",
+          "status": "IMPLEMENTED",
+          "evidence": "sessions table; logout + expiry tests"
+        },
+        {
+          "id": "POL-WP-006c",
+          "title": "Tenant-scoped queries + cross-tenant tests",
+          "status": "IMPLEMENTED",
+          "evidence": "tests: tenant isolation (companies/tasks)"
+        },
+        {
+          "id": "POL-WP-006d",
+          "title": "RBAC roles beyond owner",
+          "status": "NOT_STARTED"
+        },
+        {
+          "id": "POL-WP-006e",
+          "title": "Passkeys / MFA",
+          "status": "NOT_STARTED"
+        }
+      ]
     },
     {
-     "id": "POL-LIC-006",
-     "title": "Model licences / provider terms registered",
-     "status": "NOT_STARTED"
+      "id": "POL-WP-007",
+      "title": "Genesis Hive Mind integration",
+      "priority": "P0",
+      "requirements": [
+        {
+          "id": "POL-WP-007a",
+          "title": "Orchestrator adapter contract",
+          "status": "NOT_STARTED"
+        },
+        {
+          "id": "POL-WP-007b",
+          "title": "Hive Mind wiring",
+          "status": "NOT_STARTED"
+        }
+      ]
     },
     {
-     "id": "POL-LIC-007",
-     "title": "Historic git objects (old fonts / oversized snapshot) remediated",
-     "status": "SPECIFIED",
-     "evidence": "docs/PRESERVATION.md plan; no rewrite performed"
+      "id": "POL-WP-008",
+      "title": "Agent Bridge integration",
+      "priority": "P0",
+      "requirements": [
+        {
+          "id": "POL-WP-008a",
+          "title": "Tool/connector contract from the backend",
+          "status": "NOT_STARTED"
+        },
+        {
+          "id": "POL-WP-008b",
+          "title": "Bridge wiring (local bridge exists separately in app/bridge)",
+          "status": "PARTIAL",
+          "evidence": "app/bridge (71 tests) is the current local tool executor; not yet behind the API"
+        }
+      ]
     },
     {
-     "id": "POL-LIC-008",
-     "title": "Licence boundaries documented (own code vs third-party)",
-     "status": "PARTIAL",
-     "evidence": "docs/THIRD-PARTY-NOTICES.md"
+      "id": "POL-WP-009",
+      "title": "Secure execution workers",
+      "priority": "P0",
+      "requirements": [
+        {
+          "id": "POL-WP-009a",
+          "title": "Worker process with leases and sandbox",
+          "status": "NOT_STARTED"
+        }
+      ]
     },
     {
-     "id": "POL-LIC-009",
-     "title": "Automated licence gate in CI",
-     "status": "IMPLEMENTED",
-     "evidence": "tools/check-licensing.py + ci.yml job 'licence gate'; file/compat checks still basic"
+      "id": "POL-WP-010",
+      "title": "AI providers and streaming",
+      "priority": "P1",
+      "requirements": [
+        {
+          "id": "POL-WP-010a",
+          "title": "Provider adapters (OpenAI-compatible, Ollama, Anthropic): request build, response parse, SSE stream parse, MockProvider, SSRF guard, key redaction, token budget helper",
+          "status": "IMPLEMENTED",
+          "evidence": "server/providers.py; contract tests (no network, zero spend)"
+        },
+        {
+          "id": "POL-WP-010b",
+          "title": "Live external provider qualification (real credentials)",
+          "status": "NOT_STARTED",
+          "evidence": "external prerequisite: credentials"
+        },
+        {
+          "id": "POL-WP-010c",
+          "title": "Client-side BYOK standalone mode",
+          "status": "NOT_STARTED"
+        },
+        {
+          "id": "POL-WP-010d",
+          "title": "Provider routing/fallback through Aetherius ONE",
+          "status": "NOT_STARTED"
+        },
+        {
+          "id": "POL-WP-010f",
+          "title": "Multi-model catalogue + router (openai, anthropic, gemini, deepseek, xai, mistral, openrouter, groq, huggingface, ollama, llamacpp, bitnet, genesis)",
+          "status": "IMPLEMENTED",
+          "evidence": "providers.CATALOG/build_provider; router.route modes genesis|third_party|hybrid|hive|auto|fallback|free_first|byok|offline|consensus; run_chain fallback; tests"
+        },
+        {
+          "id": "POL-WP-010g",
+          "title": "Gemini adapter (generateContent)",
+          "status": "IMPLEMENTED",
+          "evidence": "providers.GeminiProvider; request/parse/stream/redact tests"
+        },
+        {
+          "id": "POL-WP-010h",
+          "title": "Router wired into API/worker task execution (per-task routing + fallback)",
+          "status": "NOT_STARTED",
+          "evidence": ""
+        }
+      ]
     },
     {
-     "id": "POL-LIC-010",
-     "title": "Independent product name, brand and design system",
-     "status": "NOT_STARTED"
+      "id": "POL-WP-011",
+      "title": "Durable autonomous agent execution",
+      "priority": "P1",
+      "requirements": [
+        {
+          "id": "POL-WP-011a",
+          "title": "Durable job store: enqueue, atomic lease with fencing token, heartbeat, complete, retry with backoff, dead-letter, cancel, events (migration 002)",
+          "status": "IMPLEMENTED",
+          "evidence": "server/jobs.py + 002_jobs_webhooks.sql; tests incl. 4-worker race and fencing"
+        },
+        {
+          "id": "POL-WP-011b",
+          "title": "Worker daemon / runner loop that leases jobs and executes kind handlers (task.execute -> provider -> result)",
+          "status": "IMPLEMENTED",
+          "evidence": "server/worker.py (Worker/Runner, --once/--max-jobs/poll loop, provenance, mock-refusal, cancel check); tests"
+        },
+        {
+          "id": "POL-WP-011c",
+          "title": "Crash recovery via lease expiry (deterministic test)",
+          "status": "IMPLEMENTED",
+          "evidence": "expired lease re-leased; stale worker fenced out"
+        },
+        {
+          "id": "POL-WP-011d",
+          "title": "API routes POST/GET /jobs, GET /jobs/{id}, /events, /cancel; task creation enqueues task.execute",
+          "status": "IMPLEMENTED",
+          "evidence": "server/api.py; tests"
+        }
+      ]
+    },
+    {
+      "id": "POL-WP-012",
+      "title": "Knowledge retrieval and learning",
+      "priority": "P1",
+      "requirements": [
+        {
+          "id": "POL-WP-012a",
+          "title": "Query .hive/knowledge.db from the backend (read-only)",
+          "status": "NOT_STARTED"
+        }
+      ]
+    },
+    {
+      "id": "POL-WP-013",
+      "title": "Virtual cloud and hosting infrastructure",
+      "priority": "P1",
+      "requirements": [
+        {
+          "id": "POL-WP-013a",
+          "title": "Deployment package (container/process) + adapters",
+          "status": "NOT_STARTED"
+        }
+      ]
+    },
+    {
+      "id": "POL-WP-014",
+      "title": "OAuth, webhooks and connectors",
+      "priority": "P1",
+      "requirements": [
+        {
+          "id": "POL-WP-014a",
+          "title": "Inbound webhook verification: HMAC-SHA256 over raw body + timestamp, constant-time compare, \u00b1300 s window, replay table, tenant scoping",
+          "status": "IMPLEMENTED",
+          "evidence": "server/webhooks.py + webhook_events; tests (valid, tamper, wrong secret, stale, replay, cross-tenant)"
+        },
+        {
+          "id": "POL-WP-014b",
+          "title": "OAuth connector contracts + local test providers",
+          "status": "NOT_STARTED"
+        },
+        {
+          "id": "POL-WP-014a2",
+          "title": "HTTP webhook receive route + per-tenant secret storage/rotation",
+          "status": "NOT_STARTED"
+        }
+      ]
+    },
+    {
+      "id": "POL-WP-015",
+      "title": "Business engines (company, finance, commerce, CRM, marketing, HR, legal, procurement, support)",
+      "priority": "P1",
+      "requirements": [
+        {
+          "id": "POL-WP-015a",
+          "title": "Server-side engines",
+          "status": "NOT_STARTED",
+          "evidence": "browser simulation exists in app/src; not counted as implemented"
+        },
+        {
+          "id": "POL-WP-015b",
+          "title": "Independent product identity / rename",
+          "status": "NOT_STARTED"
+        }
+      ]
+    },
+    {
+      "id": "POL-WP-020",
+      "title": "Harness engineering and verification",
+      "priority": "P0",
+      "requirements": [
+        {
+          "id": "POL-WP-020a",
+          "title": "CI: unit, DOM integration, bridge, backend, licence gate, bundle, Lighthouse, E2E",
+          "status": "IMPLEMENTED",
+          "evidence": "ci.yml, quality.yml, e2e.yml"
+        },
+        {
+          "id": "POL-WP-020b",
+          "title": "Independent verification of each checkpoint",
+          "status": "PARTIAL",
+          "evidence": "workflow conclusions checked externally; job logs by agent"
+        }
+      ]
+    },
+    {
+      "id": "POL-WP-021",
+      "title": "Backend review findings (POL-F001\u2013F015)",
+      "priority": "P0",
+      "requirements": [
+        {
+          "id": "POL-F001",
+          "title": "One DB connection per request (no shared connection across threads; WAL + busy timeout)",
+          "status": "IMPLEMENTED",
+          "evidence": "server/db.py Database.connect(); tests use a real SQLite file"
+        },
+        {
+          "id": "POL-F002",
+          "title": "Session tokens stored as SHA-256 digests, never plaintext",
+          "status": "IMPLEMENTED",
+          "evidence": "server/auth.py token_digest(); test stores only a digest"
+        },
+        {
+          "id": "POL-F003",
+          "title": "Authentication rate limiting",
+          "status": "IMPLEMENTED",
+          "evidence": "Api.auth_limiter (sliding window, 429 + retry_after_seconds); per-process only"
+        },
+        {
+          "id": "POL-F003b",
+          "title": "Distributed rate limiting (shared across workers)",
+          "status": "NOT_STARTED"
+        },
+        {
+          "id": "POL-F004",
+          "title": "PostgreSQL adapter (placeholders, rows, transactions, migrations)",
+          "status": "PARTIAL",
+          "evidence": "scaffold pg_connect only; not usable as drop-in; no PG integration run"
+        },
+        {
+          "id": "POL-F005",
+          "title": "Atomic migrations with rollback + checksum tamper detection",
+          "status": "IMPLEMENTED",
+          "evidence": "Database.migrate(): per-migration transaction, sha256 checksum, tests for tamper and rollback"
+        },
+        {
+          "id": "POL-F006",
+          "title": "Registration in a single atomic transaction (unique email enforced)",
+          "status": "IMPLEMENTED",
+          "evidence": "Api._register(): BEGIN IMMEDIATE \u2026 COMMIT, 409 on duplicate"
+        },
+        {
+          "id": "POL-F007",
+          "title": "Role-based access control on writes",
+          "status": "PARTIAL",
+          "evidence": "WRITE_ROLES owner/admin enforced on POST companies/tasks (403); full capability model open"
+        },
+        {
+          "id": "POL-F008",
+          "title": "Safe Content-Length handling (malformed, negative, duplicate, oversized)",
+          "status": "IMPLEMENTED",
+          "evidence": "run.parse_content_length + 413/400/408 paths; unit tests"
+        },
+        {
+          "id": "POL-F009",
+          "title": "Stronger password work factor (PBKDF2 600k) with transparent rehash on login",
+          "status": "IMPLEMENTED",
+          "evidence": "auth.ITERATIONS=600000; test upgrades an old 200k hash on login"
+        },
+        {
+          "id": "POL-F010",
+          "title": "Strict input types (no coercion of non-strings)",
+          "status": "IMPLEMENTED",
+          "evidence": "Api._s() rejects non-strings; tests for int/list bodies"
+        },
+        {
+          "id": "POL-F011",
+          "title": "Socket timeouts + bounded concurrency (503 when saturated)",
+          "status": "IMPLEMENTED",
+          "evidence": "run.Handler: settimeout(15s), BoundedSemaphore(MAX_CONCURRENCY)"
+        },
+        {
+          "id": "POL-F012",
+          "title": "Frontend connected to the backend (with labelled offline demo mode)",
+          "status": "NOT_STARTED"
+        },
+        {
+          "id": "POL-F013",
+          "title": "Pagination + resource limits on list endpoints",
+          "status": "IMPLEMENTED",
+          "evidence": "?limit=&offset= (max 200), 422 on invalid; tests"
+        },
+        {
+          "id": "POL-F014",
+          "title": "Account recovery, email verification and MFA",
+          "status": "NOT_STARTED"
+        },
+        {
+          "id": "POL-F015",
+          "title": "Session lifecycle: expiry, rotation, revocation, cleanup",
+          "status": "IMPLEMENTED",
+          "evidence": "auth.rotate_session / cleanup_expired_sessions; tests"
+        },
+        {
+          "id": "POL-F016",
+          "title": "Robust SQL statement splitting for migrations (sqlite3.complete_statement, not split(';'))",
+          "status": "IMPLEMENTED",
+          "evidence": "db.split_statements(); trigger + string tests"
+        },
+        {
+          "id": "POL-F017",
+          "title": "Legacy migrations without checksums verified and backfilled",
+          "status": "IMPLEMENTED",
+          "evidence": "migrate() backfills NULL checksum; test"
+        },
+        {
+          "id": "POL-F018",
+          "title": "Concurrent migration startup serialised (advisory file lock)",
+          "status": "IMPLEMENTED",
+          "evidence": "db.Database._migration_lock (fcntl.flock); two-thread barrier test applies once"
+        },
+        {
+          "id": "POL-F019",
+          "title": "Bounded request handling before thread creation (503 when full)",
+          "status": "IMPLEMENTED",
+          "evidence": "run.BoundedThreadingHTTPServer.process_request; socketpair test"
+        },
+        {
+          "id": "POL-F020",
+          "title": "Reject Transfer-Encoding and ambiguous Content-Length framing",
+          "status": "IMPLEMENTED",
+          "evidence": "run.validate_framing(); tests for TE, duplicate CL, negative, oversize"
+        },
+        {
+          "id": "POL-F021",
+          "title": ":memory: databases persist across per-request connections (shared-cache anchor)",
+          "status": "IMPLEMENTED",
+          "evidence": "Database(':memory:') anchor; register+me test"
+        },
+        {
+          "id": "POL-F022",
+          "title": "Backup: validated destination, integrity check, atomic publish, restore verification",
+          "status": "IMPLEMENTED",
+          "evidence": "db.Database.backup/verify_backup; tests refuse live file/bad dir, atomic replace, restore"
+        },
+        {
+          "id": "POL-F023",
+          "title": "Liveness (/health) separated from readiness (/ready: schema version + required tables)",
+          "status": "IMPLEMENTED",
+          "evidence": "api /ready 200/503 + db.readiness(); tests"
+        },
+        {
+          "id": "POL-F024",
+          "title": "Rollback never masks the original migration exception",
+          "status": "IMPLEMENTED",
+          "evidence": "db.migrate try/rollback; rollback test asserts original error and atomicity"
+        },
+        {
+          "id": "POL-F025",
+          "title": "Statement splitter handles several statements on one line",
+          "status": "IMPLEMENTED",
+          "evidence": "db.split_statements char-level; tests"
+        },
+        {
+          "id": "POL-F026",
+          "title": "Independent provenance verification of legacy migration backfills",
+          "status": "PARTIAL",
+          "evidence": "backfill records current file checksum; historic bytes not independently verifiable"
+        },
+        {
+          "id": "POL-F027",
+          "title": "Migration lock on platforms without fcntl (Windows)",
+          "status": "PARTIAL",
+          "evidence": "fcntl path tested on Linux; non-fcntl fallback = SQLite busy timeout only"
+        },
+        {
+          "id": "POL-F028",
+          "title": "Explicit shared-memory database lifecycle (close/context manager)",
+          "status": "IMPLEMENTED",
+          "evidence": "Database.close()/__enter__/__exit__"
+        },
+        {
+          "id": "POL-F029",
+          "title": "Backup failure paths always close connections and remove temp files",
+          "status": "IMPLEMENTED",
+          "evidence": "backup() try/finally + cleanup list"
+        },
+        {
+          "id": "POL-F030",
+          "title": "Durable backup publication (fsync file + directory)",
+          "status": "IMPLEMENTED",
+          "evidence": "os.fsync on file and parent dir in backup()"
+        },
+        {
+          "id": "POL-F031",
+          "title": "Readiness verifies migration sequence, checksums and PRAGMA quick_check",
+          "status": "IMPLEMENTED",
+          "evidence": "db.readiness(): migration_errors + integrity; /ready 503 on mismatch"
+        },
+        {
+          "id": "POL-F032",
+          "title": "Reject Transfer-Encoding even when the header value is empty",
+          "status": "IMPLEMENTED",
+          "evidence": "'Transfer-Encoding' in headers; test"
+        },
+        {
+          "id": "POL-F033",
+          "title": "Absolute request deadline (not only socket inactivity timeout)",
+          "status": "NOT_STARTED",
+          "evidence": "socket timeout only; registered backlog"
+        },
+        {
+          "id": "POL-F034",
+          "title": "Backup replacement removes stale destination sidecar files",
+          "status": "IMPLEMENTED",
+          "evidence": "backup() removes dst -wal/-shm/-journal after replace"
+        },
+        {
+          "id": "POL-F012a",
+          "title": "Frontend \u2194 backend vertical slice: /account/ page (register, login, logout, companies, tasks, error states, offline label) wired to /api/v1",
+          "status": "IMPLEMENTED",
+          "evidence": "app/src/account.js, app/account/index.html, e2e/backend-flow.spec.js + e2e-backend workflow"
+        },
+        {
+          "id": "POL-F012b",
+          "title": "All other interfaces (studio, dashboards, settings) connected to the backend",
+          "status": "NOT_STARTED"
+        },
+        {
+          "id": "POL-F035",
+          "title": "Session tokens accessible to injected JS \u2014 move to HttpOnly cookie sessions + CSRF",
+          "status": "NOT_STARTED",
+          "evidence": "needs cookie auth in the backend"
+        },
+        {
+          "id": "POL-F036",
+          "title": "API requests: timeout, cancellation, bounded retries",
+          "status": "NOT_STARTED",
+          "evidence": ""
+        },
+        {
+          "id": "POL-F037",
+          "title": "Logout must distinguish local sign-out from confirmed server revocation",
+          "status": "NOT_STARTED",
+          "evidence": ""
+        },
+        {
+          "id": "POL-F038",
+          "title": "Failed list retrieval must not render as empty success",
+          "status": "NOT_STARTED",
+          "evidence": ""
+        },
+        {
+          "id": "POL-F039",
+          "title": "Prevent duplicate submission (disable controls, idempotency key)",
+          "status": "NOT_STARTED",
+          "evidence": ""
+        },
+        {
+          "id": "POL-F040",
+          "title": "Explicit company selection for task creation",
+          "status": "NOT_STARTED",
+          "evidence": ""
+        },
+        {
+          "id": "POL-F041",
+          "title": "Resolve concurrent response / session-expiry races",
+          "status": "NOT_STARTED",
+          "evidence": ""
+        },
+        {
+          "id": "POL-F042",
+          "title": "Strict API response schema validation in the frontend",
+          "status": "NOT_STARTED",
+          "evidence": ""
+        },
+        {
+          "id": "POL-F043",
+          "title": "Pagination controls in lists",
+          "status": "NOT_STARTED",
+          "evidence": ""
+        },
+        {
+          "id": "POL-F044",
+          "title": "Reliable initial connection/readiness detection with no token",
+          "status": "NOT_STARTED",
+          "evidence": ""
+        },
+        {
+          "id": "POL-F045",
+          "title": "Lease enforces max_attempts; crash-loopers marked dead",
+          "status": "IMPLEMENTED",
+          "evidence": "jobs.lease marks exhausted jobs dead; F045 test"
+        },
+        {
+          "id": "POL-F046",
+          "title": "Expired/stale workers cannot heartbeat, complete or fail",
+          "status": "IMPLEMENTED",
+          "evidence": "lease_expires > now + fence in SQL; F046 test"
+        },
+        {
+          "id": "POL-F047",
+          "title": "No JSON truncation: validated serialisation with explicit limits",
+          "status": "IMPLEMENTED",
+          "evidence": "jobs._dump/_detail; JobError tests"
+        },
+        {
+          "id": "POL-F048",
+          "title": "Lease result carries tenant_id",
+          "status": "IMPLEMENTED",
+          "evidence": "jobs.lease; test"
+        },
+        {
+          "id": "POL-F049",
+          "title": "events() is tenant-scoped inside the function",
+          "status": "IMPLEMENTED",
+          "evidence": "jobs.events(job, tenant) required; test"
+        },
+        {
+          "id": "POL-F050",
+          "title": "enqueue rolls back on failure",
+          "status": "IMPLEMENTED",
+          "evidence": "try/except rollback"
+        },
+        {
+          "id": "POL-F051",
+          "title": "Idempotency key at the job runtime",
+          "status": "IMPLEMENTED",
+          "evidence": "jobs.idempotency_key unique per tenant (migration 003); test"
+        },
+        {
+          "id": "POL-F052",
+          "title": "Tenant fairness + per-tenant running-job quota",
+          "status": "IMPLEMENTED",
+          "evidence": "lease() quota + prefers fewer running jobs; test"
+        },
+        {
+          "id": "POL-F053",
+          "title": "Cancellation propagated to running execution",
+          "status": "PARTIAL",
+          "evidence": "worker checks cancel_requested before/after work and discards result; in-flight HTTP only via optional signal callback"
+        },
+        {
+          "id": "POL-F054",
+          "title": "Provider SSRF: DNS answers validated, not just literals",
+          "status": "IMPLEMENTED",
+          "evidence": "DNS answers validated + validated IP pinned for the connection (POL-F071)"
+        },
+        {
+          "id": "POL-F055",
+          "title": "HTTPS required for remote providers",
+          "status": "IMPLEMENTED",
+          "evidence": "Provider._scheme_ok; test"
+        },
+        {
+          "id": "POL-F056",
+          "title": "Atomic token-budget reservation and settlement",
+          "status": "IMPLEMENTED",
+          "evidence": "reopened then fixed: reservation ids + monetary ceiling (F081/82)"
+        },
+        {
+          "id": "POL-F057",
+          "title": "Streaming assembles tool calls, usage, finish reason",
+          "status": "IMPLEMENTED",
+          "evidence": "providers.StreamCollector (OpenAI + Anthropic tests)"
+        },
+        {
+          "id": "POL-F058",
+          "title": "Normalised tool-call format across providers",
+          "status": "PARTIAL",
+          "evidence": "openai/anthropic normalised to {id,name,arguments}; ollama tool calls not yet"
+        },
+        {
+          "id": "POL-F059",
+          "title": "Secret redaction enforced through the transport layer",
+          "status": "IMPLEMENTED",
+          "evidence": "providers.execute redacts errors; test"
+        },
+        {
+          "id": "POL-F060",
+          "title": "Transport deadlines, size caps, cancellation, live-call gate",
+          "status": "IMPLEMENTED",
+          "evidence": "providers.execute (POLSIA_LIVE_INFERENCE gate, timeout, max_bytes, signal); mock opener test"
+        },
+        {
+          "id": "POL-F061",
+          "title": "Explicit simulation provenance on every inference result",
+          "status": "IMPLEMENTED",
+          "evidence": "providers.provenance + worker result; test"
+        },
+        {
+          "id": "POL-F062",
+          "title": "Webhook delivery record written atomically with replay claim",
+          "status": "IMPLEMENTED",
+          "evidence": "webhook_deliveries PK insert in verify(); tests"
+        },
+        {
+          "id": "POL-F063",
+          "title": "Signature format validated before compare_digest (no exceptions)",
+          "status": "IMPLEMENTED",
+          "evidence": "HEX64 check; non-ASCII test"
+        },
+        {
+          "id": "POL-F064",
+          "title": "Replay-record retention and purge",
+          "status": "IMPLEMENTED",
+          "evidence": "webhooks.purge_older_than; test"
+        },
+        {
+          "id": "POL-F065",
+          "title": "Stable event identity + durable processing state",
+          "status": "IMPLEMENTED",
+          "evidence": "event_id evt_\u2026; pending()/mark_processed(); test"
+        },
+        {
+          "id": "POL-WP-014a3",
+          "title": "Webhook secrets stored encrypted / in a secrets manager (not hashed)",
+          "status": "NOT_STARTED",
+          "evidence": "HMAC needs the original secret \u2014 encrypted store pending"
+        },
+        {
+          "id": "POL-WP-010e",
+          "title": "Live transport execution (providers.execute) with live-call gate",
+          "status": "IMPLEMENTED",
+          "evidence": "tested with a fake opener only; no real provider contacted"
+        },
+        {
+          "id": "POL-F066",
+          "title": "Active lease heartbeat during execution (own-connection thread); lease loss discards the result",
+          "status": "IMPLEMENTED",
+          "evidence": "worker.py heartbeat_loop; tests (long job keeps lease, lease-lost path)"
+        },
+        {
+          "id": "POL-F067",
+          "title": "Worker does not accumulate summaries in memory (generator)",
+          "status": "IMPLEMENTED",
+          "evidence": "Worker.run yields; test checks generator"
+        },
+        {
+          "id": "POL-F068",
+          "title": "CLI prints each summary as it completes",
+          "status": "IMPLEMENTED",
+          "evidence": "main() iterates the generator and prints"
+        },
+        {
+          "id": "POL-F069",
+          "title": "Cancellation / lease-loss signal passed into provider inference",
+          "status": "IMPLEMENTED",
+          "evidence": "infer(signal=\u2026) \u2192 execute(signal=\u2026); worker wraps cancelled()"
+        },
+        {
+          "id": "POL-F070",
+          "title": "Incremental streaming transport (execute_stream \u2192 on_line)",
+          "status": "IMPLEMENTED",
+          "evidence": "providers.execute_stream; mock path tested; live gated"
+        },
+        {
+          "id": "POL-F071",
+          "title": "DNS pinning: validated IP used for the connection (HTTPS SNI = host)",
+          "status": "IMPLEMENTED",
+          "evidence": "_PinnedHTTPSConnection + _pinned_open(resolve once); redirect test uses fake pinned open"
+        },
+        {
+          "id": "POL-F072",
+          "title": "Redirects refused, never followed",
+          "status": "IMPLEMENTED",
+          "evidence": "execute() rejects 3xx; test"
+        },
+        {
+          "id": "POL-F073",
+          "title": "Absolute wall-clock deadline across connect/read",
+          "status": "IMPLEMENTED",
+          "evidence": "deadline/remaining() in execute/execute_stream"
+        },
+        {
+          "id": "POL-F074",
+          "title": "Budget reservation always settled (success, failure, cancel)",
+          "status": "IMPLEMENTED",
+          "evidence": "infer() finally-settle; failure test"
+        },
+        {
+          "id": "POL-F075",
+          "title": "Input tokens estimated and counted toward usage",
+          "status": "IMPLEMENTED",
+          "evidence": "estimate_input_tokens; used = max(reported, input+output); test"
+        },
+        {
+          "id": "POL-F076",
+          "title": "Monetary zero-spend gate for external providers",
+          "status": "IMPLEMENTED",
+          "evidence": "reopened then fixed: reservation ids + monetary ceiling (F081/82)"
+        },
+        {
+          "id": "POL-F077",
+          "title": "Secret redaction in worker error summaries and job errors",
+          "status": "IMPLEMENTED",
+          "evidence": "worker redacts with provider.redact; test"
+        },
+        {
+          "id": "POL-F078",
+          "title": "Persistent worker registry (workers table, health/status)",
+          "status": "IMPLEMENTED",
+          "evidence": "migration 004 workers; Worker._register/_set_status/health; GET /api/v1/workers"
+        },
+        {
+          "id": "POL-F079",
+          "title": "Multi-step planning and tool-execution loop in the worker",
+          "status": "NOT_STARTED",
+          "evidence": "architectural: needs Genesis Hive Mind orchestration contract + Agent Bridge tool boundary"
+        },
+        {
+          "id": "POL-F080",
+          "title": "max_jobs=0 processes nothing; negative rejected; invalid lease rejected",
+          "status": "IMPLEMENTED",
+          "evidence": "run()/CLI validation; tests"
+        },
+        {
+          "id": "POL-F081",
+          "title": "Reservation identity: durable reservation ids; rejected reserve never releases other tokens; idempotent settle",
+          "status": "IMPLEMENTED",
+          "evidence": "budget_reservations table + budget_reserve/settle; tests f081"
+        },
+        {
+          "id": "POL-F082",
+          "title": "Monetary ceiling actually enforced per tenant (usd_limit / POLSIA_MAX_SPEND_USD, POLSIA_PRICE_PER_1K_USD)",
+          "status": "IMPLEMENTED",
+          "evidence": "usd limits in tenant_budgets; infer pre-check + reserve; tests f082"
+        },
+        {
+          "id": "POL-F083",
+          "title": "Settlement counts input tokens and charges failed calls' input estimate",
+          "status": "IMPLEMENTED",
+          "evidence": "infer finally-settle; test f083"
+        },
+        {
+          "id": "POL-F084",
+          "title": "Local providers (Ollama/llamacpp/bitnet) connect via explicit local= catalogue flag",
+          "status": "IMPLEMENTED",
+          "evidence": "build_provider(local=True) bypass; test f084"
+        },
+        {
+          "id": "POL-F085",
+          "title": "Deadline enforced through blocking ops",
+          "status": "PARTIAL",
+          "evidence": "deadline checks between reads; socket timeout still per-op"
+        },
+        {
+          "id": "POL-F086",
+          "title": "Streaming line reads bounded to 64 KiB",
+          "status": "IMPLEMENTED",
+          "evidence": "execute_stream readline cap; test f086"
+        },
+        {
+          "id": "POL-F087",
+          "title": "Streaming transport budget accounting",
+          "status": "NOT_STARTED",
+          "evidence": ""
+        },
+        {
+          "id": "POL-F088",
+          "title": "Worker registry: admin-only + host/pid hidden",
+          "status": "IMPLEMENTED",
+          "evidence": "api /workers 403 for non-writer; host,pit removed; test"
+        },
+        {
+          "id": "POL-F089",
+          "title": "Worker registry heartbeat refreshed by job heartbeat thread",
+          "status": "IMPLEMENTED",
+          "evidence": "heartbeat_loop updates workers.last_heartbeat"
+        },
+        {
+          "id": "POL-F090",
+          "title": "Worker CLI summaries are bounded valid JSON (safe_summary)",
+          "status": "IMPLEMENTED",
+          "evidence": "worker.safe_summary + test"
+        },
+        {
+          "id": "POL-F091",
+          "title": "Finance strict integer cents (floats/bools/strings-with-decimals rejected)",
+          "status": "IMPLEMENTED",
+          "evidence": "finance._cents; test"
+        },
+        {
+          "id": "POL-F092",
+          "title": "DB-level ledger invariants (triggers: same-tenant, one-side)",
+          "status": "IMPLEMENTED",
+          "evidence": "migration 005 triggers; test"
+        },
+        {
+          "id": "POL-F093",
+          "title": "Trial balance ignores foreign-tenant lines",
+          "status": "IMPLEMENTED",
+          "evidence": "finance.trial_balance subquery; test"
+        },
+        {
+          "id": "POL-F094",
+          "title": "Idempotent journal posting (idempotency_key)",
+          "status": "IMPLEMENTED",
+          "evidence": "unique index + post_entry; test"
+        },
+        {
+          "id": "POL-F095",
+          "title": "Finance separation by company, currency and period",
+          "status": "PARTIAL",
+          "evidence": "currency column + CURRENCIES validation added; company_id column exists; periods/dimensions not enforced"
+        }
+      ]
+    },
+    {
+      "id": "POL-WP-030",
+      "title": "Industrial pillars (POL-P01\u2013P30) \u2014 scope register",
+      "priority": "P0",
+      "requirements": [
+        {
+          "id": "POL-P01",
+          "title": "AI reasoning and inference",
+          "status": "NOT_STARTED",
+          "evidence": "provider adapters not built"
+        },
+        {
+          "id": "POL-P02",
+          "title": "Hive Mind orchestration",
+          "status": "NOT_STARTED",
+          "evidence": "pending integration"
+        },
+        {
+          "id": "POL-P03",
+          "title": "Autonomous agents and workforce",
+          "status": "SIMULATED",
+          "evidence": "browser simulation only"
+        },
+        {
+          "id": "POL-P04",
+          "title": "Execution runtime and workers",
+          "status": "NOT_STARTED",
+          "evidence": "registered pillar"
+        },
+        {
+          "id": "POL-P05",
+          "title": "Backend and API architecture",
+          "status": "PARTIAL",
+          "evidence": "api v1 core hardened; OpenAPI/keys open"
+        },
+        {
+          "id": "POL-P06",
+          "title": "Databases and persistence",
+          "status": "PARTIAL",
+          "evidence": "SQLite hardened; PG partial; backup done"
+        },
+        {
+          "id": "POL-P07",
+          "title": "Identity, accounts and access",
+          "status": "PARTIAL",
+          "evidence": "auth/sessions/tenants tested; MFA/RBAC full open"
+        },
+        {
+          "id": "POL-P08",
+          "title": "Knowledge, memory and learning",
+          "status": "PARTIAL",
+          "evidence": "static graph only"
+        },
+        {
+          "id": "POL-P09",
+          "title": "Frontend and user experience",
+          "status": "PARTIAL",
+          "evidence": "static app, tests green; a11y 95; i18n 0"
+        },
+        {
+          "id": "POL-P10",
+          "title": "Autonomous company creation",
+          "status": "SIMULATED",
+          "evidence": "simulation only"
+        },
+        {
+          "id": "POL-P11",
+          "title": "Business management and operations",
+          "status": "SIMULATED",
+          "evidence": "simulation only"
+        },
+        {
+          "id": "POL-P12",
+          "title": "Finance, accounting and treasury",
+          "status": "PARTIAL",
+          "evidence": "bridge invoices; paper trading sim"
+        },
+        {
+          "id": "POL-P13",
+          "title": "Banking and payment infrastructure",
+          "status": "PARTIAL",
+          "evidence": "Stripe/PayPal checkout creation only"
+        },
+        {
+          "id": "POL-P14",
+          "title": "E-commerce and marketplaces",
+          "status": "NOT_STARTED",
+          "evidence": "registry only"
+        },
+        {
+          "id": "POL-P15",
+          "title": "Marketing, sales and CRM",
+          "status": "NOT_STARTED",
+          "evidence": "registry only"
+        },
+        {
+          "id": "POL-P16",
+          "title": "Human resources and recruitment",
+          "status": "NOT_STARTED",
+          "evidence": "registry only"
+        },
+        {
+          "id": "POL-P17",
+          "title": "Procurement and logistics",
+          "status": "NOT_STARTED",
+          "evidence": "registered pillar"
+        },
+        {
+          "id": "POL-P18",
+          "title": "Legal, contracts and compliance",
+          "status": "PARTIAL",
+          "evidence": "registry + policy pages"
+        },
+        {
+          "id": "POL-P19",
+          "title": "Research, invention and innovation",
+          "status": "PARTIAL",
+          "evidence": "byte-sweep sim/registry"
+        },
+        {
+          "id": "POL-P20",
+          "title": "Autonomous software development",
+          "status": "SIMULATED",
+          "evidence": "simulation only"
+        },
+        {
+          "id": "POL-P21",
+          "title": "Blockchain, cryptocurrency and DeFi",
+          "status": "NOT_STARTED",
+          "evidence": "registered pillar"
+        },
+        {
+          "id": "POL-P22",
+          "title": "Trading and investment infrastructure",
+          "status": "PARTIAL",
+          "evidence": "paper trades + forwarding contract"
+        },
+        {
+          "id": "POL-P23",
+          "title": "Connectors, plugins, MCP and APIs",
+          "status": "PARTIAL",
+          "evidence": "bridge connectors (env URLs); no OAuth/MCP server"
+        },
+        {
+          "id": "POL-P24",
+          "title": "Virtual cloud and distributed computing",
+          "status": "PARTIAL",
+          "evidence": "registry/policy only"
+        },
+        {
+          "id": "POL-P25",
+          "title": "Cybersecurity and privacy",
+          "status": "PARTIAL",
+          "evidence": "hardened backend; CSP/TLS deployment open"
+        },
+        {
+          "id": "POL-P26",
+          "title": "Testing, harness engineering and verification",
+          "status": "IMPLEMENTED",
+          "evidence": "9 CI checks incl. e2e, lighthouse, licence gate"
+        },
+        {
+          "id": "POL-P27",
+          "title": "Deployment, operations and scalability",
+          "status": "PARTIAL",
+          "evidence": "Pages deploy; backend deploy/ops open"
+        },
+        {
+          "id": "POL-P28",
+          "title": "Licensing, intellectual property and branding",
+          "status": "PARTIAL",
+          "evidence": "MIT, OFL fonts, SBOM, gate; brand/rename open"
+        },
+        {
+          "id": "POL-P29",
+          "title": "Documentation, community and adoption",
+          "status": "PARTIAL",
+          "evidence": "README/docs; no community site/analytics"
+        },
+        {
+          "id": "POL-P30",
+          "title": "Continuous learning and self-improvement",
+          "status": "NOT_STARTED",
+          "evidence": "registered pillar"
+        }
+      ]
+    },
+    {
+      "id": "POL-WP-040",
+      "title": "Finance engine \u2014 double-entry ledger (POL-P12)",
+      "priority": "P1",
+      "requirements": [
+        {
+          "id": "POL-WP-040a",
+          "title": "Chart of accounts per tenant (code, name, kind asset|liability|equity|income|expense)",
+          "status": "IMPLEMENTED",
+          "evidence": "server/finance.py create_account/list_accounts; migration 004"
+        },
+        {
+          "id": "POL-WP-040b",
+          "title": "Journal entries: \u22652 lines, one side each, integer cents, debits == credits, single transaction",
+          "status": "IMPLEMENTED",
+          "evidence": "finance.post_entry; unit + API tests"
+        },
+        {
+          "id": "POL-WP-040c",
+          "title": "Trial balance + per-account balances",
+          "status": "IMPLEMENTED",
+          "evidence": "finance.trial_balance; tests"
+        },
+        {
+          "id": "POL-WP-040d",
+          "title": "HTTP API: GET|POST /api/v1/accounts, POST /api/v1/journal, GET /api/v1/trial-balance (owner/admin writes)",
+          "status": "IMPLEMENTED",
+          "evidence": "server/api.py; API tests incl. viewer 403 and 422 for unbalanced"
+        },
+        {
+          "id": "POL-WP-040e",
+          "title": "Financial statements (P&L, balance sheet), periods, tax, reconciliation",
+          "status": "NOT_STARTED"
+        }
+      ]
+    },
+    {
+      "id": "POL-WP-041",
+      "title": "Ergynth checkpoint review remediation (Stage 61 Ergynth directive)",
+      "priority": "P1",
+      "requirements": [
+        {
+          "id": "POL-F096",
+          "title": "Monetary accounting: missing/invalid provider price must not default to zero; external calls require explicit POLSIA_PRICE_PER_1K_USD > 0",
+          "status": "IMPLEMENTED",
+          "evidence": "server/providers.py configured_price_per_1k/spend_allowed/price_usd; test_ergynth TestSpendControls.test_f096"
+        },
+        {
+          "id": "POL-F097",
+          "title": "Budget ceiling enforced system-wide across tenants (SUM usd_used+usd_reserved) as well as per tenant",
+          "status": "IMPLEMENTED",
+          "evidence": "server/jobs.py budget_reserve; test_f097"
+        },
+        {
+          "id": "POL-F098",
+          "title": "Expired budget reservations settle at the reserved amount instead of clearing at zero",
+          "status": "IMPLEMENTED",
+          "evidence": "server/jobs.py budget_reconcile; test_f098"
+        },
+        {
+          "id": "POL-F099",
+          "title": "Router modes distinct (hive adapter spread, hybrid, byok, free_first); provider_from_env supports all 13 catalogue kinds",
+          "status": "IMPLEMENTED",
+          "evidence": "server/router.py route; server/providers.py provider_from_env; test_f099"
+        },
+        {
+          "id": "POL-F100",
+          "title": "Consensus mode compares two independent providers (normalised token-set agreement) and records per-provider errors",
+          "status": "IMPLEMENTED",
+          "evidence": "server/router.py run_consensus; test_f100"
+        },
+        {
+          "id": "POL-F101",
+          "title": "Finance currency separation enforced: entry currency must equal each account currency",
+          "status": "IMPLEMENTED",
+          "evidence": "server/finance.py post_entry; test_f101; test_f095 updated"
+        },
+        {
+          "id": "POL-F102",
+          "title": "Consumer adapters for Genesis / Aetherius ONE / Agent Bridge actual contracts (fixture-tested)",
+          "status": "NOT_STARTED"
+        },
+        {
+          "id": "POL-F103",
+          "title": "README and docs modernised (outdated file/test counts and architecture claims corrected); revision-bound continuation records",
+          "status": "IMPLEMENTED",
+          "evidence": "README.md Current state; docs/CONTINUATION.md"
+        }
+      ]
     }
-   ]
-  },
-  {
-   "id": "POL-WP-002",
-   "title": "Repository preservation and optimisation",
-   "priority": "P0",
-   "requirements": [
+  ],
+  "pillars_version": "2026-12-26",
+  "pillars_note": "estimate = subjective engineering estimate (0-100), NOT measured completion; weight sums to 100",
+  "pillars": [
     {
-     "id": "POL-WP-002a",
-     "title": "Evidence/captures/deps removed from main tree",
-     "status": "IMPLEMENTED",
-     "evidence": "commit f1992651 (~8,900 entries removed)"
+      "id": "POL-P01",
+      "name": "AI reasoning and inference",
+      "estimate": 5,
+      "weight": 18,
+      "note": "provider adapters not built"
     },
     {
-     "id": "POL-WP-002b",
-     "title": "Removed evidence recoverable (history + private archive)",
-     "status": "IMPLEMENTED",
-     "evidence": "docs/PRESERVATION.md"
+      "id": "POL-P02",
+      "name": "Hive Mind orchestration",
+      "estimate": 0,
+      "weight": 6,
+      "note": "pending integration"
     },
     {
-     "id": "POL-WP-002c",
-     "title": "History rewrite / clean clone",
-     "status": "SPECIFIED",
-     "evidence": "docs/PRESERVATION.md (not executed)"
+      "id": "POL-P03",
+      "name": "Autonomous agents and workforce",
+      "estimate": 2,
+      "weight": 6,
+      "note": "browser simulation only"
     },
     {
-     "id": "POL-WP-002d",
-     "title": ".hive/knowledge.db preserved unmodified",
-     "status": "COMPLETE",
-     "evidence": "sha256 3eeb270537c143312321d337112165076b8b969a25d90ad2632fe2bee1579ceb"
+      "id": "POL-P04",
+      "name": "Execution runtime and workers",
+      "estimate": 3,
+      "weight": 8,
+      "note": ""
+    },
+    {
+      "id": "POL-P05",
+      "name": "Backend and API architecture",
+      "estimate": 30,
+      "weight": 6,
+      "note": "api v1 core hardened; OpenAPI/keys open"
+    },
+    {
+      "id": "POL-P06",
+      "name": "Databases and persistence",
+      "estimate": 35,
+      "weight": 5,
+      "note": "SQLite hardened; PG partial; backup done"
+    },
+    {
+      "id": "POL-P07",
+      "name": "Identity, accounts and access",
+      "estimate": 35,
+      "weight": 5,
+      "note": "auth/sessions/tenants tested; MFA/RBAC full open"
+    },
+    {
+      "id": "POL-P08",
+      "name": "Knowledge, memory and learning",
+      "estimate": 5,
+      "weight": 4,
+      "note": "static graph only"
+    },
+    {
+      "id": "POL-P09",
+      "name": "Frontend and user experience",
+      "estimate": 55,
+      "weight": 6,
+      "note": "static app, tests green; a11y 95; i18n 0"
+    },
+    {
+      "id": "POL-P10",
+      "name": "Autonomous company creation",
+      "estimate": 2,
+      "weight": 3,
+      "note": "simulation only"
+    },
+    {
+      "id": "POL-P11",
+      "name": "Business management and operations",
+      "estimate": 2,
+      "weight": 3,
+      "note": "simulation only"
+    },
+    {
+      "id": "POL-P12",
+      "name": "Finance, accounting and treasury",
+      "estimate": 3,
+      "weight": 3,
+      "note": "bridge invoices; paper trading sim"
+    },
+    {
+      "id": "POL-P13",
+      "name": "Banking and payment infrastructure",
+      "estimate": 5,
+      "weight": 2,
+      "note": "Stripe/PayPal checkout creation only"
+    },
+    {
+      "id": "POL-P14",
+      "name": "E-commerce and marketplaces",
+      "estimate": 1,
+      "weight": 2,
+      "note": "registry only"
+    },
+    {
+      "id": "POL-P15",
+      "name": "Marketing, sales and CRM",
+      "estimate": 1,
+      "weight": 2,
+      "note": "registry only"
+    },
+    {
+      "id": "POL-P16",
+      "name": "Human resources and recruitment",
+      "estimate": 1,
+      "weight": 1,
+      "note": "registry only"
+    },
+    {
+      "id": "POL-P17",
+      "name": "Procurement and logistics",
+      "estimate": 0,
+      "weight": 1,
+      "note": ""
+    },
+    {
+      "id": "POL-P18",
+      "name": "Legal, contracts and compliance",
+      "estimate": 2,
+      "weight": 2,
+      "note": "registry + policy pages"
+    },
+    {
+      "id": "POL-P19",
+      "name": "Research, invention and innovation",
+      "estimate": 2,
+      "weight": 2,
+      "note": "byte-sweep sim/registry"
+    },
+    {
+      "id": "POL-P20",
+      "name": "Autonomous software development",
+      "estimate": 2,
+      "weight": 3,
+      "note": "simulation only"
+    },
+    {
+      "id": "POL-P21",
+      "name": "Blockchain, cryptocurrency and DeFi",
+      "estimate": 0,
+      "weight": 1,
+      "note": ""
+    },
+    {
+      "id": "POL-P22",
+      "name": "Trading and investment infrastructure",
+      "estimate": 3,
+      "weight": 2,
+      "note": "paper trades + forwarding contract"
+    },
+    {
+      "id": "POL-P23",
+      "name": "Connectors, plugins, MCP and APIs",
+      "estimate": 3,
+      "weight": 4,
+      "note": "bridge connectors (env URLs); no OAuth/MCP server"
+    },
+    {
+      "id": "POL-P24",
+      "name": "Virtual cloud and distributed computing",
+      "estimate": 2,
+      "weight": 2,
+      "note": "registry/policy only"
+    },
+    {
+      "id": "POL-P25",
+      "name": "Cybersecurity and privacy",
+      "estimate": 35,
+      "weight": 5,
+      "note": "hardened backend; CSP/TLS deployment open"
+    },
+    {
+      "id": "POL-P26",
+      "name": "Testing, harness engineering and verification",
+      "estimate": 75,
+      "weight": 6,
+      "note": "9 CI checks incl. e2e, lighthouse, licence gate"
+    },
+    {
+      "id": "POL-P27",
+      "name": "Deployment, operations and scalability",
+      "estimate": 20,
+      "weight": 4,
+      "note": "Pages deploy; backend deploy/ops open"
+    },
+    {
+      "id": "POL-P28",
+      "name": "Licensing, intellectual property and branding",
+      "estimate": 40,
+      "weight": 4,
+      "note": "MIT, OFL fonts, SBOM, gate; brand/rename open"
+    },
+    {
+      "id": "POL-P29",
+      "name": "Documentation, community and adoption",
+      "estimate": 30,
+      "weight": 3,
+      "note": "README/docs; no community site/analytics"
+    },
+    {
+      "id": "POL-P30",
+      "name": "Continuous learning and self-improvement",
+      "estimate": 0,
+      "weight": 2,
+      "note": ""
     }
-   ]
-  },
-  {
-   "id": "POL-WP-003",
-   "title": "Requirements registry and completion tracking",
-   "priority": "P0",
-   "requirements": [
-    {
-     "id": "POL-WP-003a",
-     "title": "Machine-readable registry with permanent IDs",
-     "status": "IMPLEMENTED",
-     "evidence": "requirements/registry.json"
-    },
-    {
-     "id": "POL-WP-003b",
-     "title": "Generated human-readable board with computed percentages",
-     "status": "IMPLEMENTED",
-     "evidence": "tools/gen-requirements-board.py -> docs/REQUIREMENTS.md"
-    },
-    {
-     "id": "POL-WP-003c",
-     "title": "CI check: registry valid and board up to date",
-     "status": "IMPLEMENTED",
-     "evidence": "tools/check-requirements.py in ci.yml"
-    }
-   ]
-  },
-  {
-   "id": "POL-WP-004",
-   "title": "Backend and API gateway",
-   "priority": "P0",
-   "requirements": [
-    {
-     "id": "POL-WP-004a",
-     "title": "Versioned JSON API core (transport-free, unit-testable)",
-     "status": "IMPLEMENTED",
-     "evidence": "server/api.py /api/v1: health, auth, companies, tasks; 14 tests"
-    },
-    {
-     "id": "POL-WP-004b",
-     "title": "Self-hostable HTTP transport",
-     "status": "IMPLEMENTED",
-     "evidence": "server/run.py (stdlib ThreadingHTTPServer, JSON logs)"
-    },
-    {
-     "id": "POL-WP-004c",
-     "title": "OpenAPI specification generated from the routes",
-     "status": "NOT_STARTED"
-    },
-    {
-     "id": "POL-WP-004d",
-     "title": "Rate limiting / API keys",
-     "status": "NOT_STARTED"
-    }
-   ]
-  },
-  {
-   "id": "POL-WP-005",
-   "title": "Database, migrations and persistence",
-   "priority": "P0",
-   "requirements": [
-    {
-     "id": "POL-WP-005a",
-     "title": "SQLite schema + numbered migrations + idempotent migrate()",
-     "status": "IMPLEMENTED",
-     "evidence": "server/db.py, server/migrations/001_init.sql"
-    },
-    {
-     "id": "POL-WP-005b",
-     "title": "PostgreSQL adapter",
-     "status": "PARTIAL",
-     "evidence": "server/db.py pg_connect (optional psycopg; untested in CI)"
-    },
-    {
-     "id": "POL-WP-005c",
-     "title": "Backup / restore tooling",
-     "status": "NOT_STARTED"
-    }
-   ]
-  },
-  {
-   "id": "POL-WP-006",
-   "title": "Authentication, authorisation and tenant isolation",
-   "priority": "P0",
-   "requirements": [
-    {
-     "id": "POL-WP-006a",
-     "title": "Password hashing (PBKDF2-SHA256) + registration/login",
-     "status": "IMPLEMENTED",
-     "evidence": "server/auth.py, server/api.py"
-    },
-    {
-     "id": "POL-WP-006b",
-     "title": "Server-side sessions with expiry and revocation",
-     "status": "IMPLEMENTED",
-     "evidence": "sessions table; logout + expiry tests"
-    },
-    {
-     "id": "POL-WP-006c",
-     "title": "Tenant-scoped queries + cross-tenant tests",
-     "status": "IMPLEMENTED",
-     "evidence": "tests: tenant isolation (companies/tasks)"
-    },
-    {
-     "id": "POL-WP-006d",
-     "title": "RBAC roles beyond owner",
-     "status": "NOT_STARTED"
-    },
-    {
-     "id": "POL-WP-006e",
-     "title": "Passkeys / MFA",
-     "status": "NOT_STARTED"
-    }
-   ]
-  },
-  {
-   "id": "POL-WP-007",
-   "title": "Genesis Hive Mind integration",
-   "priority": "P0",
-   "requirements": [
-    {
-     "id": "POL-WP-007a",
-     "title": "Orchestrator adapter contract",
-     "status": "NOT_STARTED"
-    },
-    {
-     "id": "POL-WP-007b",
-     "title": "Hive Mind wiring",
-     "status": "NOT_STARTED"
-    }
-   ]
-  },
-  {
-   "id": "POL-WP-008",
-   "title": "Agent Bridge integration",
-   "priority": "P0",
-   "requirements": [
-    {
-     "id": "POL-WP-008a",
-     "title": "Tool/connector contract from the backend",
-     "status": "NOT_STARTED"
-    },
-    {
-     "id": "POL-WP-008b",
-     "title": "Bridge wiring (local bridge exists separately in app/bridge)",
-     "status": "PARTIAL",
-     "evidence": "app/bridge (71 tests) is the current local tool executor; not yet behind the API"
-    }
-   ]
-  },
-  {
-   "id": "POL-WP-009",
-   "title": "Secure execution workers",
-   "priority": "P0",
-   "requirements": [
-    {
-     "id": "POL-WP-009a",
-     "title": "Worker process with leases and sandbox",
-     "status": "NOT_STARTED"
-    }
-   ]
-  },
-  {
-   "id": "POL-WP-010",
-   "title": "AI providers and streaming",
-   "priority": "P1",
-   "requirements": [
-    {
-     "id": "POL-WP-010a",
-     "title": "Provider adapters (OpenAI-compatible, Ollama, Anthropic): request build, response parse, SSE stream parse, MockProvider, SSRF guard, key redaction, token budget helper",
-     "status": "IMPLEMENTED",
-     "evidence": "server/providers.py; contract tests (no network, zero spend)"
-    },
-    {
-     "id": "POL-WP-010b",
-     "title": "Live external provider qualification (real credentials)",
-     "status": "NOT_STARTED",
-     "evidence": "external prerequisite: credentials"
-    },
-    {
-     "id": "POL-WP-010c",
-     "title": "Client-side BYOK standalone mode",
-     "status": "NOT_STARTED"
-    },
-    {
-     "id": "POL-WP-010d",
-     "title": "Provider routing/fallback through Aetherius ONE",
-     "status": "NOT_STARTED"
-    },
-    {
-     "id": "POL-WP-010f",
-     "title": "Multi-model catalogue + router (openai, anthropic, gemini, deepseek, xai, mistral, openrouter, groq, huggingface, ollama, llamacpp, bitnet, genesis)",
-     "status": "IMPLEMENTED",
-     "evidence": "providers.CATALOG/build_provider; router.route modes genesis|third_party|hybrid|hive|auto|fallback|free_first|byok|offline|consensus; run_chain fallback; tests"
-    },
-    {
-     "id": "POL-WP-010g",
-     "title": "Gemini adapter (generateContent)",
-     "status": "IMPLEMENTED",
-     "evidence": "providers.GeminiProvider; request/parse/stream/redact tests"
-    },
-    {
-     "id": "POL-WP-010h",
-     "title": "Router wired into API/worker task execution (per-task routing + fallback)",
-     "status": "NOT_STARTED",
-     "evidence": ""
-    }
-   ]
-  },
-  {
-   "id": "POL-WP-011",
-   "title": "Durable autonomous agent execution",
-   "priority": "P1",
-   "requirements": [
-    {
-     "id": "POL-WP-011a",
-     "title": "Durable job store: enqueue, atomic lease with fencing token, heartbeat, complete, retry with backoff, dead-letter, cancel, events (migration 002)",
-     "status": "IMPLEMENTED",
-     "evidence": "server/jobs.py + 002_jobs_webhooks.sql; tests incl. 4-worker race and fencing"
-    },
-    {
-     "id": "POL-WP-011b",
-     "title": "Worker daemon / runner loop that leases jobs and executes kind handlers (task.execute -> provider -> result)",
-     "status": "IMPLEMENTED",
-     "evidence": "server/worker.py (Worker/Runner, --once/--max-jobs/poll loop, provenance, mock-refusal, cancel check); tests"
-    },
-    {
-     "id": "POL-WP-011c",
-     "title": "Crash recovery via lease expiry (deterministic test)",
-     "status": "IMPLEMENTED",
-     "evidence": "expired lease re-leased; stale worker fenced out"
-    },
-    {
-     "id": "POL-WP-011d",
-     "title": "API routes POST/GET /jobs, GET /jobs/{id}, /events, /cancel; task creation enqueues task.execute",
-     "status": "IMPLEMENTED",
-     "evidence": "server/api.py; tests"
-    }
-   ]
-  },
-  {
-   "id": "POL-WP-012",
-   "title": "Knowledge retrieval and learning",
-   "priority": "P1",
-   "requirements": [
-    {
-     "id": "POL-WP-012a",
-     "title": "Query .hive/knowledge.db from the backend (read-only)",
-     "status": "NOT_STARTED"
-    }
-   ]
-  },
-  {
-   "id": "POL-WP-013",
-   "title": "Virtual cloud and hosting infrastructure",
-   "priority": "P1",
-   "requirements": [
-    {
-     "id": "POL-WP-013a",
-     "title": "Deployment package (container/process) + adapters",
-     "status": "NOT_STARTED"
-    }
-   ]
-  },
-  {
-   "id": "POL-WP-014",
-   "title": "OAuth, webhooks and connectors",
-   "priority": "P1",
-   "requirements": [
-    {
-     "id": "POL-WP-014a",
-     "title": "Inbound webhook verification: HMAC-SHA256 over raw body + timestamp, constant-time compare, \u00b1300 s window, replay table, tenant scoping",
-     "status": "IMPLEMENTED",
-     "evidence": "server/webhooks.py + webhook_events; tests (valid, tamper, wrong secret, stale, replay, cross-tenant)"
-    },
-    {
-     "id": "POL-WP-014b",
-     "title": "OAuth connector contracts + local test providers",
-     "status": "NOT_STARTED"
-    },
-    {
-     "id": "POL-WP-014a2",
-     "title": "HTTP webhook receive route + per-tenant secret storage/rotation",
-     "status": "NOT_STARTED"
-    }
-   ]
-  },
-  {
-   "id": "POL-WP-015",
-   "title": "Business engines (company, finance, commerce, CRM, marketing, HR, legal, procurement, support)",
-   "priority": "P1",
-   "requirements": [
-    {
-     "id": "POL-WP-015a",
-     "title": "Server-side engines",
-     "status": "NOT_STARTED",
-     "evidence": "browser simulation exists in app/src; not counted as implemented"
-    },
-    {
-     "id": "POL-WP-015b",
-     "title": "Independent product identity / rename",
-     "status": "NOT_STARTED"
-    }
-   ]
-  },
-  {
-   "id": "POL-WP-020",
-   "title": "Harness engineering and verification",
-   "priority": "P0",
-   "requirements": [
-    {
-     "id": "POL-WP-020a",
-     "title": "CI: unit, DOM integration, bridge, backend, licence gate, bundle, Lighthouse, E2E",
-     "status": "IMPLEMENTED",
-     "evidence": "ci.yml, quality.yml, e2e.yml"
-    },
-    {
-     "id": "POL-WP-020b",
-     "title": "Independent verification of each checkpoint",
-     "status": "PARTIAL",
-     "evidence": "workflow conclusions checked externally; job logs by agent"
-    }
-   ]
-  },
-  {
-   "id": "POL-WP-021",
-   "title": "Backend review findings (POL-F001\u2013F015)",
-   "priority": "P0",
-   "requirements": [
-    {
-     "id": "POL-F001",
-     "title": "One DB connection per request (no shared connection across threads; WAL + busy timeout)",
-     "status": "IMPLEMENTED",
-     "evidence": "server/db.py Database.connect(); tests use a real SQLite file"
-    },
-    {
-     "id": "POL-F002",
-     "title": "Session tokens stored as SHA-256 digests, never plaintext",
-     "status": "IMPLEMENTED",
-     "evidence": "server/auth.py token_digest(); test stores only a digest"
-    },
-    {
-     "id": "POL-F003",
-     "title": "Authentication rate limiting",
-     "status": "IMPLEMENTED",
-     "evidence": "Api.auth_limiter (sliding window, 429 + retry_after_seconds); per-process only"
-    },
-    {
-     "id": "POL-F003b",
-     "title": "Distributed rate limiting (shared across workers)",
-     "status": "NOT_STARTED"
-    },
-    {
-     "id": "POL-F004",
-     "title": "PostgreSQL adapter (placeholders, rows, transactions, migrations)",
-     "status": "PARTIAL",
-     "evidence": "scaffold pg_connect only; not usable as drop-in; no PG integration run"
-    },
-    {
-     "id": "POL-F005",
-     "title": "Atomic migrations with rollback + checksum tamper detection",
-     "status": "IMPLEMENTED",
-     "evidence": "Database.migrate(): per-migration transaction, sha256 checksum, tests for tamper and rollback"
-    },
-    {
-     "id": "POL-F006",
-     "title": "Registration in a single atomic transaction (unique email enforced)",
-     "status": "IMPLEMENTED",
-     "evidence": "Api._register(): BEGIN IMMEDIATE \u2026 COMMIT, 409 on duplicate"
-    },
-    {
-     "id": "POL-F007",
-     "title": "Role-based access control on writes",
-     "status": "PARTIAL",
-     "evidence": "WRITE_ROLES owner/admin enforced on POST companies/tasks (403); full capability model open"
-    },
-    {
-     "id": "POL-F008",
-     "title": "Safe Content-Length handling (malformed, negative, duplicate, oversized)",
-     "status": "IMPLEMENTED",
-     "evidence": "run.parse_content_length + 413/400/408 paths; unit tests"
-    },
-    {
-     "id": "POL-F009",
-     "title": "Stronger password work factor (PBKDF2 600k) with transparent rehash on login",
-     "status": "IMPLEMENTED",
-     "evidence": "auth.ITERATIONS=600000; test upgrades an old 200k hash on login"
-    },
-    {
-     "id": "POL-F010",
-     "title": "Strict input types (no coercion of non-strings)",
-     "status": "IMPLEMENTED",
-     "evidence": "Api._s() rejects non-strings; tests for int/list bodies"
-    },
-    {
-     "id": "POL-F011",
-     "title": "Socket timeouts + bounded concurrency (503 when saturated)",
-     "status": "IMPLEMENTED",
-     "evidence": "run.Handler: settimeout(15s), BoundedSemaphore(MAX_CONCURRENCY)"
-    },
-    {
-     "id": "POL-F012",
-     "title": "Frontend connected to the backend (with labelled offline demo mode)",
-     "status": "NOT_STARTED"
-    },
-    {
-     "id": "POL-F013",
-     "title": "Pagination + resource limits on list endpoints",
-     "status": "IMPLEMENTED",
-     "evidence": "?limit=&offset= (max 200), 422 on invalid; tests"
-    },
-    {
-     "id": "POL-F014",
-     "title": "Account recovery, email verification and MFA",
-     "status": "NOT_STARTED"
-    },
-    {
-     "id": "POL-F015",
-     "title": "Session lifecycle: expiry, rotation, revocation, cleanup",
-     "status": "IMPLEMENTED",
-     "evidence": "auth.rotate_session / cleanup_expired_sessions; tests"
-    },
-    {
-     "id": "POL-F016",
-     "title": "Robust SQL statement splitting for migrations (sqlite3.complete_statement, not split(';'))",
-     "status": "IMPLEMENTED",
-     "evidence": "db.split_statements(); trigger + string tests"
-    },
-    {
-     "id": "POL-F017",
-     "title": "Legacy migrations without checksums verified and backfilled",
-     "status": "IMPLEMENTED",
-     "evidence": "migrate() backfills NULL checksum; test"
-    },
-    {
-     "id": "POL-F018",
-     "title": "Concurrent migration startup serialised (advisory file lock)",
-     "status": "IMPLEMENTED",
-     "evidence": "db.Database._migration_lock (fcntl.flock); two-thread barrier test applies once"
-    },
-    {
-     "id": "POL-F019",
-     "title": "Bounded request handling before thread creation (503 when full)",
-     "status": "IMPLEMENTED",
-     "evidence": "run.BoundedThreadingHTTPServer.process_request; socketpair test"
-    },
-    {
-     "id": "POL-F020",
-     "title": "Reject Transfer-Encoding and ambiguous Content-Length framing",
-     "status": "IMPLEMENTED",
-     "evidence": "run.validate_framing(); tests for TE, duplicate CL, negative, oversize"
-    },
-    {
-     "id": "POL-F021",
-     "title": ":memory: databases persist across per-request connections (shared-cache anchor)",
-     "status": "IMPLEMENTED",
-     "evidence": "Database(':memory:') anchor; register+me test"
-    },
-    {
-     "id": "POL-F022",
-     "title": "Backup: validated destination, integrity check, atomic publish, restore verification",
-     "status": "IMPLEMENTED",
-     "evidence": "db.Database.backup/verify_backup; tests refuse live file/bad dir, atomic replace, restore"
-    },
-    {
-     "id": "POL-F023",
-     "title": "Liveness (/health) separated from readiness (/ready: schema version + required tables)",
-     "status": "IMPLEMENTED",
-     "evidence": "api /ready 200/503 + db.readiness(); tests"
-    },
-    {
-     "id": "POL-F024",
-     "title": "Rollback never masks the original migration exception",
-     "status": "IMPLEMENTED",
-     "evidence": "db.migrate try/rollback; rollback test asserts original error and atomicity"
-    },
-    {
-     "id": "POL-F025",
-     "title": "Statement splitter handles several statements on one line",
-     "status": "IMPLEMENTED",
-     "evidence": "db.split_statements char-level; tests"
-    },
-    {
-     "id": "POL-F026",
-     "title": "Independent provenance verification of legacy migration backfills",
-     "status": "PARTIAL",
-     "evidence": "backfill records current file checksum; historic bytes not independently verifiable"
-    },
-    {
-     "id": "POL-F027",
-     "title": "Migration lock on platforms without fcntl (Windows)",
-     "status": "PARTIAL",
-     "evidence": "fcntl path tested on Linux; non-fcntl fallback = SQLite busy timeout only"
-    },
-    {
-     "id": "POL-F028",
-     "title": "Explicit shared-memory database lifecycle (close/context manager)",
-     "status": "IMPLEMENTED",
-     "evidence": "Database.close()/__enter__/__exit__"
-    },
-    {
-     "id": "POL-F029",
-     "title": "Backup failure paths always close connections and remove temp files",
-     "status": "IMPLEMENTED",
-     "evidence": "backup() try/finally + cleanup list"
-    },
-    {
-     "id": "POL-F030",
-     "title": "Durable backup publication (fsync file + directory)",
-     "status": "IMPLEMENTED",
-     "evidence": "os.fsync on file and parent dir in backup()"
-    },
-    {
-     "id": "POL-F031",
-     "title": "Readiness verifies migration sequence, checksums and PRAGMA quick_check",
-     "status": "IMPLEMENTED",
-     "evidence": "db.readiness(): migration_errors + integrity; /ready 503 on mismatch"
-    },
-    {
-     "id": "POL-F032",
-     "title": "Reject Transfer-Encoding even when the header value is empty",
-     "status": "IMPLEMENTED",
-     "evidence": "'Transfer-Encoding' in headers; test"
-    },
-    {
-     "id": "POL-F033",
-     "title": "Absolute request deadline (not only socket inactivity timeout)",
-     "status": "NOT_STARTED",
-     "evidence": "socket timeout only; registered backlog"
-    },
-    {
-     "id": "POL-F034",
-     "title": "Backup replacement removes stale destination sidecar files",
-     "status": "IMPLEMENTED",
-     "evidence": "backup() removes dst -wal/-shm/-journal after replace"
-    },
-    {
-     "id": "POL-F012a",
-     "title": "Frontend \u2194 backend vertical slice: /account/ page (register, login, logout, companies, tasks, error states, offline label) wired to /api/v1",
-     "status": "IMPLEMENTED",
-     "evidence": "app/src/account.js, app/account/index.html, e2e/backend-flow.spec.js + e2e-backend workflow"
-    },
-    {
-     "id": "POL-F012b",
-     "title": "All other interfaces (studio, dashboards, settings) connected to the backend",
-     "status": "NOT_STARTED"
-    },
-    {
-     "id": "POL-F035",
-     "title": "Session tokens accessible to injected JS \u2014 move to HttpOnly cookie sessions + CSRF",
-     "status": "NOT_STARTED",
-     "evidence": "needs cookie auth in the backend"
-    },
-    {
-     "id": "POL-F036",
-     "title": "API requests: timeout, cancellation, bounded retries",
-     "status": "NOT_STARTED",
-     "evidence": ""
-    },
-    {
-     "id": "POL-F037",
-     "title": "Logout must distinguish local sign-out from confirmed server revocation",
-     "status": "NOT_STARTED",
-     "evidence": ""
-    },
-    {
-     "id": "POL-F038",
-     "title": "Failed list retrieval must not render as empty success",
-     "status": "NOT_STARTED",
-     "evidence": ""
-    },
-    {
-     "id": "POL-F039",
-     "title": "Prevent duplicate submission (disable controls, idempotency key)",
-     "status": "NOT_STARTED",
-     "evidence": ""
-    },
-    {
-     "id": "POL-F040",
-     "title": "Explicit company selection for task creation",
-     "status": "NOT_STARTED",
-     "evidence": ""
-    },
-    {
-     "id": "POL-F041",
-     "title": "Resolve concurrent response / session-expiry races",
-     "status": "NOT_STARTED",
-     "evidence": ""
-    },
-    {
-     "id": "POL-F042",
-     "title": "Strict API response schema validation in the frontend",
-     "status": "NOT_STARTED",
-     "evidence": ""
-    },
-    {
-     "id": "POL-F043",
-     "title": "Pagination controls in lists",
-     "status": "NOT_STARTED",
-     "evidence": ""
-    },
-    {
-     "id": "POL-F044",
-     "title": "Reliable initial connection/readiness detection with no token",
-     "status": "NOT_STARTED",
-     "evidence": ""
-    },
-    {
-     "id": "POL-F045",
-     "title": "Lease enforces max_attempts; crash-loopers marked dead",
-     "status": "IMPLEMENTED",
-     "evidence": "jobs.lease marks exhausted jobs dead; F045 test"
-    },
-    {
-     "id": "POL-F046",
-     "title": "Expired/stale workers cannot heartbeat, complete or fail",
-     "status": "IMPLEMENTED",
-     "evidence": "lease_expires > now + fence in SQL; F046 test"
-    },
-    {
-     "id": "POL-F047",
-     "title": "No JSON truncation: validated serialisation with explicit limits",
-     "status": "IMPLEMENTED",
-     "evidence": "jobs._dump/_detail; JobError tests"
-    },
-    {
-     "id": "POL-F048",
-     "title": "Lease result carries tenant_id",
-     "status": "IMPLEMENTED",
-     "evidence": "jobs.lease; test"
-    },
-    {
-     "id": "POL-F049",
-     "title": "events() is tenant-scoped inside the function",
-     "status": "IMPLEMENTED",
-     "evidence": "jobs.events(job, tenant) required; test"
-    },
-    {
-     "id": "POL-F050",
-     "title": "enqueue rolls back on failure",
-     "status": "IMPLEMENTED",
-     "evidence": "try/except rollback"
-    },
-    {
-     "id": "POL-F051",
-     "title": "Idempotency key at the job runtime",
-     "status": "IMPLEMENTED",
-     "evidence": "jobs.idempotency_key unique per tenant (migration 003); test"
-    },
-    {
-     "id": "POL-F052",
-     "title": "Tenant fairness + per-tenant running-job quota",
-     "status": "IMPLEMENTED",
-     "evidence": "lease() quota + prefers fewer running jobs; test"
-    },
-    {
-     "id": "POL-F053",
-     "title": "Cancellation propagated to running execution",
-     "status": "PARTIAL",
-     "evidence": "worker checks cancel_requested before/after work and discards result; in-flight HTTP only via optional signal callback"
-    },
-    {
-     "id": "POL-F054",
-     "title": "Provider SSRF: DNS answers validated, not just literals",
-     "status": "IMPLEMENTED",
-     "evidence": "DNS answers validated + validated IP pinned for the connection (POL-F071)"
-    },
-    {
-     "id": "POL-F055",
-     "title": "HTTPS required for remote providers",
-     "status": "IMPLEMENTED",
-     "evidence": "Provider._scheme_ok; test"
-    },
-    {
-     "id": "POL-F056",
-     "title": "Atomic token-budget reservation and settlement",
-     "status": "IMPLEMENTED",
-     "evidence": "reopened then fixed: reservation ids + monetary ceiling (F081/82)"
-    },
-    {
-     "id": "POL-F057",
-     "title": "Streaming assembles tool calls, usage, finish reason",
-     "status": "IMPLEMENTED",
-     "evidence": "providers.StreamCollector (OpenAI + Anthropic tests)"
-    },
-    {
-     "id": "POL-F058",
-     "title": "Normalised tool-call format across providers",
-     "status": "PARTIAL",
-     "evidence": "openai/anthropic normalised to {id,name,arguments}; ollama tool calls not yet"
-    },
-    {
-     "id": "POL-F059",
-     "title": "Secret redaction enforced through the transport layer",
-     "status": "IMPLEMENTED",
-     "evidence": "providers.execute redacts errors; test"
-    },
-    {
-     "id": "POL-F060",
-     "title": "Transport deadlines, size caps, cancellation, live-call gate",
-     "status": "IMPLEMENTED",
-     "evidence": "providers.execute (POLSIA_LIVE_INFERENCE gate, timeout, max_bytes, signal); mock opener test"
-    },
-    {
-     "id": "POL-F061",
-     "title": "Explicit simulation provenance on every inference result",
-     "status": "IMPLEMENTED",
-     "evidence": "providers.provenance + worker result; test"
-    },
-    {
-     "id": "POL-F062",
-     "title": "Webhook delivery record written atomically with replay claim",
-     "status": "IMPLEMENTED",
-     "evidence": "webhook_deliveries PK insert in verify(); tests"
-    },
-    {
-     "id": "POL-F063",
-     "title": "Signature format validated before compare_digest (no exceptions)",
-     "status": "IMPLEMENTED",
-     "evidence": "HEX64 check; non-ASCII test"
-    },
-    {
-     "id": "POL-F064",
-     "title": "Replay-record retention and purge",
-     "status": "IMPLEMENTED",
-     "evidence": "webhooks.purge_older_than; test"
-    },
-    {
-     "id": "POL-F065",
-     "title": "Stable event identity + durable processing state",
-     "status": "IMPLEMENTED",
-     "evidence": "event_id evt_\u2026; pending()/mark_processed(); test"
-    },
-    {
-     "id": "POL-WP-014a3",
-     "title": "Webhook secrets stored encrypted / in a secrets manager (not hashed)",
-     "status": "NOT_STARTED",
-     "evidence": "HMAC needs the original secret \u2014 encrypted store pending"
-    },
-    {
-     "id": "POL-WP-010e",
-     "title": "Live transport execution (providers.execute) with live-call gate",
-     "status": "IMPLEMENTED",
-     "evidence": "tested with a fake opener only; no real provider contacted"
-    },
-    {
-     "id": "POL-F066",
-     "title": "Active lease heartbeat during execution (own-connection thread); lease loss discards the result",
-     "status": "IMPLEMENTED",
-     "evidence": "worker.py heartbeat_loop; tests (long job keeps lease, lease-lost path)"
-    },
-    {
-     "id": "POL-F067",
-     "title": "Worker does not accumulate summaries in memory (generator)",
-     "status": "IMPLEMENTED",
-     "evidence": "Worker.run yields; test checks generator"
-    },
-    {
-     "id": "POL-F068",
-     "title": "CLI prints each summary as it completes",
-     "status": "IMPLEMENTED",
-     "evidence": "main() iterates the generator and prints"
-    },
-    {
-     "id": "POL-F069",
-     "title": "Cancellation / lease-loss signal passed into provider inference",
-     "status": "IMPLEMENTED",
-     "evidence": "infer(signal=\u2026) \u2192 execute(signal=\u2026); worker wraps cancelled()"
-    },
-    {
-     "id": "POL-F070",
-     "title": "Incremental streaming transport (execute_stream \u2192 on_line)",
-     "status": "IMPLEMENTED",
-     "evidence": "providers.execute_stream; mock path tested; live gated"
-    },
-    {
-     "id": "POL-F071",
-     "title": "DNS pinning: validated IP used for the connection (HTTPS SNI = host)",
-     "status": "IMPLEMENTED",
-     "evidence": "_PinnedHTTPSConnection + _pinned_open(resolve once); redirect test uses fake pinned open"
-    },
-    {
-     "id": "POL-F072",
-     "title": "Redirects refused, never followed",
-     "status": "IMPLEMENTED",
-     "evidence": "execute() rejects 3xx; test"
-    },
-    {
-     "id": "POL-F073",
-     "title": "Absolute wall-clock deadline across connect/read",
-     "status": "IMPLEMENTED",
-     "evidence": "deadline/remaining() in execute/execute_stream"
-    },
-    {
-     "id": "POL-F074",
-     "title": "Budget reservation always settled (success, failure, cancel)",
-     "status": "IMPLEMENTED",
-     "evidence": "infer() finally-settle; failure test"
-    },
-    {
-     "id": "POL-F075",
-     "title": "Input tokens estimated and counted toward usage",
-     "status": "IMPLEMENTED",
-     "evidence": "estimate_input_tokens; used = max(reported, input+output); test"
-    },
-    {
-     "id": "POL-F076",
-     "title": "Monetary zero-spend gate for external providers",
-     "status": "IMPLEMENTED",
-     "evidence": "reopened then fixed: reservation ids + monetary ceiling (F081/82)"
-    },
-    {
-     "id": "POL-F077",
-     "title": "Secret redaction in worker error summaries and job errors",
-     "status": "IMPLEMENTED",
-     "evidence": "worker redacts with provider.redact; test"
-    },
-    {
-     "id": "POL-F078",
-     "title": "Persistent worker registry (workers table, health/status)",
-     "status": "IMPLEMENTED",
-     "evidence": "migration 004 workers; Worker._register/_set_status/health; GET /api/v1/workers"
-    },
-    {
-     "id": "POL-F079",
-     "title": "Multi-step planning and tool-execution loop in the worker",
-     "status": "NOT_STARTED",
-     "evidence": "architectural: needs Genesis Hive Mind orchestration contract + Agent Bridge tool boundary"
-    },
-    {
-     "id": "POL-F080",
-     "title": "max_jobs=0 processes nothing; negative rejected; invalid lease rejected",
-     "status": "IMPLEMENTED",
-     "evidence": "run()/CLI validation; tests"
-    },
-    {
-     "id": "POL-F081",
-     "title": "Reservation identity: durable reservation ids; rejected reserve never releases other tokens; idempotent settle",
-     "status": "IMPLEMENTED",
-     "evidence": "budget_reservations table + budget_reserve/settle; tests f081"
-    },
-    {
-     "id": "POL-F082",
-     "title": "Monetary ceiling actually enforced per tenant (usd_limit / POLSIA_MAX_SPEND_USD, POLSIA_PRICE_PER_1K_USD)",
-     "status": "IMPLEMENTED",
-     "evidence": "usd limits in tenant_budgets; infer pre-check + reserve; tests f082"
-    },
-    {
-     "id": "POL-F083",
-     "title": "Settlement counts input tokens and charges failed calls' input estimate",
-     "status": "IMPLEMENTED",
-     "evidence": "infer finally-settle; test f083"
-    },
-    {
-     "id": "POL-F084",
-     "title": "Local providers (Ollama/llamacpp/bitnet) connect via explicit local= catalogue flag",
-     "status": "IMPLEMENTED",
-     "evidence": "build_provider(local=True) bypass; test f084"
-    },
-    {
-     "id": "POL-F085",
-     "title": "Deadline enforced through blocking ops",
-     "status": "PARTIAL",
-     "evidence": "deadline checks between reads; socket timeout still per-op"
-    },
-    {
-     "id": "POL-F086",
-     "title": "Streaming line reads bounded to 64 KiB",
-     "status": "IMPLEMENTED",
-     "evidence": "execute_stream readline cap; test f086"
-    },
-    {
-     "id": "POL-F087",
-     "title": "Streaming transport budget accounting",
-     "status": "NOT_STARTED",
-     "evidence": ""
-    },
-    {
-     "id": "POL-F088",
-     "title": "Worker registry: admin-only + host/pid hidden",
-     "status": "IMPLEMENTED",
-     "evidence": "api /workers 403 for non-writer; host,pit removed; test"
-    },
-    {
-     "id": "POL-F089",
-     "title": "Worker registry heartbeat refreshed by job heartbeat thread",
-     "status": "IMPLEMENTED",
-     "evidence": "heartbeat_loop updates workers.last_heartbeat"
-    },
-    {
-     "id": "POL-F090",
-     "title": "Worker CLI summaries are bounded valid JSON (safe_summary)",
-     "status": "IMPLEMENTED",
-     "evidence": "worker.safe_summary + test"
-    },
-    {
-     "id": "POL-F091",
-     "title": "Finance strict integer cents (floats/bools/strings-with-decimals rejected)",
-     "status": "IMPLEMENTED",
-     "evidence": "finance._cents; test"
-    },
-    {
-     "id": "POL-F092",
-     "title": "DB-level ledger invariants (triggers: same-tenant, one-side)",
-     "status": "IMPLEMENTED",
-     "evidence": "migration 005 triggers; test"
-    },
-    {
-     "id": "POL-F093",
-     "title": "Trial balance ignores foreign-tenant lines",
-     "status": "IMPLEMENTED",
-     "evidence": "finance.trial_balance subquery; test"
-    },
-    {
-     "id": "POL-F094",
-     "title": "Idempotent journal posting (idempotency_key)",
-     "status": "IMPLEMENTED",
-     "evidence": "unique index + post_entry; test"
-    },
-    {
-     "id": "POL-F095",
-     "title": "Finance separation by company, currency and period",
-     "status": "PARTIAL",
-     "evidence": "currency column + CURRENCIES validation added; company_id column exists; periods/dimensions not enforced"
-    }
-   ]
-  },
-  {
-   "id": "POL-WP-030",
-   "title": "Industrial pillars (POL-P01\u2013P30) \u2014 scope register",
-   "priority": "P0",
-   "requirements": [
-    {
-     "id": "POL-P01",
-     "title": "AI reasoning and inference",
-     "status": "NOT_STARTED",
-     "evidence": "provider adapters not built"
-    },
-    {
-     "id": "POL-P02",
-     "title": "Hive Mind orchestration",
-     "status": "NOT_STARTED",
-     "evidence": "pending integration"
-    },
-    {
-     "id": "POL-P03",
-     "title": "Autonomous agents and workforce",
-     "status": "SIMULATED",
-     "evidence": "browser simulation only"
-    },
-    {
-     "id": "POL-P04",
-     "title": "Execution runtime and workers",
-     "status": "NOT_STARTED",
-     "evidence": "registered pillar"
-    },
-    {
-     "id": "POL-P05",
-     "title": "Backend and API architecture",
-     "status": "PARTIAL",
-     "evidence": "api v1 core hardened; OpenAPI/keys open"
-    },
-    {
-     "id": "POL-P06",
-     "title": "Databases and persistence",
-     "status": "PARTIAL",
-     "evidence": "SQLite hardened; PG partial; backup done"
-    },
-    {
-     "id": "POL-P07",
-     "title": "Identity, accounts and access",
-     "status": "PARTIAL",
-     "evidence": "auth/sessions/tenants tested; MFA/RBAC full open"
-    },
-    {
-     "id": "POL-P08",
-     "title": "Knowledge, memory and learning",
-     "status": "PARTIAL",
-     "evidence": "static graph only"
-    },
-    {
-     "id": "POL-P09",
-     "title": "Frontend and user experience",
-     "status": "PARTIAL",
-     "evidence": "static app, tests green; a11y 95; i18n 0"
-    },
-    {
-     "id": "POL-P10",
-     "title": "Autonomous company creation",
-     "status": "SIMULATED",
-     "evidence": "simulation only"
-    },
-    {
-     "id": "POL-P11",
-     "title": "Business management and operations",
-     "status": "SIMULATED",
-     "evidence": "simulation only"
-    },
-    {
-     "id": "POL-P12",
-     "title": "Finance, accounting and treasury",
-     "status": "PARTIAL",
-     "evidence": "bridge invoices; paper trading sim"
-    },
-    {
-     "id": "POL-P13",
-     "title": "Banking and payment infrastructure",
-     "status": "PARTIAL",
-     "evidence": "Stripe/PayPal checkout creation only"
-    },
-    {
-     "id": "POL-P14",
-     "title": "E-commerce and marketplaces",
-     "status": "NOT_STARTED",
-     "evidence": "registry only"
-    },
-    {
-     "id": "POL-P15",
-     "title": "Marketing, sales and CRM",
-     "status": "NOT_STARTED",
-     "evidence": "registry only"
-    },
-    {
-     "id": "POL-P16",
-     "title": "Human resources and recruitment",
-     "status": "NOT_STARTED",
-     "evidence": "registry only"
-    },
-    {
-     "id": "POL-P17",
-     "title": "Procurement and logistics",
-     "status": "NOT_STARTED",
-     "evidence": "registered pillar"
-    },
-    {
-     "id": "POL-P18",
-     "title": "Legal, contracts and compliance",
-     "status": "PARTIAL",
-     "evidence": "registry + policy pages"
-    },
-    {
-     "id": "POL-P19",
-     "title": "Research, invention and innovation",
-     "status": "PARTIAL",
-     "evidence": "byte-sweep sim/registry"
-    },
-    {
-     "id": "POL-P20",
-     "title": "Autonomous software development",
-     "status": "SIMULATED",
-     "evidence": "simulation only"
-    },
-    {
-     "id": "POL-P21",
-     "title": "Blockchain, cryptocurrency and DeFi",
-     "status": "NOT_STARTED",
-     "evidence": "registered pillar"
-    },
-    {
-     "id": "POL-P22",
-     "title": "Trading and investment infrastructure",
-     "status": "PARTIAL",
-     "evidence": "paper trades + forwarding contract"
-    },
-    {
-     "id": "POL-P23",
-     "title": "Connectors, plugins, MCP and APIs",
-     "status": "PARTIAL",
-     "evidence": "bridge connectors (env URLs); no OAuth/MCP server"
-    },
-    {
-     "id": "POL-P24",
-     "title": "Virtual cloud and distributed computing",
-     "status": "PARTIAL",
-     "evidence": "registry/policy only"
-    },
-    {
-     "id": "POL-P25",
-     "title": "Cybersecurity and privacy",
-     "status": "PARTIAL",
-     "evidence": "hardened backend; CSP/TLS deployment open"
-    },
-    {
-     "id": "POL-P26",
-     "title": "Testing, harness engineering and verification",
-     "status": "IMPLEMENTED",
-     "evidence": "9 CI checks incl. e2e, lighthouse, licence gate"
-    },
-    {
-     "id": "POL-P27",
-     "title": "Deployment, operations and scalability",
-     "status": "PARTIAL",
-     "evidence": "Pages deploy; backend deploy/ops open"
-    },
-    {
-     "id": "POL-P28",
-     "title": "Licensing, intellectual property and branding",
-     "status": "PARTIAL",
-     "evidence": "MIT, OFL fonts, SBOM, gate; brand/rename open"
-    },
-    {
-     "id": "POL-P29",
-     "title": "Documentation, community and adoption",
-     "status": "PARTIAL",
-     "evidence": "README/docs; no community site/analytics"
-    },
-    {
-     "id": "POL-P30",
-     "title": "Continuous learning and self-improvement",
-     "status": "NOT_STARTED",
-     "evidence": "registered pillar"
-    }
-   ]
-  },
-  {
-   "id": "POL-WP-040",
-   "title": "Finance engine \u2014 double-entry ledger (POL-P12)",
-   "priority": "P1",
-   "requirements": [
-    {
-     "id": "POL-WP-040a",
-     "title": "Chart of accounts per tenant (code, name, kind asset|liability|equity|income|expense)",
-     "status": "IMPLEMENTED",
-     "evidence": "server/finance.py create_account/list_accounts; migration 004"
-    },
-    {
-     "id": "POL-WP-040b",
-     "title": "Journal entries: \u22652 lines, one side each, integer cents, debits == credits, single transaction",
-     "status": "IMPLEMENTED",
-     "evidence": "finance.post_entry; unit + API tests"
-    },
-    {
-     "id": "POL-WP-040c",
-     "title": "Trial balance + per-account balances",
-     "status": "IMPLEMENTED",
-     "evidence": "finance.trial_balance; tests"
-    },
-    {
-     "id": "POL-WP-040d",
-     "title": "HTTP API: GET|POST /api/v1/accounts, POST /api/v1/journal, GET /api/v1/trial-balance (owner/admin writes)",
-     "status": "IMPLEMENTED",
-     "evidence": "server/api.py; API tests incl. viewer 403 and 422 for unbalanced"
-    },
-    {
-     "id": "POL-WP-040e",
-     "title": "Financial statements (P&L, balance sheet), periods, tax, reconciliation",
-     "status": "NOT_STARTED"
-    }
-   ]
-  }
- ],
- "pillars_version": "2026-12-26",
- "pillars_note": "estimate = subjective engineering estimate (0-100), NOT measured completion; weight sums to 100",
- "pillars": [
-  {
-   "id": "POL-P01",
-   "name": "AI reasoning and inference",
-   "estimate": 5,
-   "weight": 18,
-   "note": "provider adapters not built"
-  },
-  {
-   "id": "POL-P02",
-   "name": "Hive Mind orchestration",
-   "estimate": 0,
-   "weight": 6,
-   "note": "pending integration"
-  },
-  {
-   "id": "POL-P03",
-   "name": "Autonomous agents and workforce",
-   "estimate": 2,
-   "weight": 6,
-   "note": "browser simulation only"
-  },
-  {
-   "id": "POL-P04",
-   "name": "Execution runtime and workers",
-   "estimate": 3,
-   "weight": 8,
-   "note": ""
-  },
-  {
-   "id": "POL-P05",
-   "name": "Backend and API architecture",
-   "estimate": 30,
-   "weight": 6,
-   "note": "api v1 core hardened; OpenAPI/keys open"
-  },
-  {
-   "id": "POL-P06",
-   "name": "Databases and persistence",
-   "estimate": 35,
-   "weight": 5,
-   "note": "SQLite hardened; PG partial; backup done"
-  },
-  {
-   "id": "POL-P07",
-   "name": "Identity, accounts and access",
-   "estimate": 35,
-   "weight": 5,
-   "note": "auth/sessions/tenants tested; MFA/RBAC full open"
-  },
-  {
-   "id": "POL-P08",
-   "name": "Knowledge, memory and learning",
-   "estimate": 5,
-   "weight": 4,
-   "note": "static graph only"
-  },
-  {
-   "id": "POL-P09",
-   "name": "Frontend and user experience",
-   "estimate": 55,
-   "weight": 6,
-   "note": "static app, tests green; a11y 95; i18n 0"
-  },
-  {
-   "id": "POL-P10",
-   "name": "Autonomous company creation",
-   "estimate": 2,
-   "weight": 3,
-   "note": "simulation only"
-  },
-  {
-   "id": "POL-P11",
-   "name": "Business management and operations",
-   "estimate": 2,
-   "weight": 3,
-   "note": "simulation only"
-  },
-  {
-   "id": "POL-P12",
-   "name": "Finance, accounting and treasury",
-   "estimate": 3,
-   "weight": 3,
-   "note": "bridge invoices; paper trading sim"
-  },
-  {
-   "id": "POL-P13",
-   "name": "Banking and payment infrastructure",
-   "estimate": 5,
-   "weight": 2,
-   "note": "Stripe/PayPal checkout creation only"
-  },
-  {
-   "id": "POL-P14",
-   "name": "E-commerce and marketplaces",
-   "estimate": 1,
-   "weight": 2,
-   "note": "registry only"
-  },
-  {
-   "id": "POL-P15",
-   "name": "Marketing, sales and CRM",
-   "estimate": 1,
-   "weight": 2,
-   "note": "registry only"
-  },
-  {
-   "id": "POL-P16",
-   "name": "Human resources and recruitment",
-   "estimate": 1,
-   "weight": 1,
-   "note": "registry only"
-  },
-  {
-   "id": "POL-P17",
-   "name": "Procurement and logistics",
-   "estimate": 0,
-   "weight": 1,
-   "note": ""
-  },
-  {
-   "id": "POL-P18",
-   "name": "Legal, contracts and compliance",
-   "estimate": 2,
-   "weight": 2,
-   "note": "registry + policy pages"
-  },
-  {
-   "id": "POL-P19",
-   "name": "Research, invention and innovation",
-   "estimate": 2,
-   "weight": 2,
-   "note": "byte-sweep sim/registry"
-  },
-  {
-   "id": "POL-P20",
-   "name": "Autonomous software development",
-   "estimate": 2,
-   "weight": 3,
-   "note": "simulation only"
-  },
-  {
-   "id": "POL-P21",
-   "name": "Blockchain, cryptocurrency and DeFi",
-   "estimate": 0,
-   "weight": 1,
-   "note": ""
-  },
-  {
-   "id": "POL-P22",
-   "name": "Trading and investment infrastructure",
-   "estimate": 3,
-   "weight": 2,
-   "note": "paper trades + forwarding contract"
-  },
-  {
-   "id": "POL-P23",
-   "name": "Connectors, plugins, MCP and APIs",
-   "estimate": 3,
-   "weight": 4,
-   "note": "bridge connectors (env URLs); no OAuth/MCP server"
-  },
-  {
-   "id": "POL-P24",
-   "name": "Virtual cloud and distributed computing",
-   "estimate": 2,
-   "weight": 2,
-   "note": "registry/policy only"
-  },
-  {
-   "id": "POL-P25",
-   "name": "Cybersecurity and privacy",
-   "estimate": 35,
-   "weight": 5,
-   "note": "hardened backend; CSP/TLS deployment open"
-  },
-  {
-   "id": "POL-P26",
-   "name": "Testing, harness engineering and verification",
-   "estimate": 75,
-   "weight": 6,
-   "note": "9 CI checks incl. e2e, lighthouse, licence gate"
-  },
-  {
-   "id": "POL-P27",
-   "name": "Deployment, operations and scalability",
-   "estimate": 20,
-   "weight": 4,
-   "note": "Pages deploy; backend deploy/ops open"
-  },
-  {
-   "id": "POL-P28",
-   "name": "Licensing, intellectual property and branding",
-   "estimate": 40,
-   "weight": 4,
-   "note": "MIT, OFL fonts, SBOM, gate; brand/rename open"
-  },
-  {
-   "id": "POL-P29",
-   "name": "Documentation, community and adoption",
-   "estimate": 30,
-   "weight": 3,
-   "note": "README/docs; no community site/analytics"
-  },
-  {
-   "id": "POL-P30",
-   "name": "Continuous learning and self-improvement",
-   "estimate": 0,
-   "weight": 2,
-   "note": ""
-  }
- ]
+  ]
 }
