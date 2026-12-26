@@ -32,38 +32,10 @@
   src: url('/fonts/SuisseMono-Bold.otf') format('opentype');
   font-weight: 700; font-style: normal; font-display: swap;
 }
-/* Faces the original declares but never loads. Declaring them keeps the
-   font inventory identical without changing how any visible text renders. */
-@font-face {
-  font-family: "Editorial Old";
-  src: url('/fonts/PPEditorialOld-Light.otf') format('opentype');
-  font-weight: 200; font-style: normal; font-display: swap;
-}
-@font-face {
-  font-family: "Editorial Old";
-  src: url('/fonts/PPEditorialOld-LightItalic.otf') format('opentype');
-  font-weight: 200; font-style: italic; font-display: swap;
-}
-@font-face {
-  font-family: "Editorial Old";
-  src: url('/fonts/PPEditorialOld-Italic.otf') format('opentype');
-  font-weight: 400; font-style: italic; font-display: swap;
-}
-@font-face {
-  font-family: "BlackletterBit";
-  src: url('/fonts/BlackletterBit.otf') format('opentype');
-  font-weight: 400; font-style: normal; font-display: swap;
-}
-@font-face {
-  font-family: "Geist";
-  src: url('/fonts/Geist.woff2') format('woff2');
-  font-weight: 100 900; font-style: normal; font-display: swap;
-}
-@font-face {
-  font-family: "Geist Mono";
-  src: url('/fonts/GeistMono.woff2') format('woff2');
-  font-weight: 100 900; font-style: normal; font-display: swap;
-}
+/* Only faces backed by files in public/fonts are declared. The original
+   also declared Geist, Geist Mono, BlackletterBit and Editorial Old
+   light/italic faces that were never shipped; those rules produced 404s
+   (and vite build warnings) so they are intentionally omitted. */
 
 :root {
   font-synthesis: none;

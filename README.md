@@ -85,9 +85,11 @@ npm run audit:lighthouse      # needs Chrome; writes .lighthouseci/ + reports
 node scripts/lighthouse-summary.mjs
 ```
 
-The Lighthouse assertions start as **warnings** (`app/lighthouserc.json`), so
-the gate reports without blocking while the baseline is established; tighten a
-threshold to `"error"` once the score is known.
+Baseline measured on the runner (mobile preset, 6 pages): performance **88**,
+accessibility **95**, best-practices **98**, SEO **92** on average (worst single
+page: 83 / 92 / 96 / 90). `app/lighthouserc.json` fails the build (**error**)
+below 75 / 85 / 85 / 85 — a deliberate margin under the baseline so a real
+regression stops the pipeline while normal variance does not.
 
 ## Tests and CI
 
