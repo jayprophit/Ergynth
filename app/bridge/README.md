@@ -30,6 +30,13 @@ Health check: `http://127.0.0.1:8787/health`
 | `POST /api/payments/crypto` | Web3 payment request with wallet URI + QR; settlement stays with your wallet/provider | `CRYPTO_<TOKEN>_ADDRESS` |
 | `POST /api/payments/card` / `checkout` | Stripe or PayPal checkout, mode-aware | `STRIPE_SECRET_KEY` or `PAYPAL_CLIENT_ID/SECRET` |
 | `POST /api/media/stt`, `/tts`, `/image`, `/video` | Local speech-to-text, TTS, image and slideshow video | none (faster-whisper, edge-tts, Pillow, ffmpeg) |
+| `POST /api/search/query` | Local FTS5/BM25 search over documents the page sends (in-memory SQLite) | none |
+| `POST /api/web/fetch` | Read a public page as text + links (SSRF-safe, 1 MiB cap) | none |
+| `POST /api/trading/paper` | Record a simulated trade (validated symbol/side/amount/price) | none |
+| `POST /api/trading/live` | Forward a confirmed order to your own executor | `TRADING_WEBHOOK_URL` |
+| `POST /api/connectors/status` / `call` | Status and allowlisted calls for user-configured connectors | per-connector (see `connectors.py`) |
+| `POST /api/browser/action` | Allowlisted browser CLI actions on your own browser | local `BROWSE_CLI` or Playwright |
+| `POST /api/capability` | Forward one capability name to the routes above | as the target route |
 
 Every payment call requires `confirm: true` for that specific transaction.
 Records and documents are written to `bridge/records/` on your machine.
@@ -87,5 +94,20 @@ cd app/bridge
 python3 -m unittest discover -p "test_*.py" -v
 ```
 
-`test_search.py`, `test_web.py`, `test_idempotency.py` and `test_security.py`
-run offline with the standard library only (no sockets are opened).
+`test_search.py`, `test_web.py`, `test_idempotency.py`, `test_security.py` and
+`test_payments.py` run offline with the standard library only (no sockets are
+opened). `test_payments.py` covers invoice/receipt/crypto/trading/card
+validation: amounts must be finite and positive, quantities bounded, currency
+codes sanitised, HTML output escaped, and every provider call stopped before
+any network request when an input or key is missing.
+
+Payments and trading rules:
+
+- Amounts, prices and tax rates must be finite numbers; negatives, NaN and
+  Infinity are refused before any provider is contacted.
+- Invoice lines: `quantity` 1…1,000,000, `unit_price` ≥ 0; `currency` is
+  sanitised to a three-letter code (USD when invalid); `side` is `buy`/`sell`;
+  `symbol` is `[A-Za-z0-9._/-]{1,20}`.
+- Records write JSON + HTML always; PDF is added when the optional `fpdf`
+  package is installed (a missing PDF library never fails an invoice/receipt).
+- HTML copies (invoice, receipt, Web3 request) are fully escaped.

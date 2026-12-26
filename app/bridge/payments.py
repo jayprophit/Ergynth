@@ -12,11 +12,15 @@ Providers:
 """
 from __future__ import annotations
 
+import html
 import json
+import math
 import os
+import re
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 DIR = Path(os.environ.get("PFV1_PAYMENTS_DIR", str(Path(__file__).parent / "records")))
@@ -41,24 +45,77 @@ def _money(v) -> float:
         return 0.0
 
 
+def _pos_number(value, name: str, *, allow_zero: bool = False) -> tuple[float | None, str]:
+    """Parse a finite number; reject text, NaN/Inf and out-of-range signs."""
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None, name + " must be a number."
+    if not math.isfinite(number):
+        return None, name + " must be a finite number."
+    if number < 0 or (number == 0 and not allow_zero):
+        return None, name + (" must be zero or greater." if allow_zero else " must be greater than zero.")
+    if number > 1_000_000_000:
+        return None, name + " is too large."
+    return number, ""
+
+
+def _currency(value) -> str:
+    """Three-letter upper-case currency code, USD when anything else is given."""
+    code = str(value or "").strip().upper()
+    return code if re.fullmatch(r"[A-Z]{3}", code) else "USD"
+
+
+def _side(value) -> tuple[str | None, str]:
+    side = str(value or "buy").strip().lower()
+    return (side, "") if side in ("buy", "sell") else (None, "Side must be 'buy' or 'sell'.")
+
+
+def _symbol(value) -> tuple[str | None, str]:
+    symbol = str(value or "").strip()
+    if not symbol or not re.fullmatch(r"[A-Za-z0-9._/\-]{1,20}", symbol):
+        return None, "A symbol like BTC-USD is required."
+    return symbol, ""
+
+
 def _write_json(name: str, payload: dict) -> Path:
     p = DIR / (name + ".json")
     p.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     return p
 
 
-def _pdf(path: Path, title: str, lines: list[str]) -> None:
-    from fpdf import FPDF
-    pdf = FPDF()
-    pdf.add_page()
-    width = pdf.w - 2 * pdf.l_margin
-    pdf.set_font("Helvetica", "B", 16)
-    pdf.multi_cell(width, 10, title.encode("latin-1", "replace").decode("latin-1"))
-    pdf.set_font("Helvetica", size=11)
-    for line in lines:
-        safe = line.encode("latin-1", "replace").decode("latin-1") or " "
-        pdf.multi_cell(width, 7, safe)
-    pdf.output(str(path))
+def _pdf(path: Path, title: str, lines: list[str]) -> bool:
+    """Write a simple PDF with fpdf when it is installed. Never fatal.
+
+    The JSON record and the HTML copy are always written; a missing optional
+    dependency must not fail an invoice or receipt.
+    """
+    try:
+        from fpdf import FPDF
+    except Exception:  # noqa: BLE001 - optional dependency
+        return False
+    try:
+        pdf = FPDF()
+        pdf.add_page()
+        width = pdf.w - 2 * pdf.l_margin
+        pdf.set_font("Helvetica", "B", 16)
+        pdf.multi_cell(width, 10, title.encode("latin-1", "replace").decode("latin-1"))
+        pdf.set_font("Helvetica", size=11)
+        for line in lines:
+            safe = line.encode("latin-1", "replace").decode("latin-1") or " "
+            pdf.multi_cell(width, 7, safe)
+        pdf.output(str(path))
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _html_doc(title: str, body: str) -> str:
+    """A small, escaped, dependency-free HTML document for records."""
+    return ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width, initial-scale=1">'
+            "<title>" + html.escape(title, quote=True) + "</title></head><body>"
+            + body + "</body></html>\n")
 
 
 def create_invoice(body: dict) -> dict:
@@ -68,22 +125,33 @@ def create_invoice(body: dict) -> dict:
     mode = str(body.get("mode", "b2c")).lower()
     if mode not in MODES:
         return {"ok": False, "output": "Mode must be one of: " + ", ".join(sorted(MODES))}
-    currency = str(body.get("currency", "USD")).upper()[:3]
+    currency = _currency(body.get("currency", "USD"))
     items = body.get("items", [])
     if not isinstance(items, list) or not items:
+        fallback, err = _pos_number(body.get("amount", 0), "amount", allow_zero=True)
         items = [{"description": str(body.get("description", "Service"))[:120],
-                  "quantity": 1, "unit_price": _money(body.get("amount", 0))}]
+                  "quantity": 1, "unit_price": fallback if fallback is not None else 0}]
     subtotal = 0.0
     clean = []
     for it in items[:50]:
         if not isinstance(it, dict):
             continue
-        qty = int(it.get("quantity", 1) or 1)
-        price = _money(it.get("unit_price", it.get("price", 0)))
+        try:
+            qty = int(it.get("quantity", 1) or 1)
+        except (TypeError, ValueError):
+            qty = 1
+        if qty < 1 or qty > 1_000_000:
+            return {"ok": False, "output": "Item quantity must be between 1 and 1,000,000."}
+        price, err = _pos_number(it.get("unit_price", it.get("price", 0)), "unit_price", allow_zero=True)
+        if price is None:
+            return {"ok": False, "output": "Item unit_price is invalid: " + err}
         subtotal += qty * price
         clean.append({"description": str(it.get("description", "Item"))[:120],
                       "quantity": qty, "unit_price": price, "line_total": round(qty * price, 2)})
-    tax_rate = max(0.0, min(100.0, _money(body.get("tax_rate", 0))))
+    if not clean:
+        return {"ok": False, "output": "At least one valid item is required."}
+    tax_in, tax_err = _pos_number(body.get("tax_rate", 0), "tax_rate", allow_zero=True)
+    tax_rate = max(0.0, min(100.0, tax_in if tax_in is not None else 0.0))
     tax = round(subtotal * tax_rate / 100, 2)
     total = round(subtotal + tax, 2)
     inv = {
@@ -109,15 +177,17 @@ def create_invoice(body: dict) -> dict:
               f"Tax ({tax_rate:.2f}%): {currency} {tax:.2f}", f"TOTAL: {currency} {total:.2f}",
               "", inv["notes"]]
     pdf_path = DIR / (inv["id"] + ".pdf")
-    try:
-        _pdf(pdf_path, "INVOICE " + inv["id"], lines)
-    except Exception as exc:  # noqa: BLE001
-        return {"ok": False, "output": "Invoice record saved but PDF failed: " + str(exc)[:120]}
+    has_pdf = _pdf(pdf_path, "INVOICE " + inv["id"], lines)
     html_path = DIR / (inv["id"] + ".html")
-    html_path.write_text("<pre>" + "\n".join(lines).replace("&", "&amp;").replace("<", "&lt;") + "</pre>", encoding="utf-8")
-    return {"ok": True, "output": "Invoice " + inv["id"] + " created.",
-            "data": {"id": inv["id"], "total": total, "currency": currency,
-                     "json": str(json_path), "pdf": str(pdf_path), "html": str(html_path)}}
+    body_html = ("<h1>Invoice " + html.escape(inv["id"]) + "</h1><pre>"
+                 + html.escape("\n".join(lines)) + "</pre>")
+    html_path.write_text(_html_doc("Invoice " + inv["id"], body_html), encoding="utf-8")
+    data = {"id": inv["id"], "total": total, "currency": currency,
+            "json": str(json_path), "html": str(html_path)}
+    if has_pdf:
+        data["pdf"] = str(pdf_path)
+    note = "" if has_pdf else " (PDF skipped: optional 'fpdf' package is not installed)"
+    return {"ok": True, "output": "Invoice " + inv["id"] + " created." + note, "data": data}
 
 
 def create_receipt(body: dict) -> dict:
@@ -125,8 +195,11 @@ def create_receipt(body: dict) -> dict:
     if not body.get("confirm"):
         return {"ok": False, "output": "Creating a receipt requires confirm: true."}
     rid = _id("RCP")
-    amount = _money(body.get("amount", 0))
-    currency = str(body.get("currency", "USD")).upper()[:3]
+    amount_in, amount_err = _pos_number(body.get("amount", 0), "amount", allow_zero=True)
+    if amount_in is None:
+        return {"ok": False, "output": "Amount is invalid: " + amount_err}
+    amount = round(amount_in, 2)
+    currency = _currency(body.get("currency", "USD"))
     rec = {
         "id": rid, "type": "receipt", "invoice": str(body.get("invoice", "")),
         "transaction": str(body.get("transaction", "")),
@@ -136,15 +209,21 @@ def create_receipt(body: dict) -> dict:
         "mode": str(body.get("mode", "b2c"))[:10],
         "status": "paid", "created_at": _now()
     }
-    _write_json(rid, rec)
+    json_path = _write_json(rid, rec)
+    lines = ["Receipt: " + rid, "Date: " + rec["created_at"],
+             "Invoice: " + rec["invoice"], "Transaction: " + rec["transaction"],
+             "Payer: " + rec["payer"], "Provider: " + rec["provider"],
+             "Amount: " + currency + " " + f"{amount:.2f}", "Status: PAID"]
     pdf_path = DIR / (rid + ".pdf")
-    _pdf(pdf_path, "RECEIPT " + rid, [
-        "Receipt: " + rid, "Date: " + rec["created_at"],
-        "Invoice: " + rec["invoice"], "Transaction: " + rec["transaction"],
-        "Payer: " + rec["payer"], "Provider: " + rec["provider"],
-        "Amount: " + currency + " " + f"{amount:.2f}", "Status: PAID"])
-    return {"ok": True, "output": "Receipt " + rid + " created.",
-            "data": {"id": rid, "pdf": str(pdf_path)}}
+    has_pdf = _pdf(pdf_path, "RECEIPT " + rid, lines)
+    html_path = DIR / (rid + ".html")
+    html_path.write_text(_html_doc("Receipt " + rid,
+                                    "<h1>Receipt " + html.escape(rid) + "</h1><pre>"
+                                    + html.escape("\n".join(lines)) + "</pre>"), encoding="utf-8")
+    data = {"id": rid, "json": str(json_path), "html": str(html_path)}
+    if has_pdf:
+        data["pdf"] = str(pdf_path)
+    return {"ok": True, "output": "Receipt " + rid + " created.", "data": data}
 
 
 def crypto_payment(body: dict) -> dict:
@@ -156,14 +235,14 @@ def crypto_payment(body: dict) -> dict:
     """
     if not body.get("confirm"):
         return {"ok": False, "output": "A crypto payment request requires confirm: true."}
-    chain = str(body.get("chain", "bitcoin")).strip().lower()
-    token = str(body.get("token", chain.upper())).strip().upper()
-    try:
-        amount = float(body.get("amount", 0))
-    except (TypeError, ValueError):
-        amount = 0.0
-    if amount <= 0:
-        return {"ok": False, "output": "Amount must be greater than zero."}
+    chain = str(body.get("chain", "bitcoin")).strip().lower()[:20]
+    token = str(body.get("token", chain.upper())).strip().upper()[:20]
+    if not re.fullmatch(r"[A-Z0-9._-]{1,20}", token):
+        return {"ok": False, "output": "Token must be letters, digits, dot, dash or underscore."}
+    amount_in, amount_err = _pos_number(body.get("amount", 0), "amount")
+    if amount_in is None:
+        return {"ok": False, "output": "Amount is invalid: " + amount_err}
+    amount = round(amount_in, 8)
     env_key = "CRYPTO_" + token.replace("-", "_").upper() + "_ADDRESS"
     address = str(os.environ.get(env_key, body.get("address", ""))).strip()
     if not address:
@@ -173,7 +252,11 @@ def crypto_payment(body: dict) -> dict:
     if chain == "bitcoin":
         uri = "bitcoin:" + address + "?amount=" + str(amount)
     elif chain in ("ethereum", "erc20"):
-        uri = "ethereum:" + address + "?value=" + str(int(amount * 1e18))
+        try:
+            wei = int(Decimal(str(amount)) * Decimal(10) ** 18)
+        except InvalidOperation:
+            return {"ok": False, "output": "Amount is not a valid decimal number."}
+        uri = "ethereum:" + address + "?value=" + str(wei)
     else:
         uri = token.lower() + ":" + address + "?amount=" + str(amount)
     pid = _id("WEB3")
@@ -194,9 +277,10 @@ def crypto_payment(body: dict) -> dict:
         qr_path = DIR / (pid + "-qr.txt")
         qr_path.write_text(uri, encoding="utf-8")
     html_path = DIR / (pid + ".html")
-    html_path.write_text(
-        "<h1>Web3 payment request " + pid + "</h1><p>Pay " + str(amount) + " " + token +
-        " to <code>" + address + "</code></p><pre>" + uri + "</pre>", encoding="utf-8")
+    body_html = ("<h1>Web3 payment request " + html.escape(pid) + "</h1><p>Pay "
+                 + html.escape(str(amount)) + " " + html.escape(token) + " to <code>"
+                 + html.escape(address) + "</code></p><pre>" + html.escape(uri) + "</pre>")
+    html_path.write_text(_html_doc("Web3 payment request " + pid, body_html), encoding="utf-8")
     return {"ok": True, "output": "Web3 payment request " + pid + " created (awaiting settlement).",
             "data": {"id": pid, "uri": uri, "address": address, "amount": amount,
                      "token": token, "chain": chain, "qr": str(qr_path), "html": str(html_path)}}
@@ -204,12 +288,21 @@ def crypto_payment(body: dict) -> dict:
 
 def paper_trade(body: dict) -> dict:
     """Record a simulated trade locally. No exchange order, no keys needed."""
+    symbol, sym_err = _symbol(body.get("symbol", ""))
+    if symbol is None:
+        return {"ok": False, "output": sym_err}
+    side, side_err = _side(body.get("side", "buy"))
+    if side is None:
+        return {"ok": False, "output": side_err}
+    amount, amt_err = _pos_number(body.get("amount", 0), "amount")
+    if amount is None:
+        return {"ok": False, "output": amt_err}
+    price, prc_err = _pos_number(body.get("price", 0), "price", allow_zero=True)
+    if price is None:
+        return {"ok": False, "output": prc_err}
     trade = {
         "id": _id("PT"), "mode": "paper",
-        "symbol": str(body.get("symbol", ""))[:20],
-        "side": str(body.get("side", "buy"))[:4],
-        "amount": float(body.get("amount", 0) or 0),
-        "price": float(body.get("price", 0) or 0),
+        "symbol": symbol, "side": side, "amount": amount, "price": price,
         "strategy": str(body.get("strategy", "dca"))[:30],
         "status": "simulated", "created_at": _now()
     }
@@ -232,11 +325,20 @@ def live_order(body: dict) -> dict:
         return {"ok": False, "configured": False,
                 "output": "No trading executor configured. Set TRADING_WEBHOOK_URL to your own "
                           "endpoint. Paper mode still works. Nothing is gated."}
+    symbol, sym_err = _symbol(body.get("symbol", ""))
+    if symbol is None:
+        return {"ok": False, "output": sym_err}
+    side, side_err = _side(body.get("side", "buy"))
+    if side is None:
+        return {"ok": False, "output": side_err}
+    amount, amt_err = _pos_number(body.get("amount", 0), "amount")
+    if amount is None:
+        return {"ok": False, "output": amt_err}
+    price, prc_err = _pos_number(body.get("price", 0), "price", allow_zero=True)
+    if price is None:
+        return {"ok": False, "output": prc_err}
     payload = {
-        "symbol": str(body.get("symbol", ""))[:20],
-        "side": str(body.get("side", "buy"))[:4],
-        "amount": float(body.get("amount", 0) or 0),
-        "price": float(body.get("price", 0) or 0),
+        "symbol": symbol, "side": side, "amount": amount, "price": price,
         "strategy": str(body.get("strategy", "dca"))[:30],
         "exchange": str(body.get("exchange", "binance"))[:20],
         "confirmed": True, "at": _now()
@@ -261,8 +363,11 @@ def card_checkout(body: dict) -> dict:
                 "output": "A real checkout requires confirm: true."}
     provider = str(body.get("provider", "stripe")).lower()
     mode = str(body.get("mode", "b2c")).lower()
-    currency = str(body.get("currency", "USD")).upper()[:3]
-    amount = _money(body.get("amount", 0))
+    currency = _currency(body.get("currency", "USD"))
+    amount_in, amount_err = _pos_number(body.get("amount", 0), "amount")
+    if amount_in is None:
+        return {"ok": False, "output": "Amount is invalid: " + amount_err}
+    amount = round(amount_in, 2)
     if provider == "stripe":
         key = os.environ.get("STRIPE_SECRET_KEY", "")
         if not key:
