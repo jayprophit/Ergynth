@@ -77,15 +77,19 @@ test.describe('deployed site', () => {
     await expect(input).toBeVisible();
     await input.fill('Research three competitors and summarise what they do');
     await page.locator('#task-go').click();
-    // the log changes from its idle text once a task is created
-    await page.waitForTimeout(2500);
-    const logText = (await page.locator('#task-log').innerText()).trim();
-    if (/team ready — type a task to begin/i.test(logText)) {
-      // surface the real reason (script error / console) instead of a bare timeout
-      throw new Error('pressing Go did not create a task.\npage problems: ' + JSON.stringify(problems)
-        + '\nconsole errors: ' + JSON.stringify(consoleErrors.slice(-8)));
+    // The task must appear on the board (data-board-task cards) — that is the
+    // user-visible proof the task was accepted, independent of async phase logs.
+    const card = page.locator('[data-board-task]').first();
+    try {
+      await card.waitFor({ state: 'visible', timeout: 20000 });
+    } catch {
+      const logNow = (await page.locator('#task-log').innerText()).trim();
+      throw new Error('pressing Go did not add a task to the board. log="' + logNow.slice(0, 200)
+        + '" problems=' + JSON.stringify(problems) + ' console=' + JSON.stringify(consoleErrors.slice(-8)));
     }
-    expect(logText.length).toBeGreaterThan(20);
+    await expect(card).toContainText(/Research three competitors/i);
+    // the activity log starts reporting as the loop runs
+    await expect(page.locator('#task-log')).not.toHaveText(/^\$ team ready — type a task to begin$/i, { timeout: 30000 });
     expect(problems).toEqual([]);
   });
 
