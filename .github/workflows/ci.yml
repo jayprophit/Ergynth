@@ -16,7 +16,13 @@ jobs:
       run:
         working-directory: app
     steps:
+      # This repository uses SHA-256 object ids, and fetch-by-object-id is not
+      # available for them; checking out the branch ref works where the
+      # default checkout (which fetches the raw commit id) fails.
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 1
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -34,6 +40,9 @@ jobs:
         working-directory: app/bridge
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 1
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
