@@ -1,0 +1,129 @@
+{
+  "schema": "polsia/requirements-registry/v1",
+  "updated": "2026-12-26",
+  "status_weights": {
+    "NOT_STARTED": 0.0,
+    "RESEARCHED": 0.1,
+    "SPECIFIED": 0.2,
+    "BLOCKED": 0.0,
+    "PARTIAL": 0.5,
+    "IMPLEMENTED": 0.75,
+    "TESTED": 0.9,
+    "SIMULATED": 0.9,
+    "INTEGRATED": 0.95,
+    "LIVE_VERIFIED": 1.0,
+    "INDEPENDENTLY_VERIFIED": 1.0,
+    "COMPLETE": 1.0
+  },
+  "work_packages": [
+    {
+      "id": "POL-WP-001", "title": "Licensing remediation", "priority": "P0",
+      "requirements": [
+        {"id": "POL-LIC-001", "title": "Licence selected for original code (MIT retained)", "status": "IMPLEMENTED", "evidence": "LICENSE; LICENSING.md"},
+        {"id": "POL-LIC-001b", "title": "Per-file copyright / contribution provenance verified", "status": "NOT_STARTED", "evidence": "reassessed in review #3: licence choice does not prove ownership"},
+        {"id": "POL-LIC-002", "title": "Commercial fonts replaced by SIL OFL fonts with full OFL texts", "status": "COMPLETE", "evidence": "app/public/fonts/*.woff2 + licenses/*-OFL.txt; tools/check-licensing.py"},
+        {"id": "POL-LIC-003", "title": "Copied brand/text/captures replaced with original identity", "status": "NOT_STARTED"},
+        {"id": "POL-LIC-004", "title": "Dependency SBOM + third-party notices", "status": "PARTIAL", "evidence": "app/sbom.cdx.json (111 components); transitive licence texts pending"},
+        {"id": "POL-LIC-005", "title": "Knowledge DB ownership/privacy audit", "status": "NOT_STARTED", "evidence": "original file preserved at .hive/knowledge.db (sha256 3eeb2705...)"},
+        {"id": "POL-LIC-006", "title": "Model licences / provider terms registered", "status": "NOT_STARTED"},
+        {"id": "POL-LIC-007", "title": "Historic git objects (old fonts / oversized snapshot) remediated", "status": "SPECIFIED", "evidence": "docs/PRESERVATION.md plan; no rewrite performed"},
+        {"id": "POL-LIC-008", "title": "Licence boundaries documented (own code vs third-party)", "status": "PARTIAL", "evidence": "docs/THIRD-PARTY-NOTICES.md"},
+        {"id": "POL-LIC-009", "title": "Automated licence gate in CI", "status": "IMPLEMENTED", "evidence": "tools/check-licensing.py + ci.yml job 'licence gate'; file/compat checks still basic"},
+        {"id": "POL-LIC-010", "title": "Independent product name, brand and design system", "status": "NOT_STARTED"}
+      ]
+    },
+    {
+      "id": "POL-WP-002", "title": "Repository preservation and optimisation", "priority": "P0",
+      "requirements": [
+        {"id": "POL-WP-002a", "title": "Evidence/captures/deps removed from main tree", "status": "IMPLEMENTED", "evidence": "commit f1992651 (~8,900 entries removed)"},
+        {"id": "POL-WP-002b", "title": "Removed evidence recoverable (history + private archive)", "status": "IMPLEMENTED", "evidence": "docs/PRESERVATION.md"},
+        {"id": "POL-WP-002c", "title": "History rewrite / clean clone", "status": "SPECIFIED", "evidence": "docs/PRESERVATION.md (not executed)"},
+        {"id": "POL-WP-002d", "title": ".hive/knowledge.db preserved unmodified", "status": "COMPLETE", "evidence": "sha256 3eeb270537c143312321d337112165076b8b969a25d90ad2632fe2bee1579ceb"}
+      ]
+    },
+    {
+      "id": "POL-WP-003", "title": "Requirements registry and completion tracking", "priority": "P0",
+      "requirements": [
+        {"id": "POL-WP-003a", "title": "Machine-readable registry with permanent IDs", "status": "IMPLEMENTED", "evidence": "requirements/registry.json"},
+        {"id": "POL-WP-003b", "title": "Generated human-readable board with computed percentages", "status": "IMPLEMENTED", "evidence": "tools/gen-requirements-board.py -> docs/REQUIREMENTS.md"},
+        {"id": "POL-WP-003c", "title": "CI check: registry valid and board up to date", "status": "IMPLEMENTED", "evidence": "tools/check-requirements.py in ci.yml"}
+      ]
+    },
+    {
+      "id": "POL-WP-004", "title": "Backend and API gateway", "priority": "P0",
+      "requirements": [
+        {"id": "POL-WP-004a", "title": "Versioned JSON API core (transport-free, unit-testable)", "status": "IMPLEMENTED", "evidence": "server/api.py /api/v1: health, auth, companies, tasks; 14 tests"},
+        {"id": "POL-WP-004b", "title": "Self-hostable HTTP transport", "status": "IMPLEMENTED", "evidence": "server/run.py (stdlib ThreadingHTTPServer, JSON logs)"},
+        {"id": "POL-WP-004c", "title": "OpenAPI specification generated from the routes", "status": "NOT_STARTED"},
+        {"id": "POL-WP-004d", "title": "Rate limiting / API keys", "status": "NOT_STARTED"}
+      ]
+    },
+    {
+      "id": "POL-WP-005", "title": "Database, migrations and persistence", "priority": "P0",
+      "requirements": [
+        {"id": "POL-WP-005a", "title": "SQLite schema + numbered migrations + idempotent migrate()", "status": "IMPLEMENTED", "evidence": "server/db.py, server/migrations/001_init.sql"},
+        {"id": "POL-WP-005b", "title": "PostgreSQL adapter", "status": "PARTIAL", "evidence": "server/db.py pg_connect (optional psycopg; untested in CI)"},
+        {"id": "POL-WP-005c", "title": "Backup / restore tooling", "status": "NOT_STARTED"}
+      ]
+    },
+    {
+      "id": "POL-WP-006", "title": "Authentication, authorisation and tenant isolation", "priority": "P0",
+      "requirements": [
+        {"id": "POL-WP-006a", "title": "Password hashing (PBKDF2-SHA256) + registration/login", "status": "IMPLEMENTED", "evidence": "server/auth.py, server/api.py"},
+        {"id": "POL-WP-006b", "title": "Server-side sessions with expiry and revocation", "status": "IMPLEMENTED", "evidence": "sessions table; logout + expiry tests"},
+        {"id": "POL-WP-006c", "title": "Tenant-scoped queries + cross-tenant tests", "status": "IMPLEMENTED", "evidence": "tests: tenant isolation (companies/tasks)"},
+        {"id": "POL-WP-006d", "title": "RBAC roles beyond owner", "status": "NOT_STARTED"},
+        {"id": "POL-WP-006e", "title": "Passkeys / MFA", "status": "NOT_STARTED"}
+      ]
+    },
+    {
+      "id": "POL-WP-007", "title": "Genesis Hive Mind integration", "priority": "P0",
+      "requirements": [{"id": "POL-WP-007a", "title": "Orchestrator adapter contract", "status": "NOT_STARTED"},
+                       {"id": "POL-WP-007b", "title": "Hive Mind wiring", "status": "NOT_STARTED"}]
+    },
+    {
+      "id": "POL-WP-008", "title": "Agent Bridge integration", "priority": "P0",
+      "requirements": [{"id": "POL-WP-008a", "title": "Tool/connector contract from the backend", "status": "NOT_STARTED"},
+                       {"id": "POL-WP-008b", "title": "Bridge wiring (local bridge exists separately in app/bridge)", "status": "PARTIAL", "evidence": "app/bridge (71 tests) is the current local tool executor; not yet behind the API"}]
+    },
+    {
+      "id": "POL-WP-009", "title": "Secure execution workers", "priority": "P0",
+      "requirements": [{"id": "POL-WP-009a", "title": "Worker process with leases and sandbox", "status": "NOT_STARTED"}]
+    },
+    {
+      "id": "POL-WP-010", "title": "AI providers and streaming", "priority": "P1",
+      "requirements": [{"id": "POL-WP-010a", "title": "Server-side provider adapters (OpenAI-compatible, Ollama, Anthropic)", "status": "NOT_STARTED"},
+                       {"id": "POL-WP-010b", "title": "Streaming + contract tests with mocked providers", "status": "NOT_STARTED"},
+                       {"id": "POL-WP-010c", "title": "Client BYOK standalone mode", "status": "NOT_STARTED"}]
+    },
+    {
+      "id": "POL-WP-011", "title": "Durable autonomous agent execution", "priority": "P1",
+      "requirements": [{"id": "POL-WP-011a", "title": "Job queue, retries, cancellation, idempotency", "status": "NOT_STARTED"}]
+    },
+    {
+      "id": "POL-WP-012", "title": "Knowledge retrieval and learning", "priority": "P1",
+      "requirements": [{"id": "POL-WP-012a", "title": "Query .hive/knowledge.db from the backend (read-only)", "status": "NOT_STARTED"}]
+    },
+    {
+      "id": "POL-WP-013", "title": "Virtual cloud and hosting infrastructure", "priority": "P1",
+      "requirements": [{"id": "POL-WP-013a", "title": "Deployment package (container/process) + adapters", "status": "NOT_STARTED"}]
+    },
+    {
+      "id": "POL-WP-014", "title": "OAuth, webhooks and connectors", "priority": "P1",
+      "requirements": [{"id": "POL-WP-014a", "title": "Inbound webhooks with signature verification", "status": "NOT_STARTED"},
+                       {"id": "POL-WP-014b", "title": "OAuth connector contracts + local test providers", "status": "NOT_STARTED"}]
+    },
+    {
+      "id": "POL-WP-015", "title": "Business engines (company, finance, commerce, CRM, marketing, HR, legal, procurement, support)", "priority": "P1",
+      "requirements": [{"id": "POL-WP-015a", "title": "Server-side engines", "status": "NOT_STARTED", "evidence": "browser simulation exists in app/src; not counted as implemented"},
+                       {"id": "POL-WP-015b", "title": "Independent product identity / rename", "status": "NOT_STARTED"}]
+    },
+    {
+      "id": "POL-WP-020", "title": "Harness engineering and verification", "priority": "P0",
+      "requirements": [
+        {"id": "POL-WP-020a", "title": "CI: unit, DOM integration, bridge, backend, licence gate, bundle, Lighthouse, E2E", "status": "IMPLEMENTED", "evidence": "ci.yml, quality.yml, e2e.yml"},
+        {"id": "POL-WP-020b", "title": "Independent verification of each checkpoint", "status": "PARTIAL", "evidence": "workflow conclusions checked externally; job logs by agent"}
+      ]
+    }
+  ]
+}

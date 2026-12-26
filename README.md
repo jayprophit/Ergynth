@@ -117,6 +117,29 @@ page: 83 / 92 / 96 / 90). `app/lighthouserc.json` fails the build (**error**)
 below 75 / 85 / 85 / 85 — a deliberate margin under the baseline so a real
 regression stops the pipeline while normal variance does not.
 
+## Backend (POL-WP-004/005/006 — self-hostable, standard library only)
+
+`server/` is a small, versioned JSON API with SQLite persistence, PBKDF2
+password hashing, server-side sessions and tenant isolation. No third-party
+packages are needed to run or test it:
+
+```bash
+python3 -m server.run                       # http://127.0.0.1:8788  (POLSIA_DB=./polsia.db)
+python3 -m unittest discover -s server/tests -p "test_*.py" -v   # 14 offline tests
+```
+
+Routes (`/api/v1`): `GET /health`, `POST /auth/register`, `POST /auth/login`,
+`POST /auth/logout`, `GET /me`, `GET|POST /companies`, `GET|POST /tasks`.
+Every query is scoped to the caller's tenant; another tenant's row is a 404.
+Migrations live in `server/migrations/*.sql` and are applied idempotently by
+`server.db.migrate()` (SQLite by default; a PostgreSQL adapter hook exists and
+awaits a driver).
+
+Requirements are tracked in `requirements/registry.json`; the generated board
+(47 registered requirements, weighted completion shown there) is
+`docs/REQUIREMENTS.md`. Removed evidence and the history-rewrite plan:
+`docs/PRESERVATION.md`.
+
 ## Tests and CI
 
 - JS: `cd app && npm test` (vitest + jsdom). Covers roles/engines, the ten

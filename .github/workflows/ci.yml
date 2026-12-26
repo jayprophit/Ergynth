@@ -89,3 +89,23 @@ jobs:
           assert [(x['name'],x['version']) for x in a]==[(x['name'],x['version']) for x in b], 'SBOM is stale: run tools/generate-sbom.py'
           print('SBOM matches package-lock.json:', len(b), 'components')
           PY
+
+  backend:
+    name: backend (server) + requirements registry
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout (sha256 object format)
+        run: |
+          set -euo pipefail
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch -q --depth=1 origin "${GITHUB_REF}"
+          git checkout -q FETCH_HEAD
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m py_compile server/db.py server/auth.py server/api.py server/run.py
+      - name: Backend tests (migrations, auth, tenant isolation)
+        run: python -m unittest discover -s server/tests -p "test_*.py" -v
+      - name: Requirements registry check
+        run: python3 tools/check-requirements.py

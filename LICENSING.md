@@ -56,3 +56,17 @@ comparison screenshots at the repo root, brand and copied text), **LIC-005**
 (model registry / provider terms), **LIC-010** (independent product identity,
 pending the renaming). Unverified captured material and the commercial fonts
 remain excluded from distribution.
+
+
+## Assessment correction (2026-12-26, review #3)
+
+- **LIC-001 is PARTIAL, not resolved.** MIT is the selected licence for the
+  original code, but copyright ownership / per-file contribution provenance has
+  not been individually verified.
+- **POL-LIC-009 gate is file-level** (presence, no commercial font extensions,
+  OFL texts, SBOM freshness). Licence *compatibility* analysis (SPDX evaluation
+  of direct/transitive licences, missing copyright notices, prohibited
+  redistribution) is still outstanding.
+- Machine-readable status for every requirement (including these) lives in
+  `requirements/registry.json`; the generated board is `docs/REQUIREMENTS.md`.
+- Recovery of removed evidence and the history-rewrite plan: `docs/PRESERVATION.md`.
