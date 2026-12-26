@@ -3,9 +3,9 @@
  "metrics": {
   "registered_scope": 254,
   "scope_coverage_work_packages": 36,
-  "weighted_implementation_progress_pct": 46.2,
+  "weighted_implementation_progress_pct": 46.8,
   "fully_completed_pct": 0.8,
-  "any_progress_pct": 65.7,
+  "any_progress_pct": 66.5,
   "integration_or_better_pct": 0.8,
   "tested_or_better_pct": 0.8,
   "live_or_independent_pct": 0.8,

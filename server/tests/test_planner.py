@@ -1,0 +1,122 @@
+"""WP-052a/b: standalone autonomous planner + durable decomposition."""
+from __future__ import annotations
+import json, os, sys, tempfile, unittest
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+from server import db, jobs, planner as P
+
+CAPS = {"crm.read", "finance.read", "report.render"}
+
+def good_plan(objective="research competitors for launch"):
+    return {"schema": P.PLAN_SCHEMA, "objective": objective, "steps": [
+        {"key": "gather", "title": "Gather market data", "capability": "crm.read", "depends_on": [],
+         "acceptance_criteria": ["at least 3 sources recorded"], "agent": "researcher", "estimated_tokens": 1200},
+        {"key": "analyse", "title": "Analyse findings", "capability": "finance.read", "depends_on": ["gather"],
+         "acceptance_criteria": ["summary lists 3 findings"], "agent": "analyst", "estimated_tokens": 800},
+        {"key": "report", "title": "Render report", "capability": "report.render", "depends_on": ["analyse"],
+         "acceptance_criteria": ["report artifact exists"], "agent": "", "estimated_tokens": 300}]}
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        self._td = tempfile.TemporaryDirectory()
+        self.d = db.Database(os.path.join(self._td.name, "p.db")); self.d.migrate()
+        self.c = self.d.connect()
+        self.c.execute("INSERT INTO tenants (id, name) VALUES ('tn_a','A'), ('tn_b','B')"); self.c.commit()
+    def tearDown(self):
+        self.c.close(); self._td.cleanup()
+
+class TestValidation(unittest.TestCase):
+    def test_objective_rules(self):
+        self.assertEqual(P.validate_objective("  improve retention  "), "improve retention")
+        for bad in ("", "short", "x" * 2001, "bad\x00objective", 42, None):
+            with self.assertRaises(P.PlannerError): P.validate_objective(bad)
+
+    def test_schema_and_generation_errors(self):
+        with self.assertRaises(P.PlannerError): P.validate_plan("not a dict", CAPS)
+        with self.assertRaises(P.PlannerError): P.generate_plan("grow revenue now", lambda o: "not json", CAPS)
+        with self.assertRaises(P.PlannerError): P.generate_plan("grow revenue now", lambda o: {"schema": "v0", "objective": o, "steps": []}, CAPS)
+        out = P.generate_plan("grow revenue now", lambda o: json.dumps(good_plan(o)), CAPS)
+        self.assertEqual([s["key"] for s in out["steps"]], ["gather", "analyse", "report"])
+
+    def test_capability_acceptance_and_limits(self):
+        p = good_plan(); p["steps"][0]["capability"] = "finance.transfer"
+        with self.assertRaises(P.PlannerError) as cm: P.validate_plan(p, CAPS)
+        self.assertIn("not registered/authorised", str(cm.exception))
+        p = good_plan(); p["steps"][0]["acceptance_criteria"] = []
+        with self.assertRaises(P.PlannerError): P.validate_plan(p, CAPS)
+        with self.assertRaises(P.PlannerError): P.validate_plan(good_plan(), CAPS, {"max_tokens": 100})
+        with self.assertRaises(P.PlannerError): P.validate_plan(good_plan(), CAPS, {"max_steps": 2})
+        p = good_plan(); p["steps"][0]["estimated_tokens"] = True
+        with self.assertRaises(P.PlannerError): P.validate_plan(p, CAPS)
+
+    def test_dependency_graph(self):
+        p = good_plan(); p["steps"][1]["depends_on"] = ["missing"]
+        with self.assertRaises(P.PlannerError) as cm: P.validate_plan(p, CAPS)
+        self.assertIn("unknown step", str(cm.exception))
+        p = good_plan(); p["steps"][0]["depends_on"] = ["report"]      # gather→analyse→report→gather
+        with self.assertRaises(P.PlannerError) as cm: P.validate_plan(p, CAPS)
+        self.assertIn("cycle", str(cm.exception))
+        p = good_plan(); p["steps"][0]["depends_on"] = ["gather"]
+        with self.assertRaises(P.PlannerError) as cm: P.validate_plan(p, CAPS)
+        self.assertIn("itself", str(cm.exception))
+
+    def test_plans_cannot_grant_permissions(self):
+        p = good_plan(); p["grant"] = "admin"
+        with self.assertRaises(P.PlannerError) as cm: P.validate_plan(p, CAPS)
+        self.assertIn("governance", str(cm.exception))
+        p = good_plan(); p["steps"][0]["permission"] = "write"
+        with self.assertRaises(P.PlannerError): P.validate_plan(p, CAPS)
+
+class TestPersistence(Base):
+    def test_save_idempotent_and_tenant_scoped(self):
+        a = P.save_plan(self.c, "tn_a", "research competitors", good_plan("research competitors"), CAPS, company_id="co1")
+        self.assertFalse(a["duplicate"]); self.assertRegex(a["plan_id"], r"^pl_[0-9a-f]{16}$")
+        b = P.save_plan(self.c, "tn_a", "research competitors", good_plan("research competitors"), CAPS, company_id="co1")
+        self.assertTrue(b["duplicate"]); self.assertEqual(b["plan_id"], a["plan_id"])
+        got = P.get_plan(self.c, "tn_a", a["plan_id"])
+        self.assertEqual(got["objective"], "research competitors"); self.assertEqual(got["revision"], 1)
+        self.assertEqual([s["status"] for s in got["steps"]], ["pending"] * 3)
+        with self.assertRaises(P.PlannerError): P.get_plan(self.c, "tn_b", a["plan_id"])   # tenant isolation
+
+    def test_decompose_runs_roots_then_unblocks_in_order(self):
+        pid = P.save_plan(self.c, "tn_a", "research competitors", good_plan("research competitors"), CAPS)["plan_id"]
+        r1 = P.decompose(self.c, "tn_a", pid)
+        self.assertEqual([e["step"] for e in r1["enqueued"]], ["gather"])        # dependents wait
+        r1b = P.decompose(self.c, "tn_a", pid)
+        self.assertEqual(r1b["enqueued"], [])                                    # idempotent
+        row = self.c.execute("SELECT kind, payload, idempotency_key FROM jobs WHERE id = ?", (r1["enqueued"][0]["job_id"],)).fetchone()
+        self.assertEqual(row["kind"], "plan.step"); self.assertEqual(row["idempotency_key"], pid + ":gather")
+        self.assertIn("acceptance_criteria", json.loads(row["payload"]))
+        c1 = P.complete_step(self.c, "tn_a", pid, "gather")
+        self.assertEqual([e["step"] for e in c1["unblocked"]], ["analyse"]); self.assertFalse(c1["plan_completed"])
+        again = P.complete_step(self.c, "tn_a", pid, "gather")
+        self.assertTrue(again["already"]); self.assertEqual(again["unblocked"], [])   # no duplicate enqueue
+        n = self.c.execute("SELECT COUNT(*) FROM jobs WHERE tenant_id='tn_a'").fetchone()[0]
+        self.assertEqual(n, 2)
+        P.complete_step(self.c, "tn_a", pid, "analyse")
+        last = P.complete_step(self.c, "tn_a", pid, "report")
+        self.assertTrue(last["plan_completed"])
+        self.assertEqual(P.get_plan(self.c, "tn_a", pid)["status"], "completed")
+        self.assertEqual(self.c.execute("SELECT COUNT(*) FROM jobs WHERE tenant_id='tn_a'").fetchone()[0], 3)
+
+    def test_failed_step_does_not_unblock(self):
+        pid = P.save_plan(self.c, "tn_a", "research competitors", good_plan("research competitors"), CAPS)["plan_id"]
+        P.decompose(self.c, "tn_a", pid)
+        r = P.complete_step(self.c, "tn_a", pid, "gather", ok=False)
+        self.assertTrue(r["failed"]); self.assertEqual(r["unblocked"], [])
+        st = {s["key"]: s["status"] for s in P.get_plan(self.c, "tn_a", pid)["steps"]}
+        self.assertEqual(st, {"gather": "failed", "analyse": "pending", "report": "pending"})
+
+    def test_revise_stores_new_validated_revision(self):
+        pid = P.save_plan(self.c, "tn_a", "research competitors", good_plan("research competitors"), CAPS)["plan_id"]
+        P.decompose(self.c, "tn_a", pid)
+        p2 = good_plan("research competitors"); p2["steps"] = p2["steps"][:2]
+        rr = P.revise(self.c, "tn_a", pid, p2, CAPS)
+        self.assertEqual(rr["revision"], 2); self.assertEqual(rr["steps"], ["gather", "analyse"])
+        got = P.get_plan(self.c, "tn_a", pid)
+        self.assertEqual([s["status"] for s in got["steps"]], ["pending", "pending"])
+        bad = good_plan("research competitors"); bad["steps"][0]["capability"] = "root.shell"
+        with self.assertRaises(P.PlannerError): P.revise(self.c, "tn_a", pid, bad, CAPS)
+
+
+if __name__ == "__main__":
+    unittest.main()

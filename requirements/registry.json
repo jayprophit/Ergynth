@@ -1498,12 +1498,14 @@
         {
           "id": "POL-WP-052a",
           "title": "Autonomous planner: objective \u2192 structured, schema-validated plan (steps, capabilities, success criteria)",
-          "status": "NOT_STARTED"
+          "status": "IMPLEMENTED",
+          "evidence": "server/planner.py: validate_objective, generate_plan/validate_plan (schema ergynth.plan/1, capabilities allowlist, acceptance criteria required, token/step/depth limits, governance fields rejected, deps known/no self/cycle via Kahn); test_planner (7 validation tests)"
         },
         {
           "id": "POL-WP-052b",
           "title": "Task decomposition: plan steps \u2192 durable jobs with dependencies",
-          "status": "NOT_STARTED"
+          "status": "IMPLEMENTED",
+          "evidence": "migration 006 (plans, plan_steps); save_plan idempotent (fingerprint), get_plan tenant-scoped, decompose enqueues dependency-ready steps into durable jobs with idempotency keys, complete_step unblocks dependents/completes plan, revise stores validated revision; test_planner"
         },
         {
           "id": "POL-WP-052c",

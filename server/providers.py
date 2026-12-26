@@ -438,10 +438,10 @@ def spend_allowed(provider) -> bool:
     a positive system-wide ceiling (POLSIA_MAX_SPEND_USD) AND an explicit price
     (POLSIA_PRICE_PER_1K_USD) so costs cannot silently default to zero (POL-F096).
     Local and mock inference are free and always allowed."""
+    if provenance(provider)["kind"] == "external" and not _profile_allows_external():
+        return False                       # WP-051d: offline blocks ALL external use (even free tier)
     if not requires_payment(provider):      # local, mock, free tier, subscription
         return True
-    if not _profile_allows_external():      # offline profile blocks external billing (WP-051d)
-        return False
     if os.environ.get("POLSIA_ALLOW_PAID", "") != "1":
         return False
     try:
