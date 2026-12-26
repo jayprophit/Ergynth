@@ -2194,7 +2194,7 @@ function scheduleText() {
 function nextRunAt() {
   if (state.schedule.unit === 'nonstop') return Date.now() + UNIT_MS.nonstop;
   const [h, m] = (state.schedule.start || '09:00').split(':').map(Number);
-  const d = new Date(); d.setHours(h || 0, m || 0, 0, 0);
+  let d = new Date(); d.setHours(h || 0, m || 0, 0, 0);
   if (d <= new Date()) d = new Date(d.getTime() + UNIT_MS[state.schedule.unit] * (state.schedule.interval || 1));
   return d.getTime();
 }
