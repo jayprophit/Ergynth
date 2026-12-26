@@ -1,11 +1,13 @@
 name: e2e
 
 # Playwright end-to-end tests against the DEPLOYED GitHub Pages site.
-# Runs after a push to main (the deployed site is content-stable, so a run that
-# beats the newest Pages deploy still exercises the live product) and on demand.
+# Triggered when the `pages` workflow finishes, so the tests always run against
+# the build that was just deployed (a push-triggered run could race the deploy
+# and test the previous bundle), and on demand.
 on:
-  push:
-    branches: [main]
+  workflow_run:
+    workflows: ["pages"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -14,6 +16,7 @@ permissions:
 jobs:
   playwright:
     name: playwright e2e (deployed site)
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
