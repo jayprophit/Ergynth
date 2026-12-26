@@ -44,4 +44,47 @@ for wid, rid, title, st, ev in rows:
     out.append("| %s | %s | %s | %s |" % (rid, title, st, ev))
 out.append("")
 open(os.path.join(root, "docs/REQUIREMENTS.md"), "w", encoding="utf8").write("\n".join(out))
-print("requirements: %d registered, weighted completion %.1f%%" % (total, overall))
+import os as _os
+# metrics (computed only from registered requirements)
+def pct(pred):
+    n = sum(1 for r in rows if pred(r[3]))
+    return round(100.0 * n / total, 1) if total else 0.0
+complete_set = {"COMPLETE", "LIVE_VERIFIED", "INDEPENDENTLY_VERIFIED"}
+progressed = set(W) - {"NOT_STARTED"}
+integrated = {"INTEGRATED", "LIVE_VERIFIED", "INDEPENDENTLY_VERIFIED", "COMPLETE"}
+tested = {"TESTED", "INTEGRATED", "LIVE_VERIFIED", "INDEPENDENTLY_VERIFIED", "COMPLETE"}
+live = {"LIVE_VERIFIED", "INDEPENDENTLY_VERIFIED", "COMPLETE"}
+metrics = {
+    "registered_scope": total,
+    "scope_coverage_work_packages": len(wps),
+    "weighted_implementation_progress_pct": overall,
+    "fully_completed_pct": pct(lambda s: s in complete_set),
+    "any_progress_pct": pct(lambda s: s in progressed),
+    "integration_or_better_pct": pct(lambda s: s in integrated),
+    "tested_or_better_pct": pct(lambda s: s in tested),
+    "live_or_independent_pct": pct(lambda s: s in live),
+}
+if "pillars" in reg:
+    est = round(sum(p["estimate"] * p["weight"] for p in reg["pillars"]) / 100.0, 2)
+    metrics["pillar_weighted_estimate_pct"] = est
+    out.append("\n## Industrial pillars (estimates — not measured completion)\n")
+    out.append("| Pillar | Weight | Estimate | Note |\n|---|---|---|---|")
+    for p in reg["pillars"]:
+        out.append("| %s — %s | %d%% | %d%% | %s |" % (p["id"], p["name"], p["weight"], p["estimate"], p["note"]))
+    out.append("\nPillar-weighted estimate: **%.2f%%** (subjective engineering estimate, labelled as such)." % est)
+out.append("\n## Metrics (computed from the registry)\n")
+out.append("| Metric | Value |\n|---|---|")
+for k, v in metrics.items():
+    out.append("| %s | %s |" % (k, v))
+out.append("")
+_os.makedirs(_os.path.join(root, "docs/requirements-history"), exist_ok=True)
+_snap = _os.path.join(root, "docs/requirements-history", reg.get("updated", "latest") + ".json")
+import json as _json
+_json.dump({"updated": reg.get("updated"), "metrics": metrics,
+            "counts_by_status": dict(by_status),
+            "work_package_pct": {wid: pct_ for wid, _t, _n, pct_ in wps}},
+           open(_snap, "w"), indent=1)
+_json.dump({"updated": reg.get("updated"), "metrics": metrics}, open(_os.path.join(root, "docs/requirements-history/latest.json"), "w"), indent=1)
+print("requirements: %d registered, weighted %.1f%%, complete %.1f%%, any-progress %.1f%%%s"
+      % (total, overall, metrics["fully_completed_pct"], metrics["any_progress_pct"],
+         (", pillar estimate %.2f%%" % metrics["pillar_weighted_estimate_pct"]) if "pillar_weighted_estimate_pct" in metrics else ""))

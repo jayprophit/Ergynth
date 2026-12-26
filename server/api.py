@@ -1,9 +1,11 @@
-"""Versioned JSON API — transport-free core (POL-WP-004).
+"""Versioned JSON API — transport-free core (POL-WP-004; hardened per POL-F001..F013).
 
-``Api.handle(method, path, body, token)`` returns ``(status, payload_dict)`` and
-never touches a socket, so every rule (auth, validation, tenant isolation,
-error shape) is unit-testable without binding a port. ``run.py`` puts it
-behind a threaded HTTP server for self-hosting.
+``Api.handle(method, path, body, token, client)`` returns ``(status, payload)``
+and never touches a socket. Every call opens its own short-lived database
+connection from the ``Database`` (POL-F001) and commits its unit of work in one
+transaction (POL-F006). Auth endpoints are rate limited (POL-F003), inputs are
+type-checked (POL-F010), list endpoints paginate (POL-F013), writes require an
+owner/admin role (POL-F007).
 
 Routes (v1):
   GET  /api/v1/health
@@ -11,167 +13,265 @@ Routes (v1):
   POST /api/v1/auth/login      {email, password}
   POST /api/v1/auth/logout     (bearer)
   GET  /api/v1/me              (bearer)
-  GET  /api/v1/companies       (bearer)        POST /api/v1/companies {name}
-  GET  /api/v1/tasks           (bearer)        POST /api/v1/tasks {title, company_id?}
-
-Every query is scoped to the tenant of the authenticated user; another
-tenant's row is indistinguishable from a missing row (404).
+  GET  /api/v1/companies?limit=&offset=     POST /api/v1/companies {name}
+  GET  /api/v1/tasks?limit=&offset=         POST /api/v1/tasks {title, company_id?}
 """
 from __future__ import annotations
 
 import json
-import sqlite3
+import time
+from collections import defaultdict, deque
 from datetime import datetime, timezone
 
 from . import auth
-from . import db
+from . import db as db_mod
 
 API_PREFIX = "/api/v1"
+WRITE_ROLES = {"owner", "admin"}
+MAX_LIMIT, DEFAULT_LIMIT = 200, 50
 
 
 def _now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def err(status: int, code: str, message: str):
-    return status, {"error": {"code": code, "message": message}}
+def err(status: int, code: str, message: str, extra=None):
+    body = {"error": {"code": code, "message": message}}
+    if extra:
+        body["error"].update(extra)
+    return status, body
+
+
+class RateLimiter:
+    """Sliding-window limiter: max ``limit`` calls per ``window`` seconds per key."""
+
+    def __init__(self, limit: int, window: float, clock=time.monotonic):
+        self.limit, self.window, self._clock = limit, window, clock
+        self._hits: dict[str, deque] = defaultdict(deque)
+
+    def allow(self, key: str) -> bool:
+        now = self._clock()
+        q = self._hits[key]
+        while q and now - q[0] > self.window:
+            q.popleft()
+        if len(q) >= self.limit:
+            return False
+        q.append(now)
+        return True
 
 
 class Api:
-    def __init__(self, conn: sqlite3.Connection):
-        self.conn = conn
+    def __init__(self, database, auth_limit: int = 10, auth_window: float = 300.0):
+        self.db = database if isinstance(database, db_mod.Database) else None
+        if self.db is None:
+            raise TypeError("Api() needs a server.db.Database instance")
+        self.auth_limiter = RateLimiter(auth_limit, auth_window)
 
     # ---------- helpers ----------
-    def _authed(self, token):
-        row = auth.resolve_session(self.conn, token)
-        if row is None:
+    @staticmethod
+    def _s(data, key, max_len=500):
+        """Strict string field (POL-F010): non-strings are rejected, never coerced."""
+        v = data.get(key)
+        if v is None:
             return None
-        return {"user_id": row["user_id"], "email": row["email"], "role": row["role"], "tenant_id": row["tenant_id"]}
+        if not isinstance(v, str):
+            return False
+        v = v.strip()
+        if len(v) > max_len:
+            return False
+        return v
 
     @staticmethod
     def _json_body(body):
         if body is None:
             return {}
         if isinstance(body, (bytes, bytearray)):
+            if len(body) > 1024 * 1024:
+                return None
             try:
                 body = json.loads(body.decode("utf-8") or "{}")
             except Exception:
                 return None
         return body if isinstance(body, dict) else None
 
+    @staticmethod
+    def _page(query: dict):
+        try:
+            limit = int(query.get("limit", [DEFAULT_LIMIT])[0])
+            offset = int(query.get("offset", [0])[0])
+        except (TypeError, ValueError):
+            return None
+        if limit < 0 or offset < 0 or limit > MAX_LIMIT:
+            return None
+        return ("LIMIT %d OFFSET %d" % (limit or DEFAULT_LIMIT, offset)), limit, offset
+
     # ---------- dispatch ----------
-    def handle(self, method: str, path: str, body=None, token: str | None = None):
+    def handle(self, method: str, path: str, body=None, token: str | None = None, client: str = "local"):
         method = (method or "GET").upper()
-        path = (path or "/").split("?", 1)[0]
-        if not path.startswith(API_PREFIX):
+        raw_path = path or "/"
+        path_only, _, qs = raw_path.partition("?")
+        query: dict = {}
+        for part in qs.split("&"):
+            if "=" in part:
+                k, v = part.split("=", 1)
+                query.setdefault(k, []).append(v)
+        if not path_only.startswith(API_PREFIX):
             return err(404, "not_found", "Unknown route")
-        route = path[len(API_PREFIX):] or "/"
+        route = path_only[len(API_PREFIX):] or "/"
         data = self._json_body(body)
         if data is None:
-            return err(400, "bad_request", "Body must be a JSON object")
+            return err(400, "bad_request", "Body must be a JSON object of at most 1 MiB")
 
         if route == "/health" and method == "GET":
             return 200, {"ok": True, "service": "polsia-backend", "api": "v1",
-                         "schema_version": db.schema_version(self.conn), "time": _now()}
+                         "schema_version": self.db.schema_version(), "database": self.db.health(), "time": _now()}
 
-        if route == "/auth/register" and method == "POST":
-            return self._register(data)
-        if route == "/auth/login" and method == "POST":
-            return self._login(data)
-        if route == "/auth/logout" and method == "POST":
+        if route in ("/auth/register", "/auth/login") and method == "POST":
+            if not self.auth_limiter.allow("auth:" + client):
+                return err(429, "rate_limited", "Too many attempts. Try again later.", {"retry_after_seconds": 300})
+            return self._register(data) if route.endswith("register") else self._login(data)
+
+        conn = self.db.connect()
+        try:
+            if route == "/auth/logout" and method == "POST":
+                if not token:
+                    return err(401, "unauthorized", "Bearer token required")
+                auth.revoke_session(conn, token)
+                return 204, None
+
+            if route not in ("/me", "/companies", "/tasks"):
+                return err(404, "not_found", "Unknown route")
+
             if not token:
                 return err(401, "unauthorized", "Bearer token required")
-            auth.revoke_session(self.conn, token)
-            return 204, None
-
-        # ---- everything below needs a session ----
-        if route in ("/me", "/companies", "/tasks", "/tasks/"):
-            if not token:
-                return err(401, "unauthorized", "Bearer token required")
-            user = self._authed(token)
-            if user is None:
+            row = auth.resolve_session(conn, token)
+            if row is None:
                 return err(401, "unauthorized", "Session expired or invalid")
-        else:
+            user = {"user_id": row["user_id"], "email": row["email"], "role": row["role"], "tenant_id": row["tenant_id"]}
+
+            if route == "/me" and method == "GET":
+                return 200, {"data": {"id": user["user_id"], "email": user["email"], "role": user["role"],
+                                       "tenant_id": user["tenant_id"]}}
+
+            if route == "/companies":
+                if method == "GET":
+                    page = self._page(query)
+                    if page is None:
+                        return err(422, "invalid_pagination", "limit 0-%d, offset >= 0" % MAX_LIMIT)
+                    sql, limit, offset = page
+                    rows = conn.execute(
+                        "SELECT id, name, created_at FROM companies WHERE tenant_id = ? ORDER BY created_at, id " + sql,
+                        (user["tenant_id"],)).fetchall()
+                    return 200, {"data": [dict(r) for r in rows], "page": {"limit": limit or DEFAULT_LIMIT, "offset": offset}}
+                if method == "POST":
+                    if user["role"] not in WRITE_ROLES:
+                        return err(403, "forbidden", "Your role cannot create companies")
+                    name = self._s(data, "name", 120)
+                    if name is False or not name:
+                        return err(422, "invalid_name", "name must be a string of 1-120 characters")
+                    cid = auth.new_id("co")
+                    conn.execute("INSERT INTO companies (id, tenant_id, name, created_at) VALUES (?, ?, ?, ?)",
+                                 (cid, user["tenant_id"], name, _now()))
+                    conn.commit()
+                    return 201, {"data": {"id": cid, "name": name}}
+                return err(405, "method_not_allowed", "Use GET or POST")
+
+            if route == "/tasks":
+                if method == "GET":
+                    page = self._page(query)
+                    if page is None:
+                        return err(422, "invalid_pagination", "limit 0-%d, offset >= 0" % MAX_LIMIT)
+                    sql, limit, offset = page
+                    rows = conn.execute(
+                        "SELECT id, company_id, title, status, created_at FROM tasks WHERE tenant_id = ? "
+                        "ORDER BY created_at, id " + sql, (user["tenant_id"],)).fetchall()
+                    return 200, {"data": [dict(r) for r in rows], "page": {"limit": limit or DEFAULT_LIMIT, "offset": offset}}
+                if method == "POST":
+                    if user["role"] not in WRITE_ROLES:
+                        return err(403, "forbidden", "Your role cannot create tasks")
+                    title = self._s(data, "title", 200)
+                    if title is False or not title:
+                        return err(422, "invalid_title", "title must be a string of 1-200 characters")
+                    company_id = data.get("company_id")
+                    if company_id is not None and not isinstance(company_id, str):
+                        return err(422, "unknown_company", "company_id must be a string")
+                    if company_id is not None:
+                        owned = conn.execute("SELECT 1 FROM companies WHERE id = ? AND tenant_id = ?",
+                                             (company_id, user["tenant_id"])).fetchone()
+                        if owned is None:
+                            return err(422, "unknown_company", "company_id does not belong to this tenant")
+                    tid = auth.new_id("tk")
+                    conn.execute(
+                        "INSERT INTO tasks (id, tenant_id, company_id, title, status, created_at) VALUES (?, ?, ?, ?, 'todo', ?)",
+                        (tid, user["tenant_id"], company_id, title, _now()))
+                    conn.commit()
+                    return 201, {"data": {"id": tid, "title": title, "status": "todo", "company_id": company_id}}
+                return err(405, "method_not_allowed", "Use GET or POST")
             return err(404, "not_found", "Unknown route")
-
-        if route == "/me" and method == "GET":
-            return 200, {"data": {"id": user["user_id"], "email": user["email"], "role": user["role"],
-                                   "tenant_id": user["tenant_id"]}}
-
-        if route == "/companies":
-            if method == "GET":
-                rows = self.conn.execute(
-                    "SELECT id, name, created_at FROM companies WHERE tenant_id = ? ORDER BY created_at, id",
-                    (user["tenant_id"],)).fetchall()
-                return 200, {"data": [dict(r) for r in rows]}
-            if method == "POST":
-                name = str(data.get("name", "")).strip()
-                if not name or len(name) > 120:
-                    return err(422, "invalid_name", "name is required (1-120 characters)")
-                cid = auth.new_id("co")
-                self.conn.execute("INSERT INTO companies (id, tenant_id, name, created_at) VALUES (?, ?, ?, ?)",
-                                  (cid, user["tenant_id"], name, _now()))
-                self.conn.commit()
-                return 201, {"data": {"id": cid, "name": name}}
-            return err(405, "method_not_allowed", "Use GET or POST")
-
-        if route == "/tasks":
-            if method == "GET":
-                rows = self.conn.execute(
-                    "SELECT id, company_id, title, status, created_at FROM tasks WHERE tenant_id = ? "
-                    "ORDER BY created_at, id", (user["tenant_id"],)).fetchall()
-                return 200, {"data": [dict(r) for r in rows]}
-            if method == "POST":
-                title = str(data.get("title", "")).strip()
-                if not title or len(title) > 200:
-                    return err(422, "invalid_title", "title is required (1-200 characters)")
-                company_id = data.get("company_id")
-                if company_id is not None:
-                    owned = self.conn.execute(
-                        "SELECT 1 FROM companies WHERE id = ? AND tenant_id = ?",
-                        (str(company_id), user["tenant_id"])).fetchone()
-                    if owned is None:
-                        return err(422, "unknown_company", "company_id does not belong to this tenant")
-                tid = auth.new_id("tk")
-                self.conn.execute(
-                    "INSERT INTO tasks (id, tenant_id, company_id, title, status, created_at) VALUES (?, ?, ?, ?, 'todo', ?)",
-                    (tid, user["tenant_id"], company_id, title, _now()))
-                self.conn.commit()
-                return 201, {"data": {"id": tid, "title": title, "status": "todo", "company_id": company_id}}
-            return err(405, "method_not_allowed", "Use GET or POST")
-
-        return err(404, "not_found", "Unknown route")
+        except Exception:
+            try:
+                conn.rollback()
+            except Exception:
+                pass
+            raise
+        finally:
+            conn.close()
 
     # ---------- auth ----------
     def _register(self, data):
-        email = str(data.get("email", "")).strip().lower()
-        password = str(data.get("password", ""))
-        tenant_name = str(data.get("tenant_name", "")).strip() or (email.split("@")[0] + "'s workspace")
-        if not auth.valid_email(email):
+        email = self._s(data, "email", 254)
+        password = data.get("password")
+        tenant_name = self._s(data, "tenant_name", 120, ) if data.get("tenant_name") is not None else None
+        if tenant_name is False:
+            return err(422, "invalid_tenant", "tenant_name must be a string (max 120 characters)")
+        if not auth.valid_email((email or "").lower() if isinstance(email, str) else None):
             return err(422, "invalid_email", "A valid email address is required")
-        if len(password) < auth.MIN_PASSWORD:
-            return err(422, "weak_password", "Password must be at least %d characters" % auth.MIN_PASSWORD)
-        if len(tenant_name) > 120:
-            return err(422, "invalid_tenant", "tenant_name is too long")
-        exists = self.conn.execute("SELECT 1 FROM users WHERE email = ?", (email,)).fetchone()
-        if exists:
-            return err(409, "email_taken", "An account with that email already exists")
-        tenant_id = auth.new_id("tn")
-        user_id = auth.new_id("us")
-        now = _now()
-        self.conn.execute("INSERT INTO tenants (id, name, created_at) VALUES (?, ?, ?)", (tenant_id, tenant_name, now))
-        self.conn.execute(
-            "INSERT INTO users (id, tenant_id, email, password_hash, role, created_at) VALUES (?, ?, ?, ?, 'owner', ?)",
-            (user_id, tenant_id, email, auth.hash_password(password), now))
-        self.conn.commit()
-        token = auth.new_session(self.conn, user_id)
+        email = email.lower()
+        if not isinstance(password, str) or not (auth.MIN_PASSWORD <= len(password) <= auth.MAX_PASSWORD):
+            return err(422, "weak_password", "Password must be a string of %d-%d characters" % (auth.MIN_PASSWORD, auth.MAX_PASSWORD))
+        tenant_name = tenant_name or (email.split("@")[0] + "'s workspace")
+        conn = self.db.connect()
+        try:
+            conn.execute("BEGIN IMMEDIATE")
+            if conn.execute("SELECT 1 FROM users WHERE email = ?", (email,)).fetchone():
+                conn.execute("ROLLBACK")
+                return err(409, "email_taken", "An account with that email already exists")
+            tenant_id, user_id, now = auth.new_id("tn"), auth.new_id("us"), _now()
+            conn.execute("INSERT INTO tenants (id, name, created_at) VALUES (?, ?, ?)", (tenant_id, tenant_name, now))
+            conn.execute(
+                "INSERT INTO users (id, tenant_id, email, password_hash, role, created_at) VALUES (?, ?, ?, ?, 'owner', ?)",
+                (user_id, tenant_id, email, auth.hash_password(password), now))
+            conn.commit()
+        except Exception:
+            conn.execute("ROLLBACK")
+            raise
+        finally:
+            conn.close()
+        conn = self.db.connect()
+        try:
+            token = auth.new_session(conn, user_id)
+        finally:
+            conn.close()
         return 201, {"data": {"token": token, "user": {"id": user_id, "email": email, "role": "owner", "tenant_id": tenant_id}}}
 
     def _login(self, data):
-        email = str(data.get("email", "")).strip().lower()
-        password = str(data.get("password", ""))
-        row = self.conn.execute("SELECT id, tenant_id, password_hash, role FROM users WHERE email = ?", (email,)).fetchone()
-        if row is None or not auth.verify_password(password, row["password_hash"]):
+        email = self._s(data, "email", 254)
+        password = data.get("password")
+        if not isinstance(email, str) or not isinstance(password, str):
             return err(401, "invalid_credentials", "Email or password is incorrect")
-        token = auth.new_session(self.conn, row["id"])
+        email = email.lower()
+        conn = self.db.connect()
+        try:
+            row = conn.execute("SELECT id, tenant_id, password_hash, role FROM users WHERE email = ?", (email,)).fetchone()
+            if row is None:
+                return err(401, "invalid_credentials", "Email or password is incorrect")
+            ok, needs_rehash = auth.verify_password(password, row["password_hash"])
+            if not ok:
+                return err(401, "invalid_credentials", "Email or password is incorrect")
+            if needs_rehash:  # transparent upgrade of weaker stored hashes (POL-F009)
+                conn.execute("UPDATE users SET password_hash = ? WHERE id = ?", (auth.hash_password(password), row["id"]))
+                conn.commit()
+            token = auth.new_session(conn, row["id"])
+        finally:
+            conn.close()
         return 200, {"data": {"token": token, "user": {"id": row["id"], "email": email, "role": row["role"], "tenant_id": row["tenant_id"]}}}

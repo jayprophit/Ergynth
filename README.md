@@ -125,7 +125,7 @@ packages are needed to run or test it:
 
 ```bash
 python3 -m server.run                       # http://127.0.0.1:8788  (POLSIA_DB=./polsia.db)
-python3 -m unittest discover -s server/tests -p "test_*.py" -v   # 14 offline tests
+python3 -m unittest discover -s server/tests -p "test_*.py" -v   # 20 offline tests
 ```
 
 Routes (`/api/v1`): `GET /health`, `POST /auth/register`, `POST /auth/login`,
@@ -135,9 +135,17 @@ Migrations live in `server/migrations/*.sql` and are applied idempotently by
 `server.db.migrate()` (SQLite by default; a PostgreSQL adapter hook exists and
 awaits a driver).
 
-Requirements are tracked in `requirements/registry.json`; the generated board
-(47 registered requirements, weighted completion shown there) is
-`docs/REQUIREMENTS.md`. Removed evidence and the history-rewrite plan:
+Hardened per review findings POL-F001..F015: one SQLite connection per request
+(WAL + busy timeout), sessions stored as SHA-256 digests with rotation/expiry/
+cleanup, PBKDF2 600k with rehash-on-login, auth rate limiting (429), strict
+input types, pagination, owner/admin write roles, atomic migrations with
+checksums, `Content-Length` validation, socket timeouts and bounded
+concurrency in the HTTP transport (503 when saturated).
+
+Requirements are tracked in `requirements/registry.json` (93 registered
+requirements incl. the POL-F findings and the 30 industrial pillars P01–P30);
+the generated board and metrics are `docs/REQUIREMENTS.md`; dated snapshots
+live in `docs/requirements-history/`. Removed evidence and the history-rewrite plan:
 `docs/PRESERVATION.md`.
 
 ## Tests and CI
