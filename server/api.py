@@ -240,7 +240,7 @@ class Api:
                     and not route.startswith("/workers/remote/") and not route.startswith("/mat") and not route.startswith("/business")
                     and not route.startswith("/hive") and not route.startswith("/ecosystem") and not route.startswith("/requirements")
                     and not route.startswith("/creation")
-                    and route != "/providers/readiness"):
+                    and not route.startswith("/providers")):
                 return err(404, "not_found", "Unknown route")
 
             if not token:
@@ -442,6 +442,25 @@ class Api:
                         return 200, {"data": creation_mod.test_project(conn, user["tenant_id"], pid)}
                     if len(parts) == 2 and parts[1] == "export" and method == "GET":
                         return 200, {"data": creation_mod.export_archive(conn, user["tenant_id"], pid)}
+                    if len(parts) == 2 and parts[1] == "conversation":
+                        if method == "GET":
+                            return 200, {"data": creation_mod.messages(conn, user["tenant_id"], pid)}
+                        if method == "POST":
+                            if user["role"] not in WRITE_ROLES:
+                                return err(403, "forbidden", "Your role cannot modify projects")
+                            return 200, {"data": creation_mod.converse(conn, user["tenant_id"], pid, data.get("message"))}
+                        return err(405, "method_not_allowed", "Use GET or POST")
+                    if len(parts) == 2 and parts[1] == "versions" and method == "GET":
+                        return 200, {"data": creation_mod.list_versions(conn, user["tenant_id"], pid)}
+                    if len(parts) == 2 and parts[1] == "restore" and method == "POST":
+                        if user["role"] not in WRITE_ROLES:
+                            return err(403, "forbidden", "Your role cannot restore checkpoints")
+                        version = data.get("version")
+                        if isinstance(version, bool) or not isinstance(version, int):
+                            return err(422, "invalid_version", "version integer required")
+                        return 200, {"data": creation_mod.restore_version(conn, user["tenant_id"], pid, version)}
+                    if len(parts) == 2 and parts[1] == "progress" and method == "GET":
+                        return 200, {"data": creation_mod.progress(conn, user["tenant_id"], pid)}
                 except creation_mod.CreationError as exc:
                     return err(422, "creation_error", str(exc))
                 return err(405, "method_not_allowed", "Unsupported creation route")
@@ -645,6 +664,42 @@ class Api:
                     return err(422, "business_error", str(exc))
                 except approvals_mod.ApprovalError as exc:
                     return err(409, "approval_conflict", str(exc))
+            if route == "/providers/connections" or route.startswith("/providers/connections/"):
+                from . import provider_manager as pm_mod
+                if user["role"] not in WRITE_ROLES and method != "GET":
+                    return err(403, "forbidden", "Your role cannot manage provider connections")
+                if route == "/providers/connections":
+                    if method == "GET":
+                        return 200, {"data": pm_mod.list_connections(conn, user["tenant_id"])}
+                    if method == "POST":
+                        if any(k in data for k in ("key", "api_key", "secret", "token")):
+                            return err(422, "secret_rejected", "Raw credentials are not accepted; use key_env reference")
+                        try:
+                            out = pm_mod.add_connection(
+                                conn, user["tenant_id"], name=data.get("name"), kind=data.get("kind"),
+                                model=data.get("model"), key_env=data.get("key_env") or "",
+                                url=data.get("url") or "", local=bool(data.get("local", False)),
+                                priority=data.get("priority", 0))
+                        except pm_mod.ProviderManagerError as exc:
+                            return err(422, "invalid_provider_connection", str(exc))
+                        return 201, {"data": out}
+                    return err(405, "method_not_allowed", "Use GET or POST")
+                parts = [p for p in route[len("/providers/connections/"):].split("/") if p]
+                if not parts or not parts[0].startswith("pc_"):
+                    return err(404, "not_found", "Unknown provider connection")
+                cid = parts[0]
+                try:
+                    if len(parts) == 2 and parts[1] == "test" and method == "POST":
+                        return 200, {"data": pm_mod.test_connection(conn, user["tenant_id"], cid)}
+                    if len(parts) == 2 and parts[1] == "rotate" and method == "POST":
+                        return 200, {"data": pm_mod.rotate_reference(conn, user["tenant_id"], cid, data.get("key_env"))}
+                    if len(parts) == 2 and parts[1] in ("disable", "enable") and method == "POST":
+                        return 200, {"data": pm_mod.set_enabled(conn, user["tenant_id"], cid, parts[1] == "enable")}
+                    if len(parts) == 2 and parts[1] == "revoke" and method == "POST":
+                        return 200, {"data": pm_mod.revoke(conn, user["tenant_id"], cid)}
+                except pm_mod.ProviderManagerError as exc:
+                    return err(422, "provider_connection_error", str(exc))
+                return err(404, "not_found", "Unknown provider connection route")
             if route == "/providers/readiness" and method == "GET":
                 from . import hive_intelligence as hi_mod
                 return 200, {"data": hi_mod.provider_readiness()}

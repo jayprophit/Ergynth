@@ -3939,6 +3939,55 @@
           "evidence": "zip export exists; no GitHub/deploy/template workflows yet"
         }
       ]
+    },
+    {
+      "id": "POL-WP-108",
+      "title": "Wave 7 conversational creation and provider manager",
+      "priority": "P0",
+      "requirements": [
+        {
+          "id": "POL-W7-001",
+          "title": "Conversational creation changes with persistent messages and explicit deterministic fallback",
+          "status": "IMPLEMENTED",
+          "evidence": "server/creation.py converse/messages + migration 017; tests test_creation_v2"
+        },
+        {
+          "id": "POL-W7-002",
+          "title": "Immutable creation version history, edit checkpoints and restore-as-new-version",
+          "status": "IMPLEMENTED",
+          "evidence": "creation_versions + list_versions/restore_version; test_creation_v2"
+        },
+        {
+          "id": "POL-W7-003",
+          "title": "Building-block requirement/phase/role progress with separate implementation/tested/verified numerators",
+          "status": "IMPLEMENTED",
+          "evidence": "creation_blocks + progress(); test_creation_v2 asserts tested != verified"
+        },
+        {
+          "id": "POL-W7-004",
+          "title": "Secure Provider Connection Manager with env credential references, honest states, rotate/disable/revoke and Mission Control UI",
+          "status": "IMPLEMENTED",
+          "evidence": "server/provider_manager.py + /api/v1/providers/connections* + Mission Control Providers UI; test_provider_manager"
+        },
+        {
+          "id": "POL-W7-005",
+          "title": "Genuine AI conversational generation, streaming and multimodal ingestion",
+          "status": "NOT_STARTED",
+          "evidence": "deterministic-fallback engine labelled ai_executed=false; live provider credential unavailable"
+        },
+        {
+          "id": "POL-W7-006",
+          "title": "Interactive visual element editing and full-stack multi-stack application generation",
+          "status": "NOT_STARTED",
+          "evidence": "current creation generates responsive static website files; visual property editor/full-stack generators pending"
+        },
+        {
+          "id": "POL-W7-007",
+          "title": "GitHub repository import/branch/PR/deploy and template ecosystem",
+          "status": "NOT_STARTED",
+          "evidence": "zip export only; GitHub integration pending"
+        }
+      ]
     }
   ],
   "pillars_version": "2026-12-26",

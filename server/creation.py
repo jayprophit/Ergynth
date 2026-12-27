@@ -55,6 +55,237 @@ def _event(conn, project_id, tenant_id, event, detail=None):
                  (project_id, tenant_id, _now(), event, json.dumps(detail or {}, sort_keys=True)))
 
 
+def _record_version_in_tx(conn, project_id, tenant_id, version, files, digest, summary, message_id=None):
+    conn.execute("INSERT INTO creation_versions (id, project_id, tenant_id, version, files, digest, summary, message_id, created_at) "
+                 "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                 ("cv_" + secrets.token_hex(8), project_id, tenant_id, int(version),
+                  json.dumps(files, sort_keys=True), digest, str(summary)[:300], message_id, _now()))
+
+
+def _record_message_in_tx(conn, project_id, tenant_id, role, content, engine="", meta=None):
+    mid = "cm_" + secrets.token_hex(8)
+    conn.execute("INSERT INTO creation_messages (id, project_id, tenant_id, role, content, engine, meta, created_at) "
+                 "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                 (mid, project_id, tenant_id, role, str(content)[:4000], engine,
+                  json.dumps(meta or {}, sort_keys=True), _now()))
+    return mid
+
+
+def _seed_blocks_in_tx(conn, project_id, tenant_id, requirements, plan, team):
+    now = _now()
+    for r in requirements:
+        impl = r.get("status") == "implemented"
+        ev = {"implementation": impl, "connected": False, "tested": False, "verified": False, "accepted": False}
+        conn.execute("INSERT INTO creation_blocks (id, project_id, tenant_id, block_key, name, kind, evidence, created_at, updated_at) "
+                     "VALUES (?, ?, ?, ?, ?, 'requirement', ?, ?, ?)",
+                     ("cb_" + secrets.token_hex(8), project_id, tenant_id, r["id"], r["text"][:200],
+                      json.dumps(ev, sort_keys=True), now, now))
+    for p in plan:
+        conn.execute("INSERT INTO creation_blocks (id, project_id, tenant_id, block_key, name, kind, evidence, created_at, updated_at) "
+                     "VALUES (?, ?, ?, ?, ?, 'phase', ?, ?, ?)",
+                     ("cb_" + secrets.token_hex(8), project_id, tenant_id, "phase:" + p["phase"], p["phase"],
+                      json.dumps({"implementation": p["status"] == "done", "connected": False,
+                                  "tested": p["phase"] == "test" and p["status"] == "done",
+                                  "verified": False, "accepted": False}, sort_keys=True), now, now))
+    for t in team:
+        conn.execute("INSERT INTO creation_blocks (id, project_id, tenant_id, block_key, name, kind, evidence, created_at, updated_at) "
+                     "VALUES (?, ?, ?, ?, ?, 'role', ?, ?, ?)",
+                     ("cb_" + secrets.token_hex(8), project_id, tenant_id, "role:" + t["role"], t["role"],
+                      json.dumps({"implementation": False, "connected": False, "tested": False,
+                                  "verified": False, "accepted": False}, sort_keys=True), now, now))
+
+
+def _set_block_dimension_in_tx(conn, project_id, dim, value, kind=None):
+    rows = conn.execute("SELECT id, evidence FROM creation_blocks WHERE project_id = ?" + (" AND kind = ?" if kind else ""),
+                        (project_id, kind) if kind else (project_id,)).fetchall()
+    for r in rows:
+        try:
+            ev = json.loads(r["evidence"])
+        except ValueError:
+            ev = {}
+        ev[dim] = bool(value)
+        conn.execute("UPDATE creation_blocks SET evidence = ?, updated_at = ? WHERE id = ?",
+                     (json.dumps(ev, sort_keys=True), _now(), r["id"]))
+
+
+_COLOR_MAP = {"blue": "#2563eb", "green": "#16a34a", "red": "#dc2626", "purple": "#7c3aed",
+              "orange": "#ea580c", "teal": "#0d9488", "pink": "#db2777", "black": "#111827"}
+
+
+def _apply_change(files: dict, message: str, project_name: str):
+    """Deterministic conversational change engine (offline fallback).
+
+    Returns (new_files, changed_paths, summary, applied, reason). Deterministic
+    changes are clearly labelled and never claim AI inference.
+    """
+    import html as _html
+    text = str(message or "").strip()
+    low = text.lower()
+    new = dict(files)
+    changed = []
+    notes = []
+    # title / heading rename
+    m = re.search(r"(?:change|rename|set|update)\s+(?:the\s+)?(?:page\s+)?(?:title|name|heading)\s+to\s+(.+)$", text, re.I)
+    if not m:
+        m = re.search(r"(?:call it|rename it to)\s+(.+)$", text, re.I)
+    if m:
+        new_title = m.group(1).strip().strip('".')[:100]
+        if new_title:
+            esc = _html.escape(new_title)
+            idx = new.get("index.html", "")
+            idx = re.sub(r"<title>.*?</title>", "<title>%s</title>" % esc, idx, flags=re.S)
+            idx = re.sub(r"<h1>.*?</h1>", "<h1>%s</h1>" % esc, idx, count=1, flags=re.S)
+            if idx != new.get("index.html", ""):
+                new["index.html"] = idx; changed.append("index.html")
+                notes.append("renamed heading/title to %s" % new_title)
+    # dark mode / colours
+    if "dark mode" in low or "dark theme" in low:
+        css = new.get("styles.css", "")
+        css += "\n/* ergynth conversation patch: dark theme */\nbody{background:#0f172a !important;color:#f8fafc !important}.card{background:#1e293b !important;border-color:#334155 !important}input{background:#0f172a !important;color:#f8fafc !important}"
+        new["styles.css"] = css; changed.append("styles.css"); notes.append("applied dark theme")
+    for color_name, hexval in _COLOR_MAP.items():
+        if re.search(r"\b(?:primary|accent|button|colour|color).*\b" + color_name + r"\b|\b" + color_name + r"\b.*\b(?:primary|accent|button|colour|color)\b|make it " + color_name + r"\b", low):
+            css = new.get("styles.css", "")
+            css += "\n/* ergynth conversation patch: %s accent */\nbutton,.card h2{background:%s !important;border-color:%s !important}h1{color:%s !important}" % (color_name, hexval, hexval, hexval)
+            new["styles.css"] = css; changed.append("styles.css"); notes.append("applied %s accent" % color_name)
+            break
+    # additions
+    idx = new.get("index.html", "")
+    def add_snippet(snippet, desc):
+        nonlocal idx
+        marker_text = "</main>"
+        if marker_text in idx:
+            idx = idx.replace(marker_text, snippet + "\n</main>", 1)
+        else:
+            idx += snippet
+        notes.append(desc)
+    if re.search(r"\badd\b.*\bfooter\b", low):
+        add_snippet('<footer class="muted">Built with Ergynth</footer>', "added footer")
+    if re.search(r"\badd\b.*\b(?:button|cta)\b", low):
+        add_snippet('<section class="card"><h2>New action</h2><button type="button" id="extra-button">Action</button></section>', "added button section")
+    if re.search(r"\badd\b.*\bcard\b", low):
+        add_snippet('<section class="card"><h2>New section</h2><p>Added by an authorised project change.</p></section>', "added card section")
+    if re.search(r"\badd\b.*\bform\b", low):
+        add_snippet('<section class="card"><h2>New form</h2><form id="extra-form"><input placeholder="Enter value" required><button type="submit">Submit</button></form></section>', "added form section")
+    if idx != new.get("index.html", ""):
+        new["index.html"] = idx
+        if "index.html" not in changed:
+            changed.append("index.html")
+    if changed:
+        return new, sorted(set(changed)), "; ".join(notes), True, ""
+    supported = ("Supported deterministic directives: change/rename title to X; make it dark mode; "
+                 "make accent/button blue|green|red|purple|orange|teal|pink; add footer/button/card/form.")
+    return files, [], "", False, "No deterministic rule matched this request. " + supported
+
+
+def converse(conn, tenant_id: str, project_id: str, message: str) -> dict:
+    if not isinstance(message, str) or not message.strip() or len(message) > 4000:
+        raise CreationError("message must be 1-4000 characters")
+    r = _row(conn, tenant_id, project_id)
+    files = json.loads(r["files"])
+    with _write(conn):
+        mid_user = _record_message_in_tx(conn, project_id, tenant_id, "user", message.strip())
+    new_files, changed, summary, applied, reason = _apply_change(files, message, r["name"])
+    if not applied:
+        with _write(conn):
+            mid = _record_message_in_tx(conn, project_id, tenant_id, "assistant", reason,
+                                        "deterministic-fallback", {"applied": False, "ai_executed": False})
+            _event(conn, project_id, tenant_id, "conversation_no_change", {"message_id": mid})
+        return {"applied": False, "reason": reason, "changed_paths": [], "version": r["checkpoint"],
+                "engine": "deterministic-fallback", "ai_executed": False}
+    digest = _digest_files(new_files)
+    version = int(r["checkpoint"]) + 1
+    with _write(conn):
+        mid = _record_message_in_tx(conn, project_id, tenant_id, "assistant",
+                                    "Applied: " + summary + ". Candidate version %d created; run tests before accepting." % version,
+                                    "deterministic-change-engine",
+                                    {"applied": True, "changed_paths": changed, "version": version, "ai_executed": False})
+        conn.execute("UPDATE creation_projects SET files = ?, digest = ?, checkpoint = ?, status = 'edited', updated_at = ? "
+                     "WHERE id = ? AND tenant_id = ?",
+                     (json.dumps(new_files, sort_keys=True), digest, version, _now(), project_id, tenant_id))
+        _record_version_in_tx(conn, project_id, tenant_id, version, new_files, digest, summary, mid)
+        _set_block_dimension_in_tx(conn, project_id, "tested", False)
+        _set_block_dimension_in_tx(conn, project_id, "verified", False)
+        _event(conn, project_id, tenant_id, "conversation_change",
+               {"version": version, "changed_paths": changed, "summary": summary, "message_id": mid})
+    return {"applied": True, "changed_paths": changed, "summary": summary, "version": version,
+            "digest": digest, "engine": "deterministic-change-engine", "ai_executed": False,
+            "assistant": {"message_id": mid, "role": "assistant", "content": "Applied: " + summary}}
+
+
+def messages(conn, tenant_id: str, project_id: str, limit: int = 100) -> list[dict]:
+    _row(conn, tenant_id, project_id)
+    rows = conn.execute("SELECT id, role, content, engine, meta, created_at FROM creation_messages "
+                        "WHERE project_id = ? AND tenant_id = ? ORDER BY rowid LIMIT ?",
+                        (project_id, tenant_id, max(1, min(int(limit), 300)))).fetchall()
+    out = []
+    for x in rows:
+        d = dict(x)
+        try:
+            d["meta"] = json.loads(d["meta"])
+        except ValueError:
+            pass
+        out.append(d)
+    return out
+
+
+def list_versions(conn, tenant_id: str, project_id: str) -> list[dict]:
+    _row(conn, tenant_id, project_id)
+    rows = conn.execute("SELECT version, digest, summary, message_id, created_at FROM creation_versions "
+                        "WHERE project_id = ? AND tenant_id = ? ORDER BY version", (project_id, tenant_id)).fetchall()
+    return [dict(x) for x in rows]
+
+
+def restore_version(conn, tenant_id: str, project_id: str, version: int) -> dict:
+    r = _row(conn, tenant_id, project_id)
+    v = conn.execute("SELECT * FROM creation_versions WHERE project_id = ? AND tenant_id = ? AND version = ?",
+                     (project_id, tenant_id, int(version))).fetchone()
+    if v is None:
+        raise CreationError("creation version not found")
+    if int(version) == int(r["checkpoint"]):
+        return {"project_id": project_id, "duplicate": True, "version": r["checkpoint"], "digest": r["digest"]}
+    files = json.loads(v["files"])
+    new_version = int(r["checkpoint"]) + 1
+    digest = _digest_files(files)
+    with _write(conn):
+        conn.execute("UPDATE creation_projects SET files = ?, digest = ?, checkpoint = ?, status = 'restored', "
+                     "updated_at = ? WHERE id = ? AND tenant_id = ?",
+                     (json.dumps(files, sort_keys=True), digest, new_version, _now(), project_id, tenant_id))
+        mid = _record_message_in_tx(conn, project_id, tenant_id, "assistant",
+                                    "Restored files from version %d as new version %d." % (int(version), new_version),
+                                    "checkpoint-restore", {"restored_from": int(version), "version": new_version})
+        _record_version_in_tx(conn, project_id, tenant_id, new_version, files, digest,
+                              "Restored from version %d" % int(version), mid)
+        _set_block_dimension_in_tx(conn, project_id, "tested", False)
+        _set_block_dimension_in_tx(conn, project_id, "verified", False)
+        _event(conn, project_id, tenant_id, "checkpoint_restored", {"from": int(version), "new_version": new_version})
+    return {"project_id": project_id, "duplicate": False, "restored_from": int(version),
+            "version": new_version, "digest": digest, "files": files}
+
+
+def progress(conn, tenant_id: str, project_id: str) -> dict:
+    _row(conn, tenant_id, project_id)
+    rows = conn.execute("SELECT block_key, name, kind, evidence FROM creation_blocks WHERE project_id = ? AND tenant_id = ? "
+                        "ORDER BY kind, block_key", (project_id, tenant_id)).fetchall()
+    dims = ("implementation", "connected", "tested", "verified", "accepted")
+    blocks, totals = [], {d: 0 for d in dims}
+    for r in rows:
+        try:
+            ev = json.loads(r["evidence"])
+        except ValueError:
+            ev = {}
+        b = {"key": r["block_key"], "name": r["name"], "kind": r["kind"]}
+        for d in dims:
+            val = bool(ev.get(d)); b[d] = val; totals[d] += int(val)
+        blocks.append(b)
+    denom = len(blocks)
+    pct = {d: (round(100.0 * totals[d] / denom, 1) if denom else 0.0) for d in dims}
+    return {"project_id": project_id, "blocks": blocks, "denominator": denom,
+            "numerators": totals, "percentages": pct,
+            "calculation": "verified applied block weight / total applicable blocks * 100 (equal weights)",
+            "note": "Independent verification and acceptance are tracked separately from implementation."}
+
+
 def _keywords(idea: str) -> list[str]:
     words = re.findall(r"[A-Za-z][A-Za-z0-9-]{3,}", idea.lower())
     stop = {"this", "that", "with", "from", "into", "have", "want", "need", "make", "build", "create",
@@ -171,6 +402,11 @@ def create_project(conn, tenant_id: str, name: str, idea: str, *, kind: str = "w
              json.dumps(team), json.dumps(files, sort_keys=True), digest, idempotency_key, now, now))
         _event(conn, pid, tenant_id, "created", {"kind": kind, "autonomy": autonomy,
                                                 "generator": "deterministic", "ai_executed": False})
+        _record_version_in_tx(conn, pid, tenant_id, 1, files, digest, "Initial deterministic generation")
+        _record_message_in_tx(conn, pid, tenant_id, "assistant",
+                              "Generated initial working application files for '%s'. Ask for changes or edit files." % name,
+                              "deterministic-generator", {"version": 1, "ai_executed": False})
+        _seed_blocks_in_tx(conn, pid, tenant_id, requirements, plan, team)
     return {"project_id": pid, "duplicate": False, "status": "built", "name": name, "idea": idea,
             "kind": kind, "requirements": requirements, "plan": plan, "team": team,
             "files": files, "checkpoint": 1, "digest": digest,
@@ -222,6 +458,9 @@ def update_file(conn, tenant_id: str, project_id: str, path: str, content: str) 
                      (json.dumps(files, sort_keys=True), digest, checkpoint, now, project_id, tenant_id))
         _event(conn, project_id, tenant_id, "file_updated", {"path": path, "digest": digest,
                                                            "checkpoint": checkpoint})
+        _record_version_in_tx(conn, project_id, tenant_id, checkpoint, files, digest, "Edited " + path)
+        _set_block_dimension_in_tx(conn, project_id, "tested", False)
+        _set_block_dimension_in_tx(conn, project_id, "verified", False)
     return {"project_id": project_id, "path": path, "checkpoint": checkpoint, "digest": digest,
             "status": "edited"}
 
@@ -250,6 +489,7 @@ def test_project(conn, tenant_id: str, project_id: str) -> dict:
                          "WHERE id = ? AND tenant_id = ?",
                          (json.dumps(plan), _now(), project_id, tenant_id))
             _event(conn, project_id, tenant_id, "tested", {"checks": len(checks), "passed": True})
+            _set_block_dimension_in_tx(conn, project_id, "tested", True, kind="requirement")
     return {"project_id": project_id, **report, "status": "tested" if passed else r["status"]}
 
 
