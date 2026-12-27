@@ -55,7 +55,7 @@ export function mountField(main, api, esc, tab) {
   async function history(button) {
     const id = button.dataset.view;
     const entries = await api.get(path+'/'+encodeURIComponent(id)+'/history');
-    button.nextElementSibling.innerHTML = `<ol>${entries.map(e =>
+    button.closest('article').querySelector('.history').innerHTML = `<ol>${entries.map(e =>
       `<li>${position(e)} · ${esc(e.changed_at)}</li>`).join('')}</ol>
       <form class="stack" data-move="${esc(id)}">${location}
       <small>Leaving both blank clears the previous coordinates.</small>
