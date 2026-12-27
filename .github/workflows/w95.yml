@@ -24,4 +24,4 @@ jobs:
           git config user.name "Stage95 Apply"
           git add -A
           git commit -m "Stage 95: fail-closed repository execution containment, Genesis V3 adapter, handoff reconciliation"
-          git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:stage95/repo-containment
+          git push "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" HEAD:stage95/repo-containment
