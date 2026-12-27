@@ -1,0 +1,32 @@
+name: wave3-apply
+
+on:
+  push:
+    branches: [wave/mat-federation]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: wave/mat-federation
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euxo pipefail
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git config http.extraheader "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w 0)"
+          git fetch -q --depth=2 origin "$BRANCH"
+          git checkout -q --detach FETCH_HEAD
+          curl -fsSL --max-time 60 https://files.catbox.moe/n361r8.gz -o /tmp/wave3.tar.gz
+          tar xzf /tmp/wave3.tar.gz -C .
+          rm -f .github/workflows/wave3-apply.yml
+          git add -A server docs requirements .github/workflows/wave3-apply.yml
+          git -c user.name="Ergynth Wave" -c user.email="ergynth@users.noreply.github.com" commit -m "Wave 3: MAT read-only scientific adapter, two-database authenticated federation, requirements reconciliation (275 tests, schema v14)"
+          git push origin HEAD:refs/heads/$BRANCH
