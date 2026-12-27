@@ -24,7 +24,8 @@ const input = {
   tools: at('tools/index.html'),
   live: at('live/index.html'),
   human: at('human/index.html'),
-  rea: at('rea/index.html')
+  rea: at('rea/index.html'),
+  missioncontrol: at('mission-control/index.html')
 };
 SURFACES.forEach(s => {
   if (s.slug !== 'overview') input['dash-' + s.slug] = at('dashboard/' + s.slug + '/index.html');

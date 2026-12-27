@@ -238,6 +238,8 @@ class Api:
             if (route not in ("/me", "/companies", "/tasks", "/jobs", "/accounts", "/journal", "/trial-balance", "/workers", "/workers/remote", "/approvals", "/notifications")
                     and not route.startswith("/jobs/") and not route.startswith("/approvals/") and not route.startswith("/notifications/")
                     and not route.startswith("/workers/remote/") and not route.startswith("/mat") and not route.startswith("/business")
+                    and not route.startswith("/hive") and not route.startswith("/ecosystem") and not route.startswith("/requirements")
+                    and not route.startswith("/creation")
                     and route != "/providers/readiness"):
                 return err(404, "not_found", "Unknown route")
 
@@ -403,6 +405,179 @@ class Api:
                     return 200, {"data": {"id": parts[0], "read": True}}
                 return err(404, "not_found", "Unknown notification route")
 
+            if route == "/creation/projects" or route.startswith("/creation/projects/"):
+                from . import creation as creation_mod
+                if route == "/creation/projects":
+                    if method == "GET":
+                        return 200, {"data": creation_mod.list_projects(conn, user["tenant_id"])}
+                    if method == "POST":
+                        if user["role"] not in WRITE_ROLES:
+                            return err(403, "forbidden", "Your role cannot create projects")
+                        key = self._s(data, "idempotency_key", 200) or ("creation:" + user["user_id"])
+                        try:
+                            out = creation_mod.create_project(
+                                conn, user["tenant_id"], data.get("name"), data.get("idea"),
+                                kind=data.get("kind", "website"), autonomy=data.get("autonomy", 3),
+                                idempotency_key=key)
+                        except creation_mod.CreationError as exc:
+                            return err(422, "invalid_creation", str(exc))
+                        return 201, {"data": out}
+                    return err(405, "method_not_allowed", "Use GET or POST")
+                parts = [p for p in route[len("/creation/projects/"):].split("/") if p]
+                if not parts or not parts[0].startswith("cp_"):
+                    return err(404, "not_found", "Unknown creation project")
+                pid = parts[0]
+                try:
+                    if len(parts) == 1 and method == "GET":
+                        return 200, {"data": creation_mod.get_project(conn, user["tenant_id"], pid)}
+                    if len(parts) == 2 and parts[1] == "files" and method == "POST":
+                        if user["role"] not in WRITE_ROLES:
+                            return err(403, "forbidden", "Your role cannot edit project files")
+                        out = creation_mod.update_file(conn, user["tenant_id"], pid,
+                                                       data.get("path"), data.get("content"))
+                        return 200, {"data": out}
+                    if len(parts) == 2 and parts[1] == "test" and method == "POST":
+                        if user["role"] not in WRITE_ROLES:
+                            return err(403, "forbidden", "Your role cannot run project tests")
+                        return 200, {"data": creation_mod.test_project(conn, user["tenant_id"], pid)}
+                    if len(parts) == 2 and parts[1] == "export" and method == "GET":
+                        return 200, {"data": creation_mod.export_archive(conn, user["tenant_id"], pid)}
+                except creation_mod.CreationError as exc:
+                    return err(422, "creation_error", str(exc))
+                return err(405, "method_not_allowed", "Unsupported creation route")
+            if route == "/hive" and method == "GET":
+                from . import hive as hive_mod
+                row = conn.execute("SELECT hive_id FROM hive_identities WHERE tenant_id = ?", (user["tenant_id"],)).fetchone()
+                if row is None:
+                    return 200, {"data": {"exists": False, "tenant_id": user["tenant_id"]}}
+                hid = row["hive_id"]
+                st = hive_mod.status(conn, hid)
+                return 200, {"data": {"exists": True, **st, "tasks": hive_mod.list_tasks(conn, hid, 100),
+                                      "decisions": hive_mod.list_decisions(conn, hid, 50),
+                                      "memory": hive_mod.recall(conn, hid, limit=30)}}
+            if route == "/hive/init" and method == "POST":
+                if user["role"] not in WRITE_ROLES:
+                    return err(403, "forbidden", "Your role cannot initialise the hive")
+                from . import hive as hive_mod
+                try:
+                    out = hive_mod.identity(conn, user["tenant_id"], data.get("name") or "Ergynth Hive Mind")
+                except hive_mod.HiveError as exc:
+                    return err(422, "invalid_hive", str(exc))
+                return 201, {"data": out}
+            if route == "/hive/agents":
+                from . import hive as hive_mod
+                row = conn.execute("SELECT hive_id FROM hive_identities WHERE tenant_id = ?", (user["tenant_id"],)).fetchone()
+                if row is None:
+                    return err(409, "hive_not_initialised", "Initialise the Hive Mind first")
+                hid = row["hive_id"]
+                if method == "GET":
+                    return 200, {"data": hive_mod.discover_agents(conn, hid, include_inactive=True)}
+                if method == "POST":
+                    if user["role"] not in WRITE_ROLES:
+                        return err(403, "forbidden", "Your role cannot register agents")
+                    caps = data.get("capabilities")
+                    if not isinstance(caps, list) or not all(isinstance(c, str) for c in caps):
+                        return err(422, "invalid_capabilities", "capabilities must be a list of strings")
+                    try:
+                        out = hive_mod.register_agent(conn, hid, data.get("name"), data.get("specialist") or "specialist",
+                                                      caps, model=self._s(data, "model", 100) or "")
+                    except Exception as exc:
+                        return err(422, "invalid_agent", str(exc))
+                    return 201, {"data": out}
+                return err(405, "method_not_allowed", "Use GET or POST")
+            if route.startswith("/hive/agents/") and route.endswith("/lifecycle") and method == "POST":
+                if user["role"] not in WRITE_ROLES:
+                    return err(403, "forbidden", "Your role cannot change agent lifecycle")
+                from . import hive as hive_mod
+                row = conn.execute("SELECT hive_id FROM hive_identities WHERE tenant_id = ?", (user["tenant_id"],)).fetchone()
+                if row is None:
+                    return err(409, "hive_not_initialised", "Initialise the Hive Mind first")
+                aid = route[len("/hive/agents/"):-len("/lifecycle")].strip("/")
+                try:
+                    out = hive_mod.lifecycle(conn, row["hive_id"], aid, self._s(data, "status", 20) or "")
+                except hive_mod.HiveError as exc:
+                    return err(422, "invalid_lifecycle", str(exc))
+                return 200, {"data": out}
+            if route == "/hive/memory" and method == "GET":
+                from . import hive as hive_mod
+                row = conn.execute("SELECT hive_id FROM hive_identities WHERE tenant_id = ?", (user["tenant_id"],)).fetchone()
+                if row is None:
+                    return 200, {"data": []}
+                q = query.get("q", [""])[0]
+                kind = query.get("kind", [None])[0]
+                try:
+                    limit = int(query.get("limit", ["50"])[0])
+                except ValueError:
+                    limit = 50
+                return 200, {"data": hive_mod.recall(conn, row["hive_id"], q, kind=kind, limit=limit)}
+            if route == "/hive/tasks":
+                from . import hive as hive_mod
+                row = conn.execute("SELECT hive_id FROM hive_identities WHERE tenant_id = ?", (user["tenant_id"],)).fetchone()
+                if row is None:
+                    return 200, {"data": []}
+                hid = row["hive_id"]
+                if method == "GET":
+                    return 200, {"data": hive_mod.list_tasks(conn, hid, 100)}
+                if method == "POST":
+                    if user["role"] not in WRITE_ROLES:
+                        return err(403, "forbidden", "Your role cannot dispatch Hive tasks")
+                    capability = self._s(data, "capability", 128)
+                    payload = data.get("payload", {})
+                    if not capability or not isinstance(payload, dict):
+                        return err(422, "invalid_task", "capability and object payload are required")
+                    aid = self._s(data, "approval_id", 40) or None
+                    est = data.get("estimated_tokens", 0)
+                    if isinstance(est, bool) or not isinstance(est, int) or est < 0:
+                        return err(422, "invalid_tokens", "estimated_tokens must be a non-negative integer")
+                    requester = user["user_id"]
+                    if data.get("requester") not in (None, requester):
+                        return err(403, "identity_mismatch", "requester must be the authenticated principal")
+                    try:
+                        out = hive_mod.dispatch_task(conn, hid, capability, payload, requester=requester,
+                                                     approval_id=aid, estimated_tokens=est)
+                    except hive_mod.HiveError as exc:
+                        return err(422, "hive_task_refused", str(exc))
+                    return 201, {"data": out}
+                return err(405, "method_not_allowed", "Use GET or POST")
+            if route == "/hive/decisions" and method == "GET":
+                from . import hive as hive_mod
+                row = conn.execute("SELECT hive_id FROM hive_identities WHERE tenant_id = ?", (user["tenant_id"],)).fetchone()
+                if row is None:
+                    return 200, {"data": []}
+                return 200, {"data": hive_mod.list_decisions(conn, row["hive_id"], 50)}
+            if route == "/ecosystem/capabilities" and method == "GET":
+                from . import integration as int_mod, mat as mat_mod
+                row = conn.execute("SELECT hive_id FROM hive_identities WHERE tenant_id = ?", (user["tenant_id"],)).fetchone()
+                fed = None
+                if row is not None:
+                    from . import federation as fed_mod
+                    try:
+                        st = fed_mod.status(conn, row["hive_id"])
+                        fed = {"peers": len(st["peers"]), "grants": len(st["grants"]),
+                               "delegation_counts": st["delegation_counts"]}
+                    except Exception:  # noqa: BLE001
+                        fed = None
+                adapter = mat_mod.default_adapter()
+                return 200, {"data": {"manifests": int_mod.capability_manifests(),
+                                      "mat": {"repository": mat_mod.MAT_REPO, "revision": adapter.revision,
+                                              "records": len(adapter.records()), "read_only": True},
+                                      "federation": fed, "profiles": ["standalone", "ecosystem", "hybrid", "offline"]}}
+            if route == "/requirements/summary" and method == "GET":
+                import json as _json, os as _os
+                reg_path = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))),
+                                         "requirements", "registry.json")
+                try:
+                    with open(reg_path, encoding="utf8") as fh:
+                        reg = _json.load(fh)
+                except Exception:
+                    return err(500, "requirements_unavailable", "Requirements registry unavailable")
+                counts = {}
+                for wp in reg.get("work_packages", []):
+                    for r in wp.get("requirements", []):
+                        counts[r["status"]] = counts.get(r["status"], 0) + 1
+                return 200, {"data": {"total": sum(counts.values()), "work_packages": len(reg.get("work_packages", [])),
+                                      "statuses": counts, "weights": reg.get("status_weights", {}),
+                                      "updated": reg.get("updated", "")}}
             if route == "/business" or route.startswith("/business/"):
                 from . import business_workflow as biz_mod
                 if user["role"] not in WRITE_ROLES and method != "GET":

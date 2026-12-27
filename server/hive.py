@@ -867,3 +867,28 @@ def handle_job(conn, job: dict, worker_id: str) -> dict:
                              receipt["evidence_digest"])
     fail_task(conn, hive_id, task_id, claim["lease_token"], "no executable capability handler in worker")
     raise HiveError("no registered hive capability runner for: " + task["capability"])
+
+
+def list_tasks(conn, hive_id: str, limit: int = 100) -> list[dict]:
+    row = _identity_row(conn, hive_id)
+    rows = conn.execute("SELECT id, goal_id, capability, status, owner_agent_id, worker_id, attempts, max_attempts, "
+                        "fence, evidence_digest, verified_by, verified_at, created_at, updated_at "
+                        "FROM hive_tasks WHERE hive_id = ? AND tenant_id = ? ORDER BY created_at DESC, id LIMIT ?",
+                        (hive_id, row["tenant_id"], max(1, min(int(limit), 200)))).fetchall()
+    return [dict(r) for r in rows]
+
+
+def list_decisions(conn, hive_id: str, limit: int = 50) -> list[dict]:
+    row = _identity_row(conn, hive_id)
+    rows = conn.execute("SELECT id, topic, status, consensus_answer, agreement, threshold, disagreement, detail, created_at "
+                        "FROM hive_decisions WHERE hive_id = ? AND tenant_id = ? ORDER BY created_at DESC, id LIMIT ?",
+                        (hive_id, row["tenant_id"], max(1, min(int(limit), 100)))).fetchall()
+    out = []
+    for r in rows:
+        d = dict(r)
+        try:
+            d["detail"] = json.loads(d["detail"]) if d["detail"] else None
+        except ValueError:
+            pass
+        out.append(d)
+    return out

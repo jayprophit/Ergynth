@@ -1,0 +1,267 @@
+"""Universal Creation Engine — first deterministic vertical slice.
+
+Idea -> structured requirements -> editable plan -> specialist team roles ->
+working self-contained application files -> live preview -> conversational/
+manual edits -> deterministic tests -> checkpoint -> zip export.
+
+The generator is deterministic and explicitly labelled as such; it is not
+presented as genuine AI generation. Provider-backed creation can be layered on
+the same persisted project model later.
+"""
+from __future__ import annotations
+
+import base64
+import hashlib
+import html
+import json
+import re
+import secrets
+import zipfile
+from contextlib import contextmanager
+from datetime import datetime, timezone
+from io import BytesIO
+
+KINDS = ("website", "webapp", "api", "document")
+
+
+class CreationError(ValueError):
+    pass
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+
+
+def _digest_files(files: dict) -> str:
+    blob = json.dumps(files, sort_keys=True, separators=(",", ":")).encode("utf8")
+    return "sha256:" + hashlib.sha256(blob).hexdigest()
+
+
+@contextmanager
+def _write(conn):
+    if conn.in_transaction:
+        raise CreationError("creation operation requires its own transaction")
+    conn.execute("BEGIN IMMEDIATE")
+    try:
+        yield
+        conn.commit()
+    except BaseException:
+        conn.rollback()
+        raise
+
+
+def _event(conn, project_id, tenant_id, event, detail=None):
+    conn.execute("INSERT INTO creation_events (project_id, tenant_id, at, event, detail) VALUES (?, ?, ?, ?, ?)",
+                 (project_id, tenant_id, _now(), event, json.dumps(detail or {}, sort_keys=True)))
+
+
+def _keywords(idea: str) -> list[str]:
+    words = re.findall(r"[A-Za-z][A-Za-z0-9-]{3,}", idea.lower())
+    stop = {"this", "that", "with", "from", "into", "have", "want", "need", "make", "build", "create",
+            "application", "website", "should", "would", "which", "their", "there", "about", "using"}
+    return list(dict.fromkeys(w for w in words if w not in stop))[:8]
+
+
+def _generate_files(name: str, idea: str, kind: str) -> dict:
+    title = html.escape(name)
+    idea_text = html.escape(idea)
+    index = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title><link rel="stylesheet" href="styles.css"></head>
+<body><main>
+<h1>__TITLE__</h1>
+<p class="idea">__IDEA__</p>
+<section class="card">
+  <h2>Quick capture</h2>
+  <form id="item-form"><input id="item-input" required maxlength="120" placeholder="Add a note or task"><button type="submit">Add</button></form>
+  <ul id="items" aria-live="polite"></ul>
+  <button id="clear" type="button">Clear all</button>
+</section>
+<p class="muted">Generated deterministically by Ergynth Creation Engine. Edit these files freely.</p>
+</main><script src="app.js"></script></body></html>""".replace("__TITLE__", title).replace("__IDEA__", idea_text)
+    styles = """*{box-sizing:border-box}body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:#f8fafc;color:#0f172a;padding:24px}main{max-width:680px;margin:0 auto}h1{margin:0 0 8px}.idea{opacity:.8;line-height:1.5}.card{background:#fff;border:1px solid #dbe2ea;border-radius:14px;padding:16px;margin-top:16px}form{display:flex;gap:8px;flex-wrap:wrap}input{flex:1;min-width:180px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}button{padding:10px 14px;border-radius:8px;border:1px solid #2563eb;background:#2563eb;color:#fff;font:inherit;cursor:pointer}#clear{background:#fff;color:#0f172a;border-color:#cbd5e1;margin-top:10px}#items{padding-left:20px;line-height:1.8}.muted{opacity:.65;font-size:.85rem}@media(max-width:480px){body{padding:14px}}"""
+    app_js = """const KEY = 'ergynth-creation-items';
+const list = document.getElementById('items');
+const input = document.getElementById('item-input');
+const form = document.getElementById('item-form');
+const clear = document.getElementById('clear');
+let items = [];
+try { items = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { items = []; }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (e) {} }
+function render(){
+  list.innerHTML = '';
+  items.forEach((text, i) => {
+    const li = document.createElement('li');
+    li.textContent = text;
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = 'Done'; b.setAttribute('aria-label', 'Remove ' + text);
+    b.addEventListener('click', () => { items.splice(i, 1); save(); render(); });
+    li.appendChild(document.createTextNode(' ')); li.appendChild(b); list.appendChild(li);
+  });
+}
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  const value = input.value.trim();
+  if (!value) return;
+  items.push(value); input.value = ''; save(); render();
+});
+clear.addEventListener('click', () => { items = []; save(); render(); });
+render();
+"""
+    readme = "# %s\n\nIdea: %s\n\nGenerated by Ergynth Creation Engine (%s).\n\nFiles:\n- index.html\n- styles.css\n- app.js\n- requirements.json\n" % (name, idea, kind)
+    requirements = json.dumps({"name": name, "idea": idea, "kind": kind}, indent=2, sort_keys=True)
+    return {"index.html": index, "styles.css": styles, "app.js": app_js,
+            "README.md": readme, "requirements.json": requirements}
+
+
+def create_project(conn, tenant_id: str, name: str, idea: str, *, kind: str = "website", autonomy: int = 3,
+                   idempotency_key: str) -> dict:
+    name = str(name or "").strip()
+    idea = str(idea or "").strip()
+    if not name or len(name) > 120:
+        raise CreationError("project name required (max 120 chars)")
+    if len(idea) < 10 or len(idea) > 4000:
+        raise CreationError("idea must be 10-4000 characters")
+    if kind not in KINDS:
+        raise CreationError("kind must be one of: " + ", ".join(KINDS))
+    if isinstance(autonomy, bool) or not isinstance(autonomy, int) or not (0 <= autonomy <= 5):
+        raise CreationError("autonomy must be 0..5")
+    if not isinstance(idempotency_key, str) or not idempotency_key or len(idempotency_key) > 200:
+        raise CreationError("idempotency_key required")
+    existing = conn.execute("SELECT * FROM creation_projects WHERE tenant_id = ? AND idempotency_key = ?",
+                            (tenant_id, idempotency_key)).fetchone()
+    if existing is not None:
+        if existing["idea"] != idea or existing["name"] != name:
+            raise CreationError("idempotency key already bound to a different creation")
+        return {"project_id": existing["id"], "duplicate": True, "status": existing["status"]}
+    if conn.execute("SELECT 1 FROM tenants WHERE id = ?", (tenant_id,)).fetchone() is None:
+        raise CreationError("unknown tenant")
+    keywords = _keywords(idea)
+    requirements = [
+        {"id": "R1", "text": "Working %s generated from the supplied idea" % kind, "status": "implemented"},
+        {"id": "R2", "text": "Responsive layout for phone, tablet and desktop", "status": "implemented"},
+        {"id": "R3", "text": "Accessible semantics and keyboard-operable controls", "status": "implemented"},
+        {"id": "R4", "text": "Editable, exportable self-contained source files", "status": "implemented"},
+    ]
+    for i, kw in enumerate(keywords[:4], start=5):
+        requirements.append({"id": "R%d" % i, "text": "Address idea keyword: %s" % kw, "status": "planned"})
+    plan = [
+        {"phase": "requirements", "status": "done"},
+        {"phase": "design", "status": "done"},
+        {"phase": "build", "status": "done"},
+        {"phase": "test", "status": "pending"},
+        {"phase": "export", "status": "ready"},
+    ]
+    team = [
+        {"role": "product-manager", "mode": "conceptual-role", "ai_executed": False},
+        {"role": "designer", "mode": "conceptual-role", "ai_executed": False},
+        {"role": "frontend-engineer", "mode": "deterministic-generator", "ai_executed": False},
+        {"role": "qa-engineer", "mode": "deterministic-tests", "ai_executed": False},
+    ]
+    files = _generate_files(name, idea, kind)
+    digest = _digest_files(files)
+    pid = "cp_" + secrets.token_hex(8)
+    now = _now()
+    with _write(conn):
+        conn.execute(
+            "INSERT INTO creation_projects (id, tenant_id, name, idea, kind, autonomy, status, requirements, plan, team, "
+            "files, checkpoint, digest, idempotency_key, created_at, updated_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, 'built', ?, ?, ?, ?, 1, ?, ?, ?, ?)",
+            (pid, tenant_id, name, idea, kind, autonomy, json.dumps(requirements), json.dumps(plan),
+             json.dumps(team), json.dumps(files, sort_keys=True), digest, idempotency_key, now, now))
+        _event(conn, pid, tenant_id, "created", {"kind": kind, "autonomy": autonomy,
+                                                "generator": "deterministic", "ai_executed": False})
+    return {"project_id": pid, "duplicate": False, "status": "built", "name": name, "idea": idea,
+            "kind": kind, "requirements": requirements, "plan": plan, "team": team,
+            "files": files, "checkpoint": 1, "digest": digest,
+            "preview": {"entry": "index.html", "self_contained": True},
+            "provenance": {"generator": "ergynth.creation.deterministic/1", "ai_executed": False,
+                           "simulated": False}}
+
+
+def list_projects(conn, tenant_id: str) -> list[dict]:
+    rows = conn.execute("SELECT id, name, idea, kind, status, checkpoint, digest, created_at, updated_at "
+                        "FROM creation_projects WHERE tenant_id = ? ORDER BY created_at DESC", (tenant_id,)).fetchall()
+    return [dict(r) for r in rows]
+
+
+def _row(conn, tenant_id, project_id):
+    row = conn.execute("SELECT * FROM creation_projects WHERE id = ? AND tenant_id = ?",
+                       (project_id, tenant_id)).fetchone()
+    if row is None:
+        raise CreationError("creation project not found")
+    return row
+
+
+def get_project(conn, tenant_id: str, project_id: str) -> dict:
+    r = _row(conn, tenant_id, project_id)
+    out = dict(r)
+    for key in ("requirements", "plan", "team", "files"):
+        out[key] = json.loads(out[key])
+    out["preview"] = {"entry": "index.html", "self_contained": True}
+    out["events"] = [dict(e) for e in conn.execute(
+        "SELECT at, event, detail FROM creation_events WHERE project_id = ? AND tenant_id = ? ORDER BY id",
+        (project_id, tenant_id)).fetchall()]
+    return out
+
+
+def update_file(conn, tenant_id: str, project_id: str, path: str, content: str) -> dict:
+    r = _row(conn, tenant_id, project_id)
+    files = json.loads(r["files"])
+    if not isinstance(path, str) or path not in files:
+        raise CreationError("unknown project file: " + str(path))
+    if not isinstance(content, str) or len(content) > 200_000:
+        raise CreationError("file content must be text up to 200000 chars")
+    files[path] = content
+    digest = _digest_files(files)
+    checkpoint = int(r["checkpoint"]) + 1
+    now = _now()
+    with _write(conn):
+        conn.execute("UPDATE creation_projects SET files = ?, digest = ?, checkpoint = ?, status = 'edited', "
+                     "updated_at = ? WHERE id = ? AND tenant_id = ?",
+                     (json.dumps(files, sort_keys=True), digest, checkpoint, now, project_id, tenant_id))
+        _event(conn, project_id, tenant_id, "file_updated", {"path": path, "digest": digest,
+                                                           "checkpoint": checkpoint})
+    return {"project_id": project_id, "path": path, "checkpoint": checkpoint, "digest": digest,
+            "status": "edited"}
+
+
+def test_project(conn, tenant_id: str, project_id: str) -> dict:
+    r = _row(conn, tenant_id, project_id)
+    files = json.loads(r["files"])
+    checks = [
+        {"name": "index_present", "passed": "index.html" in files},
+        {"name": "styles_linked", "passed": 'href="styles.css"' in files.get("index.html", "")},
+        {"name": "script_linked", "passed": 'src="app.js"' in files.get("index.html", "")},
+        {"name": "responsive_viewport", "passed": "viewport" in files.get("index.html", "")},
+        {"name": "readme_present", "passed": "README.md" in files},
+    ]
+    passed = all(c["passed"] for c in checks)
+    report = {"passed": passed, "checks": checks, "digest": r["digest"],
+              "kind": "deterministic-static-checks", "browser_executed": False,
+              "limitations": "Static integrity checks only; live browser qualification is reported separately."}
+    if passed:
+        plan = json.loads(r["plan"])
+        for phase in plan:
+            if phase["phase"] in ("test", "export"):
+                phase["status"] = "done"
+        with _write(conn):
+            conn.execute("UPDATE creation_projects SET status = 'tested', plan = ?, updated_at = ? "
+                         "WHERE id = ? AND tenant_id = ?",
+                         (json.dumps(plan), _now(), project_id, tenant_id))
+            _event(conn, project_id, tenant_id, "tested", {"checks": len(checks), "passed": True})
+    return {"project_id": project_id, **report, "status": "tested" if passed else r["status"]}
+
+
+def export_archive(conn, tenant_id: str, project_id: str) -> dict:
+    r = _row(conn, tenant_id, project_id)
+    files = json.loads(r["files"])
+    buf = BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        for path in sorted(files):
+            zf.writestr(path, files[path])
+    raw = buf.getvalue()
+    return {"project_id": project_id, "filename": (r["name"].lower().replace(" ", "-")[:40] or "project") + ".zip",
+            "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest(),
+            "archive_base64": base64.b64encode(raw).decode("ascii"),
+            "files": sorted(files), "digest": r["digest"]}
