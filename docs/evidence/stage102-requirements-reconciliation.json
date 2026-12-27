@@ -1,0 +1,159 @@
+{
+ "after": {
+  "any_progress_pct": 45.1,
+  "counts": {
+   "COMPLETE": 2,
+   "IMPLEMENTED": 182,
+   "INTEGRATED": 1,
+   "NOT_STARTED": 346,
+   "PARTIAL": 82,
+   "SIMULATED": 3,
+   "SPECIFIED": 2,
+   "TESTED": 12
+  },
+  "weighted_pct": 30.85
+ },
+ "before": {
+  "any_progress_pct": 41.75,
+  "counts": {
+   "COMPLETE": 2,
+   "IMPLEMENTED": 183,
+   "NOT_STARTED": 367,
+   "PARTIAL": 70,
+   "SIMULATED": 3,
+   "SPECIFIED": 2,
+   "TESTED": 3
+  },
+  "weighted_pct": 28.58
+ },
+ "date": "2026-12-27",
+ "evidence_basis": [
+  "Stage 94 namespace qualification run 52140605232",
+  "Stage 95 imported-repo containment and Genesis adapter run 52146319177",
+  "Stage 96 canonical Genesis benchmark run 52149243388 and main run 52150100211",
+  "Stage 97 project profiles run 52154669198 and main 93587fac checks green",
+  "Stage 100 DB lifecycle evidence docs/evidence/stage100-db-lifecycle.json and main checks green",
+  "Stage 101 tenant isolation PR #33 10/10",
+  "PR #32 Mission Control Knowledge UI live browser tests 3/3",
+  "concurrent Stage 103 migrations 025/026 and tests reconciled on main 926137de/93587fac"
+ ],
+ "generated_at": "2026-12-27T19:07:41Z",
+ "honest_limits": [
+  "No new requirement IDs; 630 scope preserved and lock unchanged",
+  "Only evidence-backed reassessments; generic/remaining criteria left PARTIAL/NOT_STARTED",
+  "Simulation weighting unchanged and not treated as real-world acceptance",
+  "Weighted completion is registry-based, not independent product acceptance"
+ ],
+ "reassessed_requirements": [
+  {
+   "id": "POL-WP-005a",
+   "status": "TESTED"
+  },
+  {
+   "id": "POL-WP-005c",
+   "status": "TESTED"
+  },
+  {
+   "id": "POL-WP-006c",
+   "status": "TESTED"
+  },
+  {
+   "id": "POL-F022",
+   "status": "TESTED"
+  },
+  {
+   "id": "POL-F031",
+   "status": "TESTED"
+  },
+  {
+   "id": "POL-WP-009a",
+   "status": "PARTIAL"
+  },
+  {
+   "id": "POL-WP-052g",
+   "status": "INTEGRATED"
+  },
+  {
+   "id": "POL-MC-004",
+   "status": "TESTED"
+  },
+  {
+   "id": "POL-WP-073a",
+   "status": "IMPLEMENTED"
+  },
+  {
+   "id": "POL-WP-073b",
+   "status": "PARTIAL"
+  },
+  {
+   "id": "POL-WP-073j",
+   "status": "PARTIAL"
+  },
+  {
+   "id": "POL-WP-097d",
+   "status": "TESTED"
+  },
+  {
+   "id": "POL-WP-097f",
+   "status": "PARTIAL"
+  },
+  {
+   "id": "POL-WP-097g",
+   "status": "PARTIAL"
+  },
+  {
+   "id": "POL-WP-097j",
+   "status": "TESTED"
+  },
+  {
+   "id": "POL-WP-067c",
+   "status": "IMPLEMENTED"
+  },
+  {
+   "id": "POL-WP-067d",
+   "status": "IMPLEMENTED"
+  },
+  {
+   "id": "POL-WP-067g",
+   "status": "IMPLEMENTED"
+  },
+  {
+   "id": "POL-WP-067h",
+   "status": "TESTED"
+  },
+  {
+   "id": "POL-WP-071f",
+   "status": "PARTIAL"
+  },
+  {
+   "id": "POL-WP-071k",
+   "status": "PARTIAL"
+  },
+  {
+   "id": "POL-WP-066a",
+   "status": "PARTIAL"
+  },
+  {
+   "id": "POL-WP-080a",
+   "status": "IMPLEMENTED"
+  },
+  {
+   "id": "POL-WP-080e",
+   "status": "PARTIAL"
+  },
+  {
+   "id": "POL-WP-080f",
+   "status": "PARTIAL"
+  },
+  {
+   "id": "POL-WP-080i",
+   "status": "PARTIAL"
+  },
+  {
+   "id": "POL-WP-089d",
+   "status": "PARTIAL"
+  }
+ ],
+ "scope": "evidence-based reconciliation of 630 requirement registry; no IDs added/removed",
+ "stage": 102
+}
