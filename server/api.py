@@ -465,6 +465,16 @@ class Api:
                         return 200, {"data": creation_mod.restore_version(conn, user["tenant_id"], pid, version)}
                     if len(parts) == 2 and parts[1] == "progress" and method == "GET":
                         return 200, {"data": creation_mod.progress(conn, user["tenant_id"], pid)}
+                    if len(parts) == 2 and parts[1] == "graph" and method == "GET":
+                        from . import dev_graph
+                        return 200, {"data": dev_graph.get_graph(conn, user["tenant_id"], pid)}
+                    if len(parts) == 2 and parts[1] == "impact" and method == "POST":
+                        from . import dev_graph
+                        paths = data.get("changed_paths")
+                        if not isinstance(paths, list) or not paths:
+                            return err(422, "invalid_paths", "changed_paths list required")
+                        return 200, {"data": dev_graph.impact(conn, user["tenant_id"], pid,
+                                                               [str(x) for x in paths][:50])}
                 except creation_mod.CreationError as exc:
                     return err(422, "creation_error", str(exc))
                 return err(405, "method_not_allowed", "Unsupported creation route")
