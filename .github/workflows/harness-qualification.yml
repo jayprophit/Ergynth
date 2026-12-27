@@ -1,0 +1,76 @@
+name: harness qualification
+
+on:
+  pull_request:
+    paths:
+      - 'server/**'
+      - '.github/workflows/harness-qualification.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deterministic-workers:
+    name: harness / ${{ matrix.scope }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - scope: tool-boundary
+            module: server.tests.test_tool_boundary_batch
+          - scope: agent-manager
+            module: server.tests.test_agent_manager_batch
+          - scope: planner-recovery
+            module: server.tests.test_planner_batch_recovery
+          - scope: worker-integration
+            module: server.tests.test_worker_batch
+    env:
+      POLSIA_PROFILE: standalone
+      POLSIA_PROVIDER: mock
+      POLSIA_LIVE_INFERENCE: "0"
+      POLSIA_ALLOW_PAID: "0"
+      TEST_MODULE: ${{ matrix.module }}
+    steps:
+      - name: Checkout event revision (SHA-256)
+        run: |
+          set -euo pipefail
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          expected="${EXPECTED_SHA:-${GITHUB_SHA}}"
+          [[ "$expected" =~ ^[0-9a-f]{64}$ ]] || { echo "Invalid expected SHA-256"; exit 1; }
+          git fetch -q --depth=1 origin "${GITHUB_REF}"
+          if [ "$(git rev-parse FETCH_HEAD)" != "$expected" ]; then
+            # Raw SHA fetch is unavailable for this remote. Recover a recent
+            # ancestor from the event ref or fail closed instead of testing HEAD.
+            git fetch -q --deepen=50 origin "${GITHUB_REF}"
+          fi
+          git cat-file -e "$expected^{commit}" || { echo "Event revision is unavailable"; exit 1; }
+          git checkout -q --detach "$expected"
+          test "$(git rev-parse HEAD)" = "$expected"
+          echo "verified checkout $expected"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Deterministic qualification (no live models)
+        run: |
+          set -euo pipefail
+          mkdir -p qualification-evidence
+          git rev-parse HEAD > qualification-evidence/revision.txt
+          python -m unittest "$TEST_MODULE" -v 2>&1 | tee qualification-evidence/test.log
+      - name: Record evidence digests
+        if: always()
+        run: |
+          if [ -d qualification-evidence ]; then
+            (cd qualification-evidence && sha256sum revision.txt test.log > SHA256SUMS) || true
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: harness-${{ matrix.scope }}-${{ github.run_attempt }}
+          path: qualification-evidence
+          if-no-files-found: ignore
+          retention-days: 14

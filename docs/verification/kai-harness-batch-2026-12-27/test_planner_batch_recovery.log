@@ -1,0 +1,15 @@
+test_bounded_dead_job_generations (server.tests.test_planner_batch_recovery.TestPlannerBatchRecovery.test_bounded_dead_job_generations) ... ok
+test_concurrent_decompose_links_once (server.tests.test_planner_batch_recovery.TestPlannerBatchRecovery.test_concurrent_decompose_links_once) ... ok
+test_done_job_recovers_and_completion_is_atomic (server.tests.test_planner_batch_recovery.TestPlannerBatchRecovery.test_done_job_recovers_and_completion_is_atomic) ... ok
+test_enqueue_and_step_link_rollback_together (server.tests.test_planner_batch_recovery.TestPlannerBatchRecovery.test_enqueue_and_step_link_rollback_together) ... ok
+test_explicit_cancellation_is_not_retried (server.tests.test_planner_batch_recovery.TestPlannerBatchRecovery.test_explicit_cancellation_is_not_retried) ... ok
+test_invalid_link_does_not_cancel_unrelated_job (server.tests.test_planner_batch_recovery.TestPlannerBatchRecovery.test_invalid_link_does_not_cancel_unrelated_job) ... ok
+test_mutated_output_with_old_digest_refused (server.tests.test_planner_batch_recovery.TestPlannerBatchRecovery.test_mutated_output_with_old_digest_refused) ... ok
+test_preseeded_wrong_job_kind_is_rejected (server.tests.test_planner_batch_recovery.TestPlannerBatchRecovery.test_preseeded_wrong_job_kind_is_rejected) ... ok
+test_revision_revokes_running_lease_and_requires_expected_revision (server.tests.test_planner_batch_recovery.TestPlannerBatchRecovery.test_revision_revokes_running_lease_and_requires_expected_revision) ... ok
+test_wrong_outer_job_id_with_intact_receipt_refused (server.tests.test_planner_batch_recovery.TestPlannerBatchRecovery.test_wrong_outer_job_id_with_intact_receipt_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.070s
+
+OK

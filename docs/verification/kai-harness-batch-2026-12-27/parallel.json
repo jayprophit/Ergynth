@@ -1,0 +1,50 @@
+[
+  {
+    "module": "server.tests.test_tool_boundary_batch",
+    "returncode": 0,
+    "start_s": 0.0041,
+    "end_s": 0.072,
+    "file": "test_tool_boundary_batch.log",
+    "sha256": "e18824c881674a66339e3701c1af9c99171a9fe2ab69084eaa84f175212d04ad",
+    "summary": [
+      "Ran 7 tests in 0.007s",
+      "OK"
+    ]
+  },
+  {
+    "module": "server.tests.test_agent_manager_batch",
+    "returncode": 0,
+    "start_s": 0.0044,
+    "end_s": 0.1143,
+    "file": "test_agent_manager_batch.log",
+    "sha256": "f189b4eb68d85c7ea432556205ea2dcc24ef598298d634f229a7eac481a4f33b",
+    "summary": [
+      "Ran 7 tests in 0.044s",
+      "OK"
+    ]
+  },
+  {
+    "module": "server.tests.test_planner_batch_recovery",
+    "returncode": 0,
+    "start_s": 0.0048,
+    "end_s": 0.1623,
+    "file": "test_planner_batch_recovery.log",
+    "sha256": "dad5ccdb30314cee0471c4caaefebc508a484a09d9628526b22aa851f959774c",
+    "summary": [
+      "Ran 10 tests in 0.070s",
+      "OK"
+    ]
+  },
+  {
+    "module": "server.tests.test_worker_batch",
+    "returncode": 0,
+    "start_s": 0.005,
+    "end_s": 0.2633,
+    "file": "test_worker_batch.log",
+    "sha256": "cfd1aff87e053533dc8957023d852fc804fe9a876d1778e91563a149e7b7ce6a",
+    "summary": [
+      "Ran 4 tests in 0.132s",
+      "OK"
+    ]
+  }
+]

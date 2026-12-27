@@ -2,15 +2,25 @@
 from __future__ import annotations
 import json, os, sys, tempfile, unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-from server import db, jobs, planner as P
+from server import agents, db, jobs, planner as P, providers, worker
 
 CAPS = {"crm.read", "finance.read", "report.render"}
 EVID = "sha256:" + "a" * 64
 
-def finish_job(conn, jid, evidence=EVID):
-    row = conn.execute("SELECT payload FROM jobs WHERE id = ?", (jid,)).fetchone()
-    conn.execute("UPDATE jobs SET status = 'done', result = ? WHERE id = ?",
-                 (json.dumps({"evidence_digest": evidence}), jid)); conn.commit()
+def finish_job(case, jid):
+    # Execute through the authoritative local worker rather than marking a job
+    # done with a fabricated digest. The tools are controlled offline fixtures.
+    row = case.c.execute("SELECT tenant_id,payload FROM jobs WHERE id = ?", (jid,)).fetchone()
+    payload = json.loads(row["payload"])
+    agents.coordinator_assign(case.c, row["tenant_id"], payload["plan_id"])
+    w = worker.Worker(case.d, provider=providers.MockProvider())
+    try:
+        result = w.run_once()
+        case.assertEqual(result["id"], jid)
+        case.assertEqual(result["status"], "done", result)
+        return result["result"]["evidence_digest"]
+    finally:
+        w.close()
 
 def good_plan(objective="research competitors for launch"):
     return {"schema": P.PLAN_SCHEMA, "objective": objective, "steps": [
@@ -27,6 +37,7 @@ class Base(unittest.TestCase):
         self.d = db.Database(os.path.join(self._td.name, "p.db")); self.d.migrate()
         self.c = self.d.connect()
         self.c.execute("INSERT INTO tenants (id, name) VALUES ('tn_a','A'), ('tn_b','B')"); self.c.commit()
+        agents.register_agent(self.c, "tn_a", "fixture-agent", "tester", CAPS)
     def tearDown(self):
         self.c.close(); self._td.cleanup()
 
@@ -94,19 +105,19 @@ class TestPersistence(Base):
         self.assertIn("acceptance_criteria", json.loads(row["payload"]))
         gj = r1["enqueued"][0]["job_id"]
         with self.assertRaises(P.PlannerError): P.complete_step(self.c, "tn_a", pid, "gather", job_id=gj, evidence_digest=EVID)  # job not done yet
-        finish_job(self.c, gj)
-        c1 = P.complete_step(self.c, "tn_a", pid, "gather", job_id=gj, evidence_digest=EVID)
+        gather_digest = finish_job(self, gj)
+        c1 = P.complete_step(self.c, "tn_a", pid, "gather", job_id=gj, evidence_digest=gather_digest)
         self.assertEqual([e["step"] for e in c1["unblocked"]], ["analyse"]); self.assertFalse(c1["plan_completed"])
-        again = P.complete_step(self.c, "tn_a", pid, "gather", job_id=gj, evidence_digest=EVID)
+        again = P.complete_step(self.c, "tn_a", pid, "gather", job_id=gj, evidence_digest=gather_digest)
         self.assertTrue(again["already"]); self.assertEqual(again["unblocked"], [])   # no duplicate enqueue
         n = self.c.execute("SELECT COUNT(*) FROM jobs WHERE tenant_id='tn_a'").fetchone()[0]
         self.assertEqual(n, 2)
         j2 = self.c.execute("SELECT job_id FROM plan_steps WHERE plan_id=? AND step_key='analyse'", (pid,)).fetchone()[0]
-        finish_job(self.c, j2)
-        P.complete_step(self.c, "tn_a", pid, "analyse", job_id=j2, evidence_digest=EVID)
+        analyse_digest = finish_job(self, j2)
+        P.complete_step(self.c, "tn_a", pid, "analyse", job_id=j2, evidence_digest=analyse_digest)
         j3 = self.c.execute("SELECT job_id FROM plan_steps WHERE plan_id=? AND step_key='report'", (pid,)).fetchone()[0]
-        finish_job(self.c, j3)
-        last = P.complete_step(self.c, "tn_a", pid, "report", job_id=j3, evidence_digest=EVID)
+        report_digest = finish_job(self, j3)
+        last = P.complete_step(self.c, "tn_a", pid, "report", job_id=j3, evidence_digest=report_digest)
         self.assertTrue(last["plan_completed"])
         self.assertEqual(P.get_plan(self.c, "tn_a", pid)["status"], "completed")
         self.assertEqual(self.c.execute("SELECT COUNT(*) FROM jobs WHERE tenant_id='tn_a'").fetchone()[0], 3)
@@ -127,8 +138,8 @@ class TestPersistence(Base):
                 P.complete_step(self.c, "tn_a", pid, "gather", **kw)
         with self.assertRaises(P.PlannerError):
             P.complete_step(self.c, "tn_a", pid, "gather", job_id=gj, ok=False, evidence_digest="") if False else P.complete_step(self.c, "tn_a", pid, "analyse", job_id="jb_none", evidence_digest=EVID)
-        finish_job(self.c, gj)
-        self.assertTrue(P.complete_step(self.c, "tn_a", pid, "gather", job_id=gj, evidence_digest=EVID)["unblocked"])
+        gather_digest = finish_job(self, gj)
+        self.assertTrue(P.complete_step(self.c, "tn_a", pid, "gather", job_id=gj, evidence_digest=gather_digest)["unblocked"])
         # F126: length limits and measurable criteria enforced
         p = good_plan("research competitors"); p["steps"][0]["title"] = "x" * 301
         with self.assertRaises(P.PlannerError): P.validate_plan(p, CAPS)

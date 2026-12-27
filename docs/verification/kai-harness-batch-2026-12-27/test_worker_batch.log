@@ -1,0 +1,9 @@
+test_four_distinct_leases_and_overlapping_deterministic_tools (server.tests.test_worker_batch.TestWorkerBatch.test_four_distinct_leases_and_overlapping_deterministic_tools) ... ok
+test_public_jobs_api_refuses_reserved_plan_steps (server.tests.test_worker_batch.TestWorkerBatch.test_public_jobs_api_refuses_reserved_plan_steps) ... ok
+test_unassigned_step_cannot_grant_itself_capability (server.tests.test_worker_batch.TestWorkerBatch.test_unassigned_step_cannot_grant_itself_capability) ... ok
+test_worker_refuses_tampered_leased_payload_and_event_cancels (server.tests.test_worker_batch.TestWorkerBatch.test_worker_refuses_tampered_leased_payload_and_event_cancels) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.132s
+
+OK
