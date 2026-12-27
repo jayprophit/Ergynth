@@ -329,18 +329,19 @@ async function handleForm(form, root) {
   if (name === 'creation-create') {
     const out = await api().post('/creation/projects', {
       name: data.name, idea: data.idea, kind: data.kind || 'website',
-      autonomy: Number(data.autonomy || 3), idempotency_key: data.idempotency_key || ('idea-' + Date.now())
+      autonomy: Number(data.autonomy || 3), idempotency_key: data.idempotency_key || ('idea-' + Date.now()),
+      use_ai: data.use_ai === '1', allow_fallback: true
     });
     state.selectedCreation = out;
-    setMessage('Creation project generated with editable files.');
+    setMessage('Creation project generated with editable files (' + (out.provenance && out.provenance.engine || 'deterministic') + ').');
     await loadCreationProjects();
     return;
   }
   if (name === 'creation-converse') {
     if (!state.selectedCreation) throw new Error('Select a creation project first');
     const out = await api().post(`/creation/projects/${encodeURIComponent(state.selectedCreation.id)}/conversation`,
-      { message: data.message });
-    setMessage(out.applied ? ('Applied change in version ' + out.version + ': ' + out.summary) : ('No change: ' + out.reason));
+      { message: data.message, use_ai: data.use_ai === '1' });
+    setMessage(out.applied ? ('Applied change in version ' + out.version + ' [' + (out.engine || '') + ']: ' + out.summary) : ('No change: ' + out.reason));
     await loadCreationProject(state.selectedCreation.id);
     return;
   }
@@ -606,7 +607,8 @@ function renderCreation() {
       <input name="name" placeholder="Project name" required maxlength="120">
       <textarea name="idea" placeholder="Describe what you want to create (at least 10 characters)" required minlength="10" maxlength="4000"></textarea>
       <div class="row">
-        <select name="kind"><option value="website">Website</option><option value="webapp">Web application</option><option value="api">API</option><option value="document">Document</option></select>
+        <select name="kind"><option value="website">Website</option><option value="webapp">Web application</option><option value="fullstack">Full-stack reference</option><option value="api">API</option><option value="document">Document</option></select>
+        <select name="use_ai" data-testid="creation-use-ai"><option value="0">Deterministic generator</option><option value="1">Live AI provider (genuine)</option></select>
         <label>Autonomy <input name="autonomy" type="number" min="0" max="5" value="3" style="width:80px"></label>
         <input name="idempotency_key" placeholder="Idempotency key (optional)">
       </div>
@@ -619,7 +621,7 @@ function renderCreation() {
         </div>
       </div>
       <button class="primary" type="submit" data-testid="create-creation">Generate creation</button>
-      <p class="muted">Files use deterministic templates. Optional AI drafts only the brief.</p>
+      <p class="muted">Deterministic generation is clearly labelled; live AI uses a configured zero-spend provider connection and falls back honestly if unavailable. Optional on-device draft only drafts the brief.</p>
     </form>`;
   let detail = '';
   const p = state.selectedCreation;
@@ -652,6 +654,7 @@ function renderCreation() {
       <ul class="list" data-testid="creation-messages">${messages}</ul>
       <form data-form="creation-converse" class="row" data-testid="creation-converse-form">
         <input name="message" placeholder="Request a change (e.g. make it dark mode, change title to...)" required maxlength="4000" style="flex:1">
+        <select name="use_ai" aria-label="Conversation engine" data-testid="converse-use-ai"><option value="0">Deterministic</option><option value="1">Live AI provider</option></select>
         <button type="submit" data-testid="send-conversation">Send</button></form>
       <h3>Version history</h3>
       <ul class="list" data-testid="creation-versions">${versions}</ul>

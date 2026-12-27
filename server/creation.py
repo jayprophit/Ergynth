@@ -21,7 +21,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from io import BytesIO
 
-KINDS = ("website", "webapp", "api", "document")
+KINDS = ("website", "webapp", "api", "document", "fullstack")
 
 
 class CreationError(ValueError):
@@ -178,28 +178,87 @@ def _apply_change(files: dict, message: str, project_name: str):
     return files, [], "", False, "No deterministic rule matched this request. " + supported
 
 
-def converse(conn, tenant_id: str, project_id: str, message: str) -> dict:
+def _apply_ai_changes(conn, tenant_id: str, project_id: str, r, files: dict, message: str,
+                      model: str | None = None):
+    from . import ai_runtime, creation_ai
+    context = messages(conn, tenant_id, project_id, limit=12)
+    convo = [{"role": m["role"], "content": m["content"][:2000]} for m in context if m["role"] in ("user", "assistant")][-8:]
+    file_excerpt = {k: v[:4000] for k, v in list(files.items())[:8]}
+    system = ("You are Ergynth Creation Engine editing an existing project. Return ONLY strict JSON with keys "
+              "changes (array of objects with path and complete new file content) and summary (string). "
+              "Only include paths you change; paths must be relative and safe. Never include secrets, credentials or .env files.")
+    user = ("Project: %s\nKind: %s\nRequested change: %s\nCurrent files (excerpt):\n%s" %
+            (r["name"], r["kind"], message, json.dumps(file_excerpt, sort_keys=True)))
+    schema = {"type": "object", "required": ["changes", "summary"],
+              "properties": {"changes": {"type": "array", "minItems": 1, "maxItems": 12,
+                                          "items": {"type": "object", "required": ["path", "content"],
+                                                    "properties": {"path": {"type": "string"},
+                                                                   "content": {"type": "string"}},
+                                                    "additionalProperties": False}},
+                             "summary": {"type": "string"}},
+              "additionalProperties": False}
+    out = ai_runtime.chat(conn, tenant_id, convo + [{"role": "user", "content": user}],
+                          system=system, model=model, max_tokens=4000, json_schema=schema, timeout=120)
+    structured = out["structured"]
+    change_map = {c["path"]: c["content"] for c in structured["changes"]}
+    safe = creation_ai.safe_ai_files(change_map)
+    new_files = dict(files); changed = []
+    for path, content in safe.items():
+        if new_files.get(path) != content:
+            new_files[path] = content; changed.append(path)
+    if not changed:
+        raise CreationError("AI response did not change any file content")
+    return new_files, sorted(changed), str(structured.get("summary") or "")[:500], out
+
+
+def converse(conn, tenant_id: str, project_id: str, message: str, *, use_ai: bool = False,
+             model: str | None = None) -> dict:
     if not isinstance(message, str) or not message.strip() or len(message) > 4000:
         raise CreationError("message must be 1-4000 characters")
     r = _row(conn, tenant_id, project_id)
     files = json.loads(r["files"])
     with _write(conn):
         mid_user = _record_message_in_tx(conn, project_id, tenant_id, "user", message.strip())
-    new_files, changed, summary, applied, reason = _apply_change(files, message, r["name"])
-    if not applied:
-        with _write(conn):
-            mid = _record_message_in_tx(conn, project_id, tenant_id, "assistant", reason,
-                                        "deterministic-fallback", {"applied": False, "ai_executed": False})
-            _event(conn, project_id, tenant_id, "conversation_no_change", {"message_id": mid})
-        return {"applied": False, "reason": reason, "changed_paths": [], "version": r["checkpoint"],
-                "engine": "deterministic-fallback", "ai_executed": False}
+    ai_out = None; ai_error = ""
+    if use_ai:
+        try:
+            new_files, changed, summary, ai_out = _apply_ai_changes(conn, tenant_id, project_id, r, files, message, model=model)
+            engine = "ai-provider"; ai_executed = bool(ai_out.get("ai_executed"))
+        except Exception as exc:  # noqa: BLE001 - fallback handled explicitly
+            ai_error = str(exc)[:300]
+            new_files, changed, summary, applied, reason = _apply_change(files, message, r["name"])
+            if not applied:
+                with _write(conn):
+                    mid = _record_message_in_tx(conn, project_id, tenant_id, "assistant",
+                                                "Live AI change failed: " + ai_error + " " + reason,
+                                                "deterministic-fallback",
+                                                {"applied": False, "ai_executed": False, "ai_error": ai_error})
+                    _event(conn, project_id, tenant_id, "conversation_no_change", {"message_id": mid})
+                return {"applied": False, "reason": "Live AI change failed: " + ai_error + " " + reason,
+                        "changed_paths": [], "version": r["checkpoint"], "engine": "deterministic-fallback",
+                        "ai_executed": False, "fallback": True}
+            engine = "deterministic-fallback"; ai_executed = False
+    else:
+        new_files, changed, summary, applied, reason = _apply_change(files, message, r["name"])
+        if not applied:
+            with _write(conn):
+                mid = _record_message_in_tx(conn, project_id, tenant_id, "assistant", reason,
+                                            "deterministic-fallback", {"applied": False, "ai_executed": False})
+                _event(conn, project_id, tenant_id, "conversation_no_change", {"message_id": mid})
+            return {"applied": False, "reason": reason, "changed_paths": [], "version": r["checkpoint"],
+                    "engine": "deterministic-fallback", "ai_executed": False}
+        engine = "deterministic-change-engine"; ai_executed = False
     digest = _digest_files(new_files)
     version = int(r["checkpoint"]) + 1
     with _write(conn):
+        meta = {"applied": True, "changed_paths": changed, "version": version, "ai_executed": ai_executed,
+                "engine": engine, "fallback_reason": ai_error}
+        if ai_out:
+            meta["provider"] = ai_out.get("provider"); meta["model"] = ai_out.get("model")
+            meta["usage"] = ai_out.get("usage") or {}
         mid = _record_message_in_tx(conn, project_id, tenant_id, "assistant",
                                     "Applied: " + summary + ". Candidate version %d created; run tests before accepting." % version,
-                                    "deterministic-change-engine",
-                                    {"applied": True, "changed_paths": changed, "version": version, "ai_executed": False})
+                                    engine, meta)
         conn.execute("UPDATE creation_projects SET files = ?, digest = ?, checkpoint = ?, status = 'edited', updated_at = ? "
                      "WHERE id = ? AND tenant_id = ?",
                      (json.dumps(new_files, sort_keys=True), digest, version, _now(), project_id, tenant_id))
@@ -207,11 +266,13 @@ def converse(conn, tenant_id: str, project_id: str, message: str) -> dict:
         _set_block_dimension_in_tx(conn, project_id, "tested", False)
         _set_block_dimension_in_tx(conn, project_id, "verified", False)
         _event(conn, project_id, tenant_id, "conversation_change",
-               {"version": version, "changed_paths": changed, "summary": summary, "message_id": mid})
+               {"version": version, "changed_paths": changed, "summary": summary, "message_id": mid,
+                "engine": engine, "ai_executed": ai_executed})
     return {"applied": True, "changed_paths": changed, "summary": summary, "version": version,
-            "digest": digest, "engine": "deterministic-change-engine", "ai_executed": False,
+            "digest": digest, "engine": engine, "ai_executed": ai_executed,
+            "fallback": bool(ai_error), "fallback_reason": ai_error,
+            "provider": (ai_out or {}).get("provider"), "model": (ai_out or {}).get("model"),
             "assistant": {"message_id": mid, "role": "assistant", "content": "Applied: " + summary}}
-
 
 def messages(conn, tenant_id: str, project_id: str, limit: int = 100) -> list[dict]:
     _row(conn, tenant_id, project_id)
@@ -346,7 +407,8 @@ render();
 
 
 def create_project(conn, tenant_id: str, name: str, idea: str, *, kind: str = "website", autonomy: int = 3,
-                   idempotency_key: str) -> dict:
+                   idempotency_key: str, use_ai: bool = False, allow_fallback: bool = True,
+                   model: str | None = None) -> dict:
     name = str(name or "").strip()
     idea = str(idea or "").strip()
     if not name or len(name) > 120:
@@ -389,7 +451,35 @@ def create_project(conn, tenant_id: str, name: str, idea: str, *, kind: str = "w
         {"role": "frontend-engineer", "mode": "deterministic-generator", "ai_executed": False},
         {"role": "qa-engineer", "mode": "deterministic-tests", "ai_executed": False},
     ]
-    files = _generate_files(name, idea, kind)
+    ai_provenance = None; fallback_reason = ""; generator_label = "deterministic"; ai_executed = False
+    if use_ai:
+        try:
+            from . import creation_ai
+            gen = creation_ai.generate_files_with_ai(conn, tenant_id, name, idea, kind, model=model)
+            files = gen["files"]; ai_provenance = gen["provenance"]
+            generator_label = "ai-provider"; ai_executed = bool(ai_provenance.get("ai_executed"))
+            team = [
+                {"role": "product-manager", "mode": "provider-backed-ai" if ai_executed else "simulated", "ai_executed": ai_executed},
+                {"role": "architect", "mode": "provider-backed-ai" if ai_executed else "simulated", "ai_executed": ai_executed},
+                {"role": "frontend-engineer", "mode": "provider-backed-ai" if ai_executed else "simulated", "ai_executed": ai_executed},
+                {"role": "qa-engineer", "mode": "deterministic-tests", "ai_executed": False},
+            ]
+        except Exception as exc:  # noqa: BLE001 - honest fallback only when allowed
+            if not allow_fallback:
+                raise CreationError("live AI generation failed: " + str(exc)[:250]) from exc
+            fallback_reason = str(exc)[:300]
+            if kind == "fullstack":
+                from . import fullstack_templates
+                files = fullstack_templates.generate_fullstack_files(name, idea)
+            else:
+                files = _generate_files(name, idea, kind)
+            generator_label = "deterministic-fallback"; ai_executed = False
+    else:
+        if kind == "fullstack":
+            from . import fullstack_templates
+            files = fullstack_templates.generate_fullstack_files(name, idea)
+        else:
+            files = _generate_files(name, idea, kind)
     digest = _digest_files(files)
     pid = "cp_" + secrets.token_hex(8)
     now = _now()
@@ -400,19 +490,35 @@ def create_project(conn, tenant_id: str, name: str, idea: str, *, kind: str = "w
             "VALUES (?, ?, ?, ?, ?, ?, 'built', ?, ?, ?, ?, 1, ?, ?, ?, ?)",
             (pid, tenant_id, name, idea, kind, autonomy, json.dumps(requirements), json.dumps(plan),
              json.dumps(team), json.dumps(files, sort_keys=True), digest, idempotency_key, now, now))
-        _event(conn, pid, tenant_id, "created", {"kind": kind, "autonomy": autonomy,
-                                                "generator": "deterministic", "ai_executed": False})
-        _record_version_in_tx(conn, pid, tenant_id, 1, files, digest, "Initial deterministic generation")
-        _record_message_in_tx(conn, pid, tenant_id, "assistant",
-                              "Generated initial working application files for '%s'. Ask for changes or edit files." % name,
-                              "deterministic-generator", {"version": 1, "ai_executed": False})
+        event_meta = {"kind": kind, "autonomy": autonomy, "generator": generator_label, "ai_executed": ai_executed}
+        if ai_provenance:
+            event_meta["provider"] = ai_provenance.get("provider"); event_meta["model"] = ai_provenance.get("model")
+            event_meta["usage"] = ai_provenance.get("usage") or {}
+        if fallback_reason:
+            event_meta["fallback_reason"] = fallback_reason
+        _event(conn, pid, tenant_id, "created", event_meta)
+        _record_version_in_tx(conn, pid, tenant_id, 1, files, digest, "Initial %s generation" % generator_label)
+        msg_text = ("Generated initial working application files for '%s' using %s/%s." %
+                    (name, ai_provenance.get("provider"), ai_provenance.get("model"))
+                    if ai_executed and ai_provenance else
+                    "Generated initial working application files for '%s' (deterministic%s). Ask for changes or edit files." %
+                    (name, " fallback: " + fallback_reason if fallback_reason else ""))
+        _record_message_in_tx(conn, pid, tenant_id, "assistant", msg_text,
+                              "ai-provider" if ai_executed else "deterministic-generator",
+                              {"version": 1, "ai_executed": ai_executed, "generator": generator_label,
+                               "provider": (ai_provenance or {}).get("provider"),
+                               "model": (ai_provenance or {}).get("model")})
         _seed_blocks_in_tx(conn, pid, tenant_id, requirements, plan, team)
     return {"project_id": pid, "duplicate": False, "status": "built", "name": name, "idea": idea,
             "kind": kind, "requirements": requirements, "plan": plan, "team": team,
             "files": files, "checkpoint": 1, "digest": digest,
             "preview": {"entry": "index.html", "self_contained": True},
-            "provenance": {"generator": "ergynth.creation.deterministic/1", "ai_executed": False,
-                           "simulated": False}}
+            "provenance": {"generator": ("ergynth.creation.provider/1" if ai_executed else "ergynth.creation.deterministic/1"),
+                           "engine": generator_label, "ai_executed": ai_executed, "simulated": False,
+                           "provider": (ai_provenance or {}).get("provider"),
+                           "model": (ai_provenance or {}).get("model"),
+                           "usage": (ai_provenance or {}).get("usage") or {},
+                           "fallback_reason": fallback_reason}}
 
 
 def list_projects(conn, tenant_id: str) -> list[dict]:

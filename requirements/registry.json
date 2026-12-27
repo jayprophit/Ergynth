@@ -3929,8 +3929,8 @@
         {
           "id": "POL-CRE-005",
           "title": "Genuine AI/provider-backed creation, multimodal attachments and repository import",
-          "status": "NOT_STARTED",
-          "evidence": "deterministic generator explicitly labelled ai_executed=false; live AI blocked and multimodal import not built"
+          "status": "PARTIAL",
+          "evidence": "Genuine provider-backed website generation + AI conversation edits live-qualified via OpenCode Go gpt-5.6-luna (docs/evidence/wave8-batch2-ai-creation.json); multimodal attachments and repository import pending"
         },
         {
           "id": "POL-CRE-006",
@@ -3972,14 +3972,14 @@
         {
           "id": "POL-W7-005",
           "title": "Genuine AI conversational generation, streaming and multimodal ingestion",
-          "status": "NOT_STARTED",
-          "evidence": "deterministic-fallback engine labelled ai_executed=false; live provider credential unavailable"
+          "status": "PARTIAL",
+          "evidence": "Genuine AI conversational edits implemented/qualified (server/creation.py converse use_ai, server/ai_runtime.py, docs/evidence/wave8-batch2-ai-creation.json); streaming and multimodal ingestion pending"
         },
         {
           "id": "POL-W7-006",
           "title": "Interactive visual element editing and full-stack multi-stack application generation",
-          "status": "NOT_STARTED",
-          "evidence": "current creation generates responsive static website files; visual property editor/full-stack generators pending"
+          "status": "PARTIAL",
+          "evidence": "Full-stack reference generator (server/fullstack_templates.py) produces stdlib/SQLite/auth/tenant-isolated project with passing execution tests; AI-backed website generation qualified; visual editor pending"
         },
         {
           "id": "POL-W7-007",

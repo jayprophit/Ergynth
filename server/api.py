@@ -418,7 +418,9 @@ class Api:
                             out = creation_mod.create_project(
                                 conn, user["tenant_id"], data.get("name"), data.get("idea"),
                                 kind=data.get("kind", "website"), autonomy=data.get("autonomy", 3),
-                                idempotency_key=key)
+                                idempotency_key=key, use_ai=bool(data.get("use_ai", False)),
+                                allow_fallback=bool(data.get("allow_fallback", True)),
+                                model=data.get("model"))
                         except creation_mod.CreationError as exc:
                             return err(422, "invalid_creation", str(exc))
                         return 201, {"data": out}
@@ -448,7 +450,9 @@ class Api:
                         if method == "POST":
                             if user["role"] not in WRITE_ROLES:
                                 return err(403, "forbidden", "Your role cannot modify projects")
-                            return 200, {"data": creation_mod.converse(conn, user["tenant_id"], pid, data.get("message"))}
+                            return 200, {"data": creation_mod.converse(conn, user["tenant_id"], pid, data.get("message"),
+                                                                         use_ai=bool(data.get("use_ai", False)),
+                                                                         model=data.get("model"))}
                         return err(405, "method_not_allowed", "Use GET or POST")
                     if len(parts) == 2 and parts[1] == "versions" and method == "GET":
                         return 200, {"data": creation_mod.list_versions(conn, user["tenant_id"], pid)}
