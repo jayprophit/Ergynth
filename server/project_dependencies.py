@@ -39,27 +39,32 @@ def detect_cycle(conn, tenant_id, project_id, depends_on_project_id):
 
 
 def add_dependency(conn, tenant_id, project_id, depends_on_project_id, relation_type='requires', actor=''):
+    started = False
     if not conn.in_transaction:
-        conn.execute('BEGIN IMMEDIATE')
-    if relation_type not in ('requires', 'informs'):
-        raise ValueError('relation_type must be requires or informs')
-    if not _project_exists(conn, tenant_id, project_id):
-        raise LookupError('project not found: %s' % project_id)
-    if not _project_exists(conn, tenant_id, depends_on_project_id):
-        raise LookupError('project not found: %s' % depends_on_project_id)
-    if project_id == depends_on_project_id:
-        raise ValueError('self-dependency not allowed')
-    dup = conn.execute("SELECT 1 FROM project_dependencies WHERE tenant_id=? AND project_id=? AND depends_on_project_id=?",
-                       (tenant_id, project_id, depends_on_project_id)).fetchone()
-    if dup:
-        raise ValueError('duplicate dependency')
-    if relation_type == 'requires' and detect_cycle(conn, tenant_id, project_id, depends_on_project_id):
-        raise ValueError('dependency would create a cycle')
-    dep_id = str(uuid.uuid4()); now = _now()
-    conn.execute("INSERT INTO project_dependencies (id, tenant_id, project_id, depends_on_project_id, relation_type, created_by, created_at) VALUES (?,?,?,?,?,?,?)",
-                 (dep_id, tenant_id, project_id, depends_on_project_id, relation_type, actor, now))
-    return {'id': dep_id, 'tenant_id': tenant_id, 'project_id': project_id, 'depends_on_project_id': depends_on_project_id,
-            'relation_type': relation_type, 'created_by': actor, 'created_at': now}
+        conn.execute('BEGIN IMMEDIATE'); started = True
+    try:
+        if relation_type not in ('requires', 'informs'):
+            raise ValueError('relation_type must be requires or informs')
+        if not _project_exists(conn, tenant_id, project_id):
+            raise LookupError('project not found: %s' % project_id)
+        if not _project_exists(conn, tenant_id, depends_on_project_id):
+            raise LookupError('project not found: %s' % depends_on_project_id)
+        if project_id == depends_on_project_id:
+            raise ValueError('self-dependency not allowed')
+        dup = conn.execute("SELECT 1 FROM project_dependencies WHERE tenant_id=? AND project_id=? AND depends_on_project_id=?",
+                           (tenant_id, project_id, depends_on_project_id)).fetchone()
+        if dup:
+            raise ValueError('duplicate dependency')
+        if relation_type == 'requires' and detect_cycle(conn, tenant_id, project_id, depends_on_project_id):
+            raise ValueError('dependency would create a cycle')
+        dep_id = str(uuid.uuid4()); now = _now()
+        conn.execute("INSERT INTO project_dependencies (id, tenant_id, project_id, depends_on_project_id, relation_type, created_by, created_at) VALUES (?,?,?,?,?,?,?)",
+                     (dep_id, tenant_id, project_id, depends_on_project_id, relation_type, actor, now))
+        return {'id': dep_id, 'tenant_id': tenant_id, 'project_id': project_id, 'depends_on_project_id': depends_on_project_id,
+                'relation_type': relation_type, 'created_by': actor, 'created_at': now}
+    except Exception:
+        if started: conn.rollback()
+        raise
 
 
 def remove_dependency(conn, tenant_id, project_id, depends_on_project_id):
