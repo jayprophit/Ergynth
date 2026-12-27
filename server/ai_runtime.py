@@ -51,6 +51,18 @@ def available_connections(conn, tenant_id: str, model: str | None = None) -> lis
 
 def select_connection(conn, tenant_id: str, model: str | None = None):
     choices = available_connections(conn, tenant_id, model=model)
+    if not choices and model:
+        # Allow a qualified zero-spend subscription connection to serve another
+        # included model without needing a separate connection row. Re-check
+        # billing classification for the requested model before accepting.
+        for c in available_connections(conn, tenant_id):
+            prov = c["_provider"]
+            old = getattr(prov, "model", None)
+            prov.model = model
+            if not providers.requires_payment(prov):
+                c2 = dict(c); c2["model"] = model; c2["_provider"] = prov
+                return prov, c2
+            prov.model = old
     if not choices:
         raise AIError("no zero-spend capable live provider connection is configured; add an OpenCode Go connection (env:OPENCODE_GO_API_KEY)")
     c = choices[0]

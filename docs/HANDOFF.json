@@ -3,26 +3,25 @@
   "written": "2026-12-27",
   "repository": "jayprophit/Ergynth",
   "branch": "main",
-  "verified_baseline_commit": "b3fa479bfa32eee8ab5e604fe8e03d2d4d9fa772eeec25a699ba27e26efcecb5",
+  "verified_baseline_commit": "d1631991094ff1cb5c80f3702cb2d449e8266bc754bcf389d162afb0047adf33",
   "merged_pr": {
-    "number": 16,
-    "merge_commit": "b3fa479bfa32eee8ab5e604fe8e03d2d4d9fa772eeec25a699ba27e26efcecb5",
-    "head_commit": "ae45ddebce6340ae01e3e76bf23306562d73d07f975cf1721f713ee2c0b879a3",
-    "base_before_pr": "a22af685559be319ea27e08f5ae5fa8c52a3208bbbe30c69b9ed7d28ba5d5612",
-    "note": "PR #16 all 11 checks green; 302 backend tests (2 local skips); £0"
+    "number": 19,
+    "merge_commit": "d1631991094ff1cb5c80f3702cb2d449e8266bc754bcf389d162afb0047adf33",
+    "head_commit": "d5e625cb0532d2d06622b76f185fc41b142fa2ecd5945368ded88fd5d0338575",
+    "note": "Batch 5 implementation in PR #20 after PR #19; 311 tests, schema v20, all PR #19 checks green"
   },
-  "schema_version": 18,
-  "backend_tests": 302,
+  "schema_version": 20,
+  "backend_tests": 311,
   "requirements_registry": {
     "total": 630,
     "original_preserved": 590,
     "new_separately_tracked": 40,
     "work_packages": 76,
-    "weighted_pct": 27.8,
-    "any_progress_pct": 40.5,
+    "weighted_pct": 28.0,
+    "any_progress_pct": 40.8,
     "complete_pct": 0.3,
     "pillar_estimate_pct": 20.33,
-    "note": "590 original + 6 MAT + 8 federation + 7 Wave5 business/HTTP + 6 Mission Control + 6 Creation Engine + 7 Wave7 creation v2/providers"
+    "note": "590 original + 40 Wave5-8; statuses reassessed from evidence in batch5 without adding IDs"
   },
   "ci_verified": {
     "commit": "ae45ddebce6340ae01e3e76bf23306562d73d07f975cf1721f713ee2c0b879a3",
@@ -70,7 +69,10 @@
     "Registry consistency: server/requirements.py validation + requirements/registry.lock.json; check-requirements uses validator; backend and Playwright derive totals from registry; PR #13 concurrent app fixes preserved",
     "Genuine provider-backed Creation Engine: server/ai_runtime.py + creation_ai.py; create_project(use_ai=True) generated a website with OpenCode Go gpt-5.6-luna (4,456 tokens, cost 0, ai_executed=true) and converse(use_ai=True) applied a live AI file edit as version 2; deterministic fallback labelled",
     "Executable full-stack reference generator (server/fullstack_templates.py): stdlib backend/SQLite/PBKDF2 auth/bearer sessions/tenant isolation/project-task CRUD/responsive frontend/migrations/tests; generated tests executed in isolated temp dir 2/2 passed",
-    "OpenCode Go included subscription models classified subscription (existing plan allowance) with no pay-as-you-go fallback; free model free_tier"
+    "OpenCode Go included subscription models classified subscription (existing plan allowance) with no pay-as-you-go fallback; free model free_tier",
+    "Wave 8 batch 3 genuine AI full-stack pipeline (server/fullstack_ai.py): architecture/backend/tests/frontend generation via OpenCode Go gpt-5.6-luna; contract/auth/tenant/CRUD/SQLite persistence executed; 3 bounded repairs; deterministic contract fallback tests (tests_source labelled); live edit + restore verified; docs/evidence/wave8-batch3-ai-fullstack.json",
+    "Wave 8 batch 4 persistent development graph (migration 019, server/dev_graph.py): non-destructive nodes/edges/events for project/requirements/files/components/tests/roles/models/tasks/defects; impact traversal; APIs graph/impact",
+    "Wave 8 batch 5 executable graph task engine + AI teams (migration 020, server/graph_executor.py, server/ai_teams.py): leases, recovery, bounded retries, defect recording, phase/test handlers; orchestrator planning + specialist role dispatch + honest sequential/parallel labels + shared-dependency verifier checks; APIs tasks/run-next and /hive/teams; live-qualified graph execution and partial multi-model AI team (docs/evidence/wave8-batch5-ai-team-graph.json)"
   ],
   "not_implemented_highlights": [
     "Genuine live AI inference EXECUTED at minimal probe/model-discovery level via OpenCode Go (zero cost); genuine AI conversational creation/generation, streaming and multimodal ingestion remain outstanding.",
@@ -119,15 +121,10 @@
     "VERIFIED Mission Control stores session token in sessionStorage (not localStorage), never stores provider secrets; API base configurable; all rendered server content HTML-escaped"
   ],
   "next_executable_work_packages": [
-    "Creation Engine provider-backed generation: wire genuine OpenCode Go output into create/edit/conversation as editable candidate files with ai_executed=true only on genuine provenance; preserve deterministic fallback",
-    "Adaptive Development Engine V3.0 executable persistent graph (INGEST→…→ADVANCE), document ingestion (TXT/MD/JSON/YAML/CSV/HTML/CSS/JS/Python/archives), building-block registration, dependency/architecture mapping, editable plans",
-    "Visual element editor/canvas in Mission Control: component tree, inspector, tokens, stable IDs, visual↔source sync, undo/redo, candidate previews, responsive device views",
-    "Full-stack reference generator (business task/project management) with backend API, SQLite migrations, auth, tenant isolation, automated tests, clean-environment install/start/restart/persistence qualification",
-    "Automatic inspection/repair engine with controlled regression fixtures; change impact analysis and candidate revision acceptance/restore",
-    "GitHub read-only repository import, branch/PR controlled publication, CI inspection",
-    "Additional provider pathways: model discovery/onboarding UI completion, provider model routing/failover, Genesis adapter, browser/local inference capability detection",
-    "Multi-host remote workers, live browser research, OS containment, deployed cross-project federation, business-to-product conversion, hierarchical progress audit",
-    "Mission Control professional creation workspace and tablet/iPad usability qualification"
+    "Improve AI team specialist reliability (token limits, structured retry/repair, fallback model routing) and qualify all roles",
+    "Streaming and secure tool/function calling in server/ai_runtime.py with bounded validated tool loops",
+    "Document ingestion + building-block registry (Markdown/TXT/JSON/YAML/CSV/HTML/source first) linked to dev graph",
+    "GitHub repository import/branch/PR controlled publication; visual editor/graph visualisation; reusable ecosystem manifest/build harness; acceptance audit"
   ],
   "wave3_evidence": {
     "mat_repo": "jayprophit/Materials-Atlas-Table-Codex---MAT @ 9fe22a75b11ebf0a19560d42a3957661fd851d09",
@@ -263,6 +260,23 @@
       "ai_executed": false
     },
     "evidence": "docs/evidence/wave8-batch2-ai-creation.json",
+    "spend_gbp": 0
+  },
+  "wave8_batch5_evidence": {
+    "graph_execution": {
+      "ok": true,
+      "tasks_completed": 2,
+      "resumable": true
+    },
+    "ai_team": {
+      "status": "partial",
+      "roles_completed": 1,
+      "roles_failed": 2,
+      "honest_independence_claim": false,
+      "verification_flagged_truncation": true
+    },
+    "tests": 311,
+    "schema": 20,
     "spend_gbp": 0
   }
 }

@@ -238,12 +238,14 @@
         {
           "id": "POL-WP-007a",
           "title": "Orchestrator adapter contract",
-          "status": "NOT_STARTED"
+          "status": "PARTIAL",
+          "evidence": "AI team orchestrator planning/role dispatch implemented in server/ai_teams.py with provider/model/worker evidence; full cross-project adapter contract pending"
         },
         {
           "id": "POL-WP-007b",
           "title": "Hive Mind wiring",
-          "status": "NOT_STARTED"
+          "status": "PARTIAL",
+          "evidence": "Independent Ergynth Hive Mind exists; AI team roles wired to ai_runtime/provider manager/graph events and live-qualified (wave8-batch5-ai-team-graph.json); federation/external wiring pending"
         }
       ]
     },
@@ -285,14 +287,14 @@
         {
           "id": "POL-WP-010a",
           "title": "Provider adapters (OpenAI-compatible, Ollama, Anthropic): request build, response parse, SSE stream parse, MockProvider, SSRF guard, key redaction, token budget helper",
-          "status": "IMPLEMENTED",
-          "evidence": "server/providers.py; contract tests (no network, zero spend)"
+          "status": "TESTED",
+          "evidence": "OpenCode Go adapter (x-opencode-session), provider shape tests and live inference qualification; docs/evidence/wave8-live-inference.json, wave8-batch2-ai-creation.json"
         },
         {
           "id": "POL-WP-010b",
           "title": "Live external provider qualification (real credentials)",
-          "status": "PARTIAL",
-          "evidence": "OpenCode Go included endpoint live probe + model discovery qualified (docs/evidence/wave8-live-inference.json); multi-provider qualification outstanding"
+          "status": "TESTED",
+          "evidence": "Live external provider qualification with real credential: OpenCode Go model discovery (42 models), genuine inference, AI website + full-stack generation; evidence docs/evidence/wave8-live-inference.json, wave8-batch2-ai-creation.json, wave8-batch3-ai-fullstack.json"
         },
         {
           "id": "POL-WP-010c",
@@ -435,7 +437,7 @@
           "id": "POL-WP-020b",
           "title": "Independent verification of each checkpoint",
           "status": "PARTIAL",
-          "evidence": "workflow conclusions checked externally; job logs by agent"
+          "evidence": "Verifier identity/shared-dependency checks implemented in ai_teams; independent verification claimed only when identity differs; full independent review programme pending"
         }
       ]
     },
@@ -3930,7 +3932,7 @@
           "id": "POL-CRE-005",
           "title": "Genuine AI/provider-backed creation, multimodal attachments and repository import",
           "status": "PARTIAL",
-          "evidence": "Genuine provider-backed website generation + AI conversation edits live-qualified via OpenCode Go gpt-5.6-luna (docs/evidence/wave8-batch2-ai-creation.json); multimodal attachments and repository import pending"
+          "evidence": "Genuine provider-backed website + full-stack generation and AI editing live-qualified (batch2-3 evidence); multimodal attachments and repository import pending"
         },
         {
           "id": "POL-CRE-006",
@@ -3973,13 +3975,13 @@
           "id": "POL-W7-005",
           "title": "Genuine AI conversational generation, streaming and multimodal ingestion",
           "status": "PARTIAL",
-          "evidence": "Genuine AI conversation edits + full-stack pipeline qualified live; streaming and multimodal ingestion pending (docs/evidence/wave8-batch3-ai-fullstack.json)"
+          "evidence": "Genuine AI conversation edits live-qualified; streaming/multimodal pending (wave8-batch3-ai-fullstack.json)"
         },
         {
           "id": "POL-W7-006",
           "title": "Interactive visual element editing and full-stack multi-stack application generation",
           "status": "PARTIAL",
-          "evidence": "Genuine AI full-stack pipeline (server/fullstack_ai.py) generates architecture/backend/tests/frontend via OpenCode Go gpt-5.6-luna; adaptive bounded repair; contract/auth/tenant/persistence tests 2/2 passed with deterministic contract fallback tests; edit+rollback verified (docs/evidence/wave8-batch3-ai-fullstack.json); visual editor pending"
+          "evidence": "Genuine AI full-stack pipeline with execution/repair qualified; executable dev graph (v19) and graph task scheduling/leases live-qualified; visual editor pending"
         },
         {
           "id": "POL-W7-007",

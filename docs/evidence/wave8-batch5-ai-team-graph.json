@@ -1,0 +1,120 @@
+{
+  "schema": "ergynth.wave8.batch5.team-graph/1",
+  "credential_value_recorded": false,
+  "spend_gbp": 0,
+  "graph_execution": {
+    "ok": true,
+    "project_id": "cp_360149ec8ff2ebc5",
+    "enqueued_added": 2,
+    "runs": [
+      {
+        "executed": true,
+        "task": {
+          "id": "dgt_5b116b19fba76576",
+          "task_key": "run_test:backend/test_app.py",
+          "kind": "run_test",
+          "target": "backend/test_app.py",
+          "attempts": 1,
+          "priority": 50
+        },
+        "status": "completed",
+        "passed": true
+      },
+      {
+        "executed": true,
+        "task": {
+          "id": "dgt_aefef0e6c12d31b2",
+          "task_key": "phase:test",
+          "kind": "complete_phase",
+          "target": "test",
+          "attempts": 1,
+          "priority": 20
+        },
+        "status": "completed",
+        "passed": true
+      }
+    ],
+    "task_states": [
+      {
+        "task_key": "run_test:backend/test_app.py",
+        "status": "completed",
+        "attempts": 1
+      },
+      {
+        "task_key": "phase:test",
+        "status": "completed",
+        "attempts": 1
+      }
+    ],
+    "resumable": true,
+    "lease_recovery_tested_unit": true
+  },
+  "ai_team": {
+    "ok": true,
+    "run_id": "atr_9869524741558d5f",
+    "status": "partial",
+    "orchestrator": {
+      "provider": "opencode_go",
+      "model": "gpt-5.6-luna",
+      "usage": {
+        "prompt_tokens": 321,
+        "completion_tokens": 217,
+        "total_tokens": 538,
+        "cost": 0
+      }
+    },
+    "execution_mode": "sequential-provider-dispatch",
+    "tasks": [
+      {
+        "role": "security_engineer",
+        "status": true,
+        "provider": "opencode_go",
+        "model": "gpt-5.6-luna"
+      },
+      {
+        "role": "backend_engineer",
+        "status": false,
+        "provider": "opencode_go",
+        "model": "deepseek-v4.1-flash-fast"
+      },
+      {
+        "role": "planning_agent",
+        "status": false,
+        "provider": "opencode_go",
+        "model": "gpt-5.6-luna"
+      }
+    ],
+    "verification": {
+      "verified": false,
+      "summary": "The submission is incomplete and does not provide a verifiable release checklist covering all requested areas. The visible portion addresses authentication and tenant context well, but it is truncated during authorization and omits API validation, testing, rollback, and a complete deliverable structure.",
+      "issues": [
+        "The JSON is incomplete and syntactically invalid because the authorization checklist ends mid-string at \u201cbefore every ta\u201d.",
+        "The required API validation coverage is absent, including schema validation, input bounds, authorization-object checks, bulk-operation safeguards, and consistent error handling.",
+        "The required test strategy is absent beyond limited authentication and tenant-isolation evidence; there is no coverage for authorization, cross-tenant access, API validation, background jobs, exports, or service-to-service calls.",
+        "Rollback planning is absent, including rollback triggers, deployment/database migration compatibility, feature flags, artifact versioning, and rollback verification.",
+        "The authorization and isolation requirements cannot be evaluated because that section is truncated.",
+        "No explicit acceptance criteria or evidence for release readiness, monitoring, audit logging, or post-deployment tenant-isolation checks is provided."
+      ],
+      "provider": "opencode_go",
+      "model": "gpt-5.6-luna",
+      "usage": {
+        "prompt_tokens": 365,
+        "completion_tokens": 319,
+        "total_tokens": 684,
+        "cost": 0
+      },
+      "independent_identity": false,
+      "shared_dependency": true,
+      "note": "same provider/model as a producer; shared dependency means not fully independent"
+    },
+    "independence_claimed": false,
+    "usage_total": {
+      "prompt_tokens": 794,
+      "completion_tokens": 1663,
+      "total_tokens": 2457
+    },
+    "persisted_run_count": 1,
+    "honesty": "Provider dispatch labelled sequentially; independence claimed only if verifier identity differs from producers."
+  },
+  "ok": true
+}
