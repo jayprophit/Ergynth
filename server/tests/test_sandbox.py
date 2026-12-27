@@ -88,11 +88,17 @@ class TestSandboxTools(unittest.TestCase):
             self.assertRegex(got["evidence_digest"], r"^sha256:[0-9a-f]{64}$")
             with self.assertRaises(tools.ToolError): reg.invoke("fs.read", {"path": "../x"}, granted={"fs.read"}, tenant_id="tn_a")
             with self.assertRaises(tools.ToolError): reg.invoke("fs.read", {"path": "a.txt"}, granted={"crm.read"}, tenant_id="tn_a")
-            out = reg.invoke("terminal.run", {"argv": ["ls"]}, granted={"terminal.run"}, tenant_id="tn_a",
-                             signal=None) if False else None
-            self.assertIsNone(out)
+            # terminal.run: real execution where the OS permits it, explicit refusal otherwise
+            try:
+                run = reg.invoke("terminal.run", {"argv": ["ls"]}, granted={"terminal.run"}, tenant_id="tn_a")
+            except tools.ToolError as exc:
+                self.assertIn("SandboxError", str(exc))     # e.g. iOS: handler failure sanitised to type name
+            else:
+                self.assertEqual(run["output"]["returncode"], 0)
+                self.assertIn("a.txt", run["output"]["stdout"])
+                self.assertEqual(run["receipt"]["tool"], "terminal.run")
             with self.assertRaises(tools.ToolError):
-                reg.invoke("terminal.run", {"argv": ["ls"]}, granted={"terminal.run"}, tenant_id="tn_a")
+                reg.invoke("terminal.run", {"argv": ["rm", "-rf", "/"]}, granted={"terminal.run"}, tenant_id="tn_a")
             self.assertNotIn("fs.read", tools.default_registry().names())   # no workspace → no fs tools
         finally:
             td.cleanup()
