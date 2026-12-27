@@ -268,6 +268,7 @@ def converse(conn, tenant_id: str, project_id: str, message: str, *, use_ai: boo
         _event(conn, project_id, tenant_id, "conversation_change",
                {"version": version, "changed_paths": changed, "summary": summary, "message_id": mid,
                 "engine": engine, "ai_executed": ai_executed})
+        _sync_graph(conn, tenant_id, project_id, files=new_files, reason="conversation_change", changed_paths=changed)
     return {"applied": True, "changed_paths": changed, "summary": summary, "version": version,
             "digest": digest, "engine": engine, "ai_executed": ai_executed,
             "fallback": bool(ai_error), "fallback_reason": ai_error,
@@ -320,6 +321,7 @@ def restore_version(conn, tenant_id: str, project_id: str, version: int) -> dict
         _set_block_dimension_in_tx(conn, project_id, "tested", False)
         _set_block_dimension_in_tx(conn, project_id, "verified", False)
         _event(conn, project_id, tenant_id, "checkpoint_restored", {"from": int(version), "new_version": new_version})
+        _sync_graph(conn, tenant_id, project_id, files=files, reason="checkpoint_restored")
     return {"project_id": project_id, "duplicate": False, "restored_from": int(version),
             "version": new_version, "digest": digest, "files": files}
 
@@ -404,6 +406,14 @@ render();
     requirements = json.dumps({"name": name, "idea": idea, "kind": kind}, indent=2, sort_keys=True)
     return {"index.html": index, "styles.css": styles, "app.js": app_js,
             "README.md": readme, "requirements.json": requirements}
+
+
+def _sync_graph(conn, tenant_id: str, project_id: str, *, files=None, requirements=None, plan=None,
+                team=None, provenance=None, reason="sync", changed_paths=None):
+    from . import dev_graph
+    return dev_graph.sync_project(conn, tenant_id, project_id, files=files or {}, requirements=requirements,
+                                  plan=plan, team=team, provenance=provenance, reason=reason,
+                                  changed_paths=changed_paths)
 
 
 def create_project(conn, tenant_id: str, name: str, idea: str, *, kind: str = "website", autonomy: int = 3,
@@ -518,6 +528,9 @@ def create_project(conn, tenant_id: str, name: str, idea: str, *, kind: str = "w
                                "provider": (ai_provenance or {}).get("provider"),
                                "model": (ai_provenance or {}).get("model")})
         _seed_blocks_in_tx(conn, pid, tenant_id, requirements, plan, team)
+        _sync_graph(conn, tenant_id, pid, files=files, requirements=requirements, plan=plan, team=team,
+                    provenance={"provider": (ai_provenance or {}).get("provider"), "model": (ai_provenance or {}).get("model"),
+                                "ai_executed": ai_executed, "simulated": False}, reason="created")
     return {"project_id": pid, "duplicate": False, "status": "built", "name": name, "idea": idea,
             "kind": kind, "requirements": requirements, "plan": plan, "team": team,
             "files": files, "checkpoint": 1, "digest": digest,
@@ -583,6 +596,7 @@ def update_file(conn, tenant_id: str, project_id: str, path: str, content: str) 
         _record_version_in_tx(conn, project_id, tenant_id, checkpoint, files, digest, "Edited " + path)
         _set_block_dimension_in_tx(conn, project_id, "tested", False)
         _set_block_dimension_in_tx(conn, project_id, "verified", False)
+        _sync_graph(conn, tenant_id, project_id, files=files, reason="file_updated", changed_paths=[path])
     return {"project_id": project_id, "path": path, "checkpoint": checkpoint, "digest": digest,
             "status": "edited"}
 
@@ -612,6 +626,15 @@ def test_project(conn, tenant_id: str, project_id: str) -> dict:
                          (json.dumps(plan), _now(), project_id, tenant_id))
             _event(conn, project_id, tenant_id, "tested", {"checks": len(checks), "passed": True})
             _set_block_dimension_in_tx(conn, project_id, "tested", True, kind="requirement")
+            _sync_graph(conn, tenant_id, project_id, files=files, reason="test_passed")
+    if not passed:
+        from . import dev_graph
+        with _write(conn):
+            failed = [c["name"] for c in checks if not c["passed"]]
+            dev_graph.record_defect(conn, tenant_id, project_id, "static:" + ",".join(failed),
+                                    "deterministic static checks failed: " + ", ".join(failed),
+                                    files=[p for p in files], severity="error")
+            _event(conn, project_id, tenant_id, "test_failed", {"checks": len(checks), "failed": failed})
     return {"project_id": project_id, **report, "status": "tested" if passed else r["status"]}
 
 
