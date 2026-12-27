@@ -2,7 +2,7 @@
  "schema": "ergynth.ai-engineering-evidence/v1",
  "stage": 103,
  "feature": "tenant-scoped project dependency graph plus equipment-table lifecycle coverage",
- "status": "IMPLEMENTED_PENDING_CI",
+ "status": "QUALIFIED",
  "provider": "OpenCode Go",
  "model": "glm-5.3-flash",
  "genuine_inference": true,
@@ -25,8 +25,17 @@
   "Wrote/validated test suite against actual business_projects schema and dynamic schema version; added explicit equipment export/erasure/backup-restore lifecycle test for new tables."
  ],
  "not_claimed": [
-  "CI result pending at evidence creation",
   "No HTTP API/frontend yet",
-  "No Ergynth-internal provider execution yet"
- ]
+  "No Ergynth-internal provider execution yet",
+  "No HTTP API/frontend integration yet",
+  "No Ergynth-internal provider runtime execution yet",
+  "No repository retirement"
+ ],
+ "ci": {
+  "workflow": "stage103-dependencies",
+  "run_id": 52156262930,
+  "conclusion": "success",
+  "implementation_commit": "6e8aa1023417156bb203625ba05cda396e1e3d20b9beb03b38aebd7ce750b467",
+  "test_fix_commit": "926137de5f35ed5f51f2e55f2a550f49d57382c3ba9e3ab391f9477c8882d1b8"
+ }
 }
