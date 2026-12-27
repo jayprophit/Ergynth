@@ -38,6 +38,7 @@ import urllib.request
 
 import payments as pf
 import connectors as cn
+import business_api as biz
 from datetime import datetime, timezone
 from email.message import EmailMessage
 from html.parser import HTMLParser
@@ -457,7 +458,8 @@ def capability(body: dict) -> dict:
         "webhook": "/api/webhook", "browser": "/api/browser/action",
         "oauth": "/api/oauth/refresh", "stt": "/api/media/stt",
         "tts": "/api/media/tts", "image": "/api/media/image",
-        "video": "/api/media/video", "search": "/api/search/query"
+        "video": "/api/media/video", "search": "/api/search/query",
+        "business": "/api/business/action", "business_report": "/api/business/report"
     }
     route = forward.get(target)
     if not route:
@@ -723,6 +725,8 @@ ROUTES = {
     "/api/media/tts": media_tts,
     "/api/media/image": media_image,
     "/api/media/video": media_video,
+    "/api/business/action": biz.action,
+    "/api/business/report": biz.report,
 }
 
 
