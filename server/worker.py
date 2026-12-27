@@ -29,7 +29,7 @@ import uuid
 from . import db as db_mod
 from . import jobs, providers
 
-HANDLED_KINDS = ("task.execute",)
+HANDLED_KINDS = ("task.execute", "plan.step")
 LEASE_SECONDS = float(os.environ.get("POLSIA_WORKER_LEASE", "30"))
 
 
@@ -104,7 +104,34 @@ class Worker:
                                   timeout=self.lease_seconds * 0.8)
             return {"task_id": (job["payload"] or {}).get("task_id"), "text": out.get("text", ""),
                     "usage": out.get("usage", {}), "provenance": out.get("provenance")}
+        if job["kind"] == "plan.step":
+            return self._handle_plan_step(conn, job, signal)
         raise RuntimeError("no handler for job kind: " + job["kind"])
+
+    def _handle_plan_step(self, conn, job: dict, signal=None) -> dict:
+        """WP-052d/067: execute one dependency-ready plan step through the tool
+        registry with its assigned agent. Stale jobs (superseded revision or
+        reassigned step) are refused rather than executed."""
+        from . import agents, planner, tools
+        payload = job["payload"] or {}
+        tenant, plan_id, step_key, cap = job["tenant_id"], payload.get("plan_id"), payload.get("step_key"), payload.get("capability")
+        plan = planner.get_plan(conn, tenant, plan_id)
+        step = next((s for s in plan["steps"] if s["key"] == step_key), None)
+        if step is None or step.get("job_id") != job["id"]:
+            raise RuntimeError("stale plan.step job refused (no longer the step's current job)")
+        reg = tools.default_registry()
+        matches = [n for n in reg.names() if reg.describe(n)["capability"] == cap]
+        if not matches:
+            raise RuntimeError("no registered tool for capability: %s" % cap)
+        agent_id = agents.agent_for_step(conn, tenant, plan_id, plan["revision"], step_key)
+        if agent_id is not None:
+            ag = conn.execute("SELECT capabilities FROM agents WHERE id = ? AND tenant_id = ?", (agent_id, tenant)).fetchone()
+            if ag is None or cap not in json.loads(ag["capabilities"]):
+                raise RuntimeError("assigned agent is not authorised for this capability")
+        receipt = reg.invoke(matches[0], payload.get("args") or {}, granted=[cap], tenant_id=tenant, signal=signal)
+        return {"plan_id": plan_id, "step_key": step_key, "revision": plan["revision"], "agent_id": agent_id,
+                "capability": cap, "evidence_digest": receipt["evidence_digest"], "receipt": receipt["receipt"],
+                "output": receipt["output"]}
 
     # ---------- one job ----------
     def run_once(self):

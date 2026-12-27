@@ -7,6 +7,11 @@ from server import db, jobs, planner as P
 CAPS = {"crm.read", "finance.read", "report.render"}
 EVID = "sha256:" + "a" * 64
 
+def finish_job(conn, jid, evidence=EVID):
+    row = conn.execute("SELECT payload FROM jobs WHERE id = ?", (jid,)).fetchone()
+    conn.execute("UPDATE jobs SET status = 'done', result = ? WHERE id = ?",
+                 (json.dumps({"evidence_digest": evidence}), jid)); conn.commit()
+
 def good_plan(objective="research competitors for launch"):
     return {"schema": P.PLAN_SCHEMA, "objective": objective, "steps": [
         {"key": "gather", "title": "Gather market data", "capability": "crm.read", "depends_on": [],
@@ -88,6 +93,8 @@ class TestPersistence(Base):
         self.assertEqual(row["kind"], "plan.step"); self.assertEqual(row["idempotency_key"], pid + ":r1:gather")
         self.assertIn("acceptance_criteria", json.loads(row["payload"]))
         gj = r1["enqueued"][0]["job_id"]
+        with self.assertRaises(P.PlannerError): P.complete_step(self.c, "tn_a", pid, "gather", job_id=gj, evidence_digest=EVID)  # job not done yet
+        finish_job(self.c, gj)
         c1 = P.complete_step(self.c, "tn_a", pid, "gather", job_id=gj, evidence_digest=EVID)
         self.assertEqual([e["step"] for e in c1["unblocked"]], ["analyse"]); self.assertFalse(c1["plan_completed"])
         again = P.complete_step(self.c, "tn_a", pid, "gather", job_id=gj, evidence_digest=EVID)
@@ -95,8 +102,10 @@ class TestPersistence(Base):
         n = self.c.execute("SELECT COUNT(*) FROM jobs WHERE tenant_id='tn_a'").fetchone()[0]
         self.assertEqual(n, 2)
         j2 = self.c.execute("SELECT job_id FROM plan_steps WHERE plan_id=? AND step_key='analyse'", (pid,)).fetchone()[0]
+        finish_job(self.c, j2)
         P.complete_step(self.c, "tn_a", pid, "analyse", job_id=j2, evidence_digest=EVID)
         j3 = self.c.execute("SELECT job_id FROM plan_steps WHERE plan_id=? AND step_key='report'", (pid,)).fetchone()[0]
+        finish_job(self.c, j3)
         last = P.complete_step(self.c, "tn_a", pid, "report", job_id=j3, evidence_digest=EVID)
         self.assertTrue(last["plan_completed"])
         self.assertEqual(P.get_plan(self.c, "tn_a", pid)["status"], "completed")
@@ -118,6 +127,7 @@ class TestPersistence(Base):
                 P.complete_step(self.c, "tn_a", pid, "gather", **kw)
         with self.assertRaises(P.PlannerError):
             P.complete_step(self.c, "tn_a", pid, "gather", job_id=gj, ok=False, evidence_digest="") if False else P.complete_step(self.c, "tn_a", pid, "analyse", job_id="jb_none", evidence_digest=EVID)
+        finish_job(self.c, gj)
         self.assertTrue(P.complete_step(self.c, "tn_a", pid, "gather", job_id=gj, evidence_digest=EVID)["unblocked"])
         # F126: length limits and measurable criteria enforced
         p = good_plan("research competitors"); p["steps"][0]["title"] = "x" * 301
@@ -130,6 +140,8 @@ class TestPersistence(Base):
         p2 = good_plan("research competitors"); p2["steps"] = p2["steps"][1:]
         p2["steps"][0]["depends_on"] = []
         self.assertEqual(P.revise(self.c, "tn_a", pid, p2, CAPS)["revision"], 2)
+        with self.assertRaises(P.PlannerError): P.decompose(self.c, "tn_a", pid)        # revised plan needs approval
+        self.assertEqual(P.approve(self.c, "tn_a", pid)["status"], "approved")
         enq2 = P.decompose(self.c, "tn_a", pid)["enqueued"]
         job = self.c.execute("SELECT idempotency_key FROM jobs WHERE id=?", (enq2[0]["job_id"],)).fetchone()
         self.assertEqual(job["idempotency_key"], pid + ":r2:analyse")

@@ -1457,7 +1457,7 @@
           "id": "POL-F123",
           "title": "POL-F123",
           "status": "PARTIAL",
-          "evidence": "Step-state update and dependent enqueue happen after a commit (not one transaction); reconciliation after interruption not yet implemented; crash window is idempotent-protected by job/step keys only"
+          "evidence": "reconcile() sweep recovers queued steps with dead/cancelled jobs (retry key); revision cancels obsolete jobs; enqueue+step update still not one transaction"
         },
         {
           "id": "POL-F124",
@@ -1546,12 +1546,14 @@
         {
           "id": "POL-WP-052c",
           "title": "Agent manager: create/assign/monitor/terminate agent runs with tenant scoping",
-          "status": "NOT_STARTED"
+          "status": "IMPLEMENTED",
+          "evidence": "server/agents.py: register_agent, list_agents (tenant-scoped, unique name), assign checks agent capability, agent_for_step, history; worker records assigned agent on step execution; migration 008; tests"
         },
         {
           "id": "POL-WP-052d",
           "title": "Multi-agent coordinator: dependency-aware scheduling and specialist role assignment",
-          "status": "NOT_STARTED"
+          "status": "PARTIAL",
+          "evidence": "coordinator_assign picks least-loaded capable agent, idempotent, reports unassigned steps; worker handles plan.step on the durable lease queue; no dedicated concurrent scheduler/agent termination lifecycle yet"
         },
         {
           "id": "POL-WP-052e",
@@ -1571,7 +1573,8 @@
         {
           "id": "POL-WP-052h",
           "title": "Tool registry and permission-checked execution (capability scopes, approval gates)",
-          "status": "NOT_STARTED"
+          "status": "PARTIAL",
+          "evidence": "tools.py ToolRegistry: typed inputs placeholder, capability check, tenant-bound sha256 receipts, deterministic outputs, cancellation check, fail-closed errors; shared boundary with WP-067; default tools are small read-only set"
         },
         {
           "id": "POL-WP-052i",
@@ -1581,7 +1584,8 @@
         {
           "id": "POL-WP-052j",
           "title": "Verification engine: deterministic checks on outputs, receipts and evidence records",
-          "status": "NOT_STARTED"
+          "status": "PARTIAL",
+          "evidence": "planner.complete_step independently verifies the referenced job is done, belongs to this plan step, and its stored result carries the claimed digest; general verification engine pending"
         },
         {
           "id": "POL-WP-052k",
@@ -1591,7 +1595,8 @@
         {
           "id": "POL-WP-052l",
           "title": "Recovery engine: checkpoints, retries, rollback and restart continuation without duplicate side effects",
-          "status": "NOT_STARTED"
+          "status": "PARTIAL",
+          "evidence": "revise cancels obsolete queued jobs and sets draft; reconcile resets queued steps whose job is dead/cancelled and re-enqueues with retry key; real gate/recovery uses db re-open; no single-transaction atomicity yet"
         },
         {
           "id": "POL-WP-052m",
@@ -1601,7 +1606,8 @@
         {
           "id": "POL-WP-052n",
           "title": "Human oversight: approval gates, cancellation and emergency stop",
-          "status": "NOT_STARTED"
+          "status": "PARTIAL",
+          "evidence": "explicit approve() required before a revised plan can be decomposed; no dashboard approval UI, emergency stop or cross-action approval centre yet"
         }
       ]
     },
@@ -1781,7 +1787,8 @@
         {
           "id": "POL-WP-067a",
           "title": "Universal tool execution engine \u2014 mechanisms, data model and deterministic module",
-          "status": "NOT_STARTED"
+          "status": "PARTIAL",
+          "evidence": "server/tools.py is the single execution boundary (also WP-052h); discovery/sandbox/timeouts beyond signal check pending"
         },
         {
           "id": "POL-WP-067b",

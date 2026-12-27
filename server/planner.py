@@ -235,7 +235,20 @@ def decompose(conn, tenant_id: str, plan_id: str) -> dict:
         if all(d in done for d in s["depends_on"]):
             payload = {"plan_id": plan_id, "step_key": s["key"], "capability": s["capability"],
                        "acceptance_criteria": s["acceptance_criteria"]}
-            jid = jobs.enqueue(conn, tenant_id, "plan.step", payload, idempotency_key="%s:r%d:%s" % (plan_id, plan["revision"], s["key"]))
+            base = "%s:r%d:%s" % (plan_id, plan["revision"], s["key"])
+            key, n = base, 0
+            while True:
+                prev = conn.execute("SELECT id, status FROM jobs WHERE tenant_id = ? AND idempotency_key = ?", (tenant_id, key)).fetchone()
+                if prev is None:
+                    break
+                if prev["status"] not in ("cancelled", "dead"):
+                    jid = prev["id"]            # live duplicate: reuse, never enqueue twice
+                    key = None
+                    break
+                n += 1
+                key = "%s:retry%d" % (base, n)  # recover from cancelled/dead attempt
+            if key is not None:
+                jid = jobs.enqueue(conn, tenant_id, "plan.step", payload, idempotency_key=key)
             conn.execute("UPDATE plan_steps SET status = 'queued', job_id = ?, updated_at = ? WHERE plan_id = ? AND tenant_id = ? AND step_key = ?",
                          (jid, _now(), plan_id, tenant_id, s["key"]))
             conn.commit()
@@ -262,6 +275,22 @@ def complete_step(conn, tenant_id: str, plan_id: str, step_key: str, job_id: str
         raise PlannerError("step dependencies are not all done")
     if ok and not re.match(r"^sha256:[0-9a-f]{64}$", str(evidence_digest or "")):
         raise PlannerError("successful completion requires a sha256:<64 hex> evidence digest")
+    if ok:
+        # independent verification: the referenced job must have SUCCEEDED for
+        # this exact plan step and its stored result must carry that digest
+        jrow = conn.execute("SELECT status, result, payload FROM jobs WHERE id = ? AND tenant_id = ?", (job_id, tenant_id)).fetchone()
+        if jrow is None:
+            raise PlannerError("evidence job not found for tenant")
+        if jrow["status"] != "done":
+            raise PlannerError("evidence job has not completed successfully (status=%s)" % jrow["status"])
+        try:
+            jp = json.loads(jrow["payload"] or "{}"); jr = json.loads(jrow["result"] or "{}")
+        except ValueError:
+            raise PlannerError("malformed job payload/result")
+        if jp.get("plan_id") != plan_id or jp.get("step_key") != step_key:
+            raise PlannerError("evidence job belongs to a different plan step")
+        if jr.get("evidence_digest") != evidence_digest:
+            raise PlannerError("evidence digest does not match the job's recorded result")
     conn.execute("UPDATE plan_steps SET status = ?, updated_at = ? WHERE plan_id = ? AND tenant_id = ? AND step_key = ?",
                  ("done" if ok else "failed", _now(), plan_id, tenant_id, step_key))
     conn.execute("INSERT INTO plan_step_events (plan_id, tenant_id, revision, step_key, event, job_id, evidence_digest, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
@@ -292,7 +321,12 @@ def revise(conn, tenant_id: str, plan_id: str, new_plan: dict, capabilities) -> 
     now = _now()
     conn.execute("BEGIN IMMEDIATE")
     try:
-        conn.execute("UPDATE plans SET revision = ?, plan_json = ?, status = 'approved', updated_at = ? WHERE id = ? AND tenant_id = ?",
+        # F-revision safety: obsolete queued jobs are cancelled and the revision
+        # requires explicit approval before it can be decomposed.
+        for st in conn.execute("SELECT step_key, job_id, status FROM plan_steps WHERE plan_id = ? AND tenant_id = ? AND status = 'queued'", (plan_id, tenant_id)).fetchall():
+            if st["job_id"]:
+                conn.execute("UPDATE jobs SET status = 'cancelled', updated_at = ? WHERE id = ? AND tenant_id = ? AND status = 'queued'", (now, st["job_id"], tenant_id))
+        conn.execute("UPDATE plans SET revision = ?, plan_json = ?, status = 'draft', updated_at = ? WHERE id = ? AND tenant_id = ?",
                      (rev, json.dumps(new_plan, sort_keys=True), now, plan_id, tenant_id))
         conn.execute("INSERT INTO plan_revisions (id, plan_id, tenant_id, revision, plan_json, created_at) VALUES (?, ?, ?, ?, ?, ?)",
                      ("pr_" + secrets.token_hex(8), plan_id, tenant_id, rev, json.dumps(new_plan, sort_keys=True), now))
@@ -307,3 +341,38 @@ def revise(conn, tenant_id: str, plan_id: str, new_plan: dict, capabilities) -> 
         conn.rollback()
         raise
     return {"plan_id": plan_id, "revision": rev, "steps": [s["key"] for s in new_plan["steps"]]}
+
+def approve(conn, tenant_id: str, plan_id: str) -> dict:
+    """Explicit human approval of the plan's current revision (revision safety)."""
+    plan = get_plan(conn, tenant_id, plan_id)
+    if plan["status"] == "approved":
+        return {"plan_id": plan_id, "revision": plan["revision"], "status": "approved", "already": True}
+    if plan["status"] not in ("draft",):
+        raise PlannerError("only a draft plan can be approved (status=%s)" % plan["status"])
+    conn.execute("UPDATE plans SET status = 'approved', updated_at = ? WHERE id = ? AND tenant_id = ?", (_now(), plan_id, tenant_id))
+    conn.commit()
+    return {"plan_id": plan_id, "revision": plan["revision"], "status": "approved", "already": False}
+
+
+def reconcile(conn, tenant_id: str, plan_id: str) -> dict:
+    """Recovery sweep (stops gaps between step rows and the job queue): queued
+    steps whose job is missing/dead go back to pending; pending steps whose
+    dependencies are done are enqueued; superseded queued jobs are cancelled."""
+    plan = get_plan(conn, tenant_id, plan_id)
+    if plan["status"] != "approved":
+        return {"plan_id": plan_id, "status": plan["status"], "action": "skipped (not approved)"}
+    reset = []
+    for s in plan["steps"]:
+        if s["status"] != "queued":
+            continue
+        j = conn.execute("SELECT status FROM jobs WHERE id = ? AND tenant_id = ?", (s["job_id"], tenant_id)).fetchone() if s["job_id"] else None
+        if j is None or j["status"] in ("dead", "cancelled"):
+            conn.execute("UPDATE plan_steps SET status = 'pending', job_id = NULL, updated_at = ? WHERE plan_id = ? AND tenant_id = ? AND step_key = ?",
+                         (_now(), plan_id, tenant_id, s["key"]))
+            conn.commit()
+            reset.append(s["key"])
+        elif j["status"] == "done":
+            # a finished job whose step was never marked done is left for explicit completion
+            pass
+    enq = decompose(conn, tenant_id, plan_id)["enqueued"]
+    return {"plan_id": plan_id, "reset": reset, "enqueued": enq}
