@@ -1648,7 +1648,8 @@
         {
           "id": "POL-WP-055a",
           "title": "Independent business workflow executed standalone without any ecosystem repository",
-          "status": "NOT_STARTED"
+          "status": "IMPLEMENTED",
+          "evidence": "server/business_workflow.py + migration 015 + /api/v1/business*: standalone synthetic business creation, departments/Hive agents, budgeted project, MAT-backed research, Hive report.render analysis, independent QA verification, quotation, approval-gated invoice with double-entry accounting, delivery package, report/lessons, resume/idempotency; tests test_business_workflow (4). Controlled synthetic environment only; no external customer/payment."
         }
       ]
     },
@@ -1745,7 +1746,7 @@
           "id": "POL-WP-063a",
           "title": "Distributed workers and mesh computing",
           "status": "PARTIAL",
-          "evidence": "authenticated remote Hive workers (server/remote_workers.py + /worker/*): hashed tokens, capability negotiation, leases/heartbeats/fencing, receipt verification, revocation, tenant isolation; qualified in-process over transport-free API only, not deployed multi-host"
+          "evidence": "authenticated remote Hive workers + server/tests/test_remote_worker_http.py qualifies separate processes over real HTTP on one host in CI; genuinely multi-host deployment/network partition qualification still outstanding."
         }
       ]
     },
@@ -1841,7 +1842,8 @@
         {
           "id": "POL-WP-068a",
           "title": "Browser automation engine \u2014 mechanisms, data model and deterministic module",
-          "status": "NOT_STARTED"
+          "status": "PARTIAL",
+          "evidence": "app/scripts/snapshot-tables.mjs real Chromium snapshot table extraction module with no-script/no-network policy; tests app/e2e/snapshot-tables.spec.js; live authorised browsing engine not complete."
         },
         {
           "id": "POL-WP-068b",
@@ -1856,7 +1858,8 @@
         {
           "id": "POL-WP-068d",
           "title": "Browser automation engine \u2014 DOM/accessibility inspection",
-          "status": "NOT_STARTED"
+          "status": "PARTIAL",
+          "evidence": "controlled Chromium DOM table extraction implemented; accessibility-tree inspection and general DOM interaction pending."
         },
         {
           "id": "POL-WP-068e",
@@ -1891,7 +1894,8 @@
         {
           "id": "POL-WP-068k",
           "title": "Browser automation engine \u2014 permission/tenant-isolation and recovery tests",
-          "status": "NOT_STARTED"
+          "status": "PARTIAL",
+          "evidence": "controlled snapshot isolation/script disabled/no network/limits tests exist; cross-tenant live browser session isolation pending."
         }
       ]
     },
@@ -1903,12 +1907,14 @@
         {
           "id": "POL-WP-069a",
           "title": "Pagination and web extraction engine \u2014 mechanisms, data model and deterministic module",
-          "status": "NOT_STARTED"
+          "status": "PARTIAL",
+          "evidence": "app/scripts/snapshot-tables.mjs deterministic pagination/extraction module for supplied snapshots; live pagination engine pending."
         },
         {
           "id": "POL-WP-069b",
           "title": "Pagination and web extraction engine \u2014 Numbered/next/load-more/cursor/offset pagination",
-          "status": "NOT_STARTED"
+          "status": "PARTIAL",
+          "evidence": "bounded rel=next pagination implemented across controlled pages; load-more/cursor/offset pagination pending."
         },
         {
           "id": "POL-WP-069c",
@@ -1923,12 +1929,14 @@
         {
           "id": "POL-WP-069e",
           "title": "Pagination and web extraction engine \u2014 table/metadata extraction",
-          "status": "NOT_STARTED"
+          "status": "IMPLEMENTED",
+          "evidence": "table row extraction from controlled Chromium pages with source path/SHA-256 attribution; app/e2e/snapshot-tables.spec.js (119 MAT records across six pages per Wave4 report)."
         },
         {
           "id": "POL-WP-069f",
           "title": "Pagination and web extraction engine \u2014 dedupe",
-          "status": "NOT_STARTED"
+          "status": "IMPLEMENTED",
+          "evidence": "row deduplication by canonical cell hash with merged source references; app/scripts/snapshot-tables.mjs + e2e test."
         },
         {
           "id": "POL-WP-069g",
@@ -1943,7 +1951,8 @@
         {
           "id": "POL-WP-069i",
           "title": "Pagination and web extraction engine \u2014 permission/tenant-isolation and recovery tests",
-          "status": "NOT_STARTED"
+          "status": "PARTIAL",
+          "evidence": "bounded page/row/byte limits and cancellation in snapshot extraction; general tenant-isolation/rate-limit recovery pending."
         }
       ]
     },
@@ -3730,8 +3739,8 @@
         {
           "id": "POL-MAT-005",
           "title": "Controlled MAT synchronisation from pinned remote revision",
-          "status": "PARTIAL",
-          "evidence": "server/mat.py sync_record bounded/validated with injected opener tests; live GitHub sync not executed in qualification"
+          "status": "IMPLEMENTED",
+          "evidence": "server/mat.py sync_record hardened in Wave4: exact pinned revision enforcement, redirect refusal, byte-bound/integrity equality, immutable cache provenance; server/tests/test_mat_pinned.py; Wave4 qualification 119/119 pinned records."
         },
         {
           "id": "POL-MAT-006",
@@ -3793,6 +3802,55 @@
           "title": "Genuine deployed cross-project federation between Ergynth and Genesis/Aetherius ONE/Aetherius OS",
           "status": "NOT_STARTED",
           "evidence": "independent two-database protocol qualified only; no deployed cross-process/cross-project peer endpoint"
+        }
+      ]
+    },
+    {
+      "id": "POL-WP-105",
+      "title": "Wave 5 autonomous business workflow and distributed PR qualification",
+      "priority": "P1",
+      "requirements": [
+        {
+          "id": "POL-BIZ-001",
+          "title": "Standalone business creation with governance, departments and Hive specialist agents",
+          "status": "IMPLEMENTED",
+          "evidence": "business_workflow.create_business + test_business_workflow"
+        },
+        {
+          "id": "POL-BIZ-002",
+          "title": "Budget-enforced synthetic customer project with idempotent recovery",
+          "status": "IMPLEMENTED",
+          "evidence": "business_workflow.create_project/resume + zero-budget/duplicate tests"
+        },
+        {
+          "id": "POL-BIZ-003",
+          "title": "Genuine MAT-backed research and evidence-bound analysis/QA workflow",
+          "status": "IMPLEMENTED",
+          "evidence": "business_workflow.run_research/produce_deliverable/verify_deliverable + MAT receipt verification tests"
+        },
+        {
+          "id": "POL-BIZ-004",
+          "title": "Quotation, approval-gated invoice and double-entry accounting with single-use approval",
+          "status": "IMPLEMENTED",
+          "evidence": "business_workflow.request_invoice_approval/issue_invoice + separation-of-duties/binding tests; finance trial balance"
+        },
+        {
+          "id": "POL-BIZ-005",
+          "title": "Delivery package, operational report and durable lessons/recovery",
+          "status": "IMPLEMENTED",
+          "evidence": "business_workflow.prepare_delivery/report; synthetic external_delivery_performed=false; tests"
+        },
+        {
+          "id": "POL-BIZ-006",
+          "title": "Mission Control UI connected to autonomous business workspace",
+          "status": "NOT_STARTED",
+          "evidence": "backend API exists; no connected business Mission Control UI yet"
+        },
+        {
+          "id": "POL-BIZ-007",
+          "title": "Separate-process HTTP remote worker qualification in CI",
+          "status": "IMPLEMENTED",
+          "evidence": "server/tests/test_remote_worker_http.py (runs on Linux CI; skipped on iPad) + RemoteWorker HTTP client"
         }
       ]
     }

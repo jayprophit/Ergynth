@@ -17,6 +17,7 @@ import json
 import secrets
 import time
 import urllib.request
+import urllib.error
 
 from . import agents, hive, tools
 
@@ -118,6 +119,12 @@ class RemoteWorker:
                 with urllib.request.urlopen(req, timeout=self.timeout) as r:
                     status = r.status
                     payload = json.loads(r.read().decode("utf8") or "null")
+            except urllib.error.HTTPError as exc:
+                status = exc.code
+                try:
+                    payload = json.loads(exc.read().decode("utf8") or "null")
+                except Exception:  # noqa: BLE001
+                    payload = {}
             except Exception as exc:  # noqa: BLE001
                 raise RemoteWorkerError("remote API transport error: " + type(exc).__name__) from exc
         if status >= 400:
