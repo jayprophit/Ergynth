@@ -26,6 +26,35 @@ class TestRepoIntel(unittest.TestCase):
     def tearDown(self):
         self.c.close(); self._td.cleanup()
 
+    def test_original_paths_preserve_dotfiles_and_reject_aliases(self):
+        for path in ("../x", "/x", "./x", "a//x", "a/./x", "C:/x", "a" + chr(92) + "x", "x" + chr(0)):
+            with self.subTest(path=path), self.assertRaises(ri.RepoError):
+                ri.import_repository(self.c, "t", "bad", {path: "pass"})
+        result = ri.import_repository(self.c, "t", "dotfiles", {".config": "a", "config": "b"})
+        files = ri.get_repository(self.c, "t", result["repository_id"], include_files=True)["files"]
+        self.assertEqual({f["path"] for f in files}, {".config", "config"})
+
+    def test_two_repositories_keep_distinct_files_and_symbols_after_resync(self):
+        pid = creation.create_project(self.c, "t", "Combined", "Combine two repository graphs",
+                                      kind="document", idempotency_key="combined")["project_id"]
+        ids = [ri.import_repository(self.c, "t", name, {
+            "main.py": "import os\ndef run(): return " + repr(name)
+        })["repository_id"] for name in ("one", "two")]
+        for rid in ids + ids[::-1]:
+            ri.sync_to_graph(self.c, "t", rid, pid)
+        dev_graph.sync_project(self.c, "t", pid, files={"index.html": "changed"})
+        graph = dev_graph.get_graph(self.c, "t", pid)
+        files = {n["key"]: n for n in graph["nodes"] if n["name"] == "main.py"}
+        self.assertEqual(len(files), 2)
+        self.assertEqual(len({f["attrs"]["sha256"] for f in files.values()}), 2)
+        symbols = [n for n in graph["nodes"] if n["name"] == "run"]
+        self.assertEqual(len(symbols), 2)
+        for symbol in symbols:
+            targets = [e["dst"] for e in graph["edges"] if e["src"] == symbol["key"]
+                       and e["relation"] == "derived_from"]
+            self.assertEqual(len(targets), 1)
+            self.assertEqual(files[targets[0]]["attrs"]["repository_id"], symbol["attrs"]["repository_id"])
+
     def test_import_analysis_symbols_dependencies_gaps_incremental_and_graph(self):
         out = ri.import_repository(self.c, "t", "demo", FILES, source_url="https://example.test/demo", commit_sha="abc123")
         self.assertFalse(out["duplicate"]); rid = out["repository_id"]

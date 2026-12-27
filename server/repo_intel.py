@@ -9,6 +9,7 @@ clearly labelled text-pattern analyzers through a plugin registry.
 """
 from __future__ import annotations
 
+import ntpath
 import ast, base64, hashlib, json, os, re, secrets, urllib.request, urllib.parse
 from . import auto_dev, creation, dev_graph, knowledge as kn
 
@@ -39,8 +40,10 @@ def _sha(data: bytes) -> str:
 
 
 def _norm_path(p: str) -> str:
-    p = str(p or "").replace("\\", "/").lstrip("./")
-    if not p or p.startswith("/") or ".." in p.split("/") or len(p) > 400:
+    # Validate the original spelling. Stripping dots aliases .env to env.
+    if (not isinstance(p, str) or len(p) > 400 or ntpath.splitdrive(p)[0]
+            or chr(92) in p or chr(0) in p
+            or any(part in ("", ".", "..") for part in p.split("/"))):
         raise RepoError("unsafe repository path: " + str(p)[:80])
     return p
 
@@ -397,30 +400,37 @@ def sync_to_graph(conn, tenant_id: str, repo_id: str, project_id: str | None = N
                                 "languages": repo["analysis"].get("languages", {})}, now)
         conn.execute("INSERT OR IGNORE INTO dev_graph_edges (id,tenant_id,project_id,src_key,dst_key,relation,attrs,created_at) VALUES (?,?,?,?,?,?,?,?)",
                      ("dge_" + secrets.token_hex(8), tenant_id, project_id, rkey, "project", "integrates_with", "{}", now))
+        # Preserve the first repository's historic node keys. Subsequent
+        # repositories may have identical relative paths and symbol names.
+        first = conn.execute(
+            "SELECT node_key FROM dev_graph_nodes WHERE tenant_id=? AND project_id=? "
+            "AND kind='repository' AND node_key LIKE 'repo:%' ORDER BY rowid LIMIT 1",
+            (tenant_id, project_id)).fetchone()
+        prefix = "" if first["node_key"] == rkey else rkey + ":"
         for f in repo["files"]:
-            fkey = "refile:" + f["path"]
+            fkey = prefix + "refile:" + f["path"]
             dev_graph._upsert_node(conn, tenant_id, project_id, fkey, "file", f["path"],
-                                   {"language": f["language"], "sha256": f["sha256"], "kind": f["kind"],
+                                   {"repository_id": repo_id, "language": f["language"], "sha256": f["sha256"], "kind": f["kind"],
                                     "security_sensitive": bool(f["security_sensitive"]), "parser_mode": f["analysis_mode"]}, now)
             conn.execute("INSERT OR IGNORE INTO dev_graph_edges (id,tenant_id,project_id,src_key,dst_key,relation,attrs,created_at) VALUES (?,?,?,?,?,?,?,?)",
                          ("dge_" + secrets.token_hex(8), tenant_id, project_id, rkey, fkey, "generates", "{}", now))
             nodes += 1
         for s in repo["symbols"]:
-            skey = "symbol:%s:%s:%s:%s" % (s["path"], s["symbol_type"], s["name"], s["line"])
+            skey = prefix + "symbol:%s:%s:%s:%s" % (s["path"], s["symbol_type"], s["name"], s["line"])
             dev_graph._upsert_node(conn, tenant_id, project_id, skey, s["symbol_type"], s["name"],
-                                   {"path": s["path"], "line": s["line"], "parent": s["parent"], "exported": bool(s["exported"]),
+                                   {"repository_id": repo_id, "path": s["path"], "line": s["line"], "parent": s["parent"], "exported": bool(s["exported"]),
                                     "parser_mode": s["parser_mode"]}, now)
             conn.execute("INSERT OR IGNORE INTO dev_graph_edges (id,tenant_id,project_id,src_key,dst_key,relation,attrs,created_at) VALUES (?,?,?,?,?,?,?,?)",
-                         ("dge_" + secrets.token_hex(8), tenant_id, project_id, skey, "refile:" + s["path"], "derived_from", "{}", now))
+                         ("dge_" + secrets.token_hex(8), tenant_id, project_id, skey, prefix + "refile:" + s["path"], "derived_from", "{}", now))
             nodes += 1
         for d in repo["dependencies"]:
             dkey = "dependency:%s:%s" % (d["ecosystem"], d["name"])
             dev_graph._upsert_node(conn, tenant_id, project_id, dkey, "dependency", d["name"], {"ecosystem": d["ecosystem"]}, now)
             conn.execute("INSERT OR IGNORE INTO dev_graph_edges (id,tenant_id,project_id,src_key,dst_key,relation,attrs,created_at) VALUES (?,?,?,?,?,?,?,?)",
-                         ("dge_" + secrets.token_hex(8), tenant_id, project_id, "refile:" + d["path"], dkey, "depends_on", "{}", now))
+                         ("dge_" + secrets.token_hex(8), tenant_id, project_id, prefix + "refile:" + d["path"], dkey, "depends_on", "{}", now))
         for tf in repo["analysis"].get("tests", {}).get("test_files", []):
-            tkey = "retest:" + tf
-            dev_graph._upsert_node(conn, tenant_id, project_id, tkey, "test", tf, {"path": tf}, now)
+            tkey = prefix + "retest:" + tf
+            dev_graph._upsert_node(conn, tenant_id, project_id, tkey, "test", tf, {"repository_id": repo_id, "path": tf}, now)
             nodes += 1
         conn.execute("INSERT OR IGNORE INTO repository_project_links (id,tenant_id,repository_id,project_id,created_at) VALUES (?,?,?,?,?)",
                      ("rpl_" + secrets.token_hex(8), tenant_id, repo["id"], project_id, now))
