@@ -122,6 +122,7 @@ def run_repository_tests(conn, tenant_id: str, repo_id: str, *, commit_sha: str 
     # Runner lives in the read-only staged root; scratch writes go to the private /tmp tmpfs.
     runner = (
         "import json, os, sys, unittest\n"
+        "sys.path.insert(0, os.getcwd())\n"
         "names = json.loads(os.environ.get('ERGYNTH_TEST_FILES', '[]'))\n"
         "loader = unittest.defaultTestLoader\n"
         "suite = loader.loadTestsFromNames([])\n"
