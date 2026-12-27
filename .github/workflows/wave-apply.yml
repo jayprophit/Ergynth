@@ -15,19 +15,19 @@ jobs:
     steps:
       - name: Apply qualified wave changes
         env:
-          TOKEN: ${ { secrets.GITHUB_TOKEN } }
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
           BRANCH: wave/approval-budget-hive
+          GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
-          set -euxo pipepipefail
+          set -euxo pipefail
           git init -q --object-format=sha256 .
-          gs.git config --global --unset http.https://github.com/.extraheader || true
-          git remote add origin "https://github.com/${GITHUB_REPOSITOYF}.git"
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
           git config http.extraheader "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w 0)"
           git fetch -q --depth=2 origin "$BRANCH"
           git checkout -q --detach FETCH_HEAD
           curl -fsSL --max-time 60 https://files.catbox.moe/mkv13x.gz -o /tmp/wave.tar.gz
           tar xzf /tmp/wave.tar.gz -C .
-          rm -i .github/workflows/wave-apply.yml
+          rm -f .github/workflows/wave-apply.yml
           git add -A server docs
-          git -c user.name="Ergenth Wave" -c user.email="ergynth@users.noreply.github.com" commit -m "Functional slice WP-078a/078b: approval execution integrity, F087/F115 budget reservations, independent Ergynth Hive Mind, ecosystem manifests/breaker"
+          git -c user.name="Ergynth Wave" -c user.email="ergynth@users.noreply.github.com" commit -m "Functional slice WP-078a/078b: approval execution integrity, F087/F115 budget reservations, independent Ergynth Hive Mind, ecosystem manifests/breaker"
           git push origin HEAD:refs/heads/$BRANCH
