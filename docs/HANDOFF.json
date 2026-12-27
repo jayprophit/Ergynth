@@ -11,13 +11,13 @@
     "note": "Batch 5 implementation in PR #20 after PR #19; 311 tests, schema v20, all PR #19 checks green"
   },
   "schema_version": 20,
-  "backend_tests": 311,
+  "backend_tests": 315,
   "requirements_registry": {
     "total": 630,
     "original_preserved": 590,
     "new_separately_tracked": 40,
     "work_packages": 76,
-    "weighted_pct": 28.0,
+    "weighted_pct": 28.1,
     "any_progress_pct": 40.8,
     "complete_pct": 0.3,
     "pillar_estimate_pct": 20.33,
@@ -72,7 +72,11 @@
     "OpenCode Go included subscription models classified subscription (existing plan allowance) with no pay-as-you-go fallback; free model free_tier",
     "Wave 8 batch 3 genuine AI full-stack pipeline (server/fullstack_ai.py): architecture/backend/tests/frontend generation via OpenCode Go gpt-5.6-luna; contract/auth/tenant/CRUD/SQLite persistence executed; 3 bounded repairs; deterministic contract fallback tests (tests_source labelled); live edit + restore verified; docs/evidence/wave8-batch3-ai-fullstack.json",
     "Wave 8 batch 4 persistent development graph (migration 019, server/dev_graph.py): non-destructive nodes/edges/events for project/requirements/files/components/tests/roles/models/tasks/defects; impact traversal; APIs graph/impact",
-    "Wave 8 batch 5 executable graph task engine + AI teams (migration 020, server/graph_executor.py, server/ai_teams.py): leases, recovery, bounded retries, defect recording, phase/test handlers; orchestrator planning + specialist role dispatch + honest sequential/parallel labels + shared-dependency verifier checks; APIs tasks/run-next and /hive/teams; live-qualified graph execution and partial multi-model AI team (docs/evidence/wave8-batch5-ai-team-graph.json)"
+    "Wave 8 batch 5 executable graph task engine + AI teams (migration 020, server/graph_executor.py, server/ai_teams.py): leases, recovery, bounded retries, defect recording, phase/test handlers; orchestrator planning + specialist role dispatch + honest sequential/parallel labels + shared-dependency verifier checks; APIs tasks/run-next and /hive/teams; live-qualified graph execution and partial multi-model AI team (docs/evidence/wave8-batch5-ai-team-graph.json)",
+    "Wave 8 batch 6 AI team reliability: model-aware retries (1600→2600 tokens), compact schema-guided repair, capability fallback routing, attempt evidence; live multi-model team 4/4 roles completed with gpt-5.6-luna + glm-5.3-flash, first-attempt success, 7,116 tokens, £0; verifier honest (verified false: no implementation evidence; shared-dependency, independence not claimed); docs/evidence/wave8-batch6-reliability.json",
+    "Wave 8 batch 6 genuine streaming inference (chat_stream SSE events, budget/usage, truncation/finish-reason handling, cancellation context propagation); live STREAM_OK with 2 deltas, 18 tokens",
+    "Wave 8 batch 6 validated structured tool loop (server/ai_tools.py): project-scoped ergynth.tool/2 registry, explicit capability grants, schema validation, receipts, bounded max steps; live executed project.list_files/get_graph/run_tests then reported observed results; model cannot self-grant",
+    "Model performance aggregation and requirement reassessment (POL-WP-007a TESTED; 630 reqs, weighted 28.1%, any-progress 40.8%)"
   ],
   "not_implemented_highlights": [
     "Genuine live AI inference EXECUTED at minimal probe/model-discovery level via OpenCode Go (zero cost); genuine AI conversational creation/generation, streaming and multimodal ingestion remain outstanding.",
@@ -121,10 +125,7 @@
     "VERIFIED Mission Control stores session token in sessionStorage (not localStorage), never stores provider secrets; API base configurable; all rendered server content HTML-escaped"
   ],
   "next_executable_work_packages": [
-    "Improve AI team specialist reliability (token limits, structured retry/repair, fallback model routing) and qualify all roles",
-    "Streaming and secure tool/function calling in server/ai_runtime.py with bounded validated tool loops",
-    "Document ingestion + building-block registry (Markdown/TXT/JSON/YAML/CSV/HTML/source first) linked to dev graph",
-    "GitHub repository import/branch/PR controlled publication; visual editor/graph visualisation; reusable ecosystem manifest/build harness; acceptance audit"
+    "Connect AI teams to durable graph tasks with human-gated file writes/build scheduling; document ingestion + building blocks; GitHub import; visual editor/graph UI; ecosystem manifest/build harness; acceptance audit"
   ],
   "wave3_evidence": {
     "mat_repo": "jayprophit/Materials-Atlas-Table-Codex---MAT @ 9fe22a75b11ebf0a19560d42a3957661fd851d09",
@@ -276,6 +277,37 @@
       "verification_flagged_truncation": true
     },
     "tests": 311,
+    "schema": 20,
+    "spend_gbp": 0
+  },
+  "wave8_batch6_evidence": {
+    "ai_team": {
+      "status": "completed",
+      "tasks": "4/4",
+      "models": [
+        "gpt-5.6-luna",
+        "glm-5.3-flash"
+      ],
+      "tokens": 7116,
+      "verification_reported": false,
+      "independence_claimed": false
+    },
+    "streaming": {
+      "ok": true,
+      "deltas": 2,
+      "tokens": 18
+    },
+    "tools": {
+      "ok": true,
+      "executed_tools": [
+        "project.list_files",
+        "project.get_graph",
+        "project.run_tests"
+      ],
+      "mode": "structured-tool-selection",
+      "native_tool_calling": false
+    },
+    "tests": 315,
     "schema": 20,
     "spend_gbp": 0
   }

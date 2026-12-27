@@ -1,0 +1,198 @@
+{
+  "schema": "ergynth.wave8.batch6.reliability/1",
+  "credential_value_recorded": false,
+  "spend_gbp": 0,
+  "ai_team": {
+    "ok": true,
+    "run_id": "atr_ace071eb9e5489a2",
+    "status": "completed",
+    "execution_mode": "sequential-provider-dispatch",
+    "tasks": [
+      {
+        "role": "security_engineer",
+        "status": true,
+        "provider": "opencode_go",
+        "model": "gpt-5.6-luna"
+      },
+      {
+        "role": "backend_engineer",
+        "status": true,
+        "provider": "opencode_go",
+        "model": "glm-5.3-flash"
+      },
+      {
+        "role": "planning_agent",
+        "status": true,
+        "provider": "opencode_go",
+        "model": "gpt-5.6-luna"
+      },
+      {
+        "role": "planning_agent",
+        "status": true,
+        "provider": "opencode_go",
+        "model": "gpt-5.6-luna"
+      }
+    ],
+    "tasks_detail": [
+      {
+        "role": "security_engineer",
+        "status": "completed",
+        "model": "gpt-5.6-luna",
+        "duration_ms": 8601,
+        "attempts": [
+          {
+            "attempt": 1,
+            "finish_reason": "stop",
+            "max_tokens": 1600,
+            "model": "gpt-5.6-luna",
+            "ok": true,
+            "truncated": false
+          }
+        ]
+      },
+      {
+        "role": "backend_engineer",
+        "status": "completed",
+        "model": "glm-5.3-flash",
+        "duration_ms": 17815,
+        "attempts": [
+          {
+            "attempt": 1,
+            "finish_reason": "stop",
+            "max_tokens": 1600,
+            "model": "glm-5.3-flash",
+            "ok": true,
+            "truncated": false
+          }
+        ]
+      },
+      {
+        "role": "planning_agent",
+        "status": "completed",
+        "model": "gpt-5.6-luna",
+        "duration_ms": 7068,
+        "attempts": [
+          {
+            "attempt": 1,
+            "finish_reason": "stop",
+            "max_tokens": 1600,
+            "model": "gpt-5.6-luna",
+            "ok": true,
+            "truncated": false
+          }
+        ]
+      },
+      {
+        "role": "planning_agent",
+        "status": "completed",
+        "model": "gpt-5.6-luna",
+        "duration_ms": 6983,
+        "attempts": [
+          {
+            "attempt": 1,
+            "finish_reason": "stop",
+            "max_tokens": 1600,
+            "model": "gpt-5.6-luna",
+            "ok": true,
+            "truncated": false
+          }
+        ]
+      }
+    ],
+    "verification": {
+      "verified": false,
+      "summary": "The checklists cover the major security, tenant-isolation, API-validation, testing, observability, migration, and rollback requirements, but release readiness cannot be accepted from checklist text alone. No implementation evidence, test results, sign-offs, migration artifacts, rollback drill results, or monitoring evidence were provided.",
+      "issues": [
+        "No endpoint, role, tenant-boundary, repository/ORM, job, cache, file-storage, webhook, migration, or public-route inventory is attached.",
+        "No evidence shows that tenant_id is always derived from trusted authentication context and enforced in repositories, background jobs, caches, files, exports, queues, metrics, errors, or backups.",
+        "No executed authorization matrix or negative-test results are provided for IDOR, privilege escalation, tenant switching, nested resources, bulk operations, admin paths, service-to-service calls, or webhooks.",
+        "No evidence validates token/session configuration, CSRF protection, refresh-token rotation and revocation, replay resistance, issuer/audience checks, or leakage prevention.",
+        "No API contract, schema-validation, unknown-field rejection, pagination/filter/sort limits, upload restrictions, error-envelope, rate-limit, or idempotency test results are provided.",
+        "No production-like integration, fuzzing, concurrency, cache-isolation, migration-compatibility, restore, or rollback test results are attached.",
+        "No proof is provided that secrets are absent from source, images, logs, configuration, or artifacts, or that secret rotation and least-privilege identities are configured.",
+        "Audit and monitoring requirements lack concrete dashboard, alert, routing, tamper-resistance, retention, and runbook evidence.",
+        "No backup/restore verification, migration dry run, expand-contract deployment evidence, rollback drill, canary result, or defined abort-threshold record is provided.",
+        "Required security, backend, SRE, product, and release-owner approvals are not evidenced."
+      ],
+      "provider": "opencode_go",
+      "model": "gpt-5.6-luna",
+      "usage": {
+        "prompt_tokens": 1779,
+        "completion_tokens": 588,
+        "total_tokens": 2367,
+        "cost": 0
+      },
+      "independent_identity": false,
+      "shared_provider": true,
+      "independence_level": "same-provider-model",
+      "shared_dependency": true,
+      "note": "same provider/model as a producer; shared dependency means not fully independent"
+    },
+    "independence_claimed": false,
+    "usage_total": {
+      "prompt_tokens": 3738,
+      "completion_tokens": 3378,
+      "total_tokens": 7116
+    },
+    "tasks_completed": 4,
+    "tasks_total": 4
+  },
+  "streaming": {
+    "ok": true,
+    "delta_count": 2,
+    "text": "STREAM_OK",
+    "finish_reason": "stop",
+    "truncated": false,
+    "usage": {
+      "prompt_tokens": 12,
+      "completion_tokens": 6,
+      "total_tokens": 18,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "cost": 0,
+      "opencode": {
+        "billing_source": "go",
+        "list_cost": 9.6e-06,
+        "allowance": 3.84e-05,
+        "tokens": {
+          "input": 12,
+          "output": 6,
+          "reasoning": 0,
+          "cache_read": 0,
+          "cache_write_5m": 0,
+          "cache_write_1h": 0
+        }
+      }
+    },
+    "type": "final"
+  },
+  "tool_calling": {
+    "ok": true,
+    "completed": true,
+    "answer": "Project inspection found 5 source files, the development graph contains 25 nodes and 44 edges, and all 5 deterministic checks passed.",
+    "tool_calls": [
+      {
+        "tool": "project.list_files",
+        "executed": true,
+        "error": null
+      },
+      {
+        "tool": "project.get_graph",
+        "executed": true,
+        "error": null
+      },
+      {
+        "tool": "project.run_tests",
+        "executed": true,
+        "error": null
+      }
+    ],
+    "mode": "structured-tool-selection",
+    "native_tool_calling": false
+  },
+  "ok": true
+}

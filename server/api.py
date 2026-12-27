@@ -475,6 +475,25 @@ class Api:
                             return err(422, "invalid_paths", "changed_paths list required")
                         return 200, {"data": dev_graph.impact(conn, user["tenant_id"], pid,
                                                                [str(x) for x in paths][:50])}
+                    if len(parts) == 2 and parts[1] == "ai-tools" and method == "POST":
+                        if user["role"] not in WRITE_ROLES:
+                            return err(403, "forbidden", "Your role cannot run AI tools")
+                        from . import ai_tools
+                        allowed = {"creation.read", "creation.test", "creation.write"}
+                        req_grant = data.get("granted")
+                        if req_grant is None:
+                            grant = ["creation.read", "creation.test"]
+                        elif isinstance(req_grant, list) and all(isinstance(x, str) and x in allowed for x in req_grant):
+                            grant = req_grant
+                        else:
+                            return err(422, "invalid_grant", "granted must be subset of creation.read/test/write")
+                        try:
+                            out = ai_tools.run_tool_loop(conn, user["tenant_id"], pid, data.get("prompt"),
+                                                         model=data.get("model"), granted=grant,
+                                                         max_steps=data.get("max_steps", 4))
+                        except ValueError as exc:
+                            return err(422, "ai_tool_error", str(exc))
+                        return 200, {"data": out}
                     if len(parts) >= 2 and parts[1] == "tasks":
                         from . import graph_executor as gx_mod
                         if len(parts) == 2 and method == "GET":

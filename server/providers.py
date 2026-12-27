@@ -761,7 +761,7 @@ class StreamCollector:
         if not line or line.startswith(":"):
             return ""
         name = self.provider.name
-        if name == "openai-compatible":
+        if name in ("openai-compatible", "opencode-go"):
             data = line[5:].strip() if line.startswith("data:") else line
             if data == "[DONE]":
                 return ""

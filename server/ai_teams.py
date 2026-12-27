@@ -125,7 +125,14 @@ def run_team(conn, tenant_id: str, goal: str, *, project_id: str = "", orchestra
                       json.dumps(plan, sort_keys=True), created, created))
         for i, t in enumerate(tasks):
             role = t["role"]
-            model = specialist_models.get(role) or orchestrator_model or plan_out.get("model")
+            spec = specialist_models.get(role)
+            if isinstance(spec, list):
+                primary_spec = next((x for x in spec if isinstance(x, str) and x), "")
+            elif isinstance(spec, str):
+                primary_spec = spec
+            else:
+                primary_spec = ""
+            model = primary_spec or orchestrator_model or plan_out.get("model")
             conn.execute("INSERT INTO ai_team_tasks (id, run_id, tenant_id, idx, role, title, depends_on, provider, model, worker_id, status) "
                          "VALUES (?,?,?,?,?,?,?,?,?,?,'pending')",
                          ("att_" + secrets.token_hex(8), run_id, tenant_id, i, role, str(t.get("task", ""))[:500],
@@ -146,28 +153,56 @@ def run_team(conn, tenant_id: str, goal: str, *, project_id: str = "", orchestra
         if v in (None, ""): return []
         return [as_text(v)]
 
+    fallback_model = orchestrator_model or plan_out.get("model")
+
     def call_role(row, dependency_context):
-        model = row["model"] or None
+        primary = row["model"] or fallback_model
+        extra = []
+        spec = specialist_models.get(row["role"]) if isinstance(specialist_models, dict) else None
+        if isinstance(spec, list):
+            for m in spec:
+                if isinstance(m, str) and m and m != primary and m not in extra: extra.append(m)
+        if fallback_model and fallback_model != primary and fallback_model not in extra:
+            extra.append(fallback_model)
+        candidates = [primary] + extra
         started = _now(); t0 = time.time()
-        try:
-            system = "You are the Ergynth Hive %s agent. %s Be concise, concrete and honest about uncertainty. Return ONLY strict JSON {deliverable, assumptions, risks}." % (row["role"], ROLES.get(row["role"], ""))
-            ac = tasks[row["idx"]].get("acceptance_criteria", "")
-            if isinstance(ac, list): ac = "; ".join(str(x) for x in ac)
-            user = "Goal: %s\nTask: %s\nAcceptance criteria: %s\n%s" % (
-                goal, row["title"], str(ac)[:1200], dependency_context)
-            out = ai_runtime.chat(conn, tenant_id, [{"role": "user", "content": user}], system=system,
-                                  model=model, max_tokens=1200, timeout=120, json_schema=deliverable_schema)
-            raw = out["structured"]
-            structured = {"deliverable": as_text(raw.get("deliverable"))[:12000],
-                          "assumptions": as_list(raw.get("assumptions"))[:20],
-                          "risks": as_list(raw.get("risks"))[:20]}
-            return {"ok": True, "row_id": row["id"], "provider": out.get("provider"), "model": out.get("model"),
-                    "usage": out.get("usage") or {}, "structured": structured, "simulated": out.get("simulated"),
-                    "started_at": started, "finished_at": _now(), "duration_ms": int((time.time() - t0) * 1000)}
-        except Exception as exc:
-            return {"ok": False, "row_id": row["id"], "error": type(exc).__name__ + ": " + str(exc)[:300],
-                    "provider": "opencode_go", "model": model or "", "usage": {},
-                    "started_at": started, "finished_at": _now(), "duration_ms": int((time.time() - t0) * 1000)}
+        attempt_log = []
+        for mi, candidate in enumerate(candidates[:3]):
+            for attempt in (1, 2):
+                max_tokens = 1600 if attempt == 1 else 2600
+                compact = attempt > 1
+                try:
+                    system = ("You are the Ergynth Hive %s agent. %s Be concise, concrete and honest about uncertainty. "
+                              "Return ONLY strict JSON {deliverable: string, assumptions: [string], risks: [string]}. "
+                              "Keep deliverable under 1500 characters." % (row["role"], ROLES.get(row["role"], "")))
+                    ac = tasks[row["idx"]].get("acceptance_criteria", "")
+                    if isinstance(ac, list): ac = "; ".join(str(x) for x in ac)
+                    user = "Goal: %s\nTask: %s\nAcceptance criteria: %s\n%s" % (
+                        goal, row["title"], str(ac)[:1200], dependency_context)
+                    if compact:
+                        user += "\nIMPORTANT: previous attempt failed. Return a short, complete JSON object; do not truncate; fewer than 1200 characters."
+                    out = ai_runtime.chat(conn, tenant_id, [{"role": "user", "content": user}], system=system,
+                                          model=candidate, max_tokens=max_tokens, timeout=120, json_schema=deliverable_schema)
+                    raw = out["structured"]
+                    structured = {"deliverable": as_text(raw.get("deliverable"))[:12000],
+                                  "assumptions": as_list(raw.get("assumptions"))[:20],
+                                  "risks": as_list(raw.get("risks"))[:20]}
+                    if not structured["deliverable"].strip():
+                        raise ai_runtime.AIError("empty deliverable")
+                    attempt_log.append({"model": candidate, "attempt": attempt, "max_tokens": max_tokens, "ok": True,
+                                        "truncated": bool(out.get("truncated")), "finish_reason": out.get("finish_reason")})
+                    return {"ok": True, "row_id": row["id"], "provider": out.get("provider"), "model": out.get("model"),
+                            "usage": out.get("usage") or {}, "structured": structured, "simulated": out.get("simulated"),
+                            "attempts": attempt_log, "fallback_used": mi > 0,
+                            "started_at": started, "finished_at": _now(), "duration_ms": int((time.time() - t0) * 1000)}
+                except Exception as exc:
+                    msg = type(exc).__name__ + ": " + str(exc)[:300]
+                    attempt_log.append({"model": candidate, "attempt": attempt, "max_tokens": max_tokens, "ok": False, "error": msg})
+                    continue
+        return {"ok": False, "row_id": row["id"],
+                "error": "all bounded attempts failed: " + "; ".join(a.get("error", "")[:100] for a in attempt_log[-3:]),
+                "provider": "opencode_go", "model": primary, "usage": {}, "attempts": attempt_log,
+                "started_at": started, "finished_at": _now(), "duration_ms": int((time.time() - t0) * 1000)}
 
     def completed_deps(row):
         deps = json.loads(row["depends_on"] or "[]")
@@ -203,12 +238,16 @@ def run_team(conn, tenant_id: str, goal: str, *, project_id: str = "", orchestra
             _usage_add(usage_total, res.get("usage") or {})
             with conn:
                 if res.get("ok"):
+                    stored = dict(res["structured"])
+                    stored["_dispatch"] = {"attempts": res.get("attempts", []), "fallback_used": res.get("fallback_used", False)}
                     conn.execute("UPDATE ai_team_tasks SET status='completed', provider=?, model=?, result=?, error='', started_at=?, finished_at=?, duration_ms=? WHERE id=?",
-                                 (res.get("provider", ""), res.get("model", ""), json.dumps(res["structured"], sort_keys=True),
+                                 (res.get("provider", ""), res.get("model", ""), json.dumps(stored, sort_keys=True),
                                   res["started_at"], res["finished_at"], res["duration_ms"], r["id"]))
                 else:
-                    conn.execute("UPDATE ai_team_tasks SET status='failed', provider=?, model=?, error=?, started_at=?, finished_at=?, duration_ms=? WHERE id=?",
-                                 (res.get("provider", ""), res.get("model", ""), res.get("error", "")[:500],
+                    conn.execute("UPDATE ai_team_tasks SET status='failed', provider=?, model=?, result=?, error=?, started_at=?, finished_at=?, duration_ms=? WHERE id=?",
+                                 (res.get("provider", ""), res.get("model", ""),
+                                  json.dumps({"_dispatch": {"attempts": res.get("attempts", [])}}, sort_keys=True),
+                                  res.get("error", "")[:500],
                                   res.get("started_at", ""), res.get("finished_at", ""), res.get("duration_ms", 0), r["id"]))
             pending.remove(r)
 
@@ -221,13 +260,14 @@ def run_team(conn, tenant_id: str, goal: str, *, project_id: str = "", orchestra
         try:
             vout = ai_runtime.chat(conn, tenant_id,
                 [{"role": "user", "content": "Goal: %s\nDeliverables:\n%s\nIndependently check acceptance. Flag gaps honestly." % (
-                    goal, "\n\n".join("Role %s: %s" % (tasks[i]["role"], results[i]["structured"].get("deliverable", "")[:1500])
+                    goal, "\n\n".join("Role %s: %s" % (tasks[i]["role"], results[i]["structured"].get("deliverable", "")[:5000])
                                        for i in sorted(results) if results[i].get("ok")))}],
                 system="You are an independent verification agent. Return strict JSON {verified, summary, issues}. Do not rubber-stamp.",
-                model=ver_model, max_tokens=900, timeout=120, json_schema=vschema)
+                model=ver_model, max_tokens=1400, timeout=120, json_schema=vschema)
             _usage_add(usage_total, vout.get("usage") or {})
             identity = (vout.get("provider"), vout.get("model"))
             distinct = all(identity != p for p in producers)
+            shared_provider = any(identity[0] == p[0] for p in producers)
             vraw = vout["structured"]
             vval = vraw.get("verified")
             verified_bool = vval if isinstance(vval, bool) else str(vval).strip().lower() in ("true", "yes", "1", "verified", "pass")
@@ -235,12 +275,17 @@ def run_team(conn, tenant_id: str, goal: str, *, project_id: str = "", orchestra
             vsummary = vsummary if isinstance(vsummary, str) else json.dumps(vsummary)
             vissues = vraw.get("issues")
             if not isinstance(vissues, list): vissues = [vissues] if vissues else []
+            level = ("distinct-model-distinct-provider" if distinct and not shared_provider else
+                     "distinct-model-shared-provider" if distinct else "same-provider-model")
             verification = {"verified": verified_bool, "summary": vsummary[:1000],
                             "issues": [str(x)[:400] for x in vissues[:10]],
                             "provider": identity[0], "model": identity[1], "usage": vout.get("usage") or {},
                             "independent_identity": distinct,
+                            "shared_provider": shared_provider,
+                            "independence_level": level,
                             "shared_dependency": not distinct,
-                            "note": ("distinct provider/model identity" if distinct else
+                            "note": ("distinct provider/model identity" if distinct and not shared_provider else
+                                     "distinct model identity but shared provider infrastructure" if distinct else
                                      "same provider/model as a producer; shared dependency means not fully independent")}
         except Exception as exc:
             verification = {"verified": False, "summary": "verification failed", "issues": [str(exc)[:300]],
@@ -252,7 +297,7 @@ def run_team(conn, tenant_id: str, goal: str, *, project_id: str = "", orchestra
                 "tasks_total": len(task_rows), "tasks_completed": completed, "usage_total": usage_total,
                 "producer_identities": sorted({"%s/%s" % (p, m) for p, m in producers_models}),
                 "verification": verification,
-                "independence_claimed": bool(verification and verification.get("independent_identity") and verification.get("verified")),
+                "independence_claimed": bool(verification and verification.get("independent_identity") and not verification.get("shared_provider") and verification.get("verified")),
                 "no_background_execution_claim": True}
     result = {"summary": plan.get("summary", ""), "tasks": [
         {"idx": i, "role": tasks[i]["role"], "status": results.get(i, {}).get("ok"), "model": results.get(i, {}).get("model"),
@@ -269,6 +314,34 @@ def run_team(conn, tenant_id: str, goal: str, *, project_id: str = "", orchestra
                           json.dumps({"run_id": run_id, "status": status, "tasks": len(tasks), "verification": bool(verification)}, sort_keys=True)))
     return {"run_id": run_id, "status": status, "orchestrator": {"provider": plan_out.get("provider"), "model": plan_out.get("model"), "usage": orch_usage},
             "plan": plan, "tasks": result["tasks"], "verification": verification, "evidence": evidence}
+
+
+def model_performance(conn, tenant_id: str, role: str | None = None) -> list[dict]:
+    """Aggregate measured model outcomes from persisted AI team tasks."""
+    q = "SELECT role, model, provider, status, duration_ms, result FROM ai_team_tasks WHERE tenant_id = ?"
+    args = [tenant_id]
+    if role:
+        q += " AND role = ?"; args.append(role)
+    stats = {}
+    for r in conn.execute(q, args).fetchall():
+        key = (r["model"] or "(unset)", r["role"])
+        s = stats.setdefault(key, {"model": key[0], "role": key[1], "completed": 0, "failed": 0,
+                                   "attempts": 0, "duration_ms_total": 0, "tokens_total": 0})
+        if r["status"] == "completed": s["completed"] += 1
+        elif r["status"] in ("failed", "blocked"): s["failed"] += 1
+        s["duration_ms_total"] += int(r["duration_ms"] or 0)
+        try: data = json.loads(r["result"] or "{}")
+        except ValueError: data = {}
+        disp = data.get("_dispatch") if isinstance(data, dict) else {}
+        if isinstance(disp, dict):
+            s["attempts"] += len(disp.get("attempts") or [])
+    out = []
+    for s in stats.values():
+        total = s["completed"] + s["failed"]
+        s["success_rate"] = round(s["completed"] / total, 3) if total else 0.0
+        out.append(s)
+    out.sort(key=lambda x: (-x["success_rate"], x["model"], x["role"]))
+    return out
 
 
 def get_run(conn, tenant_id: str, run_id: str) -> dict:

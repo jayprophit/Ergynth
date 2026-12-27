@@ -105,7 +105,9 @@ class TestAITeams(unittest.TestCase):
         self.assertEqual(out["tasks"][0]["model"], "deepseek-v4.1-flash-fast")
         self.assertTrue(out["verification"]["verified"])
         self.assertTrue(out["verification"]["independent_identity"])
-        self.assertTrue(out["evidence"]["independence_claimed"])
+        self.assertTrue(out["verification"]["shared_provider"])
+        self.assertEqual(out["verification"]["independence_level"], "distinct-model-shared-provider")
+        self.assertFalse(out["evidence"]["independence_claimed"])
         # dependency context included in test_engineer prompt
         test_calls = [c for c in self.calls if "test_engineer" in c["system"]]
         self.assertTrue(test_calls)
@@ -118,6 +120,7 @@ class TestAITeams(unittest.TestCase):
                                      specialist_models={"backend_engineer": "same-model", "test_engineer": "same-model",
                                                         "independent_verifier": "same-model"})
         self.assertFalse(same["verification"]["independent_identity"])
+        self.assertEqual(same["verification"]["independence_level"], "same-provider-model")
         self.assertFalse(same["evidence"]["independence_claimed"])
         self.assertTrue(same["verification"]["shared_dependency"])
         runs = ai_teams.list_runs(self.c, "t"); self.assertEqual(len(runs), 2)
