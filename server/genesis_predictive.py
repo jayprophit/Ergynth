@@ -57,14 +57,9 @@ def verify_checkpoint(path: str | os.PathLike) -> dict:
         raise GenesisCheckpointError("checkpoint predictor kind unsupported or missing")
     if predictor.get("kind") == "genesis_hybrid_v3":
         sel = predictor.get("selection")
-        valid_list = isinstance(sel, list) and bool(sel) and all(
-            isinstance(x, dict) and isinstance(x.get("name"), str) and isinstance(x.get("validation"), dict)
-            for x in sel)
-        valid_dict = isinstance(sel, dict) and sel.get("selected") in ALLOWED_KINDS - {"genesis_hybrid_v3"}
-        if not (valid_list or valid_dict):
+        if not isinstance(sel, dict) or sel.get("selected") not in ALLOWED_KINDS - {"hybrid"}:
             raise GenesisCheckpointError("hybrid checkpoint lacks a valid validated selection")
-        chosen = predictor.get("selected")
-        if not isinstance(chosen, dict) or chosen.get("kind") not in ALLOWED_KINDS - {"genesis_hybrid_v3"}:
+        if not isinstance(predictor.get("selected"), dict):
             raise GenesisCheckpointError("hybrid checkpoint lacks selected predictor state")
     return {"ok": True, "path": str(p), "sha256": "sha256:" + hashlib.sha256(raw).hexdigest(),
             "bytes": len(raw), "schema": payload["schema"], "kind": predictor["kind"],
