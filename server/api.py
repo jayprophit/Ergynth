@@ -237,7 +237,8 @@ class Api:
 
             if (route not in ("/me", "/companies", "/tasks", "/jobs", "/accounts", "/journal", "/trial-balance", "/workers", "/workers/remote", "/approvals", "/notifications")
                     and not route.startswith("/jobs/") and not route.startswith("/approvals/") and not route.startswith("/notifications/")
-                    and not route.startswith("/workers/remote/") and not route.startswith("/mat") and route != "/providers/readiness"):
+                    and not route.startswith("/workers/remote/") and not route.startswith("/mat") and not route.startswith("/business")
+                    and route != "/providers/readiness"):
                 return err(404, "not_found", "Unknown route")
 
             if not token:
@@ -402,6 +403,73 @@ class Api:
                     return 200, {"data": {"id": parts[0], "read": True}}
                 return err(404, "not_found", "Unknown notification route")
 
+            if route == "/business" or route.startswith("/business/"):
+                from . import business_workflow as biz_mod
+                if user["role"] not in WRITE_ROLES and method != "GET":
+                    return err(403, "forbidden", "Your role cannot modify business workflows")
+                if route == "/business":
+                    if method == "GET":
+                        return 200, {"data": biz_mod.list_businesses(conn, user["tenant_id"])}
+                    if method == "POST":
+                        try:
+                            out = biz_mod.create_business(conn, user["tenant_id"], data.get("name"),
+                                                          data.get("purpose"), actor=user["user_id"])
+                        except biz_mod.BusinessError as exc:
+                            return err(422, "invalid_business", str(exc))
+                        return 201, {"data": out}
+                    return err(405, "method_not_allowed", "Use GET or POST")
+                parts = [p for p in route[len("/business/"):].split("/") if p]
+                bid = parts[0] if parts else ""
+                try:
+                    if len(parts) == 1 and method == "GET":
+                        return 200, {"data": biz_mod.report(conn, user["tenant_id"], bid)}
+                    if len(parts) == 2 and parts[1] == "projects":
+                        if method == "GET":
+                            return 200, {"data": biz_mod.report(conn, user["tenant_id"], bid)["projects"]}
+                        if method == "POST":
+                            idem = self._s(data, "idempotency_key", 200)
+                            if not idem:
+                                return err(422, "idempotency_key", "idempotency_key is required")
+                            amount = data.get("amount_cents", 25000)
+                            out = biz_mod.create_project(
+                                conn, user["tenant_id"], bid, data.get("customer_name"), data.get("brief"),
+                                amount_cents=amount, currency=data.get("currency", "USD"),
+                                idempotency_key=idem, actor=user["user_id"],
+                                estimated_tokens=data.get("estimated_tokens", 1000))
+                            return 201, {"data": out}
+                        return err(405, "method_not_allowed", "Use GET or POST")
+                    if len(parts) == 4 and parts[1] == "projects" and parts[3] == "step" and method == "POST":
+                        pid = parts[2]
+                        step = self._s(data, "step", 60)
+                        actor = user["user_id"]
+                        if step == "research":
+                            out = biz_mod.run_research(conn, user["tenant_id"], bid, pid, actor=actor); code = 200
+                        elif step == "analysis":
+                            out = biz_mod.produce_deliverable(conn, user["tenant_id"], bid, pid, actor=actor); code = 200
+                        elif step == "verification":
+                            out = biz_mod.verify_deliverable(conn, user["tenant_id"], bid, pid, actor=actor); code = 200
+                        elif step == "quote":
+                            out = biz_mod.create_quotation(conn, user["tenant_id"], bid, pid, actor=actor); code = 200
+                        elif step == "request_invoice_approval":
+                            out = biz_mod.request_invoice_approval(conn, user["tenant_id"], bid, pid, requester=actor); code = 201
+                        elif step == "invoice":
+                            aid = self._s(data, "approval_id", 40)
+                            if not aid:
+                                return err(422, "approval_id", "approval_id is required")
+                            idem = self._s(data, "idempotency_key", 200) or ("business-invoice:" + pid)
+                            out = biz_mod.issue_invoice(conn, user["tenant_id"], bid, pid, approval_id=aid,
+                                                        requester=actor, executor=actor, idempotency_key=idem)
+                            code = 201
+                        elif step == "delivery":
+                            out = biz_mod.prepare_delivery(conn, user["tenant_id"], bid, pid, actor=actor); code = 200
+                        else:
+                            return err(422, "invalid_step", "Unknown business workflow step")
+                        return code, {"data": out}
+                    return err(404, "not_found", "Unknown business route")
+                except biz_mod.BusinessError as exc:
+                    return err(422, "business_error", str(exc))
+                except approvals_mod.ApprovalError as exc:
+                    return err(409, "approval_conflict", str(exc))
             if route == "/providers/readiness" and method == "GET":
                 from . import hive_intelligence as hi_mod
                 return 200, {"data": hi_mod.provider_readiness()}

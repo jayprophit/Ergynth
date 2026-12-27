@@ -17,7 +17,7 @@ import secrets
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 
-HIGH_RISK = ("payment", "transfer", "purchase", "publish", "delete", "role", "credential", "deploy", "finance.journal")
+HIGH_RISK = ("payment", "transfer", "purchase", "publish", "delete", "role", "credential", "deploy", "finance.journal", "invoice")
 DEFAULT_TTL_SECONDS = 3600
 DEFAULT_ESCALATION_SECONDS = 900
 _RISK_ORDER = {"low": 0, "high": 1}
