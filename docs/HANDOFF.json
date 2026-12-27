@@ -3,7 +3,7 @@
   "written": "2026-12-27",
   "repository": "jayprophit/Ergynth",
   "branch": "main",
-  "verified_baseline_commit": "d1631991094ff1cb5c80f3702cb2d449e8266bc754bcf389d162afb0047adf33",
+  "verified_baseline_commit": "55283e92276ae10134463141590fe93ef7ea87b3b9f23a89156c69ee65d05cc4",
   "merged_pr": {
     "number": 19,
     "merge_commit": "d1631991094ff1cb5c80f3702cb2d449e8266bc754bcf389d162afb0047adf33",
@@ -82,7 +82,8 @@
     "JEPA predictive extension: standalone JEPA-inspired compact CPU latent-predictor prototype server/jepa.py (synthetic 3D state transitions; beats action-agnostic baseline 55.9x latent MSE; no collapse; checkpoint roundtrip; explicitly not full I-JEPA/V-JEPA, Genesis remains canonical neural home) and advisory predictive engineering server/predictive.py with durable prediction/actual/error records; research note ingested; world-model registry docs/research/world-model-registry.json",
     "Wave 8 batch 9 repository intelligence (migration 023, server/repo_intel.py): live GitHub import of jayprophit/Ergynth @ be001481 (140 files, licence MIT, 29 Python AST syntax-aware files + JS/TS text-pattern analyzers, 235 dependencies, DB tables, security-sensitive files, symbols/signature/test/file inventory); incremental file sync; documentation ingestion (13 docs); requirement mapping/gap heuristics; repository-to-development-graph linkage (1,299 nodes); commit manifest prepared.",
     "Wave 8 batch 9 execution containment (server/containment.py): restricted-subprocess backend with isolated Python -I, minimal env secret exclusion, wall-time/timeout process-group kill, CPU/address-space/file-size limits, temp workspace cleanup; fails closed with explicit reason on iOS (Errno 45) and clearly NOT OS-level/network containment; Linux CI tests exercise real subprocess path (skip/local unavailable on iPad).",
-    "Wave 8 batch 9 live repository-development qualification: imported spec requirements -> graph tasks -> predictive test-first plan -> isolated workspace AI change to fullstack_templates.py + test_summarise.py -> 4/4 tests -> verifier verified=true (glm-5.3-flash, shared provider, independence not claimed) -> rollback verified; remote publication prepared but not pushed; docs/evidence/wave8-batch9-repo-intelligence.json"
+    "Wave 8 batch 9 live repository-development qualification: imported spec requirements -> graph tasks -> predictive test-first plan -> isolated workspace AI change to fullstack_templates.py + test_summarise.py -> 4/4 tests -> verifier verified=true (glm-5.3-flash, shared provider, independence not claimed) -> rollback verified; remote publication prepared but not pushed; docs/evidence/wave8-batch9-repo-intelligence.json",
+    "Stage 94 Linux namespace containment qualified on GitHub Actions ubuntu-26.04 with mandatory negative isolation tests (4/4): host file inaccessible, parent env excluded, /proc/1/root absent, read-only workspace, blocked host loopback network, timeout kill, cleanup, fail-closed backend/path validation; first attempt diagnosed AppArmor userns restriction and fixed via runner sysctl prerequisite; evidence docs/evidence/stage94-namespace-qualification.json"
   ],
   "not_implemented_highlights": [
     "Genuine live AI inference EXECUTED at minimal probe/model-discovery level via OpenCode Go (zero cost); genuine AI conversational creation/generation, streaming and multimodal ingestion remain outstanding.",
@@ -131,7 +132,7 @@
     "VERIFIED Mission Control stores session token in sessionStorage (not localStorage), never stores provider secrets; API base configurable; all rendered server content HTML-escaped"
   ],
   "next_executable_work_packages": [
-    "Connect AI teams to durable graph tasks with human-gated file writes/build scheduling; document ingestion + building blocks; GitHub import; visual editor/graph UI; ecosystem manifest/build harness; acceptance audit"
+    "Qualify secure execution of imported repositories using linux-namespace backend in CI/worker; connect qualified Genesis world-model V3 checkpoint predictor via versioned adapter; live cross-project Genesis/Agent-Bridge/Aetherius qualification; executable seven-project build profiles; expand original 620 acceptance; Mission Control knowledge/repo UI; native function calling"
   ],
   "wave3_evidence": {
     "mat_repo": "jayprophit/Materials-Atlas-Table-Codex---MAT @ 9fe22a75b11ebf0a19560d42a3957661fd851d09",
@@ -401,5 +402,18 @@
     "tests": 326,
     "schema": 23,
     "spend_gbp": 0
+  },
+  "stage94": {
+    "namespace_backend_qualified": true,
+    "workflow_run": 52140605232,
+    "tests": "4/4",
+    "main_ci": "all observed checks success",
+    "genesis_pr5": {
+      "merge_commit": "76b4d3506f7190d86a1a5515358cb2b95a4cd3ba",
+      "qualification_run": 52139626653,
+      "status": "merged; V3 executable checkpoint restoration and negative legacy checkpoint rejection per Stage 94 handoff",
+      "independently_reverified_here": false
+    },
+    "concurrent_changes_preserved": true
   }
 }
