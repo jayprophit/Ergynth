@@ -239,6 +239,7 @@ class Api:
                     and not route.startswith("/jobs/") and not route.startswith("/approvals/") and not route.startswith("/notifications/")
                     and not route.startswith("/workers/remote/") and not route.startswith("/mat") and not route.startswith("/business")
                     and not route.startswith("/hive") and not route.startswith("/ecosystem") and not route.startswith("/requirements")
+                    and not route.startswith("/equipment") and not route.startswith("/dependencies")
                     and not route.startswith("/creation")
                     and not route.startswith("/providers") and not route.startswith("/knowledge") and not route.startswith("/repositories") and not route.startswith("/execution")):
                 return err(404, "not_found", "Unknown route")
@@ -253,6 +254,97 @@ class Api:
             if route == "/me" and method == "GET":
                 return 200, {"data": {"id": user["user_id"], "email": user["email"], "role": user["role"],
                                        "tenant_id": user["tenant_id"]}}
+
+            if route == "/equipment" or route.startswith("/equipment/"):
+                from . import equipment_location as eq_mod
+                if route == "/equipment" and method == "GET":
+                    return 200, {"data": eq_mod.list_equipment(conn, user["tenant_id"], query.get("location", [None])[0])}
+                if route == "/equipment" and method == "POST":
+                    if user["role"] not in WRITE_ROLES:
+                        return err(403, "forbidden", "Your role cannot register equipment")
+                    lat, lon = data.get("latitude"), data.get("longitude")
+                    if lat is not None and (isinstance(lat, bool) or not isinstance(lat, (int, float))):
+                        return err(422, "invalid_coordinates", "latitude must be numeric")
+                    if lon is not None and (isinstance(lon, bool) or not isinstance(lon, (int, float))):
+                        return err(422, "invalid_coordinates", "longitude must be numeric")
+                    try:
+                        out = eq_mod.register_equipment(conn, user["tenant_id"], self._s(data, "equipment_id", 120),
+                                                        self._s(data, "name", 160), self._s(data, "location", 240),
+                                                        lat, lon, actor=user["user_id"])
+                        conn.commit(); return 201, {"data": out}
+                    except LookupError as exc:
+                        conn.rollback(); return err(409, "conflict", str(exc))
+                    except ValueError as exc:
+                        conn.rollback(); return err(422, "validation_error", str(exc))
+                parts = [p for p in route[len("/equipment/"):].split("/") if p]
+                if len(parts) == 1:
+                    eid = parts[0]
+                    if method == "GET":
+                        try: return 200, {"data": eq_mod.get_equipment(conn, user["tenant_id"], eid)}
+                        except LookupError as exc: return err(404, "not_found", str(exc))
+                    if method == "PATCH":
+                        if user["role"] not in WRITE_ROLES:
+                            return err(403, "forbidden", "Your role cannot update equipment location")
+                        lat, lon = data.get("latitude"), data.get("longitude")
+                        if lat is not None and (isinstance(lat, bool) or not isinstance(lat, (int, float))):
+                            return err(422, "invalid_coordinates", "latitude must be numeric")
+                        if lon is not None and (isinstance(lon, bool) or not isinstance(lon, (int, float))):
+                            return err(422, "invalid_coordinates", "longitude must be numeric")
+                        try:
+                            out = eq_mod.update_location(conn, user["tenant_id"], eid, self._s(data, "location", 240), lat, lon, actor=user["user_id"])
+                            conn.commit(); return 200, {"data": out}
+                        except LookupError as exc: conn.rollback(); return err(404, "not_found", str(exc))
+                        except ValueError as exc: conn.rollback(); return err(422, "validation_error", str(exc))
+                    if method == "DELETE":
+                        if user["role"] not in WRITE_ROLES:
+                            return err(403, "forbidden", "Your role cannot delete equipment")
+                        try:
+                            eq_mod.delete_equipment(conn, user["tenant_id"], eid, actor=user["user_id"]); conn.commit()
+                            return 200, {"data": {"deleted": True, "equipment_id": eid}}
+                        except LookupError as exc: conn.rollback(); return err(404, "not_found", str(exc))
+                if len(parts) == 2 and parts[1] == "history" and method == "GET":
+                    return 200, {"data": eq_mod.get_history(conn, user["tenant_id"], parts[0])}
+                return err(404, "not_found", "Unknown equipment route")
+
+            if route == "/dependencies" or route.startswith("/dependencies/"):
+                from . import project_dependencies as dep_mod
+                if route == "/dependencies" and method == "GET":
+                    pid = query.get("project_id", [None])[0]
+                    if not pid: return err(422, "project_id", "project_id query parameter is required")
+                    return 200, {"data": dep_mod.list_dependencies(conn, user["tenant_id"], pid)}
+                if route == "/dependencies" and method == "POST":
+                    if user["role"] not in WRITE_ROLES:
+                        return err(403, "forbidden", "Your role cannot modify project dependencies")
+                    try:
+                        out = dep_mod.add_dependency(conn, user["tenant_id"], self._s(data, "project_id", 120),
+                                                     self._s(data, "depends_on_project_id", 120),
+                                                     relation_type=self._s(data, "relation_type", 40) or "requires",
+                                                     actor=user["user_id"])
+                        conn.commit(); return 201, {"data": out}
+                    except LookupError as exc: conn.rollback(); return err(404, "not_found", str(exc))
+                    except ValueError as exc: conn.rollback(); return err(422, "validation_error", str(exc))
+                if route == "/dependencies/remove" and method == "POST":
+                    if user["role"] not in WRITE_ROLES:
+                        return err(403, "forbidden", "Your role cannot remove project dependencies")
+                    try:
+                        dep_mod.remove_dependency(conn, user["tenant_id"], self._s(data, "project_id", 120),
+                                                  self._s(data, "depends_on_project_id", 120)); conn.commit()
+                        return 200, {"data": {"removed": True}}
+                    except LookupError as exc: conn.rollback(); return err(404, "not_found", str(exc))
+                if route in ("/dependencies/prerequisites", "/dependencies/dependents", "/dependencies/impact") and method == "GET":
+                    pid = query.get("project_id", [None])[0]
+                    if not pid: return err(422, "project_id", "project_id query parameter is required")
+                    if route.endswith("prerequisites"): out = dep_mod.prerequisites(conn, user["tenant_id"], pid)
+                    else: out = dep_mod.dependents(conn, user["tenant_id"], pid)
+                    return 200, {"data": out}
+                if route == "/dependencies/blocked" and method == "GET":
+                    return 200, {"data": dep_mod.blocked_status(conn, user["tenant_id"])}
+                if route == "/dependencies/order" and method == "GET":
+                    raw = query.get("project_ids", [None])[0]
+                    subset = [x for x in raw.split(",") if x] if raw else None
+                    try: return 200, {"data": dep_mod.topo_order(conn, user["tenant_id"], subset)}
+                    except ValueError as exc: return err(422, "cycle", str(exc))
+                return err(404, "not_found", "Unknown dependency route")
 
             if route == "/approvals":
                 if method == "GET":

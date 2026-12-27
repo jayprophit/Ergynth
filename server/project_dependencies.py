@@ -39,6 +39,8 @@ def detect_cycle(conn, tenant_id, project_id, depends_on_project_id):
 
 
 def add_dependency(conn, tenant_id, project_id, depends_on_project_id, relation_type='requires', actor=''):
+    if not conn.in_transaction:
+        conn.execute('BEGIN IMMEDIATE')
     if relation_type not in ('requires', 'informs'):
         raise ValueError('relation_type must be requires or informs')
     if not _project_exists(conn, tenant_id, project_id):
@@ -84,9 +86,17 @@ def dependents(conn, tenant_id, project_id):
 
 def topo_order(conn, tenant_id, project_ids=None):
     edges = _edges(conn, tenant_id)
-    nodes = set(project_ids) if project_ids is not None else set(edges)
-    for deps in edges.values():
-        nodes |= deps
+    if project_ids is not None:
+        nodes = set(project_ids)
+        pending = list(nodes)
+        while pending:
+            for d in edges.get(pending.pop(), ()):
+                if d not in nodes:
+                    nodes.add(d); pending.append(d)
+    else:
+        nodes = set(edges)
+        for deps in edges.values():
+            nodes |= deps
     order, done, visiting = [], set(), set()
     def visit(n):
         if n in done: return
