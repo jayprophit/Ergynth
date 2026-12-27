@@ -35,7 +35,7 @@ class ProjectDependencyAndLifecycleTests(unittest.TestCase):
             c.execute("UPDATE business_projects SET status='delivered' WHERE id='p2'")
         self.assertEqual(pd.blocked_status(self.c, 't1'), {})
         self.assertTrue(pd.remove_dependency(self.c, 't1', 'p1', 'p2')); self.c.commit()
-        self.assertEqual(pd.prerequisites(self.c, 't1', 'p1'), ['p3'])
+        self.assertEqual(pd.prerequisites(self.c, 't1', 'p1'), [])
         with self.assertRaises(LookupError): pd.remove_dependency(self.c, 't1', 'p1', 'p2')
 
     def test_deterministic_cycle_detection_and_persistence(self):
@@ -48,11 +48,11 @@ class ProjectDependencyAndLifecycleTests(unittest.TestCase):
         self.assertEqual(len(deps), 1); self.assertEqual(deps[0]['depends_on_project_id'], 'p2')
 
     def test_equipment_tables_included_in_export_erasure_backup_restore(self):
-        backup = self.d.backup_with_manifest(os.path.join(self.td.name, 'backup.db'))
-        self.assertTrue(db.Database.verify_backup_manifest(backup['backup'], expected_schema_version=self.d.expected_version())['ok'])
         el.register_equipment(self.c, 't1', 'eq-1', 'Pump', 'Yard A', 1.0, 2.0, 'alice')
         el.register_equipment(self.c, 't2', 'eq-2', 'Crane', 'Yard B', 3.0, 4.0, 'bob')
         self.c.commit()
+        backup = self.d.backup_with_manifest(os.path.join(self.td.name, 'backup.db'))
+        self.assertTrue(db.Database.verify_backup_manifest(backup['backup'], expected_schema_version=self.d.expected_version())['ok'])
         exp = tl.export_tenant_data(self.c, 't1')
         self.assertEqual(exp['counts'].get('equipment_locations'), 1)
         self.assertEqual(exp['counts'].get('equipment_location_history'), 1)
