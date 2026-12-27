@@ -98,5 +98,34 @@ class TestSandboxTools(unittest.TestCase):
             td.cleanup()
 
 
+class TestToolBoundaryRegression(unittest.TestCase):
+    """Guard: the hardened ergynth.tool/2 boundary must remain in place (P0 regression)."""
+    def test_v2_schema_depth_context_and_sandbox_tools(self):
+        from server import tools
+        self.assertEqual(tools.TOOL_SCHEMA, "ergynth.tool/2")
+        self.assertTrue(hasattr(tools, "MAX_JSON_DEPTH"))
+        td = tempfile.TemporaryDirectory(); root = os.path.join(td.name, "ws"); os.makedirs(root)
+        try:
+            reg = tools.default_registry(workspace_root=root)
+            out = reg.invoke("fs.write", {"path": "a.txt", "text": "hi"}, granted={"fs.write"},
+                             tenant_id="tn_a", context={"run": "r1"})
+            self.assertEqual(out["receipt"]["schema"], "ergynth.tool/2")
+            self.assertEqual(out["receipt"]["context"], {"run": "r1"})
+            self.assertTrue(out["receipt"]["input_digest"].startswith("sha256:"))
+            self.assertTrue(tools.verify_receipt(out, tenant_id="tn_a", capability="fs.write",
+                                                 tool_name="fs.write", args={"path": "a.txt", "text": "hi"},
+                                                 context={"run": "r1"}))
+            with self.assertRaises(tools.ToolError):
+                reg.invoke("fs.read", {"path": "a.txt"}, granted={"fs.read"}, tenant_id="tn_a", context="not-obj")
+            deep = {"a": {}}
+            for _ in range(tools.MAX_JSON_DEPTH + 2): deep = {"a": deep}
+            with self.assertRaises(tools.ToolError):
+                reg.invoke("fs.write", {"path": "d.json", "text": "x"}, granted={"fs.write"}, tenant_id="tn_a", context=deep)
+            with self.assertRaises(tools.ToolError):
+                reg.invoke("fs.write", {"path": "a.txt", "text": "x", "extra": 1}, granted={"fs.write"}, tenant_id="tn_a")
+        finally:
+            td.cleanup()
+
+
 if __name__ == "__main__":
     unittest.main()

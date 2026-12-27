@@ -3,13 +3,13 @@
   "written": "2026-12-27",
   "repository": "jayprophit/Ergynth",
   "branch": "main",
-  "verified_baseline_commit": "6c00f86bd7ce5a702d5f48975fdd927bbde8f31c885700ec02aa85ee118631a4",
+  "verified_baseline_commit": "ddcef87ec4f8524c9c09a7e9e29ffcd50f5f4acb45dd842977b89d3af7bbe79c",
   "merged_pr": {
     "number": 2,
     "merge_commit": "36394de2f79b5073756272bbecbf029c15f600ff016e71e930d90942dd840e4c"
   },
   "schema_version": 8,
-  "backend_tests": 162,
+  "backend_tests": 191,
   "requirements_registry": {
     "total": 590,
     "work_packages": 71,
@@ -44,7 +44,8 @@
     "tool registry boundary with capability checks and tenant-bound evidence receipts",
     "worker handlers: task.execute, plan.step",
     "fixture-level contract adapters for Genesis/Aetherius ONE/Agent Bridge (NOT live)",
-    "sandboxed workspace jail (fs.read/fs.write/list) and argv-only allowlisted terminal runner exposed as capability-gated tools (WP-071a PARTIAL, WP-072a IMPLEMENTED)"
+    "sandboxed workspace jail (fs.read/fs.write/list) and argv-only allowlisted terminal runner exposed as capability-gated tools (WP-071a PARTIAL, WP-072a IMPLEMENTED)",
+    "restored hardened tools boundary ergynth.tool/2 (depth/node/size limits, context-bound receipts, detached args, sanitised errors) with sandbox tools integrated (fs.read/fs.write/terminal.run, strict schemas)"
   ],
   "not_implemented_highlights": [
     "WP-068 browser automation",
@@ -65,7 +66,8 @@
     "reservation ownership/expiry/single-use and streaming budget accounting partly open (F087/F115)",
     "plan step update and job enqueue are not a single transaction; reconcile() mitigates (F123 partial)",
     "weighted registry % is diluted by 330 NOT_STARTED registrations; simulated/tested weights not separated",
-    "this session's device could not dispatch genuine remote parallel workers; parallel matrix is local CI concurrency only"
+    "this session's device could not dispatch genuine remote parallel workers; parallel matrix is local CI concurrency only",
+    "sandbox is not OS-level isolation: no CPU/memory/network quotas, process-tree kill, or streaming caps; unqualified terminal tools must stay disabled in production"
   ],
   "next_work_packages": [
     "WP-068",
