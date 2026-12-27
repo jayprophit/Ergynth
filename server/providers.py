@@ -460,10 +460,15 @@ def billing_class(provider) -> str:
     if host == "openrouter.ai" or host.endswith(".openrouter.ai"):
         if model.endswith(":free"):
             return "free_tier"
-    if host == "opencode.ai" and model in FREE_OPENCODE_GO_MODELS:
+    if host == "opencode.ai":
         path = urllib.parse.urlparse(getattr(provider, "url", "") or "").path
         if path.startswith("/inference/go"):
-            return "free_tier"
+            # OpenCode Go models are covered by the existing Go subscription
+            # allowance (observed billing_source=go, cost=0). This is existing
+            # subscription capacity, not pay-as-you-go fallback.
+            if model in FREE_OPENCODE_GO_MODELS:
+                return "free_tier"
+            return "subscription"
     return "paid"
 
 

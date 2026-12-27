@@ -88,8 +88,9 @@ class TestProviderManager(unittest.TestCase):
             self.assertEqual(req.headers["Authorization"], "Bearer secret-go-value")
             self.assertEqual(providers.billing_class(prov), "free_tier")
             self.assertFalse(providers.requires_payment(prov))
-            paid = providers.build_provider("opencode_go", "gpt-6-luna", "secret-go-value")
-            self.assertEqual(providers.billing_class(paid), "paid")
+            sub = providers.build_provider("opencode_go", "gpt-5.6-luna", "secret-go-value")
+            self.assertEqual(providers.billing_class(sub), "subscription")
+            self.assertFalse(providers.requires_payment(sub))
             c2 = PM.add_connection(self.c, "tn_a", name="Go", kind="opencode_go",
                                    model="iceman-contributor-free", key_env="OPENCODE_GO_API_KEY")
             fake = {"text": "ERGYNTH_LIVE_OK", "usage": {"prompt_tokens": 10, "completion_tokens": 3,

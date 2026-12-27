@@ -1,0 +1,87 @@
+{
+  "schema": "ergynth.wave8.batch2.ai-creation/1",
+  "credential_value_recorded": false,
+  "spend_gbp": 0,
+  "live_ai": {
+    "generation": {
+      "ok": true,
+      "project_id": "cp_9ad76b0c14943137",
+      "ai_executed": true,
+      "provider": "opencode_go",
+      "model": "gpt-5.6-luna",
+      "generator": "ai-provider",
+      "files": [
+        "README.md",
+        "app.js",
+        "index.html",
+        "requirements.json",
+        "styles.css"
+      ],
+      "usage": {
+        "prompt_tokens": 122,
+        "completion_tokens": 4334,
+        "total_tokens": 4456,
+        "cost": 0
+      },
+      "static_tests_passed": true,
+      "checks": [
+        {
+          "name": "index_present",
+          "passed": true
+        },
+        {
+          "name": "styles_linked",
+          "passed": true
+        },
+        {
+          "name": "script_linked",
+          "passed": true
+        },
+        {
+          "name": "responsive_viewport",
+          "passed": true
+        },
+        {
+          "name": "readme_present",
+          "passed": true
+        }
+      ]
+    },
+    "conversation_edit": {
+      "applied": true,
+      "ai_executed": true,
+      "engine": "ai-provider",
+      "changed_paths": [
+        "index.html"
+      ],
+      "version": 2,
+      "provider": "opencode_go",
+      "model": "gpt-5.6-luna",
+      "summary": "Changed the main hero heading to \u201cWelcome to Ergynth Live.\u201d The existing accent palette already uses green via the --green CSS variable, so no additional stylesheet change was needed."
+    }
+  },
+  "fullstack_reference": {
+    "ok": true,
+    "generator": "deterministic",
+    "ai_executed": false,
+    "files": [
+      "README.md",
+      "app.js",
+      "backend/app.py",
+      "backend/test_app.py",
+      "index.html",
+      "migrations/schema.sql",
+      "requirements.json",
+      "requirements.txt",
+      "styles.css"
+    ],
+    "tests": {
+      "tests_run": 2,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "execution_note": "Generated backend loaded and tested in isolated temporary directory with SQLite persistence and tenant isolation checks."
+  },
+  "overall_ok": true
+}

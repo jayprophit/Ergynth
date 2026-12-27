@@ -211,6 +211,17 @@ def _provider_for_row(row, key_env: str = ""):
         raise ProviderManagerError(str(exc)) from exc
 
 
+def build_connection_provider(conn, tenant_id: str, connection_id: str, model: str | None = None):
+    """Build a provider instance for an enabled connection; raises on bad references."""
+    row = _row(conn, tenant_id, connection_id)
+    if row["revoked_at"] or not row["enabled"]:
+        raise ProviderManagerError("connection is disabled or revoked")
+    prov = _provider_for_row(row)
+    if model:
+        prov.model = str(model)[:200]
+    return prov
+
+
 def probe_connection(conn, tenant_id: str, connection_id: str, *, prompt: str = "",
                      max_tokens: int = 128, timeout: float = 30.0) -> dict:
     """Perform one minimal live inference probe using the connection's reference.
