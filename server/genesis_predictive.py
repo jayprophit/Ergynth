@@ -18,7 +18,7 @@ from pathlib import Path
 
 ADAPTER_VERSION = "ergynth.genesis-adapter/v1"
 CHECKPOINT_SCHEMA = "genesis.world-model.predictor-checkpoint/v1"
-ALLOWED_KINDS = {"hybrid", "persistence", "movement_rule", "linear_observation", "jepa_v1"}
+ALLOWED_KINDS = {"genesis_hybrid_v3", "persistence", "movement_rule", "linear_observation", "jepa_v1"}
 MAX_CHECKPOINT_BYTES = 4 * 1024 * 1024
 
 
@@ -55,7 +55,7 @@ def verify_checkpoint(path: str | os.PathLike) -> dict:
     predictor = payload.get("predictor")
     if not isinstance(predictor, dict) or predictor.get("kind") not in ALLOWED_KINDS:
         raise GenesisCheckpointError("checkpoint predictor kind unsupported or missing")
-    if predictor.get("kind") == "hybrid":
+    if predictor.get("kind") == "genesis_hybrid_v3":
         sel = predictor.get("selection")
         if not isinstance(sel, dict) or sel.get("selected") not in ALLOWED_KINDS - {"hybrid"}:
             raise GenesisCheckpointError("hybrid checkpoint lacks a valid validated selection")

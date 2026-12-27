@@ -81,6 +81,11 @@ class TestGenesisAdapter(unittest.TestCase):
             with self.assertRaises(gp.GenesisCheckpointError):
                 gp.verify_checkpoint(bad)
             self.assertEqual([x for x in gp.discover_checkpoints([td]) if x["ok"]], [info])
+            hybrid = os.path.join(td, "hybrid.json")
+            json.dump({"schema": gp.CHECKPOINT_SCHEMA, "name": "genesis_hybrid_v3", "version": "v3",
+                       "predictor": {"kind": "genesis_hybrid_v3", "selection": {"selected": "movement_rule"},
+                                     "selected": {"kind": "movement_rule", "table": {"0": [0, 0]}}}}, open(hybrid, "w"))
+            self.assertEqual(gp.verify_checkpoint(hybrid)["kind"], "genesis_hybrid_v3")
 
     def test_no_inference_without_genesis_checkout(self):
         with tempfile.TemporaryDirectory() as td:
