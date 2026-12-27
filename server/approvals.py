@@ -207,30 +207,40 @@ def _expire(conn, row, now: datetime, *, in_tx: bool = False):
 def decide(conn, tenant_id: str, approval_id: str, approver: str, approve: bool, reason: str = "",
            delegation: str = "") -> dict:
     now = _now()
+    outcome = None
+    pending_error = None
     with _write(conn):
         row = conn.execute("SELECT * FROM approvals WHERE id = ? AND tenant_id = ?", (approval_id, tenant_id)).fetchone()
         if row is None:
             raise ApprovalError("approval not found")
-        status = _expire(conn, row, now, in_tx=True)
-        if status != "pending":
-            raise ApprovalError("approval is not pending (status=%s)" % status)
-        if not approver or not isinstance(approver, str):
-            raise ApprovalError("approver required")
-        if approver == row["requester"] and row["risk"] == "high":
-            raise ApprovalError("requester cannot self-approve a high-risk action")   # separation of duties
-        delegation_label = _validate_delegation(conn, tenant_id, approver, row["action"], row["risk"], delegation or "")
-        status = "approved" if approve else "rejected"
-        cur = conn.execute("UPDATE approvals SET status = ?, approver = ?, decided_at = ?, delegation = ?, reason = ?, updated_at = ? "
-                           "WHERE id = ? AND tenant_id = ? AND status = 'pending'",
-                           (status, approver, _ts(now), delegation_label[:120], str(reason)[:500], _ts(now), approval_id, tenant_id))
-        if cur.rowcount != 1:
-            raise ApprovalError("approval is no longer pending")
-        _audit(conn, tenant_id, approval_id, status, approver,
-               {"delegation": delegation_label, "reason": str(reason)[:500]})
-        _notify(conn, tenant_id, "approval", approval_id, "approval.%s" % status, row["requester"],
-                "Approval %s for %s was %s" % (approval_id, row["action"], status))
-    return {"id": approval_id, "status": status, "approver": approver}
-
+        if row["status"] == "pending" and row["expires_at"] <= _ts(now):
+            # Persist the expiry transition even though the decision fails.
+            _expire(conn, row, now, in_tx=True)
+            pending_error = "approval is not pending (status=expired)"
+        else:
+            status = row["status"]
+            if status != "pending":
+                pending_error = "approval is not pending (status=%s)" % status
+            else:
+                if not approver or not isinstance(approver, str):
+                    raise ApprovalError("approver required")
+                if approver == row["requester"] and row["risk"] == "high":
+                    raise ApprovalError("requester cannot self-approve a high-risk action")   # separation of duties
+                delegation_label = _validate_delegation(conn, tenant_id, approver, row["action"], row["risk"], delegation or "")
+                status = "approved" if approve else "rejected"
+                cur = conn.execute("UPDATE approvals SET status = ?, approver = ?, decided_at = ?, delegation = ?, reason = ?, updated_at = ? "
+                                   "WHERE id = ? AND tenant_id = ? AND status = 'pending'",
+                                   (status, approver, _ts(now), delegation_label[:120], str(reason)[:500], _ts(now), approval_id, tenant_id))
+                if cur.rowcount != 1:
+                    raise ApprovalError("approval is no longer pending")
+                _audit(conn, tenant_id, approval_id, status, approver,
+                       {"delegation": delegation_label, "reason": str(reason)[:500]})
+                _notify(conn, tenant_id, "approval", approval_id, "approval.%s" % status, row["requester"],
+                        "Approval %s for %s was %s" % (approval_id, row["action"], status))
+                outcome = {"id": approval_id, "status": status, "approver": approver}
+    if pending_error is not None:
+        raise ApprovalError(pending_error)
+    return outcome
 
 def revoke(conn, tenant_id: str, approval_id: str, actor: str, reason: str = "") -> dict:
     with _write(conn):
