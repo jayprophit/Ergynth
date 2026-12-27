@@ -1456,8 +1456,8 @@
         {
           "id": "POL-F123",
           "title": "POL-F123",
-          "status": "PARTIAL",
-          "evidence": "reconcile() sweep recovers queued steps with dead/cancelled jobs (retry key); revision cancels obsolete jobs; enqueue+step update still not one transaction"
+          "status": "IMPLEMENTED",
+          "evidence": "Atomic job enqueue + plan-step linkage (rollback together), concurrent decompose links once, completed-job recovery & atomic completion; regression tests test_planner_batch_recovery (PR #3/#4); scheduler rollback/serialisation tests in test_agent_manager_batch"
         },
         {
           "id": "POL-F124",

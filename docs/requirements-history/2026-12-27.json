@@ -12,10 +12,10 @@
   "pillar_weighted_estimate_pct": 20.33
  },
  "counts_by_status": {
-  "IMPLEMENTED": 136,
+  "IMPLEMENTED": 137,
   "NOT_STARTED": 405,
   "COMPLETE": 2,
-  "PARTIAL": 41,
+  "PARTIAL": 40,
   "SPECIFIED": 2,
   "SIMULATED": 4
  },
@@ -39,7 +39,7 @@
   "POL-WP-021": 59.5,
   "POL-WP-030": 41.2,
   "POL-WP-040": 60.0,
-  "POL-WP-041": 62.1,
+  "POL-WP-041": 62.9,
   "POL-WP-051": 50.0,
   "POL-WP-052": 33.9,
   "POL-WP-053": 0.0,

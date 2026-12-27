@@ -3,49 +3,38 @@
   "written": "2026-12-27",
   "repository": "jayprophit/Ergynth",
   "branch": "main",
-  "verified_baseline_commit": "ddcef87ec4f8524c9c09a7e9e29ffcd50f5f4acb45dd842977b89d3af7bbe79c",
+  "verified_baseline_commit": "ea202a169492fa1468a3f365e29e167238832cccbb2a47b374b300a96d9dbf8f",
   "merged_pr": {
-    "number": 2,
-    "merge_commit": "36394de2f79b5073756272bbecbf029c15f600ff016e71e930d90942dd840e4c"
+    "number": 4,
+    "merge_commit": "ea202a169492fa1468a3f365e29e167238832cccbb2a47b374b300a96d9dbf8f",
+    "note": "PR #3 superseded and closed; candidate 05a382d4, reconciled 565bd885"
   },
   "schema_version": 8,
-  "backend_tests": 191,
+  "backend_tests": 195,
   "requirements_registry": {
     "total": 590,
     "work_packages": 71,
     "not_started_approx_pct": 70
   },
   "ci_verified": {
-    "commit": "eff20df1",
+    "commit": "ea202a169492fa1468a3f365e29e167238832cccbb2a47b374b300a96d9dbf8f",
     "passed": 10,
     "total": 10,
-    "includes": [
-      "backend+registry",
-      "app",
-      "backend integration e2e",
-      "bridge",
-      "licence gate",
-      "bundle budget",
-      "lighthouse",
-      "build",
-      "deploy",
-      "deployed playwright e2e"
-    ]
+    "note": "reported by Kai review of PR #4 / post-merge CI; backend 195 tests"
   },
   "spend_gbp": 0,
   "implemented": [
     "hardened HTTP API/auth/tenants/companies/tasks/workers",
-    "durable job queue with leases, fencing, retries, budgets (tenant + system-wide USD), reservation evidence",
+    "durable job queue with leases, fencing, bounded retries, budgets (tenant + system-wide USD), reservation evidence",
     "multi-provider catalogue (13 kinds) + router modes + consensus comparison",
-    "finance double-entry ledger, currency separation, per-currency trial balance",
+    "double-entry finance ledger, currency separation, per-currency trial balance",
     "runtime profiles standalone/ecosystem/hybrid/offline with transport-level enforcement",
-    "planner: schema ergynth.plan/1, governance rejection, dependency graph, evidence-bound completion",
-    "durable plan decomposition, revision fencing, approval gate, reconcile sweep, agent manager + coordinator",
-    "tool registry boundary with capability checks and tenant-bound evidence receipts",
-    "worker handlers: task.execute, plan.step",
-    "fixture-level contract adapters for Genesis/Aetherius ONE/Agent Bridge (NOT live)",
-    "sandboxed workspace jail (fs.read/fs.write/list) and argv-only allowlisted terminal runner exposed as capability-gated tools (WP-071a PARTIAL, WP-072a IMPLEMENTED)",
-    "restored hardened tools boundary ergynth.tool/2 (depth/node/size limits, context-bound receipts, detached args, sanitised errors) with sandbox tools integrated (fs.read/fs.write/terminal.run, strict schemas)"
+    "validated planner (schema, governance rejection, dependency graph, evidence-bound completion, atomic linkage)",
+    "durable decomposition, revision fencing, approval gate, reconcile sweep, agent manager + coordinator (serialised assignment)",
+    "authoritative tool boundary ergynth.tool/2: depth/node/size limits, strict schemas, context-bound receipts, detached args, sanitised errors, cancellation, verify_receipt",
+    "sandboxed workspace jail (O_NOFOLLOW dirfd traversal, hard-link refusal) + terminal runner FAIL-CLOSED unless an explicitly configured isolated runner is supplied",
+    "worker handlers: task.execute, plan.step (permission/lease/payload checks, parallel worker qualification matrix, local concurrency)",
+    "fixture-level contract adapters for Genesis/Aetherius ONE/Agent Bridge (NOT live)"
   ],
   "not_implemented_highlights": [
     "WP-068 browser automation",
@@ -61,22 +50,23 @@
     "licensing/branding remediation"
   ],
   "known_limitations": [
-    "no live AI, browser, terminal or filesystem execution has been qualified",
-    "ecosystem adapters are fixture/contract level only; pins are 8-char ids not full SHAs",
-    "reservation ownership/expiry/single-use and streaming budget accounting partly open (F087/F115)",
-    "plan step update and job enqueue are not a single transaction; reconcile() mitigates (F123 partial)",
-    "weighted registry % is diluted by 330 NOT_STARTED registrations; simulated/tested weights not separated",
-    "this session's device could not dispatch genuine remote parallel workers; parallel matrix is local CI concurrency only",
-    "sandbox is not OS-level isolation: no CPU/memory/network quotas, process-tree kill, or streaming caps; unqualified terminal tools must stay disabled in production"
+    "no live AI, browser or remote execution qualified; ecosystem adapters are fixtures only",
+    "terminal execution is disabled (fail closed) until an isolation backend is configured; process-tree kill, resource quotas, network isolation, streaming caps not implemented",
+    "filesystem protections depend on a trusted workspace provisioner; cross-tenant isolation enforced by workspace tenant binding",
+    "F087 streaming budget accounting and F115 reservation ownership/expiry/single-use still open (partly mitigated by DB-validated scope)",
+    "weighted registry % (21.8%) mixes statuses and is not production readiness; simulated/tested/accepted not separated",
+    "parallel matrix is local CI concurrency, not live distributed multi-host workers",
+    "no repo rename; licensing/branding remediation open"
   ],
   "next_work_packages": [
-    "WP-068",
-    "WP-069",
-    "WP-071",
-    "WP-072",
-    "approval centre",
-    "WP-055",
-    "live provider-backed AI worker qualification"
+    "WP-071/072 isolation backend qualification",
+    "WP-068 browser automation",
+    "WP-069 pagination/extraction",
+    "approval centre API/UI",
+    "WP-055 first standalone business workflow",
+    "live provider-backed AI worker qualification",
+    "F087/F115",
+    "WP-082..101 business engines"
   ],
   "authorisation_controls": [
     "\u00a30 extra spend",

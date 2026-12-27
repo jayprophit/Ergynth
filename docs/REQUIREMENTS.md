@@ -8,10 +8,10 @@ Completion is a weighted sum of the recorded statuses (NOT_STARTED 0 … COMPLET
 
 | Status | Count |
 |---|---|
-| IMPLEMENTED | 136 |
+| IMPLEMENTED | 137 |
 | NOT_STARTED | 405 |
 | COMPLETE | 2 |
-| PARTIAL | 41 |
+| PARTIAL | 40 |
 | SPECIFIED | 2 |
 | SIMULATED | 4 |
 
@@ -38,7 +38,7 @@ Completion is a weighted sum of the recorded statuses (NOT_STARTED 0 … COMPLET
 | POL-WP-021 — Backend review findings (POL-F001–F015) | 100 | 59.5% |
 | POL-WP-030 — Industrial pillars (POL-P01–P30) — scope register | 30 | 41.2% |
 | POL-WP-040 — Finance engine — double-entry ledger (POL-P12) | 5 | 60.0% |
-| POL-WP-041 — Ergynth checkpoint review remediation (Stage 61 Ergynth directive) | 35 | 62.1% |
+| POL-WP-041 — Ergynth checkpoint review remediation (Stage 61 Ergynth directive) | 35 | 62.9% |
 | POL-WP-051 — Independent runtime profiles (standalone / ecosystem / hybrid / offline) sharing one codebase; standalone must run with ecosystem repos absent | 7 | 50.0% |
 | POL-WP-052 — Standalone agent harness: planner, task decomposition, agent manager, coordinator, context/memory, tool registry, MCP client, verification, learning, recovery, scheduler, human oversight — reusing jobs/worker/providers/router | 14 | 33.9% |
 | POL-WP-053 — Third-party model and agent integrations (OpenAI, Anthropic, Gemini, DeepSeek, Qwen, Mistral, xAI, Azure, NVIDIA, Meta, Zhipu/GLM, OpenRouter, OpenCode Go, Ollama, llama.cpp, BitNet, HuggingFace, custom) and optional external harness adapters (LangGraph, AutoGen, CrewAI, PydanticAI, agent SDKs) — never mandatory | 1 | 0.0% |
@@ -316,7 +316,7 @@ Completion is a weighted sum of the recorded statuses (NOT_STARTED 0 … COMPLET
 | POL-F120 | Tighten billing entitlement matching (no provider-wide grants, restricted :free) | NOT_STARTED |  |
 | POL-F121 | POL-F121 | IMPLEMENTED | Job idempotency key includes plan revision (plan:rN:step) so a revised step never reuses an obsolete job; test_f121 |
 | POL-F122 | POL-F122 | IMPLEMENTED | complete_step requires the step's own queued job_id, queued status, all dependencies done and a sha256:<64hex> evidence digest for success; records plan_step_events; idempotent; test_f122 |
-| POL-F123 | POL-F123 | PARTIAL | reconcile() sweep recovers queued steps with dead/cancelled jobs (retry key); revision cancels obsolete jobs; enqueue+step update still not one transaction |
+| POL-F123 | POL-F123 | IMPLEMENTED | Atomic job enqueue + plan-step linkage (rollback together), concurrent decompose links once, completed-job recovery & atomic completion; regression tests test_planner_batch_recovery (PR #3/#4); scheduler rollback/serialisation tests in test_agent_manager_batch |
 | POL-F124 | POL-F124 | IMPLEMENTED | save_plan validates company ownership by tenant; decompose refuses non-approved plans; status limited to approved|draft; test_f124 |
 | POL-F125 | POL-F125 | IMPLEMENTED | Migration 007: immutable plan_revisions snapshots on save/revise + plan_step_events (job id, evidence digest); revisions() accessor; prior revisions preserved |
 | POL-F126 | POL-F126 | IMPLEMENTED | Length/type limits: title ≤300, key ≤64, agent ≤64, acceptance criteria 3–500 chars × ≤20, measurable criteria required; tests |
