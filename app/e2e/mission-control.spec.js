@@ -6,6 +6,8 @@ import { test, expect } from '@playwright/test';
 test('Mission Control signs in, creates a business/project and approves an approval', async ({ page }) => {
   const businesses = [{ id: 'bz_1', name: 'Atlas Research', purpose: 'Research', hive_id: 'hv_1', status: 'active' }];
   const projects = [];
+  let releaseReport;
+  const delayReport = new Promise(resolve => { releaseReport = resolve; });
   const approvals = [{ id: 'ap_1', action: 'business.invoice.issue', risk: 'high', status: 'pending',
                        requester: 'user-1', expires_at: '2030-01-01T00:00:00.000000Z', escalation_level: 0 }];
   const json = (route, data, status = 200) => route.fulfill({
@@ -34,7 +36,9 @@ test('Mission Control signs in, creates a business/project and approves an appro
       projects.push(p);
       return json(route, { data: { project_id: 'bp_new', duplicate: false, stage: 'brief_received' } }, 201);
     }
+    if (path === '/creation/projects' && method === 'GET') return json(route, {data: []});
     if (path === '/business/bz_1' && method === 'GET') {
+      await delayReport;
       return json(route, { data: { business: businesses[0], departments: [], agents: [], projects,
         lessons: [], events: [], totals: { projects: projects.length, invoiced_cents: 0, delivered_projects: 0, synthetic: true }, external_commitments: false } });
     }
@@ -100,9 +104,38 @@ test('Mission Control signs in, creates a business/project and approves an appro
   await page.getByTestId('select-business-bz_1').click();
   await page.getByTestId('project-form').locator('input[name="customer_name"]').fill('Synthetic Client');
   await page.getByTestId('project-form').locator('textarea[name="brief"]').fill('Assess aluminium for lightweight packaging');
+  releaseReport();
+  await expect(page.getByTestId('business-report')).toBeVisible();
+  await expect(page.getByPlaceholder('Synthetic customer')).toHaveValue('Synthetic Client');
   await page.getByTestId('create-project').click();
   await expect(page.getByTestId('message')).toContainText('Project created');
   await expect(page.getByTestId('project-bp_new')).toContainText('Synthetic Client');
   await page.getByTestId('project-bp_new').getByRole('button', { name: 'research' }).click();
   await expect(page.getByTestId('message')).toContainText('research');
+
+  await page.getByRole('button', { name: 'Create', exact: true }).click();
+  const idea = page.locator('textarea[name="idea"]');
+  await idea.fill('A scheduling application');
+  const draft = page.getByRole('button', { name: 'Draft with on-device AI' });
+  await page.evaluate(() => Object.defineProperty(window, 'LanguageModel', { configurable: true, value: undefined }));
+  await draft.click();
+  await expect(page.locator('[data-draft-status]')).toContainText('No ready browser model');
+  // Browser API contract fixture only, never evidence of real inference.
+  await page.evaluate(() => Object.defineProperty(window, 'LanguageModel', { value: {
+    availability: async () => 'available',
+    create: async () => ({
+      prompt: async input => window.echoDraft ? 'Echo: ' + input : 'Review shifts <script>bad()</script>',
+      destroy: () => { window.draftClosed = true; }
+    })
+  }}));
+  await draft.click();
+  await expect(page.locator('[data-candidate]')).toHaveValue('Review shifts <script>bad()</script>');
+  await expect(idea).toHaveValue('A scheduling application');
+  expect(await page.evaluate(() => window.draftClosed)).toBe(true);
+  await page.getByRole('button', {name:'Replace idea with draft'}).click();
+  await expect(idea).toHaveValue('Review shifts <script>bad()</script>');
+  await page.evaluate(() => { window.echoDraft = true; });
+  await draft.click();
+  await expect(page.locator('[data-draft-status]')).toContainText('Model echoed');
+  await expect(page.locator('[data-candidate]')).toBeHidden();
 });

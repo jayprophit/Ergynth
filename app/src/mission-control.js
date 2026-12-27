@@ -155,9 +155,37 @@ function authHtml() {
 
 function bind(root) {
   root.addEventListener('click', async event => {
+    const draft = event.target.closest('[data-local-draft]');
+    if (draft) return generateDraft(draft);
+    if (event.target.closest('[data-use-draft]')) {
+      const form = event.target.form;
+      const candidate = form.querySelector('[data-candidate]');
+      if (candidate.value.trim().length >= 10 && candidate.value.length <= 4000) {
+        form.elements.idea.value = candidate.value.trim();
+        form.querySelector('[data-draft-status]').textContent = 'Draft copied. Review before generating files.';
+      } else form.querySelector('[data-draft-status]').textContent = 'Draft must be 10–4000 characters.';
+      return;
+    }
     const btn = event.target.closest('[data-action]');
     if (!btn) return;
     event.preventDefault();
+    if (btn.dataset.action === 'biz-select') {
+      // Loading a report must never replace an in-progress project form.
+      const panel = root.querySelector('[data-report-panel]');
+      const id = btn.dataset.id;
+      state.selectedBusinessId = id;
+      panel.textContent = 'Loading report…';
+      try {
+        const report = await api().get('/business/' + encodeURIComponent(id));
+        if (root.contains(panel) && state.selectedBusinessId === id) {
+          state.businessReport = report;
+          panel.innerHTML = renderBusinessReport(report);
+        }
+      } catch {
+        if (root.contains(panel) && state.selectedBusinessId === id) panel.textContent = 'Report unavailable. Try again.';
+      }
+      return;
+    }
     try {
       await handleAction(btn.dataset, root);
     } catch (err) { setError(err); }
@@ -180,6 +208,55 @@ function bind(root) {
       render(root);
     }
   });
+}
+
+async function generateDraft(button) {
+  const form = button.form;
+  const status = form.querySelector('[data-draft-status]');
+  const idea = form.elements.idea.value.trim();
+  if (!idea) { status.textContent = 'Enter an idea first.'; return; }
+  if (button.cancelDraft) { button.cancelDraft(); return; }
+  form.querySelector('[data-draft-review]').hidden = true;
+  const controller = new AbortController();
+  const { signal } = controller;
+  const timer = setTimeout(() => controller.abort(), 45000);
+  button.cancelDraft = () => controller.abort();
+  button.textContent = 'Cancel draft';
+  status.textContent = 'Checking on-device model…';
+  let session;
+  try {
+    const model = globalThis.LanguageModel;
+    if (!model || await model.availability() !== 'available') {
+      status.textContent = 'No ready browser model. You can still generate files from your idea.';
+      return;
+    }
+    signal.throwIfAborted();
+    status.textContent = 'Drafting locally…';
+    session = await model.create({ signal });
+    const instruction = 'Write an actionable plain-text project brief under 3000 characters. Include audience, key features and testable outcomes. No code or invented facts. Idea: ' + idea;
+    const result = await session.prompt(instruction, { signal });
+    if (typeof result === 'string' && (result.includes(instruction) || result.trim() === idea ||
+        /just echoing back the input/i.test(result))) {
+      status.textContent = 'Model echoed the prompt. No usable draft generated.';
+      return;
+    }
+    signal.throwIfAborted();
+    if (typeof result !== 'string' || result.trim().length < 10 || result.length > 4000) throw new Error();
+    if (!form.isConnected || form.elements.idea.value.trim() !== idea) {
+      status.textContent = 'Idea changed. Generate a fresh draft.';
+      return;
+    }
+    form.querySelector('[data-candidate]').value = result.trim();
+    form.querySelector('[data-draft-review]').hidden = false;
+    status.textContent = 'On-device draft ready. Your original idea is unchanged.';
+  } catch {
+    status.textContent = signal.aborted ? 'Draft cancelled or timed out.' : 'Local generation failed. Your idea is unchanged.';
+  } finally {
+    clearTimeout(timer);
+    button.cancelDraft = null;
+    button.textContent = 'Draft with on-device AI';
+    session?.destroy();
+  }
 }
 
 async function handleForm(form, root) {
@@ -351,11 +428,6 @@ async function handleAction(dataset, root) {
   if (action === 'creation-export') {
     state.creationExport = await api().get(`/creation/projects/${encodeURIComponent(dataset.id)}/export`);
     setMessage('Export archive ready (' + state.creationExport.bytes + ' bytes).');
-    return;
-  }
-  if (action === 'biz-select') {
-    state.selectedBusinessId = dataset.id;
-    await loadBusinessReport(dataset.id);
     return;
   }
   if (action === 'step') {
@@ -534,8 +606,16 @@ function renderCreation() {
         <label>Autonomy <input name="autonomy" type="number" min="0" max="5" value="3" style="width:80px"></label>
         <input name="idempotency_key" placeholder="Idempotency key (optional)">
       </div>
+      <div>
+        <button type="button" data-local-draft>Draft with on-device AI</button>
+        <span role="status" data-draft-status>Uses an installed browser model only. No cloud fallback.</span>
+        <div hidden data-draft-review>
+          <label>Review AI draft<textarea maxlength="4000" data-candidate></textarea></label>
+          <button type="button" data-use-draft>Replace idea with draft</button>
+        </div>
+      </div>
       <button class="primary" type="submit" data-testid="create-creation">Generate creation</button>
-      <p class="muted">Deterministic generator qualification (not live AI generation); provider-backed generation is tracked separately.</p>
+      <p class="muted">Files use deterministic templates. Optional AI drafts only the brief.</p>
     </form>`;
   let detail = '';
   const p = state.selectedCreation;
@@ -602,7 +682,7 @@ function renderBusinesses() {
   return `<div data-testid="businesses-view">
     ${card('Businesses', list + createForm)}
     ${projForm ? card('Projects', projForm) : ''}
-    ${state.businessReport ? renderBusinessReport(state.businessReport) : ''}
+    <div data-report-panel>${state.businessReport ? renderBusinessReport(state.businessReport) : ''}</div>
   </div>`;
 }
 
