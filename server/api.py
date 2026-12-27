@@ -257,6 +257,8 @@ class Api:
 
             if route == "/equipment" or route.startswith("/equipment/"):
                 from . import equipment_location as eq_mod
+                from urllib.parse import parse_qs, unquote
+                query = parse_qs(qs)
                 if route == "/equipment" and method == "GET":
                     return 200, {"data": eq_mod.list_equipment(conn, user["tenant_id"], query.get("location", [None])[0])}
                 if route == "/equipment" and method == "POST":
@@ -276,7 +278,7 @@ class Api:
                         conn.rollback(); return err(409, "conflict", str(exc))
                     except ValueError as exc:
                         conn.rollback(); return err(422, "validation_error", str(exc))
-                parts = [p for p in route[len("/equipment/"):].split("/") if p]
+                parts = [unquote(p) for p in route[len("/equipment/"):].split("/") if p]
                 if len(parts) == 1:
                     eid = parts[0]
                     if method == "GET":
@@ -291,6 +293,7 @@ class Api:
                         if lon is not None and (isinstance(lon, bool) or not isinstance(lon, (int, float))):
                             return err(422, "invalid_coordinates", "longitude must be numeric")
                         try:
+                            conn.execute("BEGIN IMMEDIATE")
                             out = eq_mod.update_location(conn, user["tenant_id"], eid, self._s(data, "location", 240), lat, lon, actor=user["user_id"])
                             conn.commit(); return 200, {"data": out}
                         except LookupError as exc: conn.rollback(); return err(404, "not_found", str(exc))
@@ -308,6 +311,12 @@ class Api:
 
             if route == "/dependencies" or route.startswith("/dependencies/"):
                 from . import project_dependencies as dep_mod
+                if route == "/dependencies/projects" and method == "GET":
+                    rows = conn.execute(
+                        "SELECT p.id, p.customer_name, substr(p.brief,1,50) AS brief, b.name AS business "
+                        "FROM business_projects p JOIN businesses b ON b.id=p.business_id AND b.tenant_id=p.tenant_id "
+                        "WHERE p.tenant_id=? ORDER BY b.name,p.customer_name,p.id", (user["tenant_id"],))
+                    return 200, {"data": [dict(row) for row in rows]}
                 if route == "/dependencies" and method == "GET":
                     pid = query.get("project_id", [None])[0]
                     if not pid: return err(422, "project_id", "project_id query parameter is required")
