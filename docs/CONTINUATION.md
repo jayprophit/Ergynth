@@ -1,6 +1,7 @@
 # Continuation state (durable — every session is disposable)
 
 ## CURRENT STATUS
+- Machine-readable handoff: `docs/HANDOFF.json` (baseline eff20df1, next packages WP-068/069/071/072, approval centre, WP-055).
 - Main now includes **PR #2 merged** (merge commit 36394de2; candidate 9761c800): parallel harness remediation — strict tool input validation/cancellation/context-bound receipts, tenant-isolated atomic agent assignment, atomic job linkage/revision fencing/bounded retries/completed-job reconciliation, worker permission enforcement + immutable payload checks, 4-runner parallel qualification matrix. Local 183/183 tests; main CI 10/10 green including Lighthouse and deployed Playwright. Parallel workers exist as a CI job matrix (local runtime concurrency, not live third-party AI or multi-host).
 - Repository **jayprophit/Ergynth** · product **Ergynth** (retired: Engynth, Polsia). Identity: `docs/IDENTITY.md`.
 - **183 backend tests**, schema **v8**, spend **£0**. Metrics live only in the generated `docs/REQUIREMENTS.md` / `docs/requirements-history/`.

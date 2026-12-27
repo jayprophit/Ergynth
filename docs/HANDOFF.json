@@ -1,0 +1,36 @@
+{
+  "schema": "ergynth.handoff/1",
+  "written": "2026-12-27",
+  "repository": "jayprophit/Ergynth",
+  "branch": "main",
+  "verified_baseline_commit": "eff20df1b318f2fb0c7a1d57910bc96cf468ebe00faac603d90e539609bd3259",
+  "merged_pr": {"number": 2, "merge_commit": "36394de2f79b5073756272bbecbf029c15f600ff016e71e930d90942dd840e4c"},
+  "schema_version": 8,
+  "backend_tests": 183,
+  "requirements_registry": {"total": 590, "work_packages": 71, "not_started_approx_pct": 70},
+  "ci_verified": {"commit": "eff20df1", "passed": 10, "total": 10, "includes": ["backend+registry", "app", "backend integration e2e", "bridge", "licence gate", "bundle budget", "lighthouse", "build", "deploy", "deployed playwright e2e"]},
+  "spend_gbp": 0,
+  "implemented": [
+    "hardened HTTP API/auth/tenants/companies/tasks/workers",
+    "durable job queue with leases, fencing, retries, budgets (tenant + system-wide USD), reservation evidence",
+    "multi-provider catalogue (13 kinds) + router modes + consensus comparison",
+    "finance double-entry ledger, currency separation, per-currency trial balance",
+    "runtime profiles standalone/ecosystem/hybrid/offline with transport-level enforcement",
+    "planner: schema ergynth.plan/1, governance rejection, dependency graph, evidence-bound completion",
+    "durable plan decomposition, revision fencing, approval gate, reconcile sweep, agent manager + coordinator",
+    "tool registry boundary with capability checks and tenant-bound evidence receipts",
+    "worker handlers: task.execute, plan.step",
+    "fixture-level contract adapters for Genesis/Aetherius ONE/Agent Bridge (NOT live)"
+  ],
+  "not_implemented_highlights": ["WP-068 browser automation", "WP-069 pagination/extraction", "WP-071 terminal", "WP-072 filesystem", "WP-055 first standalone business workflow", "approval centre UI/API", "live provider-backed AI workers", "distributed multi-host workers", "PWA/desktop/mobile", "most business engines WP-082..101", "licensing/branding remediation"],
+  "known_limitations": [
+    "no live AI, browser, terminal or filesystem execution has been qualified",
+    "ecosystem adapters are fixture/contract level only; pins are 8-char ids not full SHAs",
+    "reservation ownership/expiry/single-use and streaming budget accounting partly open (F087/F115)",
+    "plan step update and job enqueue are not a single transaction; reconcile() mitigates (F123 partial)",
+    "weighted registry % is diluted by 330 NOT_STARTED registrations; simulated/tested weights not separated",
+    "this session's device could not dispatch genuine remote parallel workers; parallel matrix is local CI concurrency only"
+  ],
+  "next_work_packages": ["WP-068", "WP-069", "WP-071", "WP-072", "approval centre", "WP-055", "live provider-backed AI worker qualification"],
+  "authorisation_controls": ["£0 extra spend", "paid inference disabled unless live+allow-paid+finite ceiling+explicit price+validated reservation", "no repo rename", "preserve permanent IDs/history/evidence"]
+}
