@@ -240,7 +240,7 @@ class Api:
                     and not route.startswith("/workers/remote/") and not route.startswith("/mat") and not route.startswith("/business")
                     and not route.startswith("/hive") and not route.startswith("/ecosystem") and not route.startswith("/requirements")
                     and not route.startswith("/creation")
-                    and not route.startswith("/providers")):
+                    and not route.startswith("/providers") and not route.startswith("/knowledge")):
                 return err(404, "not_found", "Unknown route")
 
             if not token:
@@ -475,6 +475,37 @@ class Api:
                             return err(422, "invalid_paths", "changed_paths list required")
                         return 200, {"data": dev_graph.impact(conn, user["tenant_id"], pid,
                                                                [str(x) for x in paths][:50])}
+                    if len(parts) == 2 and parts[1] == "predict" and method == "POST":
+                        from . import predictive as pred_mod
+                        try:
+                            out = pred_mod.predict_change(conn, user["tenant_id"], pid, data.get("action_type"),
+                                                          data.get("changed_paths"), params=data.get("params") if isinstance(data.get("params"), dict) else {})
+                        except pred_mod.PredictionError as exc:
+                            return err(422, "prediction_error", str(exc))
+                        return 201, {"data": out}
+                    if len(parts) == 2 and parts[1] == "predictions" and method == "GET":
+                        from . import predictive as pred_mod
+                        return 200, {"data": {"predictions": pred_mod.list_predictions(conn, user["tenant_id"], pid),
+                                              "calibration": pred_mod.calibration(conn, user["tenant_id"], pid)}}
+                    if len(parts) == 4 and parts[1] == "predictions" and parts[3] == "actual" and method == "POST":
+                        if user["role"] not in WRITE_ROLES:
+                            return err(403, "forbidden", "Your role cannot record actual outcomes")
+                        from . import predictive as pred_mod
+                        try:
+                            out = pred_mod.record_actual(conn, user["tenant_id"], parts[2], data.get("actual"))
+                        except pred_mod.PredictionError as exc:
+                            return err(422, "prediction_error", str(exc))
+                        return 200, {"data": out}
+                    if len(parts) == 3 and parts[1] == "knowledge" and parts[2] == "sync" and method == "POST":
+                        if user["role"] not in WRITE_ROLES:
+                            return err(403, "forbidden", "Your role cannot sync knowledge")
+                        from . import knowledge as kn_mod
+                        try:
+                            out = kn_mod.sync_to_graph(conn, user["tenant_id"], pid, document_id=data.get("document_id"),
+                                                       create_tasks=bool(data.get("create_tasks", False)))
+                        except kn_mod.KnowledgeError as exc:
+                            return err(422, "knowledge_error", str(exc))
+                        return 200, {"data": out}
                     if len(parts) == 2 and parts[1] == "ai-tools" and method == "POST":
                         if user["role"] not in WRITE_ROLES:
                             return err(403, "forbidden", "Your role cannot run AI tools")
@@ -800,6 +831,46 @@ class Api:
                 except pm_mod.ProviderManagerError as exc:
                     return err(422, "provider_connection_error", str(exc))
                 return err(404, "not_found", "Unknown provider connection route")
+            if route == "/knowledge" or route.startswith("/knowledge/"):
+                from . import knowledge as kn_mod
+                if route == "/knowledge/documents" and method == "GET":
+                    return 200, {"data": kn_mod.list_documents(conn, user["tenant_id"])}
+                if route == "/knowledge/documents" and method == "POST":
+                    if user["role"] not in WRITE_ROLES:
+                        return err(403, "forbidden", "Your role cannot ingest documents")
+                    import base64 as _b64
+                    raw = data.get("content")
+                    if data.get("content_base64"):
+                        try: raw = _b64.b64decode(str(data.get("content_base64")), validate=True)
+                        except Exception: return err(422, "invalid_content", "content_base64 is invalid")
+                    try:
+                        out = kn_mod.ingest_document(conn, user["tenant_id"], data.get("filename"), raw,
+                                                     title=data.get("title"), version=data.get("version"),
+                                                     licence=data.get("licence") or "", author=data.get("author") or "",
+                                                     metadata=data.get("metadata") if isinstance(data.get("metadata"), dict) else {})
+                    except kn_mod.KnowledgeError as exc:
+                        return err(422, "knowledge_error", str(exc))
+                    return 201, {"data": out}
+                if route.startswith("/knowledge/documents/") and method == "GET":
+                    try:
+                        return 200, {"data": kn_mod.get_document(conn, user["tenant_id"], route[len("/knowledge/documents/"):])}
+                    except kn_mod.KnowledgeError as exc:
+                        return err(404, "not_found", str(exc))
+                if route == "/knowledge/blocks" and method == "GET":
+                    return 200, {"data": kn_mod.list_blocks(conn, user["tenant_id"], entity_type=query.get("entity_type", [None])[0],
+                                                            document_id=query.get("document_id", [None])[0])}
+                if route == "/knowledge/search" and method == "GET":
+                    try:
+                        return 200, {"data": kn_mod.search(conn, user["tenant_id"], query.get("q", [""])[0],
+                                                           entity_type=query.get("entity_type", [None])[0],
+                                                           limit=int(query.get("limit", ["20"])[0]))}
+                    except Exception as exc:
+                        return err(422, "knowledge_error", str(exc))
+                if route == "/knowledge/stats" and method == "GET":
+                    return 200, {"data": kn_mod.stats(conn, user["tenant_id"])}
+                if route == "/knowledge/conflicts" and method == "GET":
+                    return 200, {"data": kn_mod.conflicts(conn, user["tenant_id"])}
+                return err(404, "not_found", "Unknown knowledge route")
             if route == "/providers/readiness" and method == "GET":
                 from . import hive_intelligence as hi_mod
                 return 200, {"data": hi_mod.provider_readiness()}

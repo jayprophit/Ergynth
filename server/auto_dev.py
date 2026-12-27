@@ -87,8 +87,9 @@ def run_self_development(conn, tenant_id: str, name: str, goal: str, files: dict
     reg = ai_tools.build_project_registry(conn, tenant_id, pid, slim=True)
     impl_prompt = (
         "Use project tools to implement this change: %s "
-        "Call project.list_files, project.read_file (copy output.expected_digest), project.apply_patch or project.create_file, "
-        "project.run_python_tests, then final. Call ONE tool per turn. No secrets." % goal)
+        "Call project.list_files, project.read_file (copy output.expected_digest), project.apply_patch or project.create_file. "
+        "You MUST add or update unittest test files covering the new behaviour/acceptance criteria, then call project.run_python_tests. "
+        "Only after the new tests execute and pass, return final. Call ONE tool per turn. No secrets." % goal)
     tool_loop = ai_tools.run_tool_loop(conn, tenant_id, pid, impl_prompt, model=model,
                                        granted=["creation.read", "creation.write", "creation.test"],
                                        registry=reg, max_steps=max_tool_steps, max_tokens=1200, timeout=90)

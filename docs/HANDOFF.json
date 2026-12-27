@@ -10,15 +10,15 @@
     "head_commit": "d5e625cb0532d2d06622b76f185fc41b142fa2ecd5945368ded88fd5d0338575",
     "note": "Batch 5 implementation in PR #20 after PR #19; 311 tests, schema v20, all PR #19 checks green"
   },
-  "schema_version": 20,
-  "backend_tests": 317,
+  "schema_version": 22,
+  "backend_tests": 323,
   "requirements_registry": {
     "total": 630,
     "original_preserved": 590,
     "new_separately_tracked": 40,
     "work_packages": 76,
-    "weighted_pct": 28.1,
-    "any_progress_pct": 40.8,
+    "weighted_pct": 28.5,
+    "any_progress_pct": 41.6,
     "complete_pct": 0.3,
     "pillar_estimate_pct": 20.33,
     "note": "590 original + 40 Wave5-8; statuses reassessed from evidence in batch5 without adding IDs"
@@ -77,7 +77,9 @@
     "Wave 8 batch 6 genuine streaming inference (chat_stream SSE events, budget/usage, truncation/finish-reason handling, cancellation context propagation); live STREAM_OK with 2 deltas, 18 tokens",
     "Wave 8 batch 6 validated structured tool loop (server/ai_tools.py): project-scoped ergynth.tool/2 registry, explicit capability grants, schema validation, receipts, bounded max steps; live executed project.list_files/get_graph/run_tests then reported observed results; model cannot self-grant",
     "Model performance aggregation and requirement reassessment (POL-WP-007a TESTED; 630 reqs, weighted 28.1%, any-progress 40.8%)",
-    "Wave 8 batch 7 controlled file mutation + autonomous self-development pipeline (server/file_mutation.py, server/auto_dev.py, expanded ai_tools): versioned create/patch/remove/compare, digest preconditions, protected-path & secret rejection, in-process temp test execution; live qualification modified real Ergynth fullstack_templates.py in isolated workspace, added test_summarise.py, tests 4/4 passed, artifact-based verifier verified true (distinct model glm-5.3-flash, shared provider, independence not claimed), rollback verified; docs/evidence/wave8-batch7-self-development.json"
+    "Wave 8 batch 7 controlled file mutation + autonomous self-development pipeline (server/file_mutation.py, server/auto_dev.py, expanded ai_tools): versioned create/patch/remove/compare, digest preconditions, protected-path & secret rejection, in-process temp test execution; live qualification modified real Ergynth fullstack_templates.py in isolated workspace, added test_summarise.py, tests 4/4 passed, artifact-based verifier verified true (distinct model glm-5.3-flash, shared provider, independence not claimed), rollback verified; docs/evidence/wave8-batch7-self-development.json",
+    "Wave 8 batch 8 knowledge engine (migrations 021/022): server/knowledge.py multi-format ingestion/chunking/building blocks/conflicts/search/sync_to_graph + APIs; limited DOCX/ODT/EPUB/XLSX/PDF/archives with explicit limitations; live document-to-software workflow from docs/specs/summarise-files.md -> requirements -> graph tasks -> AI change (fullstack_templates.py + test_summarise.py) -> 4/4 tests -> verifier verified=true (glm-5.3-flash, shared provider, independence not claimed) -> rollback verified; docs/evidence/wave8-batch8-knowledge-jepa.json",
+    "JEPA predictive extension: standalone JEPA-inspired compact CPU latent-predictor prototype server/jepa.py (synthetic 3D state transitions; beats action-agnostic baseline 55.9x latent MSE; no collapse; checkpoint roundtrip; explicitly not full I-JEPA/V-JEPA, Genesis remains canonical neural home) and advisory predictive engineering server/predictive.py with durable prediction/actual/error records; research note ingested; world-model registry docs/research/world-model-registry.json"
   ],
   "not_implemented_highlights": [
     "Genuine live AI inference EXECUTED at minimal probe/model-discovery level via OpenCode Go (zero cost); genuine AI conversational creation/generation, streaming and multimodal ingestion remain outstanding.",
@@ -330,6 +332,40 @@
     },
     "tests": 317,
     "schema": 20,
+    "spend_gbp": 0
+  },
+  "wave8_batch8_evidence": {
+    "knowledge_engine": {
+      "documents_ingested_live": 2,
+      "spec_blocks": 14,
+      "research_blocks": 20,
+      "graph_blocks_linked": 14,
+      "tasks_added": 3
+    },
+    "doc_to_software": {
+      "ok": true,
+      "changed_paths": [
+        "fullstack_templates.py",
+        "test_summarise.py"
+      ],
+      "tests_run": 4,
+      "passed": true,
+      "verification": true,
+      "independence_claimed": false,
+      "rollback_verified": true
+    },
+    "jepa": {
+      "prototype": "compact latent predictor",
+      "improvement_ratio": 55.853,
+      "collapse_detected": false,
+      "genesis_integration": "not connected"
+    },
+    "predictive_engineering": {
+      "status": "implemented-tested",
+      "advisory_only": true
+    },
+    "tests": 323,
+    "schema": 22,
     "spend_gbp": 0
   }
 }
