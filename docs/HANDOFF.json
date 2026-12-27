@@ -3,7 +3,7 @@
   "written": "2026-12-27",
   "repository": "jayprophit/Ergynth",
   "branch": "main",
-  "verified_baseline_commit": "8bb5e2040f3b72462a7e1982838b788f0fb20f6e1a38be9490e24f4392328993",
+  "verified_baseline_commit": "19c989fdec1b25e56bd9147fa5b067fc58823f88ea63e53aab80495364669485",
   "merged_pr": {
     "number": 19,
     "merge_commit": "d1631991094ff1cb5c80f3702cb2d449e8266bc754bcf389d162afb0047adf33",
@@ -24,15 +24,11 @@
     "note": "590 original + 40 Wave5-8; statuses reassessed from evidence in batch5 without adding IDs"
   },
   "ci_verified": {
-    "commit": "8bb5e2040f3b72462a7e1982838b788f0fb20f6e1a38be9490e24f4392328993",
-    "workflows_passed": 4,
-    "runs": {
-      "CI": 52142335006,
-      "Pages": 52142335069,
-      "Backend E2E": 52142335127,
-      "Quality": 52142334971
-    },
-    "note": "post-Stage-94 merge main workflows confirmed by owner; Stage 95 qualification run recorded separately when available"
+    "commit": "19c989fdec1b25e56bd9147fa5b067fc58823f88ea63e53aab80495364669485",
+    "checks_passed": 11,
+    "checks_total": 11,
+    "stage95_main_run": 52147025966,
+    "note": "post-Stage-95 merge; Lighthouse home 0.74 vs 0.75 flake on first run, rerun passed"
   },
   "spend_gbp": 0,
   "implemented": [
@@ -104,8 +100,7 @@
     "Seven-project build profiles, visual editor, Mission Control repo/knowledge UI, native tool calling, distributed deployment and full acceptance remain incomplete."
   ],
   "next_work_packages": [
-    "Merge Stage 95 PR after all checks green and verify post-merge main CI including stage95-qualification workflow_dispatch/push; confirm evidence commit.",
-    "Stage 96: restore/reconcile executable-checkpoint capability in canonical Genesis current main against verified source and tests; broaden V3 predictive qualification across seeds/actions/observable evaluation and adapter provenance.",
+    "Stage 96: reconcile canonical Genesis upstream executable-checkpoint regression at current main vs verified 76b4d350; restore compatible functionality with regression tests and qualified PR; broaden V3 multi-seed/action/observable predictive qualification and provenance.",
     "Stage 97: executable seven-project build profiles and cross-project integration qualification.",
     "Stage 98: provider-native function calling and multi-provider engineering teams.",
     "Stage 99: Mission Control repository/knowledge/evidence dashboards.",
@@ -466,7 +461,7 @@
     "genesis_upstream_regression": "Verified via raw source at 76b4d350 (executable CHECKPOINT_SCHEMA present) and 6349bfa5 (absent). Current Genesis main must not be claimed executable; restore/reconcile in canonical Genesis with compatible current improvements in Stage 96."
   },
   "stage95": {
-    "status": "LIVE_QUALIFIED_BRANCH_READY_FOR_PR",
+    "status": "MERGED_LIVE_QUALIFIED",
     "branch": "stage95/repo-containment",
     "qualification": {
       "run_id": 52146319177,
@@ -510,6 +505,10 @@
       "S95-F009": "batches over max_samples=1000 rejected; obs/action/next_state validation and action-domain check; no silent truncation"
     },
     "tests_added": 13,
-    "spend_gbp": 0
+    "spend_gbp": 0,
+    "pr": 29,
+    "merge_commit": "19c989fdec1b25e56bd9147fa5b067fc58823f88ea63e53aab80495364669485",
+    "main_qualification_run": 52147025966,
+    "post_merge_checks": "11/11 checks green on merge commit after Lighthouse 0.74 flake rerun; stage95-qualification main run 52147025966 success"
   }
 }
