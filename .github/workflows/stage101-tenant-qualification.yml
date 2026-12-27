@@ -1,0 +1,22 @@
+name: stage101-tenant-qualification
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - server/tests/test_stage101_tenant_isolation.py
+      - server/tenant_lifecycle.py
+      - server/db.py
+      - .github/workflows/stage101-tenant-qualification.yml
+permissions:
+  contents: read
+jobs:
+  tenant-isolation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run live SQLite tenant isolation and lifecycle qualification
+        run: python3 -m unittest server.tests.test_stage100 server.tests.test_stage101_tenant_isolation -v
