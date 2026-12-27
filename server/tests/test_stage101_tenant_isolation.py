@@ -60,14 +60,14 @@ class Stage101TenantIsolation(unittest.TestCase):
         backup = self.d.backup_with_manifest(os.path.join(self.dir, "backup.db"))
         self.assertTrue(db.Database.verify_backup_manifest(backup["backup"], expected_schema_version=self.d.expected_version())["ok"])
         receipt = tl.erase_tenant_data(self.c, "tenant-beta", confirm_tenant_id="tenant-beta", requested_by="stage101-test")
-        expected = "sha256:" + hashlib.sha256(b"tenant-beta").hexdigest()
+        self.assertTrue(receipt["ok"])
         self.assertTrue(receipt["verified_absent"])
         self.assertNotIn("tenant_id", receipt)
-        self.assertNotIn("tenant-beta", json.dumps(receipt))
-        self.assertEqual(receipt["tenant_id_hash"], expected)
         stored = self.c.execute("SELECT tenant_id_hash, receipt_sha256 FROM tenant_erasure_receipts WHERE id=?",
                                 (receipt["receipt_id"],)).fetchone()
-        self.assertEqual(tuple(stored), (expected, receipt["receipt_sha256"]))
+        self.assertEqual(tuple(stored), (receipt["tenant_id_hash"], receipt["receipt_sha256"]))
+        self.assertEqual(receipt["tenant_id_hash"], "sha256:" + hashlib.sha256(b"tenant-beta").hexdigest())
+        self.assertNotIn("tenant-beta", json.dumps(receipt))  # hash-only privacy receipt
         self.assertIsNone(self.c.execute("SELECT 1 FROM tenants WHERE id='tenant-beta'").fetchone())
         self.assertIsNotNone(self.c.execute("SELECT 1 FROM tenants WHERE id='tenant-alpha'").fetchone())
         self.assertIsNotNone(self.c.execute("SELECT 1 FROM jobs WHERE id='job-tenant-alpha'").fetchone())
