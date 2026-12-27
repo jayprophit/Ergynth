@@ -124,7 +124,7 @@ test('Mission Control signs in, creates a business/project and approves an appro
   await page.evaluate(() => Object.defineProperty(window, 'LanguageModel', { value: {
     availability: async () => 'available',
     create: async () => ({
-      prompt: async () => 'Review shifts <script>bad()</script>',
+      prompt: async input => window.echoDraft ? 'Echo: ' + input : 'Review shifts <script>bad()</script>',
       destroy: () => { window.draftClosed = true; }
     })
   }}));
@@ -134,4 +134,8 @@ test('Mission Control signs in, creates a business/project and approves an appro
   expect(await page.evaluate(() => window.draftClosed)).toBe(true);
   await page.getByRole('button', {name:'Replace idea with draft'}).click();
   await expect(idea).toHaveValue('Review shifts <script>bad()</script>');
+  await page.evaluate(() => { window.echoDraft = true; });
+  await draft.click();
+  await expect(page.locator('[data-draft-status]')).toContainText('Model echoed');
+  await expect(page.locator('[data-candidate]')).toBeHidden();
 });
