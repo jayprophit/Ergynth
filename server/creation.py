@@ -454,9 +454,18 @@ def create_project(conn, tenant_id: str, name: str, idea: str, *, kind: str = "w
     ai_provenance = None; fallback_reason = ""; generator_label = "deterministic"; ai_executed = False
     if use_ai:
         try:
-            from . import creation_ai
-            gen = creation_ai.generate_files_with_ai(conn, tenant_id, name, idea, kind, model=model)
-            files = gen["files"]; ai_provenance = gen["provenance"]
+            if kind == "fullstack":
+                from . import fullstack_ai
+                gen = fullstack_ai.generate_fullstack_ai(conn, tenant_id, name, idea, model=model)
+                for i, txt in enumerate(gen.get("architecture", {}).get("requirements", [])[:8], start=1):
+                    requirements.append({"id": "AIR%d" % i, "text": str(txt)[:200], "status": "implemented"})
+            else:
+                from . import creation_ai
+                gen = creation_ai.generate_files_with_ai(conn, tenant_id, name, idea, kind, model=model)
+            files = gen["files"]; ai_provenance = dict(gen["provenance"])
+            if kind == "fullstack":
+                ai_provenance["execution"] = gen.get("execution")
+                ai_provenance["architecture"] = gen.get("architecture")
             generator_label = "ai-provider"; ai_executed = bool(ai_provenance.get("ai_executed"))
             team = [
                 {"role": "product-manager", "mode": "provider-backed-ai" if ai_executed else "simulated", "ai_executed": ai_executed},
@@ -518,6 +527,13 @@ def create_project(conn, tenant_id: str, name: str, idea: str, *, kind: str = "w
                            "provider": (ai_provenance or {}).get("provider"),
                            "model": (ai_provenance or {}).get("model"),
                            "usage": (ai_provenance or {}).get("usage") or {},
+                           "usage_total": (ai_provenance or {}).get("usage_total") or {},
+                           "pipeline": (ai_provenance or {}).get("pipeline"),
+                           "calls": (ai_provenance or {}).get("calls") or [],
+                           "repair_attempts": (ai_provenance or {}).get("repair_attempts", 0),
+                           "repair_history": (ai_provenance or {}).get("repair_history") or [],
+                           "architecture": (ai_provenance or {}).get("architecture"),
+                           "execution": (ai_provenance or {}).get("execution"),
                            "fallback_reason": fallback_reason}}
 
 

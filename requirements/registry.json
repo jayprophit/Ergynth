@@ -3973,13 +3973,13 @@
           "id": "POL-W7-005",
           "title": "Genuine AI conversational generation, streaming and multimodal ingestion",
           "status": "PARTIAL",
-          "evidence": "Genuine AI conversational edits implemented/qualified (server/creation.py converse use_ai, server/ai_runtime.py, docs/evidence/wave8-batch2-ai-creation.json); streaming and multimodal ingestion pending"
+          "evidence": "Genuine AI conversation edits + full-stack pipeline qualified live; streaming and multimodal ingestion pending (docs/evidence/wave8-batch3-ai-fullstack.json)"
         },
         {
           "id": "POL-W7-006",
           "title": "Interactive visual element editing and full-stack multi-stack application generation",
           "status": "PARTIAL",
-          "evidence": "Full-stack reference generator (server/fullstack_templates.py) produces stdlib/SQLite/auth/tenant-isolated project with passing execution tests; AI-backed website generation qualified; visual editor pending"
+          "evidence": "Genuine AI full-stack pipeline (server/fullstack_ai.py) generates architecture/backend/tests/frontend via OpenCode Go gpt-5.6-luna; adaptive bounded repair; contract/auth/tenant/persistence tests 2/2 passed with deterministic contract fallback tests; edit+rollback verified (docs/evidence/wave8-batch3-ai-fullstack.json); visual editor pending"
         },
         {
           "id": "POL-W7-007",
