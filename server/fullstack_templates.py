@@ -3,6 +3,15 @@ from __future__ import annotations
 import html, json
 
 
+def summarise_files(files) -> dict:
+    """Return summary information for a mapping of file contents."""
+    return {
+        'count': len(files),
+        'total_bytes': sum(len(content.encode('utf-8')) for content in files.values()),
+        'paths': sorted(files.keys()),
+    }
+
+
 def generate_fullstack_files(name: str, idea: str) -> dict:
     title = html.escape(name); idea_text = html.escape(idea)
     index = """<!doctype html>
