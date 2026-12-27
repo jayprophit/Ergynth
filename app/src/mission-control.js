@@ -216,6 +216,7 @@ async function generateDraft(button) {
   const idea = form.elements.idea.value.trim();
   if (!idea) { status.textContent = 'Enter an idea first.'; return; }
   if (button.cancelDraft) { button.cancelDraft(); return; }
+  form.querySelector('[data-draft-review]').hidden = true;
   const controller = new AbortController();
   const { signal } = controller;
   const timer = setTimeout(() => controller.abort(), 45000);
@@ -232,9 +233,13 @@ async function generateDraft(button) {
     signal.throwIfAborted();
     status.textContent = 'Drafting locally…';
     session = await model.create({ signal });
-    const result = await session.prompt(
-      'Write an actionable plain-text project brief under 3000 characters. Include audience, key features and testable outcomes. No code or invented facts. Idea: ' + idea,
-      { signal });
+    const instruction = 'Write an actionable plain-text project brief under 3000 characters. Include audience, key features and testable outcomes. No code or invented facts. Idea: ' + idea;
+    const result = await session.prompt(instruction, { signal });
+    if (typeof result === 'string' && (result.includes(instruction) || result.trim() === idea ||
+        /just echoing back the input/i.test(result))) {
+      status.textContent = 'Model echoed the prompt. No usable draft generated.';
+      return;
+    }
     signal.throwIfAborted();
     if (typeof result !== 'string' || result.trim().length < 10 || result.length > 4000) throw new Error();
     if (!form.isConnected || form.elements.idea.value.trim() !== idea) {
