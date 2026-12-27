@@ -3,11 +3,11 @@
  "metrics": {
   "registered_scope": 630,
   "scope_coverage_work_packages": 77,
-  "weighted_implementation_progress_pct": 28.6,
+  "weighted_implementation_progress_pct": 30.8,
   "fully_completed_pct": 0.3,
-  "any_progress_pct": 41.7,
-  "integration_or_better_pct": 0.3,
-  "tested_or_better_pct": 0.8,
+  "any_progress_pct": 45.1,
+  "integration_or_better_pct": 0.5,
+  "tested_or_better_pct": 2.4,
   "live_or_independent_pct": 0.3,
   "pillar_weighted_estimate_pct": 20.33
  }

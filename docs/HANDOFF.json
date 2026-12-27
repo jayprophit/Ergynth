@@ -3,25 +3,25 @@
   "written": "2026-12-27",
   "repository": "jayprophit/Ergynth",
   "branch": "main",
-  "verified_baseline_commit": "6e02d752451c4ca7888739ba9bf65b9e73c844c81f0caaab48c288221e68a91c",
+  "verified_baseline_commit": "93587fac85619ce8d1c3762c6d231c6fc3406fd5391c90ab54b2b343ccf12f9e",
   "merged_pr": {
     "number": 19,
     "merge_commit": "d1631991094ff1cb5c80f3702cb2d449e8266bc754bcf389d162afb0047adf33",
     "head_commit": "d5e625cb0532d2d06622b76f185fc41b142fa2ecd5945368ded88fd5d0338575",
     "note": "Batch 5 implementation in PR #20 after PR #19; 311 tests, schema v20, all PR #19 checks green"
   },
-  "schema_version": 24,
-  "backend_tests": 365,
+  "schema_version": 26,
+  "backend_tests": 375,
   "requirements_registry": {
     "total": 630,
     "original_preserved": 590,
     "new_separately_tracked": 40,
     "work_packages": 76,
-    "weighted_pct": 28.6,
-    "any_progress_pct": 41.7,
+    "weighted_pct": 30.85,
+    "any_progress_pct": 45.1,
     "complete_pct": 0.3,
     "pillar_estimate_pct": 20.33,
-    "note": "590 original + 40 Wave5-8; statuses reassessed from evidence in batch5 without adding IDs"
+    "note": "Evidence reconciliation Stage 102: 27 requirements updated from actual evidence; scope preserved at 630 (590 original + 40); lock unchanged. Prior 28.58% superseded."
   },
   "ci_verified": {
     "commit": "6e02d752451c4ca7888739ba9bf65b9e73c844c81f0caaab48c288221e68a91c",
@@ -99,8 +99,8 @@
     "PostgreSQL support remains a scaffold (psycopg optional); production lifecycle qualified on SQLite WAL file databases; tenant erasure is irreversible with hash-only receipts."
   ],
   "next_work_packages": [
-    "Merge Stage 97 profiles PR and verify post-merge CI/stage97 main run; execute remaining canonical project profiles in their own CI/workspaces, resolve Hive Mind repo identity, add Aetherius OS test harness.",
-    "Stage 98 native function calling; Stage 99 Mission Control UI; Stage 100 visual editor; Stage 101 distributed Hive Mind; Stage 102+ acceptance."
+    "Commit/merge Stage 102 registry reconciliation, verify main CI; reconcile remaining 346 NOT_STARTED requirements with evidence without adding IDs.",
+    "Complete equipment-location frontend and project-dependency UI/integration; native function calling; visual creation editor; distributed Hive Mind; business modules; native packaging; production deployment and independent acceptance."
   ],
   "authorisation_controls": [
     "\u00a30 extra spend",
@@ -108,7 +108,7 @@
     "no repo rename",
     "preserve permanent IDs/history/evidence"
   ],
-  "backend_tests_note": "365 local after Stage 97 profile tests (5 skipped on iPad executed on Linux where applicable)",
+  "backend_tests_note": "375 tests on merged main 926/935 (5 skipped on iPad; Linux CI executes; namespace tests separate)",
   "security_findings": [
     "FIXED: API allowed body-level approver/requester/delegator identity spoofing (could bypass separation of duties); now bound to authenticated principal with 403 identity_mismatch",
     "FIXED: expired approval decision raised and rolled back expiry transition; now persists expired status",
@@ -627,7 +627,7 @@
     "post_merge_checks": "12/12 green on merge commit 6e02d752"
   },
   "stage97": {
-    "status": "LIVE_QUALIFIED_BRANCH_READY_FOR_PR",
+    "status": "MERGED_LIVE_QUALIFIED",
     "workflow_run": 52154669198,
     "head_commit": "31a0f7856924767193b833818cee700eb21a721b4313a2c432110039715d31b9",
     "profiles": [
@@ -684,6 +684,35 @@
       "Hive Mind canonical repository was not found among 599 examined public repositories; profile is blocked with next executable action; independent in-project Hive runtimes remain authoritative and no central Hive is invented."
     ],
     "evidence": "docs/evidence/stage97-profiles.json",
-    "spend_gbp": 0
+    "spend_gbp": 0,
+    "pr": 34,
+    "merge_commit": "8c4f4cf59f580b5c980097ebd8b84a64a21344389d6bf8e922fcb28e79a02a3d",
+    "equivocation": "Stage 97 branch run 52154669198 passed; after concurrent migration 025/026 merge, schema tests reconciled and main 93587fac all 13 checks green including profiles"
+  },
+  "stage103_concurrent": {
+    "status": "OBSERVED_MERGED_ON_MAIN",
+    "migrations": [
+      "025_equipment_location.sql",
+      "026_project_dependencies.sql"
+    ],
+    "modules": [
+      "server/equipment_location.py",
+      "server/project_dependencies.py"
+    ],
+    "tests": [
+      "test_equipment_location.py",
+      "test_project_dependencies.py"
+    ],
+    "note": "Concurrent owner implementation preserved; schema expectations reconciled by 93587fac; registry evidence mapped equipment inventory as PARTIAL under WP089d without adding IDs"
+  },
+  "stage102_reconciliation": {
+    "status": "IMPLEMENTED_BRANCH_PENDING",
+    "evidence": "docs/evidence/stage102-requirements-reconciliation.json",
+    "weighted_before_pct": 28.58,
+    "weighted_after_pct": 30.85,
+    "after_any_progress_pct": 45.1,
+    "reassessed_count": 27,
+    "scope_preserved": 630,
+    "lock_unchanged": true
   }
 }
