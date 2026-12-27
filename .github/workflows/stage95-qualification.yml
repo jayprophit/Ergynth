@@ -1,4 +1,5 @@
 name: stage95-qualification
+# tier3
 on:
   workflow_dispatch:
   push:
@@ -22,7 +23,7 @@ jobs:
       - name: enable unprivileged user namespaces for qualification runner
         run: |
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
-          sudo sysctl -w kernel.unprivileged_userns_clone=1 || true
+          sudo sysctl -w kernel.unprivileged_users_clone=1 || true
       - name: fetch pinned qualified Genesis executable-checkpoint revision
         run: |
           curl -fsSL -o /tmp/genesis.tar.gz https://github.com/jayprophit/Genesis/archive/76b4d3506f7190d86a1a5515358cb2b95a4cd3ba.tar.gz
