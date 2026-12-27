@@ -3,28 +3,27 @@
   "written": "2026-12-27",
   "repository": "jayprophit/Erganth",
   "branch": "main",
-  "verified_baseline_commit": "326b757a73093c1979d14733b1a362685eb251c84d0418cc888cc6b5feeca074",
+  "verified_baseline_commit": "223b309a27fa9c6cac08e8baa150f9dd4d3464c4f3472badc1a2e12b1a10a582",
   "merged_pr": {
-    "number": 5,
-    "merge_commit": "326b757a73093c1979d14733b1a362685eb251c84d0418cc888cc6b5feeca074",
-    "head_commit": "9b577e4f5f786bd0655fd9dfabdeb6459d7f9a6149aade92c28ec9cf8db91b06",
-    "feature_commit": "dfbbf8bad17833faa3323668633faa701d04170f2a7557f13c24366ed92587b5",
-    "base_commit": "01361ec38a321e5cc41c452b1ee62f9003da339a4d183ce142c181f494e6bcb2",
-    "note": "PR #5 merged after CI 4/4, quality, harness (4 jobs), lighthouse, licence gate and GitGuardian all green; previous PR #4 merge ea202a16"
+    "number": 6,
+    "merge_commit": "223b309a27fa9c6cac08e8baa150f9dd4d3464c4f3472badc1a2e12b1a10a582",
+    "head_commit": "5c3b15feb7a6aaeeb42fceda964bb275a2478505e5e15a9d9867d01f364b3364",
+    "parent": "9b8dfd4a045987109273ab1584c3e5bcaa42caf5db4d3ae6cf997ebaa28ea0c8",
+    "note": "PR #6 merged after all 11 checks (ci 4/4, harness 4/4, quality bundle budget, lighthouse, licence, GitGuardian) green; previous PR #5 merge 326b757a"
   },
-  "schema_version": 12,
-  "backend_tests": 236,
+  "schema_version": 13,
+  "backend_tests": 262,
   "requirements_registry": {
     "total": 590,
     "work_packages": 71,
     "note": "original 590 preserved; new discovered workstreams tracked separately in this handoff"
   },
   "ci_verified": {
-    "commit": "9b577e4f5f786bd0655fd9dfabdeb6459d7f9a6149aade92c28ec9cf8db91b06",
+    "commit": "5c3b15feb7a6aaeeb42fceda964bb275a2478505e5e15a9d9867d01f364b3364",
     "workflow": "ci + quality + harness + lighthouse",
     "passed": 11,
     "total": 11,
-    "note": "all check runs on PR #5 head success (ci 4/4, harness 4/4, quality bundle budget, lighthouse, licence gate, GitGuardian, registry); backend 236 tests local + CI"
+    "note": "all check runs success on PR #6 head; backend job includes 262 tests + requirements registry"
   },
   "spend_gbp": 0,
   "implemented": [
@@ -43,40 +42,59 @@
     "WP-078a/078b approval execution integrity: atomic single-use consumption CAS under BEGIN IMMEDIATE, 4-way concurrent consumption/execution tests, replay prevention, action/payload/tenant/requester binding, registered delegation validation with expiry/revocation, durable approval_executions with provider idempotency keys, uncertain-outcome reconciliation and resume, audit events, notifications, escalation, HTTP APIs /api/v1/approvals*, /notifications*, functional self-contained approval dashboard, transactional finance.post_approved_entry, ToolRegistry.invoke_approved for consequential tools",
     "F087/F115 budget reservation engine (server/budgets.py): ownership/task/worker binding, expiry auto-release, atomic creation, zero/tenant/system-wide USD limits, single-use settlement, concurrent spending/settlement tests, streaming incremental usage with idempotent event keys and overrun refusal, cancel/refund, provider usage reconciliation deduped by (provider, provider_request_id), downward credit, durable budget_events",
     "Independent Ergynth Hive Mind (server/hive.py, migration 012): persistent identity/HMAC proofs, per-hive governance, memory/knowledge sharing, specialist agents via agents.py, goal planning via planner.py, capability assignment, durable tasks with leases/heartbeats/fencing/recovery via jobs.py, budget+approval enforcement, consensus/disagreement with honest simulated provenance, collective reasoning, evidence aggregation, independent verification, continuous improvement, worker hive.task handler, standalone qualification",
-    "Workstream F partial: ergynth.capabilities/1 versioned manifests with honest states (contract-tested/not-connected/local-only), health checks, bounded circuit breaker in server/integration.py"
+    "Workstream F partial: ergynth.capabilities/1 versioned manifests with honest states (contract-tested/not-connected/local-only), health checks, bounded circuit breaker in server/integration.py",
+    "Genuine-intelligence architecture (server/hive_intelligence.py, migration 013 hive_inferences): provider-chain structured Hive agent reasoning with JSON validation/repair, dynamic model selection, credential env references only, bounded fallback + per-provider circuit breakers, memory-grounded context, capability-gated tool selection/execution, approval-bound consequential tools, multi-agent debate with shared-dependency independence report, independent AI verifier, reflection/learning, budget/cancellation enforcement; fixture/mock inference explicitly labelled simulated, genuine live provider qualification status honest",
+    "Authenticated remote Hive workers (server/remote_workers.py, API /workers/remote + /worker/*): one-time worker tokens stored only as SHA-256 hash, capability negotiation, atomic claim, lemmas/heartbeats/fencing, server-side ergynth.tool/2 receipt verification, completion/failure, revocation, cross-tenant isolation, client runner",
+    "Security hardening wave 2: API blocks approver/requester/delegator identity impersonation, expired approval decisions persist status, Hive HMAC key rotation with key IDs and fingerprints (old proofs verifiable), thread-safe CircuitBreaker, cross-tenant worker authorization checks",
+    "Workstream C partial: traceable Hive Mind capability comparison across Genesis dd177e57, Aetherius ONE 7c3b79d8, Aetherius OS f3d49547, Agent-Bridge 6dca7ad0 and Ergynth (docs/HIVE_MIND_CAPABILITY_COMPARISON.md)"
   ],
   "not_implemented_highlights": [
-    "Workstream D: independent Hive Mind qualification/implementation across Genesis, Aetherius ONE, Aetherius OS repositories (repos discovered: jayprophit/Genesis, Aetherius_One, Aetherius-OS, Agent-Bridge)",
-    "Workstream E: federated Hive Mind collaboration (only local identity proofs exist)",
-    "Workstream F: Aetherius OS, MAT and live ecosystem adapters not qualified; no live endpoints",
-    "WP-068 browser automation and WP-069 pagination/extraction",
-    "WP-071/072 full OS-level isolation backend qualification (terminal remains fail-closed)",
-    "WP-055 first standalone business workflow and WP-082..101 business engines",
-    "Workstream G third-party integrations (no paid/provider activation; only contract/fixture level)",
-    "licensing/branding remediation (existing LICENSE/repo name untouched)"
+    "Genuine live AI inference execution: blocked \u2014 no authorised provider credential or local model available in environment (OpenRouter no-key 401, no Ollama); implementation ready for configured ERG_HIVE_PROVIDERS/POLSIA_PROVIDER",
+    "Workstream B multi-host deployment qualification: remote worker protocol/evidence qualified in-process only; no deployed separate-host endpoint run",
+    "Workstream C/D: independent Hive Mind implementation/qualification in Genesis/Aetherius ONE/Aetherius OS (inspection only) and federated Hive Mind collaboration",
+    "MAT canonical repository not located/connected; scientific integration outstanding",
+    "Browser automation/extraction (WP-068/069), OS-level terminal/filesystem isolation qualification (WP-071/072), WP-055 complete business journey, business engines WP-082..101",
+    "Optional third-party integrations (Workstream J) not activated (no credentials/cost verification)",
+    "Application UI wiring for new intelligence/worker/approval surfaces (Workstream K)"
   ],
   "known_limitations": [
-    "external exactly-once execution is NOT claimed; provider idempotency keys + durable uncertain-outcome reconciliation are implemented and tested with deterministic functions",
-    "AI inference tests use mock/deterministic providers explicitly labelled simulated; genuine live provider inference was not activated (\u00a30, no credentials verified)",
-    "Hive Mind collective reasoning qualification is local/deterministic; no multi-host or cross-repo federation qualified",
-    "Aetherius ONE/Agent-Bridge adapters remain contract-tested fixtures; Aetherius OS/MAT are not-connected",
-    "terminal execution remains disabled fail-closed unless an isolated runner is configured",
-    "approval dashboard is returned as JSON payload containing self-contained HTML at /api/v1/approvals/dashboard; no separate browser route/static page added",
-    "repo uses SHA-256 git object format; publication was performed through GitHub API and a temporary self-removing Actions apply workflow (removed from branch head)"
+    "Genuine live provider inference NOT executed; all model tests use deterministic fixtures explicitly marked simulated; repeated same provider/model is reported with shared_dependency limitation",
+    "Remote worker tests use two worker identities over the transport-free API, not separate machines",
+    "Aetherius ONE/Agent-Bridge adapters remain contract-tested fixtures; Aetherius OS and MAT are not-connected/not-located",
+    "Terminal execution remains fail-closed unless an isolated runner is configured",
+    "Hive HMAC federation/identity proofs use symmetric HMAC secrets stored in the local SQLite DB; key rotation supported but hardware-backed key storage is not implemented",
+    "README/CONTINUATION historical lines retain older checkpoint notes; HANDOFF.json is authoritative for this wave"
   ],
   "next_work_packages": [
-    "WP-055 standalone business workflow using approvals + budget reservations + hive tasks",
-    "Workstream D: implement/qualify independent Hive Minds in Genesis/Aetherius ONE/Aetherius OS (no central Hive Mind)",
-    "Workstream E: federation contracts (peer discovery, capability exchange, scoped revocable delegation, partition recovery)",
-    "WP-068 browser automation and WP-069 pagination/extraction inside isolated execution boundary",
-    "WP-071/072 OS-level isolation backend qualification",
-    "Workstream G third-party integrations after credential/cost verification",
-    "Workstream A follow-up: wire more consequential tool handlers and payment posting adapters to invoke_approved"
+    "Configure authorised live provider credential or local model (e.g. ERG_HIVE_PROVIDERS + env key ref / Ollama endpoint) and run genuine inference qualification with real usage receipts, then record qualification status without overclaiming",
+    "Deploy API endpoint and qualify remote workers across genuinely separate hosts (GitHub Actions/Codespaces/Crabbox) with network failure recovery",
+    "Implement qualified federation protocol between independent Hive Minds (peer discovery, capability exchange, scoped revocable delegation, partition reconciliation) using Agent-Bridge where verified",
+    "Implement/federate independent Hive Minds in Genesis, Aetherius ONE, Aetherius OS; locate and integrate MAT",
+    "WP-068/069 browser/extraction and WP-071/072 isolated terminal/filesystem backend qualification",
+    "WP-055 complete autonomous business workflow connecting approvals, budgets, Hive intelligence and workers",
+    "Application UI for Hive mission control, worker management and intelligence evidence"
   ],
   "authorisation_controls": [
     "\u00a30 extra spend",
     "paid inference disabled unless live+allow-paid+finite ceiling+explicit price+validated reservation",
     "no repo rename",
     "preserve permanent IDs/history/evidence"
+  ],
+  "backend_tests_note": "262 discovered locally, 1 skipped (subprocess unavailable on iPad); CI backend job passed",
+  "security_findings": [
+    "FIXED: API allowed body-level approver/requester/delegator identity spoofing (could bypass separation of duties); now bound to authenticated principal with 403 identity_mismatch",
+    "FIXED: expired approval decision raised and rolled back expiry transition; now persists expired status",
+    "FIXED: Hive identity HMAC key could not rotate; added key_id proofs, rotation, old-key verification and non-secret fingerprints; secrets never exposed",
+    "FIXED: CircuitBreaker state transitions unsynchronised across threads; now lock-protected",
+    "FIXED: remote worker routes lacked tenant check for claim/heartbeat/fail; now hives/tasks tenant-bound; worker tokens only authenticate worker routes"
+  ],
+  "next_executable_work_packages": [
+    "Configure authorised live provider credential or local model (e.g. ERG_HIVE_PROVIDERS + env key ref / Ollama endpoint) and run genuine inference qualification with real usage receipts, then record qualification status without overclaiming",
+    "Deploy API endpoint and qualify remote workers across genuinely separate hosts (GitHub Actions/Codespaces/Crabbox) with network failure recovery",
+    "Implement qualified federation protocol between independent Hive Minds (peer discovery, capability exchange, scoped revocable delegation, partition reconciliation) using Agent-Bridge where verified",
+    "Implement/federate independent Hive Minds in Genesis, Aetherius ONE, Aetherius OS; locate and integrate MAT",
+    "WP-068/069 browser/extraction and WP-071/072 isolated terminal/filesystem backend qualification",
+    "WP-055 complete autonomous business workflow connecting approvals, budgets, Hive intelligence and workers",
+    "Application UI for Hive mission control, worker management and intelligence evidence"
   ]
 }
