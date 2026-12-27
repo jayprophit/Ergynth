@@ -12,10 +12,40 @@ from __future__ import annotations
 
 import os
 import threading
+from contextlib import contextmanager
 
 from business_journey import BusinessError, BusinessJourney
 
 _LOCK = threading.RLock()
+try:
+    import fcntl
+except ImportError:  # pragma: no cover - non-POSIX fallback is thread-only
+    fcntl = None
+
+
+@contextmanager
+def _store_file_lock():
+    """Cross-process exclusive lock for one store (POSIX flock on sibling lockfile)."""
+    path = store_path() + ".lock"
+    parent = os.path.dirname(path)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o600)
+    try:
+        try:
+            os.fchmod(fd, 0o600)
+        except OSError:
+            pass
+        if fcntl is not None:
+            fcntl.flock(fd, fcntl.LOCK_EX)
+        yield
+    finally:
+        if fcntl is not None:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_UN)
+            except OSError:
+                pass
+        os.close(fd)
 CONFIRM_ACTIONS = {"approve_quote", "deliver_quote", "invoice_job", "record_payment"}
 
 # action -> (method name, accepted keyword arguments)
@@ -61,7 +91,7 @@ def action(body: dict) -> dict:
                        gate="businessConfirm")
     method_name, allowed = entry
     kwargs = {k: body[k] for k in allowed if k in body}
-    with _LOCK:
+    with _LOCK, _store_file_lock():
         try:
             journey = BusinessJourney(store_path())
             method = getattr(journey, method_name)
