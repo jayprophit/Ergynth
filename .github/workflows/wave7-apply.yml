@@ -20,7 +20,7 @@ jobs:
         run: |
           set -euxo pipefail
           git init -q --object-format=sha256 .
-          git remote add origin "https://github.com/${GITHUB_REPOSITOYF}.git"
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
           git config http.extraheader "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w 0)"
           git fetch -q --depth=2 origin "$BRANCH"
           git checkout -q --detach FETCH_HEAD
