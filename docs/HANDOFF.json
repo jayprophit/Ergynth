@@ -3,16 +3,16 @@
   "written": "2026-12-27",
   "repository": "jayprophit/Ergynth",
   "branch": "main",
-  "verified_baseline_commit": "edf8bba5030a7464ebe5ca19abda2d3f324f27dbe21992df2cdd56911488dc7e",
+  "verified_baseline_commit": "80757c2786a0fbe02ae7d964e00be8e3c8cd0378ffd03468a657e9eab22806fb",
   "merged_pr": {
-    "number": 12,
-    "merge_commit": "edf8bba5030a7464ebe5ca19abda2d3f324f27dbe21992df2cdd56911488dc7e",
-    "head_commit": "bc54e4d5e8fe3ffe683016122ea21f38d56ed08b76a3606b86349966b69d5346",
-    "base_before_pr": "df4ceab6091fcb845c5413ee43c2f70f16079979b03b921268901b5ad765b519",
-    "note": "PR #12 merged after all 11 checks green; 291 backend tests (2 local skips run on Linux CI); Vitest + build + Lighthouse green; \u00a30"
+    "number": 14,
+    "merge_commit": "80757c2786a0fbe02ae7d964e00be8e3c8cd0378ffd03468a657e9eab22806fb",
+    "head_commit": "1f5e0f49177f9a7e902c038ab309b327141b486cda22fb4bce121c0d30f62289",
+    "base_before_pr": "3de2df5d55be6e9cea4e466cb5c0c3c7420dc4d8dc44c3d824037cb49183967d",
+    "note": "PR #14 merged after all 11 checks green; 296 backend tests (2 local skips run on Linux CI); schema v18; £0"
   },
-  "schema_version": 17,
-  "backend_tests": 291,
+  "schema_version": 18,
+  "backend_tests": 296,
   "requirements_registry": {
     "total": 630,
     "original_preserved": 590,
@@ -25,11 +25,11 @@
     "note": "590 original + 6 MAT + 8 federation + 7 Wave5 business/HTTP + 6 Mission Control + 6 Creation Engine + 7 Wave7 creation v2/providers"
   },
   "ci_verified": {
-    "commit": "bc54e4d5e8fe3ffe683016122ea21f38d56ed08b76a3606b86349966b69d5346",
+    "commit": "1f5e0f49177f9a7e902c038ab309b327141b486cda22fb4bce121c0d30f62289",
     "workflow": "ci + quality + harness + lighthouse",
     "passed": 11,
     "total": 11,
-    "note": "all PR #12 checks success including backend 291 tests+registry, app vitest/build, bundle budget, Lighthouse, licence, GitGuardian"
+    "note": "all PR #14 checks success; post-merge main CI 10/10 success including deployed Playwright e2e, backend integration e2e, Lighthouse"
   },
   "spend_gbp": 0,
   "implemented": [
@@ -49,27 +49,30 @@
     "F087/F115 budget reservation engine (server/budgets.py): ownership/task/worker binding, expiry auto-release, atomic creation, zero/tenant/system-wide USD limits, single-use settlement, concurrent spending/settlement tests, streaming incremental usage with idempotent event keys and overrun refusal, cancel/refund, provider usage reconciliation deduped by (provider, provider_request_id), downward credit, durable budget_events",
     "Independent Ergynth Hive Mind (server/hive.py, migration 012): persistent identity/HMAC proofs, per-hive governance, memory/knowledge sharing, specialist agents via agents.py, goal planning via planner.py, capability assignment, durable tasks with leases/heartbeats/fencing/recovery via jobs.py, budget+approval enforcement, consensus/disagreement with honest simulated provenance, collective reasoning, evidence aggregation, independent verification, continuous improvement, worker hive.task handler, standalone qualification",
     "Workstream F partial: ergynth.capabilities/1 versioned manifests with honest states (contract-tested/not-connected/local-only), health checks, bounded circuit breaker in server/integration.py",
-    "Genuine-intelligence architecture (server/hive_intelligence.py, migration 013 hive_inferences): provider-chain structured Hive agent reasoning with JSON validation/repair, dynamic model selection, credential env references only, bounded fallback + per-provider circuit breakers, memory-grounded context, capability-gated tool selection/execution, approval-bound consequential tools, multi-agent debate with shared dependency independence report, independent AI verifier, reflection/learning, budget/cancellation enforcement; fixture/mock inference explicitly labelled simulated, genuine live provider qualification status honest",
+    "Genuine-intelligence architecture (server/hive_intelligence.py, migration 013 hive_inferences): provider-chain structured Hive agent reasoning with JSON validation/repair, dynamic model selection, credential env references only, bounded fallback + per-provider circuit breakers, memory-grounded context, capability-gated tool selection/execution, approval-bound consequential tools, multi-agent debate with shared-dependency independence report, independent AI verifier, reflection/learning, budget/cancellation enforcement; fixture/mock inference explicitly labelled simulated, genuine live provider qualification status honest",
     "Authenticated remote Hive workers (server/remote_workers.py, API /workers/remote + /worker/*): one-time worker tokens stored only as SHA-256 hash, capability negotiation, atomic claim, leases/heartbeats/fencing, server-side ergynth.tool/2 receipt verification, completion/failure, revocation, cross-tenant isolation, client runner",
     "Security hardening wave 2: API blocks approver/requester/delegator identity impersonation, expired approval decisions persist status, Hive HMAC key rotation with key IDs and fingerprints (old proofs verifiable), thread-safe CircuitBreaker, cross-tenant worker authorization checks",
     "Workstream C partial: traceable Hive Mind capability comparison across Genesis dd177e57, Aetherius ONE 7c3b79d8, Aetherius OS f3d49547, Agent-Bridge 6dca7ad0 and Ergynth (docs/HIVE_MIND_CAPABILITY_COMPARISON.md)",
     "MAT read-only scientific integration (server/mat.py + vendored canonical snapshot @ 9fe22a75): 119 MAT records validated against schema 1.0.0, source registry + aliases, properties/units/uncertainty without invented data, evidence receipts, bounded pinned sync, /api/v1/mat/*, ergynth.tool/2 mat.* tools, Hive research agent tool execution; tests test_mat",
     "Two-database authenticated Hive federation (server/federation.py + migration 014): signed hello/capability exchange with nonce replay protection, scoped expiring revocable grants, cross-DB delegation with duplicate task/result prevention, receiver-local approval+budget enforcement, sealed result verification, partition reconcile/reissue; tests test_federation",
     "Provider readiness diagnostics (/api/v1/providers/readiness): credential reference presence, provider/model status, blockers, never returns secret values; tests test_hive_intelligence",
-    "Requirements reconciliation: evidence-based status updates for Wave 1/2/3 mechanisms; board regenerated to 604 requirements (original 590 preserved + 6 MAT + 8 federation); check-requirements passes",
+    "Requirements reconciliation: evidence-backed status updates for Wave 1/2/3 mechanisms; board regenerated to 604 requirements (original 590 preserved + 6 MAT + 8 federation); check-requirements passes",
     "Wave 4: live pinned MAT synchronisation hardening (exact revision/redirect/byte integrity/immutable cache; PR #8) and bounded Chromium snapshot table extraction with pagination/dedupe/source provenance/no-script/no-network policy (WP-068/069 partial; PR #9)",
-    "Wave 5 WP-055 standalone autonomous business workflow (server/business_workflow.py, migration 015, /api/v1/business): business creation/governance/departments/Hive agents; budget-enforced synthetic project with idempotent resume; genuine MAT-backed research; Hive report.render analysis + receipt; independent QA verification; quotation; high-risk approval-gated invoice with transactional double-entry accounting; delivery package; report/lessons; 4 tests in test_business_workflow",
+    "Wave 5 WP-055 standalone autonomous business workflow (server/business_workflow.py, migration 015, /api/v1/business*): business creation/governance/departments/Hive agents; budget-enforced synthetic project with idempotent resume; genuine MAT-backed research; Hive report.render analysis + receipt; independent QA verification; quotation; high-risk approval-gated invoice with transactional double-entry accounting; delivery package; report/lessons; 4 tests in test_business_workflow",
     "Wave 5 separate-process HTTP remote-worker qualification (server/tests/test_remote_worker_http.py + client HTTP error handling): real server.run child process, authenticated worker registration, claim/heartbeat/complete/receipt verification/revocation over HTTP on Linux CI; one-host separate-process only",
     "Wave 6 Mission Control responsive web application (app/mission-control/index.html + app/src/mission-control.js, Vite multi-page input): login/register with sessionStorage token, configurable self-hosted API base, Overview metrics, Create workspace, Businesses create/project/step/invoice approval, Hive Mind init/agents/lifecycle/memory/tasks/decisions, Provider readiness, Remote/local workers register/revoke, Approval centre inspect payload/events + approve/reject/revoke, Ecosystem/MAT search, Requirements/health; Vitest helper tests and Playwright contract e2e added",
     "Wave 6 backend APIs: /hive (status/init/agents/lifecycle/memory/tasks/decisions), /ecosystem/capabilities, /requirements/summary, /creation/projects*; server/tests/test_mission_api.py",
     "Universal Creation Engine first deterministic vertical slice (server/creation.py, migration 016, /api/v1/creation/*): idea -> requirements/plan/conceptual roles -> working responsive editable app files -> preview in Mission Control -> file edit checkpoints -> deterministic static integrity tests -> valid zip export; explicit ai_executed=false; HTML escaping and tenant isolation; tests test_creation + UI Create tab",
     "Creation Engine v2 (server/creation.py, migration 017): append-only conversation messages with deterministic directive engine (honestly labelled engine=deterministic-change-engine, ai_executed=false), append-only version history, restore-as-new-version preserving history, block dimension flags with edit invalidation of tested/verified flags, per-dimension progress numerators",
     "Provider Connection Manager (server/provider_manager.py + /providers/connections* APIs): env-var-name-only credential references (key_env), raw secret fields rejected, honest states DISCONNECTED/CONFIGURED/DISABLED/REVOKED, test/rotate/enable/disable/revoke, never claims authenticated or inference_verified without a live probe",
-    "Mission Control Create tab: conversation thread + send-change form, version history + restore, progress percentages; Providers tab: connection create/test/disable/enable/revoke/list"
+    "Mission Control Create tab: conversation thread + send-change form, version history + restore, progress percentages; Providers tab: connection create/test/disable/enable/revoke/list",
+    "Genuine live AI inference execution qualified via OpenCode Go included endpoint (env ref OPENCODE_GO_API_KEY; model iceman-contributor-free; response ERGYNTH_LIVE_OK; 62 tokens; cost 0; simulated=false), evidence docs/evidence/wave8-live-inference.json; OpenCodeGoProvider adapter with x-opencode-session; explicit free-model billing class; no paid fallback",
+    "Provider Connection Manager Wave 8: migration 018 probe evidence columns; live probe + read-only model discovery endpoints; honest states INFERENCE_VERIFIED/AUTHENTICATED/AVAILABLE/RATE_LIMITED/DEGRADED/OFFLINE; sanitized evidence only",
+    "Registry consistency: server/requirements.py validation + requirements/registry.lock.json; check-requirements uses validator; backend and Playwright derive totals from registry; PR #13 concurrent app fixes preserved"
   ],
   "not_implemented_highlights": [
-    "Genuine live AI inference remains blocked: no authorised provider credential reference or local model endpoint available to backend environment (OpenRouter no-key 401, no Ollama, POLSIA_LIVE_INFERENCE=0). Creation Engine v2 deterministic conversation/search is not live AI generation.",
-    "Provider Connection Manager implemented (env references + UI): live credential probe/inference qualification remains blocked without an authorised credential or local model",
+    "Genuine live AI inference EXECUTED at minimal probe/model-discovery level via OpenCode Go (zero cost); genuine AI conversational creation/generation, streaming and multimodal ingestion remain outstanding.",
+    "Provider Connection Manager implemented (env references + UI); live credential probe/inference qualification remains blocked without an authorised credential or local model",
     "Multi-host/separate-host distributed workers unqualified (separate-process HTTP on one host only)",
     "Deployed cross-project Hive federation unqualified (two SQLite DBs protocol only)",
     "Live browser automation beyond supplied HTML snapshots; OS-level execution containment; third-party integrations",
@@ -77,7 +80,7 @@
   ],
   "known_limitations": [
     "Genuine live provider inference NOT executed; deterministic/simulated fixtures clearly labelled",
-    "Mission Control is a static SPA self-hosted configured with an API base URL; provider secrets never in browser storage; deployed Playwright Mission Control e2e is contract-mocked (no live backend on GitHub Pages)",
+    "Mission Control is a static SPA configured with an API base URL; provider secrets never in browser storage; deployed Playwright Mission Control e2e is contract-mocked (no live backend on GitHub Pages)",
     "Creation Engine first slice is deterministic and static-tested only; generated app browser qualification and AI generation are separate outstanding gates",
     "WP-055 business journey is synthetic controlled qualification; no real external commercial actions",
     "HTTP remote worker qualification is separate processes on one host, not multi-host",
@@ -93,12 +96,12 @@
     "Mission Control provider-configuration UI, live backend e2e against self-hosted server, production deployment/packaging, licensing remediation"
   ],
   "authorisation_controls": [
-    "\u00a30 extra spend",
+    "£0 extra spend",
     "paid inference disabled unless live+allow-paid+finite ceiling+explicit price+validated reservation",
     "no repo rename",
     "preserve permanent IDs/history/evidence"
   ],
-  "backend_tests_note": "291 local (2 skipped on iPad: sandbox subprocess + HTTP worker); Linux CI backend passed all 291; app Vitest + Vite build passed; Lighthouse passed",
+  "backend_tests_note": "296 local (2 skipped on iPad: sandbox subprocess + HTTP worker); Linux CI backend passed; deployed Playwright passed after dynamic registry count fix and PR #13 form fix",
   "security_findings": [
     "FIXED: API allowed body-level approver/requester/delegator identity spoofing (could bypass separation of duties); now bound to authenticated principal with 403 identity_mismatch",
     "FIXED: expired approval decision raised and rolled back expiry transition; now persists expired status",
@@ -106,21 +109,23 @@
     "FIXED: CircuitBreaker state transitions unsynchronised across threads; now lock-protected",
     "FIXED: remote worker routes lacked tenant check for claim/heartbeat/fail; now hives/tasks tenant-bound; worker tokens only authenticate worker routes",
     "FIXED/NEW: federation receiver enforces its own approval and budget even when sender approved; tests assert zero-budget receiver refusal and dual approval for consequential capability",
-    "VERIFIED federation duplicate delegation/accept/result prevented by unique constraints + idempotency; tampered/replayed envelopes rejected",
+    "VERIFIED: federation duplicate delegation/accept/result prevented by unique constraints + idempotency; tampered/replayed envelopes rejected",
     "VERIFIED: provider diagnostics and handoff contain no secret values; readiness test asserts injected secret value absent from output",
     "VERIFIED Wave5: invoice action added to high-risk classification; requester cannot self-approve; approval is single-use, bound to exact invoice payload; altered amount/requester refused with no ledger entries",
     "VERIFIED: business workflow idempotency prevents duplicate project/research/invoice/delivery; zero-budget project creation refused; failed approval leaves approval available",
     "VERIFIED Wave6: Creation Engine escapes generated idea/name (no script injection), limits file sizes/paths, isolates projects by tenant; export archive validated",
-    "VERIFIED: Mission Control stores session token in sessionStorage (not localStorage), never stores provider secrets; API base configurable; all rendered server content HTML-escaped"
+    "VERIFIED Mission Control stores session token in sessionStorage (not localStorage), never stores provider secrets; API base configurable; all rendered server content HTML-escaped"
   ],
   "next_executable_work_packages": [
-    "Configure authorised live provider credential reference or local model endpoint (zero extra spend) and execute genuine inference qualification; verify POLSIA_LIVE_INFERENCE gating",
-    "Creation Engine next slice: visual element editor/canvas, full-stack generators (backend/API/db), multimodal ingestion, GitHub repository import/branch/PR export, deployed preview browser qualification",
-    "Provider live connectivity qualification and model discovery with existing zero-cost credentials",
-    "Separate-host remote worker qualification (GitHub Actions/Crabbox) with real transport and failure recovery",
-    "Deployed cross-project Hive federation (Ergynth<->Genesis via Agent-Bridge) and independent Hive Minds in Genesis/Aetherius ONE/Aetherius OS",
-    "Live browser automation, OS-level execution containment, third-party integrations, additional business types/concurrent isolated businesses",
-    "Mission Control live backend e2e, production deployment/packaging, licensing remediation, adaptive engineering loop mechanisms"
+    "Creation Engine provider-backed generation: wire genuine OpenCode Go output into create/edit/conversation as editable candidate files with ai_executed=true only on genuine provenance; preserve deterministic fallback",
+    "Adaptive Development Engine V3.0 executable persistent graph (INGEST→…→ADVANCE), document ingestion (TXT/MD/JSON/YAML/CSV/HTML/CSS/JS/Python/archives), building-block registration, dependency/architecture mapping, editable plans",
+    "Visual element editor/canvas in Mission Control: component tree, inspector, tokens, stable IDs, visual↔source sync, undo/redo, candidate previews, responsive device views",
+    "Full-stack reference generator (business task/project management) with backend API, SQLite migrations, auth, tenant isolation, automated tests, clean-environment install/start/restart/persistence qualification",
+    "Automatic inspection/repair engine with controlled regression fixtures; change impact analysis and candidate revision acceptance/restore",
+    "GitHub read-only repository import, branch/PR controlled publication, CI inspection",
+    "Additional provider pathways: model discovery/onboarding UI completion, provider model routing/failover, Genesis adapter, browser/local inference capability detection",
+    "Multi-host remote workers, live browser research, OS containment, deployed cross-project federation, business-to-product conversion, hierarchical progress audit",
+    "Mission Control professional creation workspace and tablet/iPad usability qualification"
   ],
   "wave3_evidence": {
     "mat_repo": "jayprophit/Materials-Atlas-Table-Codex---MAT @ 9fe22a75b11ebf0a19560d42a3957661fd851d09",
@@ -199,5 +204,32 @@
     },
     "still_blocked": "genuine live AI inference (no authorised credential or local model)",
     "qualification": "all 11 PR checks success; backend 291 tests on Linux CI incl. subprocess/HTTP remote worker tests"
+  },
+  "wave8_evidence": {
+    "pr": 14,
+    "batch": "1 of Wave 8",
+    "schema": 18,
+    "tests": 296,
+    "tests_skipped_local": 2,
+    "requirements_total": 630,
+    "genuine_ai_execution": {
+      "executed": true,
+      "provider": "opencode-go",
+      "endpoint": "https://opencode.ai/inference/go/v1",
+      "model": "iceman-contributor-free",
+      "credential_reference": "env:OPENCODE_GO_API_KEY",
+      "credential_value_recorded": false,
+      "response": "ERGYNTH_LIVE_OK",
+      "usage_total_tokens": 62,
+      "cost": 0,
+      "simulated": false,
+      "evidence": "docs/evidence/wave8-live-inference.json",
+      "scope": "minimal probe and model discovery only; not yet conversational generation"
+    },
+    "main_ci": {
+      "commit": "80757c2786a0fbe02ae7d964e00be8e3c8cd0378ffd03468a657e9eab22806fb",
+      "checks": "10/10 success including deployed Playwright, backend integration e2e, Lighthouse"
+    },
+    "spend_gbp": 0
   }
 }
