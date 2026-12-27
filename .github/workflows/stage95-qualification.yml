@@ -33,6 +33,7 @@ jobs:
           ERGYNTH_CONTAINMENT: linux-namespace
           ERGYNTH_REQUIRE_NAMESPACE: "1"
         run: |
+          set -euo pipefail
           python3 scripts/stage95_qualify.py --genesis-root /tmp/genesis \
             --genesis-commit 76b4d3506f7190d86a1a5515358cb2b95a4cd3ba \
             --output /tmp/stage95-qualification.json | tee /tmp/qual.out
