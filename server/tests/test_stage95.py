@@ -64,62 +64,146 @@ class TestRepoExecution(unittest.TestCase):
 
 
 class TestGenesisAdapter(unittest.TestCase):
+    def _checkpoint(self, td, predictor=None, name="c.json"):
+        p = os.path.join(td, name)
+        payload = {"schema": gp.CHECKPOINT_SCHEMA, "name": "v3", "version": "3",
+                   "predictor": predictor or {"kind": "persistence"}}
+        with open(p, "w") as fh:
+            json.dump(payload, fh)
+        return p
+
+    def _stub_genesis(self, td):
+        os.makedirs(os.path.join(td, "world_model"), exist_ok=True)
+        for name in ("__init__.py", "jepa.py", "jepa_v2.py", "observable.py"):
+            with open(os.path.join(td, "world_model", name), "w") as fh:
+                fh.write("# stub\n")
+        with open(os.path.join(td, "world_model", "jepa_v3.py"), "w") as fh:
+            fh.write("CHECKPOINT_SCHEMA=%r\n"
+                     "class PersistencePredictor:\n    def fit(self, x): return self\n    def predict(self, obs, a): return obs\n"
+                     "class HybridPredictor:\n    def load_checkpoint(self, p): self.p=p\n    def predict(self, obs, a): return [obs[0]+1, obs[1]]\n"
+                     "    def estimate_uncertainty(self, obs, a): return {'confidence': 1.0}\n"
+                     "    def predict_distribution(self, obs, a): return {(obs[0]+1, obs[1]): 0.75, (obs[0], obs[1]): 0.25}\n"
+                     % gp.CHECKPOINT_SCHEMA)
+
     def test_verify_executable_and_reject_legacy(self):
         with tempfile.TemporaryDirectory() as td:
-            good = os.path.join(td, "good.json")
-            json.dump({"schema": gp.CHECKPOINT_SCHEMA, "name": "v3", "version": "3", "cost": 1.0,
-                       "predictor": {"kind": "movement_rule", "table": {"0": [0, 0]}}}, open(good, "w"))
+            good = self._checkpoint(td, {"kind": "movement_rule", "table": {"0": [0, 0]}}, "good.json")
             info = gp.verify_checkpoint(good)
             self.assertTrue(info["ok"]); self.assertEqual(info["kind"], "movement_rule")
             self.assertTrue(info["sha256"].startswith("sha256:"))
             legacy = os.path.join(td, "legacy.json")
-            json.dump({"name": "movement_rule", "version": "1"}, open(legacy, "w"))
+            with open(legacy, "w") as fh:
+                json.dump({"name": "movement_rule", "version": "1"}, fh)
             with self.assertRaises(gp.GenesisCheckpointError):
                 gp.verify_checkpoint(legacy)
             bad = os.path.join(td, "bad.json")
-            open(bad, "w").write('{"schema":"%s","predictor":{"kind":"movement_rule"},"x":NaN}' % gp.CHECKPOINT_SCHEMA)
+            with open(bad, "w") as fh:
+                fh.write('{"schema":"%s","predictor":{"kind":"movement_rule"},"x":NaN}' % gp.CHECKPOINT_SCHEMA)
             with self.assertRaises(gp.GenesisCheckpointError):
                 gp.verify_checkpoint(bad)
             self.assertEqual([x for x in gp.discover_checkpoints([td]) if x["ok"]], [info])
-            hybrid = os.path.join(td, "hybrid.json")
-            json.dump({"schema": gp.CHECKPOINT_SCHEMA, "name": "genesis_hybrid_v3", "version": "v3",
-                       "predictor": {"kind": "genesis_hybrid_v3", "selection": {"selected": "movement_rule"},
-                                     "selected": {"kind": "movement_rule", "table": {"0": [0, 0]}}}}, open(hybrid, "w"))
+            hybrid = self._checkpoint(td, {"kind": "genesis_hybrid_v3",
+                                           "selection": [{"name": "movement_rule",
+                                                          "validation": {"accuracy": 1.0}}],
+                                           "selected": {"kind": "movement_rule", "table": {"0": [0, 0]}}}, "hybrid.json")
             self.assertEqual(gp.verify_checkpoint(hybrid)["kind"], "genesis_hybrid_v3")
+
+    def test_hybrid_rejects_recursive_or_mismatched_selection(self):
+        with tempfile.TemporaryDirectory() as td:
+            recursive = self._checkpoint(td, {"kind": "genesis_hybrid_v3",
+                                               "selection": [{"name": "genesis_hybrid_v3", "validation": {"accuracy": 1.0}}],
+                                               "selected": {"kind": "genesis_hybrid_v3"}}, "r.json")
+            with self.assertRaises(gp.GenesisCheckpointError):
+                gp.verify_checkpoint(recursive)
+            mismatch = self._checkpoint(td, {"kind": "genesis_hybrid_v3",
+                                              "selection": [{"name": "movement_rule", "validation": {"accuracy": 1.0}}],
+                                              "selected": {"kind": "persistence"}}, "m.json")
+            with self.assertRaises(gp.GenesisCheckpointError):
+                gp.verify_checkpoint(mismatch)
+
+    def test_distribution_normalization_is_versioned_strict_json(self):
+        dist = gp.normalize_distribution({(2, 0): 0.25, (1, 2): 0.75})
+        self.assertEqual(dist["schema"], "ergynth.genesis-distribution/v1")
+        self.assertEqual(dist["states"], [{"state": [1, 2], "probability": 0.75},
+                                          {"state": [2, 0], "probability": 0.25}])
+        text = json.dumps({"distribution": dist}, allow_nan=False, sort_keys=True)
+        self.assertIn('"sum_probability": 1.0', text)
+        for bad in ({(1, 2): float("nan")}, {(1, 2): -0.1}, {(): 1.0}, {("a", "b"): 1.0}):
+            with self.assertRaises(gp.GenesisCheckpointError):
+                gp.normalize_distribution(bad)
+
+    def test_checkpoint_limits_symlink_and_regular_file(self):
+        with tempfile.TemporaryDirectory() as td:
+            real = self._checkpoint(td)
+            link = os.path.join(td, "link.json")
+            os.symlink(real, link)
+            with self.assertRaises(gp.GenesisCheckpointError):
+                gp.verify_checkpoint(link)
+            huge = os.path.join(td, "huge.json")
+            with open(huge, "wb") as fh:
+                fh.write(b"x" * (gp.MAX_CHECKPOINT_BYTES + 1))
+            with self.assertRaises(gp.GenesisCheckpointError):
+                gp.verify_checkpoint(huge)
 
     def test_no_inference_without_genesis_checkout(self):
         with tempfile.TemporaryDirectory() as td:
-            p = os.path.join(td, "c.json")
-            json.dump({"schema": gp.CHECKPOINT_SCHEMA, "name": "v3", "version": "3",
-                       "predictor": {"kind": "persistence"}}, open(p, "w"))
+            p = self._checkpoint(td)
             with mock.patch.dict(os.environ, {}, clear=False):
                 os.environ.pop("GENESIS_ROOT", None)
                 with self.assertRaises(gp.GenesisAdapterUnavailable):
-                    gp.run_predictive_inference(p, [])
+                    gp.run_predictive_inference(p, [], isolated=False)
             with self.assertRaises(gp.GenesisAdapterUnavailable):
                 gp.load_genesis_module(td)
+            with self.assertRaises(gp.GenesisAdapterUnavailable):
+                gp.source_provenance(td, expected_commit="abc123")
 
-    def test_adapter_invokes_canonical_loader_and_reports_baseline(self):
+    def test_sample_validation_rejects_overflow_shape_and_nonfinite(self):
+        with self.assertRaises(gp.GenesisCheckpointError):
+            gp._validate_samples([{"obs": [1, 2], "action": 0}] * (gp.MAX_SAMPLES + 1), gp.MAX_SAMPLES)
+        for bad in ({"obs": [], "action": 0}, {"obs": [1, float("nan")], "action": 0},
+                    {"obs": [1, 2], "action": True}, {"obs": [1, 2], "action": -1},
+                    {"obs": "x", "action": 0}):
+            with self.assertRaises(gp.GenesisCheckpointError):
+                gp._validate_samples([bad], gp.MAX_SAMPLES)
+
+    def test_adapter_invokes_canonical_loader_and_serializes_distribution(self):
         with tempfile.TemporaryDirectory() as td:
-            os.makedirs(os.path.join(td, "world_model"))
-            open(os.path.join(td, "world_model", "__init__.py"), "w").write("")
-            open(os.path.join(td, "world_model", "jepa_v3.py"), "w").write(
-                "CHECKPOINT_SCHEMA=%r\n"
-                "class PersistencePredictor:\n    def fit(self, x): return self\n    def predict(self, obs, a): return obs\n"
-                "class HybridPredictor:\n    def load_checkpoint(self, p): self.p=p\n    def predict(self, obs, a): return [obs[0]+1, obs[1]]\n"
-                "    def estimate_uncertainty(self, obs, a): return {'confidence': 1.0}\n"
-                "    def predict_distribution(self, obs, a): return {tuple([obs[0]+1, obs[1]]): 1.0}\n" % gp.CHECKPOINT_SCHEMA)
+            self._stub_genesis(td)
             cp = os.path.join(td, "c.json")
-            json.dump({"schema": gp.CHECKPOINT_SCHEMA, "name": "fake-test-stub", "version": "test",
-                       "predictor": {"kind": "persistence"}}, open(cp, "w"))
-            r = gp.run_predictive_inference(cp, [{"obs": [1, 2], "action": 0, "next_state": [2, 2]}], genesis_root=td)
+            with open(cp, "w") as fh:
+                json.dump({"schema": gp.CHECKPOINT_SCHEMA, "name": "fake-test-stub", "version": "test",
+                           "predictor": {"kind": "persistence"}}, fh)
+            r = gp.run_predictive_inference(cp, [{"obs": [1, 2], "action": 0, "next_state": [2, 2]}],
+                                            genesis_root=td, isolated=False)
             self.assertTrue(r["advisory_only"]); self.assertEqual(r["evaluation"]["correct"], 1)
             self.assertEqual(r["evaluation"]["persistence_accuracy"], 0.0)
+            probs = {tuple(x["state"]): x["probability"] for x in r["predictions"][0]["distribution"]["states"]}
+            self.assertEqual(probs, {(1, 2): 0.25, (2, 2): 0.75})
+            self.assertEqual(r["provenance"]["source_digest"][:7], "sha256:")
             self.assertFalse(r["independence"]["independent_model_verified"])
-            # Clean imported test module namespace for other tests.
+            json.dumps(r, allow_nan=False, sort_keys=True)
             sys.modules.pop("world_model.jepa_v3", None); sys.modules.pop("world_model", None)
-            if td in sys.path: sys.path.remove(td)
 
+    def test_isolated_worker_fresh_process_json_distribution(self):
+        try:
+            import subprocess as _sp  # noqa: F401
+            from server import containment as _c
+            if not _c.status().get("available"):
+                self.skipTest("subprocess execution unavailable in this runtime")
+        except Exception:
+            self.skipTest("subprocess execution unavailable in this runtime")
+        with tempfile.TemporaryDirectory() as td:
+            self._stub_genesis(td)
+            cp = os.path.join(td, "c.json")
+            with open(cp, "w") as fh:
+                json.dump({"schema": gp.CHECKPOINT_SCHEMA, "name": "fake-test-stub-isolated", "version": "test",
+                           "predictor": {"kind": "persistence"}}, fh)
+            r = gp.run_predictive_inference(cp, [{"obs": [1, 2], "action": 0, "next_state": [2, 2]}],
+                                            genesis_root=td, isolated=True)
+            self.assertTrue(r["advisory_only"])
+            self.assertEqual(len(r["predictions"]), 1)
+            self.assertEqual(r["predictions"][0]["distribution"]["schema"], gp.DISTRIBUTION_SCHEMA)
+            json.dumps(r, allow_nan=False, sort_keys=True)
 
 if __name__ == "__main__":
     unittest.main()

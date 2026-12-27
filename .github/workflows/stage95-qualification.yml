@@ -1,5 +1,4 @@
 name: stage95-qualification
-# tier3
 on:
   workflow_dispatch:
   push:
@@ -20,26 +19,36 @@ jobs:
           git checkout -q --detach FETCH_HEAD
       - name: install bubblewrap
         run: sudo apt-get update -qq && sudo apt-get install -y -qq bubblewrap
-      - name: enable unprivileged user namespaces for qualification runner
+      - name: enable and verify unprivileged user namespaces for disposable qualification runner
         run: |
-          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
-          sudo sysctl -w kernel.unprivileged_users_clone=1 || true
-      - name: fetch pinned qualified Genesis executable-checkpoint revision
+          set -euxo pipefail
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          sudo sysctl -w kernel.unprivileged_userns_clone=1
+          test "$(sysctl -n kernel.apparmor_restrict_unprivileged_userns)" = "0"
+          test "$(sysctl -n kernel.unprivileged_userns_clone)" = "1"
+          /usr/bin/unshare --user --map-root-user -- true
+      - name: fetch and verify pinned Genesis qualified revision with git metadata
         run: |
-          curl -fsSL -o /tmp/genesis.tar.gz https://github.com/jayprophit/Genesis/archive/76b4d3506f7190d86a1a5515358cb2b95a4cd3ba.tar.gz
-          mkdir -p /tmp/genesis
-          tar -xzf /tmp/genesis.tar.gz -C /tmp/genesis --strip-components=1
+          set -euxo pipefail
+          git init -q "${RUNNER_TEMP}/genesis"
+          git -C "${RUNNER_TEMP}/genesis" remote add origin https://github.com/jayprophit/Genesis.git
+          git -C "${RUNNER_TEMP}/genesis" fetch -q --depth=1 origin 76b4d3506f7190d86a1a5515358cb2b95a4cd3ba
+          git -C "${RUNNER_TEMP}/genesis" checkout -q --detach FETCH_HEAD
+          test "$(git -C "${RUNNER_TEMP}/genesis" rev-parse HEAD)" = "76b4d3506f7190d86a1a5515358cb2b95a4cd3ba"
       - name: run Stage 95 imported-repository and Genesis V3 qualification
+        id: qualification
         env:
           ERGYNTH_CONTAINMENT: linux-namespace
           ERGYNTH_REQUIRE_NAMESPACE: "1"
         run: |
           set -euo pipefail
-          python3 scripts/stage95_qualify.py --genesis-root /tmp/genesis \
+          python3 scripts/stage95_qualify.py --genesis-root "${RUNNER_TEMP}/genesis" \
             --genesis-commit 76b4d3506f7190d86a1a5515358cb2b95a4cd3ba \
-            --output /tmp/stage95-qualification.json | tee /tmp/qual.out
-      - name: upload qualification evidence
+            --output "${RUNNER_TEMP}/stage95-qualification.json" | tee "${RUNNER_TEMP}/qual.out"
+      - name: upload qualification evidence including failure reports
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: stage95-qualification
-          path: /tmp/stage95-qualification.json
+          path: ${{ runner.temp }}/stage95-qualification.json
+          if-no-files-found: error
