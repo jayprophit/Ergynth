@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import concurrent.futures
 import json
+import threading
 import time
 import urllib.parse
 
@@ -266,25 +267,32 @@ class CircuitBreaker:
         self._clock = clock
         self.failures = 0
         self.opened_at = None
+        self._lock = threading.Lock()
 
     def state(self) -> str:
-        if self.opened_at is None:
-            return "closed"
-        if self._clock() - self.opened_at >= self.recovery_seconds:
-            return "half-open"
-        return "open"
+        with self._lock:
+            if self.opened_at is None:
+                return "closed"
+            if self._clock() - self.opened_at >= self.recovery_seconds:
+                return "half-open"
+            return "open"
 
     def allow(self) -> bool:
-        return self.state() != "open"
+        with self._lock:
+            if self.opened_at is None:
+                return True
+            return self._clock() - self.opened_at >= self.recovery_seconds
 
     def record_success(self) -> None:
-        self.failures = 0
-        self.opened_at = None
+        with self._lock:
+            self.failures = 0
+            self.opened_at = None
 
     def record_failure(self) -> None:
-        self.failures += 1
-        if self.failures >= self.failure_threshold:
-            self.opened_at = self._clock()
+        with self._lock:
+            self.failures += 1
+            if self.failures >= self.failure_threshold:
+                self.opened_at = self._clock()
 
 
 def _client_breaker(client):

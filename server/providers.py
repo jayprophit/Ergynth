@@ -284,12 +284,22 @@ def budget_ok(usage_tokens: int, limit_tokens: int) -> bool:
 # --------------------------------------------------------------------------
 
 def provenance(provider) -> dict:
-    """Every inference result carries explicit provenance (POL-F061)."""
+    """Every inference result carries explicit provenance (POL-F061).
+
+    Any provider explicitly marked as a fixture/simulated transport (``_fixture``
+    or ``simulated`` attributes, used by deterministic contract tests) is
+    reported as simulated so fixture responses are never presented as genuine
+    model inference."""
     if isinstance(provider, MockProvider):
         return {"provider": "mock", "kind": "mock", "simulated": True}
+    if getattr(provider, "_fixture", False) or getattr(provider, "simulated", False):
+        return {"provider": getattr(provider, "name", type(provider).__name__),
+                "kind": "fixture", "model": getattr(provider, "model", ""), "simulated": True}
     if _is_local_url(provider.url) or isinstance(provider, OllamaProvider) and _is_local_url(provider.url):
-        return {"provider": provider.name, "kind": "local", "simulated": False}
-    return {"provider": provider.name, "kind": "external", "simulated": False}
+        return {"provider": provider.name, "kind": "local", "model": getattr(provider, "model", ""),
+                "simulated": False}
+    return {"provider": provider.name, "kind": "external", "model": getattr(provider, "model", ""),
+            "simulated": False}
 
 
 def preflight(provider) -> None:

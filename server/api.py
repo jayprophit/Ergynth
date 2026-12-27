@@ -29,6 +29,7 @@ from . import dashboard as dashboard_mod
 from . import db as db_mod
 from . import finance as fin_mod
 from . import jobs as jobs_mod
+from . import remote_workers as remote_workers_mod
 
 API_PREFIX = "/api/v1"
 WRITE_ROLES = {"owner", "admin"}
@@ -143,14 +144,100 @@ class Api:
 
         conn = self.db.connect()
         try:
+            # ---- authenticated remote-worker routes (worker token, not a user session) ----
+            if route.startswith("/worker/"):
+                if not token:
+                    return err(401, "unauthorized", "Worker token required")
+                worker = remote_workers_mod.authenticate(conn, token)
+                if worker is None:
+                    return err(401, "unauthorized", "Invalid, revoked or inactive worker token")
+                if method != "POST":
+                    return err(405, "method_not_allowed", "Worker routes are POST")
+                caps = json.loads(worker["capabilities"])
+                from . import hive as hive_mod
+                from . import tools as tools_mod
+                if route == "/worker/heartbeat":
+                    return 200, {"data": remote_workers_mod.heartbeat(conn, worker["worker_id"])}
+                if route == "/worker/claim":
+                    hive_id = self._s(data, "hive_id", 80)
+                    if not hive_id:
+                        return err(422, "invalid_hive", "hive_id is required")
+                    lease = data.get("lease_seconds", 60)
+                    if isinstance(lease, bool) or not isinstance(lease, (int, float)) or not (1 <= float(lease) <= 3600):
+                        return err(422, "invalid_lease", "lease_seconds must be 1..3600")
+                    own = conn.execute("SELECT tenant_id FROM hive_identities WHERE hive_id = ?",
+                                       (hive_id,)).fetchone()
+                    if own is None or own["tenant_id"] != worker["tenant_id"]:
+                        return err(404, "not_found", "Hive not found for this worker")
+                    try:
+                        task = hive_mod.claim_next_task(conn, hive_id, caps, worker_id=worker["worker_id"],
+                                                        lease_seconds=float(lease))
+                    except hive_mod.HiveError as exc:
+                        return err(404, "not_found", str(exc))
+                    return 200, {"data": task}
+                if route == "/worker/hive/heartbeat":
+                    hive_id, task_id = self._s(data, "hive_id", 80), self._s(data, "task_id", 80)
+                    lease_token = self._s(data, "lease_token", 200)
+                    lease = data.get("lease_seconds", 60)
+                    if not hive_id or not task_id or not lease_token:
+                        return err(422, "invalid_request", "hive_id, task_id and lease_token are required")
+                    if isinstance(lease, bool) or not isinstance(lease, (int, float)) or not (1 <= float(lease) <= 3600):
+                        return err(422, "invalid_lease", "lease_seconds must be 1..3600")
+                    try:
+                        task_row = hive_mod.task_record(conn, hive_id, task_id)
+                    except hive_mod.HiveError as exc:
+                        return err(404, "not_found", str(exc))
+                    if task_row["tenant_id"] != worker["tenant_id"]:
+                        return err(404, "not_found", "Task not found for this worker")
+                    ok = hive_mod.heartbeat_task(conn, hive_id, task_id, lease_token, float(lease))
+                    if not ok:
+                        return err(409, "lease_lost", "Task lease is missing, expired or fenced")
+                    return 200, {"data": {"task_id": task_id, "renewed": True}}
+                if route == "/worker/hive/complete":
+                    hive_id, task_id = self._s(data, "hive_id", 80), self._s(data, "task_id", 80)
+                    lease_token = self._s(data, "lease_token", 200)
+                    result = data.get("result")
+                    if not hive_id or not task_id or not lease_token or not isinstance(result, dict):
+                        return err(422, "invalid_request", "hive_id, task_id, lease_token and result object are required")
+                    try:
+                        task = remote_workers_mod.verify_remote_completion(conn, worker, hive_id, task_id, result)
+                        out = hive_mod.complete_task(conn, hive_id, task_id, lease_token, result,
+                                                     result.get("evidence_digest"),
+                                                     tokens_used=data.get("tokens_used"),
+                                                     usd_used=data.get("usd_used"))
+                    except remote_workers_mod.RemoteWorkerError as exc:
+                        return err(422, "invalid_evidence", str(exc))
+                    except hive_mod.HiveError as exc:
+                        return err(409, "lease_conflict", str(exc))
+                    return 200, {"data": out}
+                if route == "/worker/hive/fail":
+                    hive_id, task_id = self._s(data, "hive_id", 80), self._s(data, "task_id", 80)
+                    lease_token = self._s(data, "lease_token", 200)
+                    if not hive_id or not task_id or not lease_token:
+                        return err(422, "invalid_request", "hive_id, task_id and lease_token are required")
+                    try:
+                        task_row = hive_mod.task_record(conn, hive_id, task_id)
+                    except hive_mod.HiveError as exc:
+                        return err(404, "not_found", str(exc))
+                    if task_row["tenant_id"] != worker["tenant_id"]:
+                        return err(404, "not_found", "Task not found for this worker")
+                    try:
+                        out = hive_mod.fail_task(conn, hive_id, task_id, lease_token,
+                                                 self._s(data, "error", 300) or "remote failure")
+                    except hive_mod.HiveError as exc:
+                        return err(409, "lease_conflict", str(exc))
+                    return 200, {"data": out}
+                return err(404, "not_found", "Unknown worker route")
+
             if route == "/auth/logout" and method == "POST":
                 if not token:
                     return err(401, "unauthorized", "Bearer token required")
                 auth.revoke_session(conn, token)
                 return 204, None
 
-            if (route not in ("/me", "/companies", "/tasks", "/jobs", "/accounts", "/journal", "/trial-balance", "/workers", "/approvals", "/notifications")
-                    and not route.startswith("/jobs/") and not route.startswith("/approvals/") and not route.startswith("/notifications/")):
+            if (route not in ("/me", "/companies", "/tasks", "/jobs", "/accounts", "/journal", "/trial-balance", "/workers", "/workers/remote", "/approvals", "/notifications")
+                    and not route.startswith("/jobs/") and not route.startswith("/approvals/") and not route.startswith("/notifications/")
+                    and not route.startswith("/workers/remote/")):
                 return err(404, "not_found", "Unknown route")
 
             if not token:
@@ -184,9 +271,9 @@ class Api:
                     payload = data.get("payload")
                     if not isinstance(payload, dict):
                         return err(422, "invalid_payload", "payload must be an object")
-                    requester = self._s(data, "requester", 200) or user["user_id"]
-                    if requester is False:
-                        return err(422, "invalid_requester", "requester must be a string")
+                    requester = user["user_id"]
+                    if data.get("requester") not in (None, requester):
+                        return err(403, "identity_mismatch", "requester must be the authenticated principal")
                     ttl = data.get("ttl_seconds", approvals_mod.DEFAULT_TTL_SECONDS)
                     if isinstance(ttl, bool) or not isinstance(ttl, int):
                         return err(422, "invalid_ttl", "ttl_seconds must be an integer")
@@ -220,7 +307,9 @@ class Api:
             if route == "/approvals/delegations" and method == "POST":
                 if user["role"] not in WRITE_ROLES:
                     return err(403, "forbidden", "Your role cannot create delegations")
-                delegator = self._s(data, "delegator", 200) or user["user_id"]
+                delegator = user["user_id"]
+                if data.get("delegator") not in (None, delegator):
+                    return err(403, "identity_mismatch", "delegator must be the authenticated principal")
                 delegate = self._s(data, "delegate", 200)
                 if not delegate:
                     return err(422, "invalid_delegate", "delegate is required")
@@ -256,7 +345,9 @@ class Api:
                     approve = data.get("approve")
                     if type(approve) is not bool:
                         return err(422, "invalid_decision", "approve must be true or false")
-                    approver = self._s(data, "approver", 200) or user["user_id"]
+                    approver = user["user_id"]
+                    if data.get("approver") not in (None, approver):
+                        return err(403, "identity_mismatch", "approver must be the authenticated principal")
                     try:
                         out = approvals_mod.decide(conn, user["tenant_id"], aid, approver, approve,
                                                    self._s(data, "reason", 500) or "",
@@ -282,7 +373,9 @@ class Api:
                     idem = self._s(data, "idempotency_key", 200)
                     if not idem:
                         return err(422, "idempotency_key", "idempotency_key is required")
-                    requester = self._s(data, "requester", 200) or user["user_id"]
+                    requester = user["user_id"]
+                    if data.get("requester") not in (None, requester):
+                        return err(403, "identity_mismatch", "requester must be the authenticated principal")
                     try:
                         out = fin_mod.post_approved_entry(conn, user["tenant_id"], aid, requester,
                                                           user["user_id"], payload, idem)
@@ -373,6 +466,35 @@ class Api:
                                     "FROM workers ORDER BY started_at DESC LIMIT 100").fetchall()
                 return 200, {"data": [dict(r) for r in rows]}
 
+            if route == "/workers/remote":
+                if user["role"] not in WRITE_ROLES:
+                    return err(403, "forbidden", "Remote worker management is restricted to owner/admin roles")
+                if method == "GET":
+                    return 200, {"data": remote_workers_mod.list_workers(conn, user["tenant_id"])}
+                if method == "POST":
+                    name = self._s(data, "name", 120)
+                    if not name:
+                        return err(422, "invalid_name", "name is required")
+                    capabilities = data.get("capabilities")
+                    if not isinstance(capabilities, list) or not all(isinstance(c, str) for c in capabilities):
+                        return err(422, "invalid_capabilities", "capabilities must be a list of strings")
+                    try:
+                        out = remote_workers_mod.register(conn, user["tenant_id"], name, capabilities)
+                    except Exception as exc:
+                        return err(422, "invalid_worker", str(exc))
+                    return 201, {"data": out}
+                return err(405, "method_not_allowed", "Use GET or POST")
+
+            if route.startswith("/workers/remote/") and method == "POST":
+                if user["role"] not in WRITE_ROLES:
+                    return err(403, "forbidden", "Remote worker management is restricted to owner/admin roles")
+                parts = [p for p in route[len("/workers/remote/"):].split("/") if p]
+                if len(parts) == 2 and parts[1] == "revoke" and parts[0].startswith("rw_"):
+                    if not remote_workers_mod.revoke(conn, user["tenant_id"], parts[0]):
+                        return err(404, "not_found", "Unknown or already revoked remote worker")
+                    return 200, {"data": {"worker_id": parts[0], "status": "revoked"}}
+                return err(404, "not_found", "Unknown remote worker route")
+
             if route == "/accounts":
                 if method == "GET":
                     return 200, {"data": fin_mod.list_accounts(conn, user["tenant_id"])}
@@ -394,7 +516,9 @@ class Api:
                     idem = self._s(data, "idempotency_key", 200) or ("journal:" + aid)
                     payload = {"memo": data.get("memo", ""), "lines": data.get("lines"),
                                "currency": data.get("currency", "USD")}
-                    requester = self._s(data, "requester", 200) or user["user_id"]
+                    requester = user["user_id"]
+                    if data.get("requester") not in (None, requester):
+                        return err(403, "identity_mismatch", "requester must be the authenticated principal")
                     try:
                         entry = fin_mod.post_approved_entry(conn, user["tenant_id"], aid, requester,
                                                             user["user_id"], payload, idem)

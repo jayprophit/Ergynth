@@ -156,25 +156,65 @@ def governance(conn, hive_id: str, **updates) -> dict:
         return dict(_governance_row(conn, hive_id))
 
 
-def identity_proof(conn, hive_id: str, nonce: str) -> dict:
-    """Authenticated local identity proof (HMAC-SHA256) for federation hello."""
+def _current_key_id(conn, hive_id: str) -> str:
+    rows = conn.execute("SELECT key_id FROM hive_keys WHERE hive_id = ?", (hive_id,)).fetchall()
+    if not rows:
+        raise HiveError("hive signing key missing")
+    def num(k):
+        try:
+            return int(str(k).lstrip("k"))
+        except ValueError:
+            return 0
+    return max((r["key_id"] for r in rows), key=lambda k: (num(k), k))
+
+
+def identity_proof(conn, hive_id: str, nonce: str, key_id: str | None = None) -> dict:
+    """Authenticated local identity proof (HMAC-SHA256) for federation hello.
+
+    Includes the key id so keys can be rotated without invalidating historical
+    proofs/evidence; the secret is never returned or logged.
+    """
     row = _identity_row(conn, hive_id)
-    key = conn.execute("SELECT secret FROM hive_keys WHERE hive_id = ? ORDER BY key_id LIMIT 1", (hive_id,)).fetchone()
+    key_id = key_id or _current_key_id(conn, hive_id)
+    key = conn.execute("SELECT secret FROM hive_keys WHERE hive_id = ? AND key_id = ?",
+                       (hive_id, key_id)).fetchone()
     if key is None:
         raise HiveError("hive signing key missing")
     if not isinstance(nonce, str) or not nonce or len(nonce) > 200:
         raise HiveError("nonce required")
-    msg = (hive_id + "|" + row["fingerprint"] + "|" + nonce).encode("utf8")
+    msg = (hive_id + "|" + row["fingerprint"] + "|" + nonce + "|" + key_id).encode("utf8")
     sig = hmac.new(key["secret"].encode("utf8"), msg, hashlib.sha256).hexdigest()
-    return {"hive_id": hive_id, "fingerprint": row["fingerprint"], "nonce": nonce, "signature": sig}
+    return {"hive_id": hive_id, "fingerprint": row["fingerprint"], "nonce": nonce,
+            "key_id": key_id, "signature": sig}
 
 
-def verify_identity_proof(conn, hive_id: str, nonce: str, signature: str) -> bool:
+def verify_identity_proof(conn, hive_id: str, nonce: str, signature: str,
+                          key_id: str | None = None) -> bool:
     try:
-        proof = identity_proof(conn, hive_id, nonce)
+        proof = identity_proof(conn, hive_id, nonce, key_id=key_id)
     except HiveError:
         return False
     return isinstance(signature, str) and hmac.compare_digest(proof["signature"], signature)
+
+
+def rotate_key(conn, hive_id: str, actor: str = "") -> dict:
+    """Add a new signing key as current; old keys remain verifiable by key id."""
+    _identity_row(conn, hive_id)
+    with _write(conn):
+        existing = [r["key_id"] for r in conn.execute("SELECT key_id FROM hive_keys WHERE hive_id = ?", (hive_id,)).fetchall()]
+        nums = []
+        for k in existing:
+            try:
+                nums.append(int(str(k).lstrip("k")))
+            except ValueError:
+                pass
+        new_id = "k%d" % ((max(nums) if nums else 0) + 1)
+        secret = secrets.token_hex(32)
+        conn.execute("INSERT INTO hive_keys (hive_id, key_id, secret, created_at) VALUES (?, ?, ?, ?)",
+                     (hive_id, new_id, secret, _now()))
+    return {"hive_id": hive_id, "key_id": new_id,
+            "fingerprint": "sha256:" + hashlib.sha256(secret.encode()).hexdigest()[:16],
+            "rotated_by": actor}
 
 
 # ---------------------------------------------------------------------------
@@ -357,7 +397,8 @@ def dispatch_task(conn, hive_id: str, capability: str, payload: dict | None = No
             "capability": capability, "budget_reservation_id": reservation_id, "approval_id": approval_id}
 
 
-def claim_task(conn, hive_id: str, task_id: str, agent_id: str, *, lease_seconds: float | None = None) -> dict:
+def claim_task(conn, hive_id: str, task_id: str, agent_id: str, *, lease_seconds: float | None = None,
+               worker_id: str | None = None) -> dict:
     row = _identity_row(conn, hive_id)
     tenant_id = row["tenant_id"]
     gov = _governance_row(conn, hive_id)
@@ -393,13 +434,56 @@ def claim_task(conn, hive_id: str, task_id: str, agent_id: str, *, lease_seconds
         attempts = task["attempts"] + 1
         now = _now()
         conn.execute("UPDATE hive_tasks SET status = 'running', lease_token = ?, lease_expires = ?, heartbeat_at = ?, "
-                     "attempts = ?, fence = ?, owner_agent_id = COALESCE(owner_agent_id, ?), updated_at = ? "
+                     "attempts = ?, fence = ?, owner_agent_id = COALESCE(owner_agent_id, ?), "
+                     "worker_id = COALESCE(?, worker_id), updated_at = ? "
                      "WHERE id = ? AND hive_id = ? AND fence = ?",
-                     (token, _now(lease_seconds), now, attempts, fence, agent_id, now, task_id, hive_id, task["fence"]))
+                     (token, _now(lease_seconds), now, attempts, fence, agent_id, worker_id, now, task_id, hive_id, task["fence"]))
         _event(conn, hive_id, tenant_id, task_id, "claimed", agent_id,
                {"fence": fence, "attempts": attempts, "lease_expires": _now(lease_seconds)})
     return {"task_id": task_id, "lease_token": token, "fence": fence, "attempts": attempts,
             "lease_expires": _now(lease_seconds), "capability": task["capability"]}
+
+
+def claim_next_task(conn, hive_id: str, capabilities, *, worker_id: str,
+                    lease_seconds: float | None = None) -> dict | None:
+    """Atomically claim the oldest pending Hive task matching worker capabilities."""
+    row = _identity_row(conn, hive_id)
+    caps = set(capabilities or [])
+    if not caps:
+        return None
+    tasks = conn.execute("SELECT id, capability, owner_agent_id FROM hive_tasks "
+                         "WHERE hive_id = ? AND tenant_id = ? AND status = 'pending' "
+                         "ORDER BY created_at, id", (hive_id, row["tenant_id"])).fetchall()
+    for t in tasks:
+        if t["capability"] not in caps:
+            continue
+        try:
+            claimed = claim_task(conn, hive_id, t["id"], t["owner_agent_id"] or "",
+                                 lease_seconds=lease_seconds, worker_id=worker_id)
+        except HiveError:
+            continue
+        task = conn.execute("SELECT * FROM hive_tasks WHERE id = ? AND hive_id = ?",
+                            (t["id"], hive_id)).fetchone()
+        return {"task_id": task["id"], "hive_id": hive_id, "capability": task["capability"],
+                "payload": json.loads(task["payload"] or "{}"),
+                "owner_agent_id": task["owner_agent_id"], "worker_id": worker_id,
+                "lease_token": claimed["lease_token"], "fence": claimed["fence"],
+                "attempts": claimed["attempts"], "lease_expires": claimed["lease_expires"]}
+    return None
+
+
+def task_record(conn, hive_id: str, task_id: str) -> dict:
+    row = _identity_row(conn, hive_id)
+    t = conn.execute("SELECT * FROM hive_tasks WHERE id = ? AND hive_id = ? AND tenant_id = ?",
+                     (task_id, hive_id, row["tenant_id"])).fetchone()
+    if t is None:
+        raise HiveError("task not found")
+    d = dict(t)
+    try:
+        d["payload"] = json.loads(d.get("payload") or "{}")
+    except ValueError:
+        d["payload"] = {}
+    return d
 
 
 def heartbeat_task(conn, hive_id: str, task_id: str, lease_token: str, lease_seconds: float | None = None) -> bool:
@@ -719,6 +803,8 @@ def status(conn, hive_id: str) -> dict:
             "task_counts": counts, "memory_entries": conn.execute(
                 "SELECT COUNT(*) FROM hive_memory WHERE hive_id = ?", (hive_id,)).fetchone()[0],
             "decisions": conn.execute("SELECT COUNT(*) FROM hive_decisions WHERE hive_id = ?", (hive_id,)).fetchone()[0],
+            "key_ids": [r["key_id"] for r in conn.execute(
+                "SELECT key_id FROM hive_keys WHERE hive_id = ? ORDER BY key_id", (hive_id,)).fetchall()],
             "governance": dict(gov)}
 
 

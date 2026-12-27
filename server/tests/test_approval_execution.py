@@ -11,7 +11,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
-from server import approvals as A, api as api_mod, dashboard, db, finance, tools
+from server import approvals as A, api as api_mod, auth, dashboard, db, finance, tools
 
 
 def _setup():
@@ -290,7 +290,11 @@ class TestApprovalAPI(unittest.TestCase):
                                 {"email": "owner@example.com", "password": "correct horse battery", "tenant_name": "T"}, None, "t")
         self.token = p["data"]["token"]
         self.user = p["data"]["user"]
-        conn = self.d.connect(); conn.execute("INSERT INTO users (id, tenant_id, email, password_hash, role) VALUES ('user-2', ?, 'b@example.com', 'x', 'admin')", (self.user["tenant_id"],)); conn.commit(); conn.close()
+        conn = self.d.connect()
+        conn.execute("INSERT INTO users (id, tenant_id, email, password_hash, role) VALUES ('user-2', ?, 'b@example.com', ?, 'admin')",
+                     (self.user["tenant_id"], auth.hash_password("correct horse battery")))
+        self.token2 = auth.new_session(conn, "user-2")
+        conn.commit(); conn.close()
 
     def tearDown(self):
         self.c.close(); self._td.cleanup()
@@ -302,11 +306,15 @@ class TestApprovalAPI(unittest.TestCase):
         aid = created["data"]["id"]
         st, pending = self.api.handle("GET", "/api/v1/approvals?status=pending", token=self.token, client="t")
         self.assertEqual(st, 200); self.assertEqual(pending["data"][0]["id"], aid)
+        # impersonating another approver identity is refused
+        st, err = self.api.handle("POST", "/api/v1/approvals/%s/decide" % aid,
+                                  {"approve": True, "approver": "user-2"}, self.token, "t")
+        self.assertEqual(st, 403)
         # requester cannot self-approve high risk
         st, err = self.api.handle("POST", "/api/v1/approvals/%s/decide" % aid, {"approve": True}, self.token, "t")
         self.assertEqual(st, 409)
         st, decided = self.api.handle("POST", "/api/v1/approvals/%s/decide" % aid,
-                                      {"approve": True, "approver": "user-2"}, self.token, "t")
+                                      {"approve": True}, self.token2, "t")
         self.assertEqual(st, 200, decided)
         st, ev = self.api.handle("GET", "/api/v1/approvals/%s/events" % aid, token=self.token, client="t")
         self.assertEqual([e["event"] for e in ev["data"]][:2], ["requested", "approved"])
@@ -330,7 +338,7 @@ class TestApprovalAPI(unittest.TestCase):
                                       {"action": "finance.journal.post", "payload": payload}, self.token, "t")
         aid = created["data"]["id"]
         st, _ = self.api.handle("POST", "/api/v1/approvals/%s/decide" % aid,
-                                {"approve": True, "approver": "user-2"}, self.token, "t")
+                                {"approve": True}, self.token2, "t")
         self.assertEqual(st, 200)
         body = dict(payload, approval_id=aid, idempotency_key="k-1")
         st, out = self.api.handle("POST", "/api/v1/journal", body, self.token, "t")
