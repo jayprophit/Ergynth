@@ -49,8 +49,15 @@ def _upsert_node(conn, tenant_id, project_id, node_key, kind, name, attrs, now):
     return 1 if changed else 0
 
 
+# Repository and knowledge sync own these namespaces, including their
+# outgoing links to the project. Project edits rebuild only project data.
+_EXTERNAL_KEYS = "('kb','repo','refile','retest','symbol','dependency')"
+
+
 def _set_edges(conn, tenant_id, project_id, edges, now):
-    conn.execute("DELETE FROM dev_graph_edges WHERE project_id = ?", (project_id,))
+    conn.execute("DELETE FROM dev_graph_edges WHERE project_id = ? AND tenant_id = ? "
+                 "AND substr(src_key, 1, instr(src_key, ':') - 1) NOT IN " + _EXTERNAL_KEYS,
+                 (project_id, tenant_id))
     seen = set()
     for src, rel, dst, attrs in edges:
         if rel not in RELATIONS or src == dst:
@@ -168,7 +175,9 @@ def sync_project(conn, tenant_id: str, project_id: str, *, files: dict | None = 
     changed = 0
     for node_key, (kind, name, attrs) in nodes.items():
         changed += _upsert_node(conn, tenant_id, project_id, node_key, kind, name, attrs, now)
-    conn.execute("UPDATE dev_graph_nodes SET active = 0, updated_at = ? WHERE project_id = ? AND tenant_id = ? AND node_key NOT IN (%s)" %
+    conn.execute("UPDATE dev_graph_nodes SET active = 0, updated_at = ? WHERE project_id = ? AND tenant_id = ? "
+                 f"AND substr(node_key, 1, instr(node_key, ':') - 1) NOT IN {_EXTERNAL_KEYS} "
+                 "AND node_key NOT IN (%s)" %
                  ",".join("?" for _ in nodes), [now, project_id, tenant_id] + list(nodes.keys()))
     _set_edges(conn, tenant_id, project_id, edges, now)
     _event(conn, tenant_id, project_id, "sync", {"reason": reason, "changed_paths": sorted(changed_paths or []),
