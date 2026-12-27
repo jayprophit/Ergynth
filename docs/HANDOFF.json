@@ -1,13 +1,13 @@
 {
   "schema": "ergynth.handoff/1",
   "written": "2026-12-27",
-  "repository": "jayprophit/Erganth",
+  "repository": "jayprophit/Ergynth",
   "branch": "main",
   "verified_baseline_commit": "223b309a27fa9c6cac08e8baa150f9dd4d3464c4f3472badc1a2e12b1a10a582",
   "merged_pr": {
     "number": 6,
     "merge_commit": "223b309a27fa9c6cac08e8baa150f9dd4d3464c4f3472badc1a2e12b1a10a582",
-    "head_commit": "5c3b15feb7a6aaeeb42fceda964bb275a2478505e5e15a9d9867d01f364b3364",
+    "head_commit": "5c3b15feb7a6aaeeb42fceda964bb275a2478505e5e15a9d9867d01b364b3364",
     "parent": "9b8dfd4a045987109273ab1584c3e5bcaa42caf5db4d3ae6cf997ebaa28ea0c8",
     "note": "PR #6 merged after all 11 checks (ci 4/4, harness 4/4, quality bundle budget, lighthouse, licence, GitGuardian) green; previous PR #5 merge 326b757a"
   },
@@ -19,7 +19,7 @@
     "note": "original 590 preserved; new discovered workstreams tracked separately in this handoff"
   },
   "ci_verified": {
-    "commit": "5c3b15feb7a6aaeeb42fceda964bb275a2478505e5e15a9d9867d01f364b3364",
+    "commit": "5c3b15feb7a6aaeeb42fceda964bb275a2478505e5e15a9d9867d01b364b3364",
     "workflow": "ci + quality + harness + lighthouse",
     "passed": 11,
     "total": 11,
@@ -44,7 +44,7 @@
     "Independent Ergynth Hive Mind (server/hive.py, migration 012): persistent identity/HMAC proofs, per-hive governance, memory/knowledge sharing, specialist agents via agents.py, goal planning via planner.py, capability assignment, durable tasks with leases/heartbeats/fencing/recovery via jobs.py, budget+approval enforcement, consensus/disagreement with honest simulated provenance, collective reasoning, evidence aggregation, independent verification, continuous improvement, worker hive.task handler, standalone qualification",
     "Workstream F partial: ergynth.capabilities/1 versioned manifests with honest states (contract-tested/not-connected/local-only), health checks, bounded circuit breaker in server/integration.py",
     "Genuine-intelligence architecture (server/hive_intelligence.py, migration 013 hive_inferences): provider-chain structured Hive agent reasoning with JSON validation/repair, dynamic model selection, credential env references only, bounded fallback + per-provider circuit breakers, memory-grounded context, capability-gated tool selection/execution, approval-bound consequential tools, multi-agent debate with shared-dependency independence report, independent AI verifier, reflection/learning, budget/cancellation enforcement; fixture/mock inference explicitly labelled simulated, genuine live provider qualification status honest",
-    "Authenticated remote Hive workers (server/remote_workers.py, API /workers/remote + /worker/*): one-time worker tokens stored only as SHA-256 hash, capability negotiation, atomic claim, lemmas/heartbeats/fencing, server-side ergynth.tool/2 receipt verification, completion/failure, revocation, cross-tenant isolation, client runner",
+    "Authenticated remote Hive workers (server/remote_workers.py, API /workers/remote + /worker/*): one-time worker tokens stored only as SHA-256 hash, capability negotiation, atomic claim, leases/heartbeats/fencing, server-side ergynth.tool/2 receipt verification, completion/failure, revocation, cross-tenant isolation, client runner",
     "Security hardening wave 2: API blocks approver/requester/delegator identity impersonation, expired approval decisions persist status, Hive HMAC key rotation with key IDs and fingerprints (old proofs verifiable), thread-safe CircuitBreaker, cross-tenant worker authorization checks",
     "Workstream C partial: traceable Hive Mind capability comparison across Genesis dd177e57, Aetherius ONE 7c3b79d8, Aetherius OS f3d49547, Agent-Bridge 6dca7ad0 and Ergynth (docs/HIVE_MIND_CAPABILITY_COMPARISON.md)"
   ],
