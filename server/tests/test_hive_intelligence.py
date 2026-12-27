@@ -197,6 +197,25 @@ class TestStructuredInference(unittest.TestCase):
             with self.assertRaises(HI.IntelligenceError):
                 HI.resolve_provider_specs()
 
+    def test_provider_readiness_diagnostics_no_secret_values(self):
+        env = {"ERG_HIVE_PROVIDERS": json.dumps([
+            {"kind": "openrouter", "model": "free-model", "key_env": "OPENROUTER_API_KEY"},
+            {"kind": "mock", "model": "mock"}]), "OPENROUTER_API_KEY": ""}
+        with mock.patch.dict(os.environ, env, clear=False):
+            r = HI.provider_readiness()
+            self.assertEqual(r["status"], "blocked_no_live_provider")
+            states = {p["kind"]: p["status"] for p in r["providers"]}
+            self.assertEqual(states["openrouter"], "credential_missing")
+            self.assertEqual(states["mock"], "simulated_fixture")
+            self.assertTrue(r["blockers"])
+        with mock.patch.dict(os.environ, {"ERG_HIVE_PROVIDERS": json.dumps([
+                {"kind": "openrouter", "model": "free-model", "key_env": "OPENROUTER_API_KEY"}]),
+                "OPENROUTER_API_KEY": "super-secret-value"}, clear=False):
+            r2 = HI.provider_readiness()
+            self.assertNotIn("super-secret-value", json.dumps(r2))
+            self.assertEqual(r2["providers"][0]["status"], "credential_reference_present_unverified")
+            self.assertTrue(r2["genuine_live_provider_configured"])
+
     def test_qualification_honest_without_live_credentials(self):
         env = {"POLSIA_PROVIDER": "mock", "ERG_HIVE_PROVIDERS": "", "OPENROUTER_API_KEY": "",
                "OPENAI_API_KEY": "", "ANTHROPIC_API_KEY": "", "GEMINI_API_KEY": "", "GROQ_API_KEY": "",

@@ -435,6 +435,45 @@ def default_registry(workspace_root: str | None = None, *, workspace_tenant: str
                            "properties": {"argv": {"type": "array", "minItems": 1, "maxItems": 64,
                                                    "items": {"type": "string", "minLength": 1, "maxLength": 1000}},
                                           "timeout": {"type": "number", "minimum": 0.1, "maximum": 120}}})
+    def _mat():
+        from . import mat as mat_mod
+        return mat_mod.default_adapter()
+    r.register("mat.records", "mat.read",
+               lambda a, ctx: {"records": _mat().records()[:200],
+                               "repository": "jayprophit/Materials-Atlas-Table-Codex---MAT",
+                               "revision": _mat().revision},
+               "List canonical MAT scientific records (read-only snapshot)",
+               inputs={"type": "object", "additionalProperties": False,
+                       "properties": {"record_class": {"type": "string", "maxLength": 40}}})
+    r.register("mat.lookup", "mat.read",
+               lambda a, ctx: _mat().get(a["mat_id"]),
+               "Look up one canonical MAT record with validation and provenance",
+               inputs={"type": "object", "additionalProperties": False, "required": ["mat_id"],
+                       "properties": {"mat_id": {"type": "string", "minLength": 1, "maxLength": 20}}})
+    r.register("mat.element", "mat.read",
+               lambda a, ctx: _mat().element(a["identifier"]),
+               "Look up a chemical element by atomic number, symbol or name in MAT",
+               inputs={"type": "object", "additionalProperties": False, "required": ["identifier"],
+                       "properties": {"identifier": {"type": "string", "minLength": 1, "maxLength": 40}}})
+    r.register("mat.properties", "mat.read",
+               lambda a, ctx: _mat().properties(a["mat_id"]),
+               "Extract valued properties with units and source attribution from a MAT record",
+               inputs={"type": "object", "additionalProperties": False, "required": ["mat_id"],
+                       "properties": {"mat_id": {"type": "string", "minLength": 1, "maxLength": 20}}})
+    r.register("mat.source", "mat.read",
+               lambda a, ctx: _mat().source(a["source_id"]),
+               "Resolve a MAT scientific source ID or alias with registry provenance",
+               inputs={"type": "object", "additionalProperties": False, "required": ["source_id"],
+                       "properties": {"source_id": {"type": "string", "minLength": 1, "maxLength": 80}}})
+    r.register("mat.search", "mat.read",
+               lambda a, ctx: {"results": _mat().search(a["query"], record_class=a.get("record_class"),
+                                                         limit=a.get("limit", 25)),
+                               "revision": _mat().revision},
+               "Search canonical MAT records by name, symbol, atomic number or ID",
+               inputs={"type": "object", "additionalProperties": False, "required": ["query"],
+                       "properties": {"query": {"type": "string", "minLength": 1, "maxLength": 120},
+                                      "record_class": {"type": "string", "maxLength": 40},
+                                      "limit": {"type": "integer", "minimum": 1, "maximum": 100}}})
     r.register("report.render", "report.render",
                lambda a, ctx: {"report": a.get("title") or "Business report", "lines": a.get("lines", [])},
                "Render a deterministic structured report", inputs={"type": "object", "additionalProperties": False,
