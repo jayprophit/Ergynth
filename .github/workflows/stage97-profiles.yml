@@ -2,7 +2,7 @@ name: stage97-profiles
 on:
   workflow_dispatch:
   push:
-    branches: [main, stage97/profiles]
+    branches: [main]
 permissions:
   contents: read
 jobs:
