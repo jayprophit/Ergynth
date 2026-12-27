@@ -989,8 +989,8 @@
         {
           "id": "POL-F087",
           "title": "Streaming transport budget accounting",
-          "status": "NOT_STARTED",
-          "evidence": ""
+          "status": "PARTIAL",
+          "evidence": "server/budgets.py usage()/settlement streaming accounting API + tests in test_budget_reservations; provider transport execute_stream integration still pending"
         },
         {
           "id": "POL-F088",
@@ -1050,26 +1050,26 @@
         {
           "id": "POL-P01",
           "title": "AI reasoning and inference",
-          "status": "NOT_STARTED",
-          "evidence": "provider adapters not built"
+          "status": "PARTIAL",
+          "evidence": "provider adapters + provider-backed Hive intelligence architecture with fallback/structured output; genuine live provider inference not yet qualified (no authorised credential/local endpoint)"
         },
         {
           "id": "POL-P02",
           "title": "Hive Mind orchestration",
-          "status": "NOT_STARTED",
-          "evidence": "pending integration"
+          "status": "PARTIAL",
+          "evidence": "independent Ergynth Hive Mind core + provider-backed intelligence + remote worker tasks + consensus/disagreement/verification; no live AI inference, federation or ecosystem Hive qualification"
         },
         {
           "id": "POL-P03",
           "title": "Autonomous agents and workforce",
-          "status": "SIMULATED",
-          "evidence": "browser simulation only"
+          "status": "PARTIAL",
+          "evidence": "specialist Hive agents, debates, workers and task assignment implemented; inference qualification uses simulated providers (explicitly labelled), not live AI workforce"
         },
         {
           "id": "POL-P04",
           "title": "Execution runtime and workers",
-          "status": "NOT_STARTED",
-          "evidence": "registered pillar"
+          "status": "PARTIAL",
+          "evidence": "durable jobs/worker, isolated workspace jail, authenticated remote worker protocol; no multi-host deployment or OS-level container isolation qualification"
         },
         {
           "id": "POL-P05",
@@ -1093,7 +1093,7 @@
           "id": "POL-P08",
           "title": "Knowledge, memory and learning",
           "status": "PARTIAL",
-          "evidence": "static graph only"
+          "evidence": "Hive persistent memory/lessons/decisions and MAT scientific knowledge retrieval; general document knowledge base/semantic retrieval incomplete"
         },
         {
           "id": "POL-P09",
@@ -1189,7 +1189,7 @@
           "id": "POL-P24",
           "title": "Virtual cloud and distributed computing",
           "status": "PARTIAL",
-          "evidence": "registry/policy only"
+          "evidence": "remote Hive worker protocol and authenticated claims exist; deployed distributed compute/mesh orchestration not qualified"
         },
         {
           "id": "POL-P25",
@@ -1224,8 +1224,8 @@
         {
           "id": "POL-P30",
           "title": "Continuous learning and self-improvement",
-          "status": "NOT_STARTED",
-          "evidence": "registered pillar"
+          "status": "PARTIAL",
+          "evidence": "reflection/learning from completed/failed tasks and bounded reputation updates exist; continuous improvement does not automatically deploy changes"
         }
       ]
     },
@@ -1405,8 +1405,8 @@
         {
           "id": "POL-F115",
           "title": "Reservation scope cannot use arbitrary identifiers: execute/execute_stream accept a scope only when validated against a live (unsettled) budget_reservations row or an explicit test-fixture scope; streaming budget accounting (F087) still open",
-          "status": "PARTIAL",
-          "evidence": "providers.reservation_scope/_reservation_active: scope must be DB-verified (unsettled budget_reservations row); test-fixture exception removed (F119). Still PARTIAL: reservation ownership/expiry/settlement across execution and streaming accounting (F087) not enforced."
+          "status": "IMPLEMENTED",
+          "evidence": "providers.reservation_scope/_reservation_active now validates DB open status, TTL expiry and terminal state; budgets.py ownership/expiry/single-use settlement/provider reconciliation; test_budget_reservations + test_ergynth3"
         },
         {
           "id": "POL-WP-050",
@@ -1552,29 +1552,32 @@
         {
           "id": "POL-WP-052d",
           "title": "Multi-agent coordinator: dependency-aware scheduling and specialist role assignment",
-          "status": "PARTIAL",
-          "evidence": "coordinator_assign picks least-loaded capable agent, idempotent, reports unassigned steps; worker handles plan.step on the durable lease queue; no dedicated concurrent scheduler/agent termination lifecycle yet"
+          "status": "IMPLEMENTED",
+          "evidence": "agents.coordinator_assign + planner decompose + hive capability task assignment; tests test_agent_manager_batch, test_planner, test_hive_mind"
         },
         {
           "id": "POL-WP-052e",
           "title": "Context manager: bounded prompt assembly, conversation continuity, truncation policy",
-          "status": "NOT_STARTED"
+          "status": "PARTIAL",
+          "evidence": "hive_intelligence.build_context bounded system+memory prompt assembly and truncation; conversation continuity persists only via memory, not multi-turn session transcripts; tests test_hive_intelligence"
         },
         {
           "id": "POL-WP-052f",
           "title": "Memory engine: short-term, long-term, semantic and organisational memory with tenant isolation",
-          "status": "NOT_STARTED"
+          "status": "PARTIAL",
+          "evidence": "hive_memory persistent tenant/hive-scoped memory with dedupe, confidence, recall, lessons/decisions; semantic/embedding retrieval and org memory taxonomy not implemented; test_hive_mind"
         },
         {
           "id": "POL-WP-052g",
           "title": "Knowledge retrieval: document indexing, classification and retrieval over tenant data",
-          "status": "NOT_STARTED"
+          "status": "PARTIAL",
+          "evidence": "hive keyword memory recall and MAT scientific record search tools; general tenant document indexing/classification not implemented; test_hive_mind/test_mat"
         },
         {
           "id": "POL-WP-052h",
           "title": "Tool registry and permission-checked execution (capability scopes, approval gates)",
-          "status": "PARTIAL",
-          "evidence": "tools.py ToolRegistry: typed inputs placeholder, capability check, tenant-bound sha256 receipts, deterministic outputs, cancellation check, fail-closed errors; shared boundary with WP-067; default tools are small read-only set"
+          "status": "IMPLEMENTED",
+          "evidence": "tools.py ergynth.tool/2 strict typed schemas, capability scopes, consequential approval gate via invoke_approved, context-bound receipts, sandbox workspace; tests test_tool_boundary_batch, test_approval_execution, test_mat"
         },
         {
           "id": "POL-WP-052i",
@@ -1584,19 +1587,20 @@
         {
           "id": "POL-WP-052j",
           "title": "Verification engine: deterministic checks on outputs, receipts and evidence records",
-          "status": "PARTIAL",
-          "evidence": "planner.complete_step independently verifies the referenced job is done, belongs to this plan step, and its stored result carries the claimed digest; general verification engine pending"
+          "status": "IMPLEMENTED",
+          "evidence": "planner.complete_step receipt verification + hive.verify_task independent verifier + hive_intelligence.verify_with_agent shared-dependency report; tests test_planner_batch_recovery, test_hive_mind, test_hive_intelligence"
         },
         {
           "id": "POL-WP-052k",
           "title": "Learning engine: outcome recording and evaluated improvement proposals (never auto-deployed)",
-          "status": "NOT_STARTED"
+          "status": "PARTIAL",
+          "evidence": "hive reflect/learn_from_task/improve stores outcome lessons and bounded reputation updates; evaluated improvement proposals are not auto-deployed or reviewed by a human; tests test_hive_intelligence/test_hive_mind"
         },
         {
           "id": "POL-WP-052l",
           "title": "Recovery engine: checkpoints, retries, rollback and restart continuation without duplicate side effects",
-          "status": "PARTIAL",
-          "evidence": "revise cancels obsolete queued jobs and sets draft; reconcile resets queued steps whose job is dead/cancelled and re-enqueues with retry key; real gate/recovery uses db re-open; no single-transaction atomicity yet"
+          "status": "IMPLEMENTED",
+          "evidence": "durable planner revision fencing/reconcile, jobs lease fencing/retries, budgets reconcile, approvals execute_external uncertain-outcome reconciliation/resume, hive reap_stale/recover; tests test_planner_batch_recovery, test_jobs, test_budget_reservations, test_approval_execution, test_hive_mind"
         },
         {
           "id": "POL-WP-052m",
@@ -1607,7 +1611,7 @@
           "id": "POL-WP-052n",
           "title": "Human oversight: approval gates, cancellation and emergency stop",
           "status": "PARTIAL",
-          "evidence": "explicit approve() required before a revised plan can be decomposed; no dashboard approval UI, emergency stop or cross-action approval centre yet"
+          "evidence": "single-use approval gates, approval API/dashboard, revoke/cancel, job cancellation, hive stale fencing; no system-wide emergency-stop control across all workers; tests test_approval_execution/test_hive_mind"
         }
       ]
     },
@@ -1631,7 +1635,8 @@
         {
           "id": "POL-WP-054a",
           "title": "Security, sandboxing and permissions: RBAC/capabilities, approval gates, emergency stop, encrypted secrets, tool sandbox, audit evidence",
-          "status": "NOT_STARTED"
+          "status": "PARTIAL",
+          "evidence": "capability tool boundary, approval gates/bindings, budget enforcement, audit events/notifications, worker token hashing, Hive HMAC key rotation, tenant isolation tests; encrypted secret storage/MFA and full emergency stop not implemented"
         }
       ]
     },
@@ -1739,7 +1744,8 @@
         {
           "id": "POL-WP-063a",
           "title": "Distributed workers and mesh computing",
-          "status": "NOT_STARTED"
+          "status": "PARTIAL",
+          "evidence": "authenticated remote Hive workers (server/remote_workers.py + /worker/*): hashed tokens, capability negotiation, leases/heartbeats/fencing, receipt verification, revocation, tenant isolation; qualified in-process over transport-free API only, not deployed multi-host"
         }
       ]
     },
@@ -2393,42 +2399,50 @@
         {
           "id": "POL-WP-078a",
           "title": "Permission profiles and administrative access \u2014 mechanisms, data model and deterministic module",
-          "status": "NOT_STARTED"
+          "status": "IMPLEMENTED",
+          "evidence": "server/approvals.py + migrations 009/010: risk classification, payload-digest binding, expiry, revocation, queues, delegation, events; tests test_approvals/test_approval_execution"
         },
         {
           "id": "POL-WP-078b",
           "title": "Permission profiles and administrative access \u2014 Access levels read-only/sandbox/workspace/connected/admin/custom",
-          "status": "NOT_STARTED"
+          "status": "PARTIAL",
+          "evidence": "API roles and authenticated principal binding implemented/enforced; full named access-level profile model (read-only/sandbox/workspace/connected/admin/custom) not implemented"
         },
         {
           "id": "POL-WP-078c",
           "title": "Permission profiles and administrative access \u2014 persistent grants",
-          "status": "NOT_STARTED"
+          "status": "PARTIAL",
+          "evidence": "persistent registered delegation grants with action-prefix/risk/expiry/revocation (approval_delegations) implemented; generalized persistent permission grants across features remain incomplete"
         },
         {
           "id": "POL-WP-078d",
           "title": "Permission profiles and administrative access \u2014 approval centre bound to exact action",
-          "status": "NOT_STARTED"
+          "status": "IMPLEMENTED",
+          "evidence": "approval centre bound to exact action+payload digest/tenant/requester with atomic single-use consumption, API and dashboard; tests test_approval_execution"
         },
         {
           "id": "POL-WP-078e",
           "title": "Permission profiles and administrative access \u2014 segregation of duties",
-          "status": "NOT_STARTED"
+          "status": "IMPLEMENTED",
+          "evidence": "separation of duties: high-risk requester cannot self-approve, API blocks approver/requester impersonation; tests test_approvals/test_security_wave2"
         },
         {
           "id": "POL-WP-078f",
           "title": "Permission profiles and administrative access \u2014 emergency stop",
-          "status": "NOT_STARTED"
+          "status": "PARTIAL",
+          "evidence": "approval revoke and job cancellation exist; no global emergency stop across all workers/agents"
         },
         {
           "id": "POL-WP-078g",
           "title": "Permission profiles and administrative access \u2014 audit",
-          "status": "NOT_STARTED"
+          "status": "IMPLEMENTED",
+          "evidence": "approval_events, notifications, budget_events durable audit evidence; tests test_approval_execution/test_budget_reservations"
         },
         {
           "id": "POL-WP-078h",
           "title": "Permission profiles and administrative access \u2014 permission/tenant-isolation and recovery tests",
-          "status": "NOT_STARTED"
+          "status": "IMPLEMENTED",
+          "evidence": "concurrent consumption/execution, altered payload/action/tenant/requester, revocation, expiry, cross-tenant worker/approval isolation tests; test_approval_execution/test_security_wave2/test_remote_workers"
         }
       ]
     },
@@ -3062,7 +3076,8 @@
         {
           "id": "POL-WP-090g",
           "title": "Invoicing, treasury and procurement \u2014 budgets",
-          "status": "NOT_STARTED"
+          "status": "PARTIAL",
+          "evidence": "tenant/task token+USD budget enforcement engine exists (server/budgets.py); invoicing/procurement module-specific budget integration not implemented"
         },
         {
           "id": "POL-WP-090h",
@@ -3545,17 +3560,20 @@
         {
           "id": "POL-WP-099b",
           "title": "Billing, entitlements and usage analytics \u2014 Usage metering",
-          "status": "NOT_STARTED"
+          "status": "PARTIAL",
+          "evidence": "budget usage events, provider usage reconciliation and durable reservation records exist; full product usage metering analytics/reporting not implemented"
         },
         {
           "id": "POL-WP-099c",
           "title": "Billing, entitlements and usage analytics \u2014 free-first provider entitlements",
-          "status": "NOT_STARTED"
+          "status": "IMPLEMENTED",
+          "evidence": "providers.billing_class/_entitlement_key/requires_payment scoped provider/model/credential with free-first policy; tests test_ergynth3/test_budget"
         },
         {
           "id": "POL-WP-099d",
           "title": "Billing, entitlements and usage analytics \u2014 budgets",
-          "status": "NOT_STARTED"
+          "status": "IMPLEMENTED",
+          "evidence": "server/budgets.py tenant/system limits, zero-budget, reservation/settlement/refund/reconciliation; tests test_budget_reservations"
         },
         {
           "id": "POL-WP-099e",
@@ -3570,7 +3588,8 @@
         {
           "id": "POL-WP-099g",
           "title": "Billing, entitlements and usage analytics \u2014 zero-spend enforcement",
-          "status": "NOT_STARTED"
+          "status": "IMPLEMENTED",
+          "evidence": "providers zero-spend gates (POLSIA_ALLOW_PAID/POLSIA_MAX_SPEND_USD/price) with reservation enforcement; tests test_budget/test_ergynth3"
         },
         {
           "id": "POL-WP-099h",
@@ -3580,7 +3599,8 @@
         {
           "id": "POL-WP-099i",
           "title": "Billing, entitlements and usage analytics \u2014 permission/tenant-isolation and recovery tests",
-          "status": "NOT_STARTED"
+          "status": "IMPLEMENTED",
+          "evidence": "concurrent spending/settlement, tenant isolation, crash reconciliation and audit tests; tests test_budget_reservations/test_security_wave2"
         }
       ]
     },
@@ -3675,6 +3695,104 @@
           "id": "POL-WP-101h",
           "title": "Native application and dashboard builder \u2014 permission/tenant-isolation and recovery tests",
           "status": "NOT_STARTED"
+        }
+      ]
+    },
+    {
+      "id": "POL-WP-102",
+      "title": "MAT scientific integration (Wave 3)",
+      "priority": "P1",
+      "requirements": [
+        {
+          "id": "POL-MAT-001",
+          "title": "Read-only MAT adapter over canonical repository records",
+          "status": "IMPLEMENTED",
+          "evidence": "server/mat.py + vendored canonical snapshot MAT @ 9fe22a75 (119 records, schema 1.0.0); test_mat"
+        },
+        {
+          "id": "POL-MAT-002",
+          "title": "MAT record schema validation and provenance/evidence receipts",
+          "status": "IMPLEMENTED",
+          "evidence": "server/mat.py validate/provenance/evidence_receipt; all 119 records validated in test_mat"
+        },
+        {
+          "id": "POL-MAT-003",
+          "title": "MAT property retrieval with units, uncertainty and source attribution without invented data",
+          "status": "IMPLEMENTED",
+          "evidence": "server/mat.py properties/source; tests assert nulls remain null and source IDs resolve"
+        },
+        {
+          "id": "POL-MAT-004",
+          "title": "MAT Ergynth API, ergynth.tool/2 tools and Hive research-agent connection",
+          "status": "IMPLEMENTED",
+          "evidence": "server/api.py /api/v1/mat/*; server/tools.py mat.* tools; test_mat includes Hive agent tool execution"
+        },
+        {
+          "id": "POL-MAT-005",
+          "title": "Controlled MAT synchronisation from pinned remote revision",
+          "status": "PARTIAL",
+          "evidence": "server/mat.py sync_record bounded/validated with injected opener tests; live GitHub sync not executed in qualification"
+        },
+        {
+          "id": "POL-MAT-006",
+          "title": "MAT service interface and integration with Genesis and Aetherius ONE",
+          "status": "NOT_STARTED",
+          "evidence": "no changes to MAT/Genesis/Aetherius ONE runtime; Ergynth read-only adapter only"
+        }
+      ]
+    },
+    {
+      "id": "POL-WP-103",
+      "title": "Optional Hive Mind federation (Wave 3)",
+      "priority": "P1",
+      "requirements": [
+        {
+          "id": "POL-FED-001",
+          "title": "Authenticated paired peer identities with signed hello envelopes and nonce replay protection",
+          "status": "IMPLEMENTED",
+          "evidence": "server/federation.py pair_peer/issue_hello/verify_hello; migration 014; server/tests/test_federation.py"
+        },
+        {
+          "id": "POL-FED-002",
+          "title": "Versioned capability exchange between independent Hives",
+          "status": "IMPLEMENTED",
+          "evidence": "federation.exchange_capabilities + ergynth.federation/1 schema; test_federation"
+        },
+        {
+          "id": "POL-FED-003",
+          "title": "Scoped, expiring and revocable federation grants",
+          "status": "IMPLEMENTED",
+          "evidence": "federation.grant/revoke_grant/_active_grant; tests expiry/revocation/suspension"
+        },
+        {
+          "id": "POL-FED-004",
+          "title": "Cross-project task delegation with local approval and budget enforcement",
+          "status": "IMPLEMENTED",
+          "evidence": "federation.delegate_task/accept_delegation; receiver dispatch_task enforces its own approval+budget; test_federation"
+        },
+        {
+          "id": "POL-FED-005",
+          "title": "Duplicate task and duplicate result prevention",
+          "status": "IMPLEMENTED",
+          "evidence": "idempotency + unique constraints; duplicate delegation/accept/result tests in test_federation"
+        },
+        {
+          "id": "POL-FED-006",
+          "title": "Evidence result sealing and local verification",
+          "status": "IMPLEMENTED",
+          "evidence": "federation.seal_result/verify_result HMAC binding + digest validation; test_federation"
+        },
+        {
+          "id": "POL-FED-007",
+          "title": "Partition reconciliation and safe reissue",
+          "status": "IMPLEMENTED",
+          "evidence": "federation.reconcile_delegations/reissue_envelope; test_federation"
+        },
+        {
+          "id": "POL-FED-008",
+          "title": "Genuine deployed cross-project federation between Ergynth and Genesis/Aetherius ONE/Aetherius OS",
+          "status": "NOT_STARTED",
+          "evidence": "independent two-database protocol qualified only; no deployed cross-process/cross-project peer endpoint"
         }
       ]
     }

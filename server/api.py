@@ -237,7 +237,7 @@ class Api:
 
             if (route not in ("/me", "/companies", "/tasks", "/jobs", "/accounts", "/journal", "/trial-balance", "/workers", "/workers/remote", "/approvals", "/notifications")
                     and not route.startswith("/jobs/") and not route.startswith("/approvals/") and not route.startswith("/notifications/")
-                    and not route.startswith("/workers/remote/")):
+                    and not route.startswith("/workers/remote/") and not route.startswith("/mat") and route != "/providers/readiness"):
                 return err(404, "not_found", "Unknown route")
 
             if not token:
@@ -401,6 +401,73 @@ class Api:
                         return err(404, "not_found", "Unknown notification")
                     return 200, {"data": {"id": parts[0], "read": True}}
                 return err(404, "not_found", "Unknown notification route")
+
+            if route == "/providers/readiness" and method == "GET":
+                from . import hive_intelligence as hi_mod
+                return 200, {"data": hi_mod.provider_readiness()}
+            if route == "/mat/status" and method == "GET":
+                from . import mat as mat_mod
+                adapter = mat_mod.default_adapter()
+                recs = adapter.records()
+                return 200, {"data": {"records": len(recs), "revision": adapter.revision,
+                                      "repository": mat_mod.MAT_REPO,
+                                      "schema_version": mat_mod.MAT_SCHEMA_VERSION,
+                                      "classes": sorted({r["record_class"] for r in recs}),
+                                      "read_only": True, "offline_snapshot": True}}
+            if route == "/mat/records" and method == "GET":
+                from . import mat as mat_mod
+                adapter = mat_mod.default_adapter()
+                q = query.get("q", [None])[0]
+                rc = query.get("record_class", [None])[0]
+                if q:
+                    try:
+                        recs = adapter.search(q, record_class=rc, limit=int(query.get("limit", ["25"])[0]))
+                    except (mat_mod.MatError, ValueError) as exc:
+                        return err(422, "invalid_query", str(exc))
+                else:
+                    recs = adapter.records()
+                    if rc:
+                        recs = [r for r in recs if r["record_class"] == rc]
+                return 200, {"data": recs, "provenance": {"repository": mat_mod.MAT_REPO,
+                                                         "revision": adapter.revision, "read_only": True}}
+            if route.startswith("/mat/records/"):
+                from . import mat as mat_mod
+                adapter = mat_mod.default_adapter()
+                parts = [p for p in route[len("/mat/records/"):].split("/") if p]
+                if not parts or len(parts[0]) > 20:
+                    return err(404, "not_found", "Unknown MAT record")
+                try:
+                    if len(parts) == 1 and method == "GET":
+                        return 200, {"data": adapter.get(parts[0])}
+                    if len(parts) == 2 and parts[1] == "properties" and method == "GET":
+                        return 200, {"data": adapter.properties(parts[0])}
+                    if len(parts) == 2 and parts[1] == "evidence" and method == "GET":
+                        return 200, {"data": adapter.evidence_receipt(parts[0])}
+                except mat_mod.MatError as exc:
+                    return err(404, "not_found", str(exc))
+                return err(405, "method_not_allowed", "Unsupported MAT route")
+            if route.startswith("/mat/elements/"):
+                from . import mat as mat_mod
+                if method != "GET":
+                    return err(405, "method_not_allowed", "Use GET")
+                ident = route[len("/mat/elements/"):].strip("/")
+                if not ident or len(ident) > 40:
+                    return err(404, "not_found", "Unknown element")
+                try:
+                    return 200, {"data": mat_mod.default_adapter().element(ident)}
+                except mat_mod.MatError as exc:
+                    return err(404, "not_found", str(exc))
+            if route.startswith("/mat/sources/"):
+                from . import mat as mat_mod
+                if method != "GET":
+                    return err(405, "method_not_allowed", "Use GET")
+                sid = route[len("/mat/sources/"):].strip("/")
+                if not sid or len(sid) > 80:
+                    return err(404, "not_found", "Unknown source")
+                try:
+                    return 200, {"data": mat_mod.default_adapter().source(sid)}
+                except mat_mod.MatError as exc:
+                    return err(404, "not_found", str(exc))
 
             if route == "/companies":
                 if method == "GET":

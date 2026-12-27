@@ -640,3 +640,31 @@ def qualification_status() -> dict:
             "note": ("Live provider chain configured" if configured else
                      "No authorised live provider credential/local model configured; "
                      "deterministic providers are labelled simulated.")}
+
+
+
+def provider_readiness() -> dict:
+    """Operator-facing provider diagnostics; never returns credential values."""
+    status = qualification_status()
+    rows = []
+    for spec in status["providers"]:
+        kind = spec.get("kind", "")
+        if kind == "mock" or spec.get("fixture"):
+            state = "simulated_fixture"
+        elif spec.get("local"):
+            state = "local_endpoint_configured_unverified" if spec.get("key_ref") is None else "local"
+        else:
+            ref = spec.get("key_ref") or ""
+            env_name = ref.split("env:", 1)[-1] if ref.startswith("env:") else ""
+            state = "credential_reference_present_unverified" if env_name and os.environ.get(env_name) else "credential_missing"
+        rows.append({**spec, "status": state})
+    blockers = []
+    if not any(r["status"] in ("credential_reference_present_unverified", "local_endpoint_configured_unverified", "local")
+               for r in rows):
+        blockers.append("no authorised live provider credential reference or configured local endpoint")
+    return {"schema": "ergynth.provider.readiness/1", "providers": rows,
+            "credential_refs": status["credential_refs"],
+            "genuine_live_provider_configured": status["genuine_live_provider_configured"],
+            "status": "ready_for_live_probe" if status["genuine_live_provider_configured"] else "blocked_no_live_provider",
+            "blockers": blockers,
+            "note": "Presence of a credential reference does not prove authentication or availability; a live probe is required."}
