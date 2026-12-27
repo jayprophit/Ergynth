@@ -582,21 +582,12 @@ class Api:
                                               "records": len(adapter.records()), "read_only": True},
                                       "federation": fed, "profiles": ["standalone", "ecosystem", "hybrid", "offline"]}}
             if route == "/requirements/summary" and method == "GET":
-                import json as _json, os as _os
-                reg_path = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))),
-                                         "requirements", "registry.json")
+                from . import requirements as req_mod
                 try:
-                    with open(reg_path, encoding="utf8") as fh:
-                        reg = _json.load(fh)
+                    data = req_mod.summary(req_mod.load_registry())
                 except Exception:
                     return err(500, "requirements_unavailable", "Requirements registry unavailable")
-                counts = {}
-                for wp in reg.get("work_packages", []):
-                    for r in wp.get("requirements", []):
-                        counts[r["status"]] = counts.get(r["status"], 0) + 1
-                return 200, {"data": {"total": sum(counts.values()), "work_packages": len(reg.get("work_packages", [])),
-                                      "statuses": counts, "weights": reg.get("status_weights", {}),
-                                      "updated": reg.get("updated", "")}}
+                return 200, {"data": data}
             if route == "/business" or route.startswith("/business/"):
                 from . import business_workflow as biz_mod
                 if user["role"] not in WRITE_ROLES and method != "GET":
@@ -691,6 +682,11 @@ class Api:
                 try:
                     if len(parts) == 2 and parts[1] == "test" and method == "POST":
                         return 200, {"data": pm_mod.test_connection(conn, user["tenant_id"], cid)}
+                    if len(parts) == 2 and parts[1] == "probe" and method == "POST":
+                        return 200, {"data": pm_mod.probe_connection(conn, user["tenant_id"], cid,
+                                                                       prompt=str(data.get("prompt") or ""))}
+                    if len(parts) == 2 and parts[1] == "models" and method == "POST":
+                        return 200, {"data": pm_mod.discover_models(conn, user["tenant_id"], cid)}
                     if len(parts) == 2 and parts[1] == "rotate" and method == "POST":
                         return 200, {"data": pm_mod.rotate_reference(conn, user["tenant_id"], cid, data.get("key_env"))}
                     if len(parts) == 2 and parts[1] in ("disable", "enable") and method == "POST":

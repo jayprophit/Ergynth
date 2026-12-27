@@ -291,8 +291,8 @@
         {
           "id": "POL-WP-010b",
           "title": "Live external provider qualification (real credentials)",
-          "status": "NOT_STARTED",
-          "evidence": "external prerequisite: credentials"
+          "status": "PARTIAL",
+          "evidence": "OpenCode Go included endpoint live probe + model discovery qualified (docs/evidence/wave8-live-inference.json); multi-provider qualification outstanding"
         },
         {
           "id": "POL-WP-010c",
@@ -386,7 +386,7 @@
       "requirements": [
         {
           "id": "POL-WP-014a",
-          "title": "Inbound webhook verification: HMAC-SHA256 over raw body + timestamp, constant-time compare, \u00b1300 s window, replay table, tenant scoping",
+          "title": "Inbound webhook verification: HMAC-SHA256 over raw body + timestamp, constant-time compare, ±300 s window, replay table, tenant scoping",
           "status": "IMPLEMENTED",
           "evidence": "server/webhooks.py + webhook_events; tests (valid, tamper, wrong secret, stale, replay, cross-tenant)"
         },
@@ -441,7 +441,7 @@
     },
     {
       "id": "POL-WP-021",
-      "title": "Backend review findings (POL-F001\u2013F015)",
+      "title": "Backend review findings (POL-F001–F015)",
       "priority": "P0",
       "requirements": [
         {
@@ -483,7 +483,7 @@
           "id": "POL-F006",
           "title": "Registration in a single atomic transaction (unique email enforced)",
           "status": "IMPLEMENTED",
-          "evidence": "Api._register(): BEGIN IMMEDIATE \u2026 COMMIT, 409 on duplicate"
+          "evidence": "Api._register(): BEGIN IMMEDIATE … COMMIT, 409 on duplicate"
         },
         {
           "id": "POL-F007",
@@ -653,7 +653,7 @@
         },
         {
           "id": "POL-F012a",
-          "title": "Frontend \u2194 backend vertical slice: /account/ page (register, login, logout, companies, tasks, error states, offline label) wired to /api/v1",
+          "title": "Frontend ↔ backend vertical slice: /account/ page (register, login, logout, companies, tasks, error states, offline label) wired to /api/v1",
           "status": "IMPLEMENTED",
           "evidence": "app/src/account.js, app/account/index.html, e2e/backend-flow.spec.js + e2e-backend workflow"
         },
@@ -664,7 +664,7 @@
         },
         {
           "id": "POL-F035",
-          "title": "Session tokens accessible to injected JS \u2014 move to HttpOnly cookie sessions + CSRF",
+          "title": "Session tokens accessible to injected JS — move to HttpOnly cookie sessions + CSRF",
           "status": "NOT_STARTED",
           "evidence": "needs cookie auth in the backend"
         },
@@ -846,13 +846,13 @@
           "id": "POL-F065",
           "title": "Stable event identity + durable processing state",
           "status": "IMPLEMENTED",
-          "evidence": "event_id evt_\u2026; pending()/mark_processed(); test"
+          "evidence": "event_id evt_…; pending()/mark_processed(); test"
         },
         {
           "id": "POL-WP-014a3",
           "title": "Webhook secrets stored encrypted / in a secrets manager (not hashed)",
           "status": "NOT_STARTED",
-          "evidence": "HMAC needs the original secret \u2014 encrypted store pending"
+          "evidence": "HMAC needs the original secret — encrypted store pending"
         },
         {
           "id": "POL-WP-010e",
@@ -882,11 +882,11 @@
           "id": "POL-F069",
           "title": "Cancellation / lease-loss signal passed into provider inference",
           "status": "IMPLEMENTED",
-          "evidence": "infer(signal=\u2026) \u2192 execute(signal=\u2026); worker wraps cancelled()"
+          "evidence": "infer(signal=…) → execute(signal=…); worker wraps cancelled()"
         },
         {
           "id": "POL-F070",
-          "title": "Incremental streaming transport (execute_stream \u2192 on_line)",
+          "title": "Incremental streaming transport (execute_stream → on_line)",
           "status": "IMPLEMENTED",
           "evidence": "providers.execute_stream; mock path tested; live gated"
         },
@@ -1044,7 +1044,7 @@
     },
     {
       "id": "POL-WP-030",
-      "title": "Industrial pillars (POL-P01\u2013P30) \u2014 scope register",
+      "title": "Industrial pillars (POL-P01–P30) — scope register",
       "priority": "P0",
       "requirements": [
         {
@@ -1231,7 +1231,7 @@
     },
     {
       "id": "POL-WP-040",
-      "title": "Finance engine \u2014 double-entry ledger (POL-P12)",
+      "title": "Finance engine — double-entry ledger (POL-P12)",
       "priority": "P1",
       "requirements": [
         {
@@ -1242,7 +1242,7 @@
         },
         {
           "id": "POL-WP-040b",
-          "title": "Journal entries: \u22652 lines, one side each, integer cents, debits == credits, single transaction",
+          "title": "Journal entries: ≥2 lines, one side each, integer cents, debits == credits, single transaction",
           "status": "IMPLEMENTED",
           "evidence": "finance.post_entry; unit + API tests"
         },
@@ -1386,7 +1386,7 @@
         },
         {
           "id": "POL-LIC-013",
-          "title": "Second rename migration (Engynth \u2192 Ergynth): identity registry, README, continuation, canonical/og URLs, e2e/benchmark workflows and Pages base references updated; Polsia and Engynth recorded as retired names; permanent IDs/env vars preserved",
+          "title": "Second rename migration (Engynth → Ergynth): identity registry, README, continuation, canonical/og URLs, e2e/benchmark workflows and Pages base references updated; Polsia and Engynth recorded as retired names; permanent IDs/env vars preserved",
           "status": "IMPLEMENTED",
           "evidence": "docs/IDENTITY.md; app/*/index.html; .github/workflows/e2e.yml; benchmark.yml"
         },
@@ -1410,7 +1410,7 @@
         },
         {
           "id": "POL-WP-050",
-          "title": "First integrated business workflow: company \u2192 objective \u2192 durable tasks \u2192 model plan \u2192 orchestration (Aetherius ONE) \u2192 Agent Bridge permissioned execution \u2192 verification/persistence \u2192 dashboard (status, provenance, cost) \u2192 recovery \u2014 deterministic end-to-end test",
+          "title": "First integrated business workflow: company → objective → durable tasks → model plan → orchestration (Aetherius ONE) → Agent Bridge permissioned execution → verification/persistence → dashboard (status, provenance, cost) → recovery — deterministic end-to-end test",
           "status": "NOT_STARTED",
           "evidence": ""
         },
@@ -1418,7 +1418,7 @@
           "id": "POL-F116",
           "title": "Correct Genesis request/response schemas tested against its HTTP handler",
           "status": "IMPLEMENTED",
-          "evidence": "Genesis task field + choices[0].message.content; fallback ONLY on definitive 404/405/501; transport errors propagate; empty agent result raises (never interpreted as \"no work\") \u2014 see test_offline_blocks + TestF116F118"
+          "evidence": "Genesis task field + choices[0].message.content; fallback ONLY on definitive 404/405/501; transport errors propagate; empty agent result raises (never interpreted as \"no work\") — see test_offline_blocks + TestF116F118"
         },
         {
           "id": "POL-F117",
@@ -1475,7 +1475,7 @@
           "id": "POL-F126",
           "title": "POL-F126",
           "status": "IMPLEMENTED",
-          "evidence": "Length/type limits: title \u2264300, key \u226464, agent \u226464, acceptance criteria 3\u2013500 chars \u00d7 \u226420, measurable criteria required; tests"
+          "evidence": "Length/type limits: title ≤300, key ≤64, agent ≤64, acceptance criteria 3–500 chars × ≤20, measurable criteria required; tests"
         }
       ]
     },
@@ -1522,24 +1522,24 @@
           "id": "POL-WP-051g",
           "title": "Provider builder respects offline profile (only local/mock providers constructible)",
           "status": "PARTIAL",
-          "evidence": "Provider/transport gate consults runtime profile (offline blocks external, local allowed); provider_from_env builder still constructs any catalogue kind and relies on the execution gate \u2014 builder-level restriction open"
+          "evidence": "Provider/transport gate consults runtime profile (offline blocks external, local allowed); provider_from_env builder still constructs any catalogue kind and relies on the execution gate — builder-level restriction open"
         }
       ]
     },
     {
       "id": "POL-WP-052",
-      "title": "Standalone agent harness: planner, task decomposition, agent manager, coordinator, context/memory, tool registry, MCP client, verification, learning, recovery, scheduler, human oversight \u2014 reusing jobs/worker/providers/router",
+      "title": "Standalone agent harness: planner, task decomposition, agent manager, coordinator, context/memory, tool registry, MCP client, verification, learning, recovery, scheduler, human oversight — reusing jobs/worker/providers/router",
       "priority": "P0",
       "requirements": [
         {
           "id": "POL-WP-052a",
-          "title": "Autonomous planner: objective \u2192 structured, schema-validated plan (steps, capabilities, success criteria)",
+          "title": "Autonomous planner: objective → structured, schema-validated plan (steps, capabilities, success criteria)",
           "status": "IMPLEMENTED",
           "evidence": "server/planner.py: validate_objective, generate_plan/validate_plan (schema ergynth.plan/1, capabilities allowlist, acceptance criteria required, token/step/depth limits, governance fields rejected, deps known/no self/cycle via Kahn); test_planner (7 validation tests)"
         },
         {
           "id": "POL-WP-052b",
-          "title": "Task decomposition: plan steps \u2192 durable jobs with dependencies",
+          "title": "Task decomposition: plan steps → durable jobs with dependencies",
           "status": "IMPLEMENTED",
           "evidence": "migration 006 (plans, plan_steps); save_plan idempotent (fingerprint), get_plan tenant-scoped, decompose enqueues dependency-ready steps into durable jobs with idempotency keys, complete_step unblocks dependents/completes plan, revise stores validated revision; test_planner"
         },
@@ -1617,12 +1617,12 @@
     },
     {
       "id": "POL-WP-053",
-      "title": "Third-party model and agent integrations (OpenAI, Anthropic, Gemini, DeepSeek, Qwen, Mistral, xAI, Azure, NVIDIA, Meta, Zhipu/GLM, OpenRouter, OpenCode Go, Ollama, llama.cpp, BitNet, HuggingFace, custom) and optional external harness adapters (LangGraph, AutoGen, CrewAI, PydanticAI, agent SDKs) \u2014 never mandatory",
+      "title": "Third-party model and agent integrations (OpenAI, Anthropic, Gemini, DeepSeek, Qwen, Mistral, xAI, Azure, NVIDIA, Meta, Zhipu/GLM, OpenRouter, OpenCode Go, Ollama, llama.cpp, BitNet, HuggingFace, custom) and optional external harness adapters (LangGraph, AutoGen, CrewAI, PydanticAI, agent SDKs) — never mandatory",
       "priority": "P0",
       "requirements": [
         {
           "id": "POL-WP-053a",
-          "title": "Third-party model and agent integrations (OpenAI, Anthropic, Gemini, DeepSeek, Qwen, Mistral, xAI, Azure, NVIDIA, Meta, Zhipu/GLM, OpenRouter, OpenCode Go, Ollama, llama.cpp, BitNet, HuggingFace, custom) and optional external harness adapters (LangGraph, AutoGen, CrewAI, PydanticAI, agent SDKs) \u2014 never mandatory",
+          "title": "Third-party model and agent integrations (OpenAI, Anthropic, Gemini, DeepSeek, Qwen, Mistral, xAI, Azure, NVIDIA, Meta, Zhipu/GLM, OpenRouter, OpenCode Go, Ollama, llama.cpp, BitNet, HuggingFace, custom) and optional external harness adapters (LangGraph, AutoGen, CrewAI, PydanticAI, agent SDKs) — never mandatory",
           "status": "NOT_STARTED"
         }
       ]
@@ -1793,43 +1793,43 @@
       "requirements": [
         {
           "id": "POL-WP-067a",
-          "title": "Universal tool execution engine \u2014 mechanisms, data model and deterministic module",
+          "title": "Universal tool execution engine — mechanisms, data model and deterministic module",
           "status": "PARTIAL",
           "evidence": "server/tools.py is the single execution boundary (also WP-052h); discovery/sandbox/timeouts beyond signal check pending"
         },
         {
           "id": "POL-WP-067b",
-          "title": "Universal tool execution engine \u2014 Tool discovery",
+          "title": "Universal tool execution engine — Tool discovery",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-067c",
-          "title": "Universal tool execution engine \u2014 typed input/output schemas",
+          "title": "Universal tool execution engine — typed input/output schemas",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-067d",
-          "title": "Universal tool execution engine \u2014 capability-checked invocation",
+          "title": "Universal tool execution engine — capability-checked invocation",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-067e",
-          "title": "Universal tool execution engine \u2014 composition/chaining",
+          "title": "Universal tool execution engine — composition/chaining",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-067f",
-          "title": "Universal tool execution engine \u2014 sandbox boundaries",
+          "title": "Universal tool execution engine — sandbox boundaries",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-067g",
-          "title": "Universal tool execution engine \u2014 execution receipts",
+          "title": "Universal tool execution engine — execution receipts",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-067h",
-          "title": "Universal tool execution engine \u2014 permission/tenant-isolation and recovery tests",
+          "title": "Universal tool execution engine — permission/tenant-isolation and recovery tests",
           "status": "NOT_STARTED"
         }
       ]
@@ -1841,59 +1841,59 @@
       "requirements": [
         {
           "id": "POL-WP-068a",
-          "title": "Browser automation engine \u2014 mechanisms, data model and deterministic module",
+          "title": "Browser automation engine — mechanisms, data model and deterministic module",
           "status": "PARTIAL",
           "evidence": "app/scripts/snapshot-tables.mjs real Chromium snapshot table extraction module with no-script/no-network policy; tests app/e2e/snapshot-tables.spec.js; live authorised browsing engine not complete."
         },
         {
           "id": "POL-WP-068b",
-          "title": "Browser automation engine \u2014 Navigation/history",
+          "title": "Browser automation engine — Navigation/history",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-068c",
-          "title": "Browser automation engine \u2014 tabs",
+          "title": "Browser automation engine — tabs",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-068d",
-          "title": "Browser automation engine \u2014 DOM/accessibility inspection",
+          "title": "Browser automation engine — DOM/accessibility inspection",
           "status": "PARTIAL",
           "evidence": "controlled Chromium DOM table extraction implemented; accessibility-tree inspection and general DOM interaction pending."
         },
         {
           "id": "POL-WP-068e",
-          "title": "Browser automation engine \u2014 screenshots",
+          "title": "Browser automation engine — screenshots",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-068f",
-          "title": "Browser automation engine \u2014 click/type/scroll/drag",
+          "title": "Browser automation engine — click/type/scroll/drag",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-068g",
-          "title": "Browser automation engine \u2014 forms",
+          "title": "Browser automation engine — forms",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-068h",
-          "title": "Browser automation engine \u2014 authenticated sessions",
+          "title": "Browser automation engine — authenticated sessions",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-068i",
-          "title": "Browser automation engine \u2014 uploads/downloads",
+          "title": "Browser automation engine — uploads/downloads",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-068j",
-          "title": "Browser automation engine \u2014 storage controls",
+          "title": "Browser automation engine — storage controls",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-068k",
-          "title": "Browser automation engine \u2014 permission/tenant-isolation and recovery tests",
+          "title": "Browser automation engine — permission/tenant-isolation and recovery tests",
           "status": "PARTIAL",
           "evidence": "controlled snapshot isolation/script disabled/no network/limits tests exist; cross-tenant live browser session isolation pending."
         }
@@ -1906,51 +1906,51 @@
       "requirements": [
         {
           "id": "POL-WP-069a",
-          "title": "Pagination and web extraction engine \u2014 mechanisms, data model and deterministic module",
+          "title": "Pagination and web extraction engine — mechanisms, data model and deterministic module",
           "status": "PARTIAL",
           "evidence": "app/scripts/snapshot-tables.mjs deterministic pagination/extraction module for supplied snapshots; live pagination engine pending."
         },
         {
           "id": "POL-WP-069b",
-          "title": "Pagination and web extraction engine \u2014 Numbered/next/load-more/cursor/offset pagination",
+          "title": "Pagination and web extraction engine — Numbered/next/load-more/cursor/offset pagination",
           "status": "PARTIAL",
           "evidence": "bounded rel=next pagination implemented across controlled pages; load-more/cursor/offset pagination pending."
         },
         {
           "id": "POL-WP-069c",
-          "title": "Pagination and web extraction engine \u2014 infinite scroll",
+          "title": "Pagination and web extraction engine — infinite scroll",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-069d",
-          "title": "Pagination and web extraction engine \u2014 async content waits",
+          "title": "Pagination and web extraction engine — async content waits",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-069e",
-          "title": "Pagination and web extraction engine \u2014 table/metadata extraction",
+          "title": "Pagination and web extraction engine — table/metadata extraction",
           "status": "IMPLEMENTED",
           "evidence": "table row extraction from controlled Chromium pages with source path/SHA-256 attribution; app/e2e/snapshot-tables.spec.js (119 MAT records across six pages per Wave4 report)."
         },
         {
           "id": "POL-WP-069f",
-          "title": "Pagination and web extraction engine \u2014 dedupe",
+          "title": "Pagination and web extraction engine — dedupe",
           "status": "IMPLEMENTED",
           "evidence": "row deduplication by canonical cell hash with merged source references; app/scripts/snapshot-tables.mjs + e2e test."
         },
         {
           "id": "POL-WP-069g",
-          "title": "Pagination and web extraction engine \u2014 checkpoint/resume",
+          "title": "Pagination and web extraction engine — checkpoint/resume",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-069h",
-          "title": "Pagination and web extraction engine \u2014 rate limits",
+          "title": "Pagination and web extraction engine — rate limits",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-069i",
-          "title": "Pagination and web extraction engine \u2014 permission/tenant-isolation and recovery tests",
+          "title": "Pagination and web extraction engine — permission/tenant-isolation and recovery tests",
           "status": "PARTIAL",
           "evidence": "bounded page/row/byte limits and cancellation in snapshot extraction; general tenant-isolation/rate-limit recovery pending."
         }
@@ -1963,47 +1963,47 @@
       "requirements": [
         {
           "id": "POL-WP-070a",
-          "title": "Computer-use and GUI automation \u2014 mechanisms, data model and deterministic module",
+          "title": "Computer-use and GUI automation — mechanisms, data model and deterministic module",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-070b",
-          "title": "Computer-use and GUI automation \u2014 App discovery/launch/close/switch",
+          "title": "Computer-use and GUI automation — App discovery/launch/close/switch",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-070c",
-          "title": "Computer-use and GUI automation \u2014 screen capture",
+          "title": "Computer-use and GUI automation — screen capture",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-070d",
-          "title": "Computer-use and GUI automation \u2014 mouse/keyboard/clipboard/touch",
+          "title": "Computer-use and GUI automation — mouse/keyboard/clipboard/touch",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-070e",
-          "title": "Computer-use and GUI automation \u2014 window management",
+          "title": "Computer-use and GUI automation — window management",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-070f",
-          "title": "Computer-use and GUI automation \u2014 multi-monitor",
+          "title": "Computer-use and GUI automation — multi-monitor",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-070g",
-          "title": "Computer-use and GUI automation \u2014 remote desktop",
+          "title": "Computer-use and GUI automation — remote desktop",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-070h",
-          "title": "Computer-use and GUI automation \u2014 native app adapters",
+          "title": "Computer-use and GUI automation — native app adapters",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-070i",
-          "title": "Computer-use and GUI automation \u2014 permission/tenant-isolation and recovery tests",
+          "title": "Computer-use and GUI automation — permission/tenant-isolation and recovery tests",
           "status": "NOT_STARTED"
         }
       ]
@@ -2015,58 +2015,58 @@
       "requirements": [
         {
           "id": "POL-WP-071a",
-          "title": "Terminal and code execution engine \u2014 mechanisms, data model and deterministic module",
+          "title": "Terminal and code execution engine — mechanisms, data model and deterministic module",
           "status": "PARTIAL",
           "evidence": "sandbox.run_command: argv-only (no shell), binary allowlist, metacharacter refusal, minimal env, timeout 0-120s, output cap/truncation flag, injectable runner, OS support detection (iOS ENOTSUP handled); real subprocess qualified on Linux CI only via test; shells/toolchains/containers/CI-CD NOT_STARTED"
         },
         {
           "id": "POL-WP-071b",
-          "title": "Terminal and code execution engine \u2014 Shell environments (bash/zsh/pwsh)",
+          "title": "Terminal and code execution engine — Shell environments (bash/zsh/pwsh)",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-071c",
-          "title": "Terminal and code execution engine \u2014 language toolchains",
+          "title": "Terminal and code execution engine — language toolchains",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-071d",
-          "title": "Terminal and code execution engine \u2014 file edit",
+          "title": "Terminal and code execution engine — file edit",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-071e",
-          "title": "Terminal and code execution engine \u2014 package management",
+          "title": "Terminal and code execution engine — package management",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-071f",
-          "title": "Terminal and code execution engine \u2014 build/test/debug/profile",
+          "title": "Terminal and code execution engine — build/test/debug/profile",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-071g",
-          "title": "Terminal and code execution engine \u2014 containers/VMs",
+          "title": "Terminal and code execution engine — containers/VMs",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-071h",
-          "title": "Terminal and code execution engine \u2014 CI/CD",
+          "title": "Terminal and code execution engine — CI/CD",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-071i",
-          "title": "Terminal and code execution engine \u2014 deploy/rollback",
+          "title": "Terminal and code execution engine — deploy/rollback",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-071j",
-          "title": "Terminal and code execution engine \u2014 licence/security audit",
+          "title": "Terminal and code execution engine — licence/security audit",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-071k",
-          "title": "Terminal and code execution engine \u2014 permission/tenant-isolation and recovery tests",
+          "title": "Terminal and code execution engine — permission/tenant-isolation and recovery tests",
           "status": "NOT_STARTED"
         }
       ]
@@ -2078,54 +2078,54 @@
       "requirements": [
         {
           "id": "POL-WP-072a",
-          "title": "Filesystem and document access engine \u2014 mechanisms, data model and deterministic module",
+          "title": "Filesystem and document access engine — mechanisms, data model and deterministic module",
           "status": "IMPLEMENTED",
           "evidence": "server/sandbox.py WorkspaceJail (read/write/list, traversal/absolute/NUL/symlink-escape refusal, size caps, atomic write); tools fs.read/fs.write inside tenant workspace requiring fs.read/fs.write capabilities; tests"
         },
         {
           "id": "POL-WP-072b",
-          "title": "Filesystem and document access engine \u2014 File CRUD/copy/move/rename",
+          "title": "Filesystem and document access engine — File CRUD/copy/move/rename",
           "status": "PARTIAL",
           "evidence": "jail core done; copy/move/rename/delete, search, documents/media/archives, versioning/backups, connected storage NOT_STARTED"
         },
         {
           "id": "POL-WP-072c",
-          "title": "Filesystem and document access engine \u2014 directory ops",
+          "title": "Filesystem and document access engine — directory ops",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-072d",
-          "title": "Filesystem and document access engine \u2014 text/semantic search",
+          "title": "Filesystem and document access engine — text/semantic search",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-072e",
-          "title": "Filesystem and document access engine \u2014 PDF/Office/Markdown parsing",
+          "title": "Filesystem and document access engine — PDF/Office/Markdown parsing",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-072f",
-          "title": "Filesystem and document access engine \u2014 media/archives",
+          "title": "Filesystem and document access engine — media/archives",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-072g",
-          "title": "Filesystem and document access engine \u2014 indexing",
+          "title": "Filesystem and document access engine — indexing",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-072h",
-          "title": "Filesystem and document access engine \u2014 versioning/backups",
+          "title": "Filesystem and document access engine — versioning/backups",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-072i",
-          "title": "Filesystem and document access engine \u2014 connected storage",
+          "title": "Filesystem and document access engine — connected storage",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-072j",
-          "title": "Filesystem and document access engine \u2014 permission/tenant-isolation and recovery tests",
+          "title": "Filesystem and document access engine — permission/tenant-isolation and recovery tests",
           "status": "NOT_STARTED"
         }
       ]
@@ -2137,52 +2137,52 @@
       "requirements": [
         {
           "id": "POL-WP-073a",
-          "title": "GitHub and software engineering integration \u2014 mechanisms, data model and deterministic module",
+          "title": "GitHub and software engineering integration — mechanisms, data model and deterministic module",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-073b",
-          "title": "GitHub and software engineering integration \u2014 Repos/branches/commits/diffs/merges",
+          "title": "GitHub and software engineering integration — Repos/branches/commits/diffs/merges",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-073c",
-          "title": "GitHub and software engineering integration \u2014 issues",
+          "title": "GitHub and software engineering integration — issues",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-073d",
-          "title": "GitHub and software engineering integration \u2014 PRs",
+          "title": "GitHub and software engineering integration — PRs",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-073e",
-          "title": "GitHub and software engineering integration \u2014 Actions",
+          "title": "GitHub and software engineering integration — Actions",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-073f",
-          "title": "GitHub and software engineering integration \u2014 code search",
+          "title": "GitHub and software engineering integration — code search",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-073g",
-          "title": "GitHub and software engineering integration \u2014 release/version",
+          "title": "GitHub and software engineering integration — release/version",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-073h",
-          "title": "GitHub and software engineering integration \u2014 deploy integrations",
+          "title": "GitHub and software engineering integration — deploy integrations",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-073i",
-          "title": "GitHub and software engineering integration \u2014 provenance/audit",
+          "title": "GitHub and software engineering integration — provenance/audit",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-073j",
-          "title": "GitHub and software engineering integration \u2014 permission/tenant-isolation and recovery tests",
+          "title": "GitHub and software engineering integration — permission/tenant-isolation and recovery tests",
           "status": "NOT_STARTED"
         }
       ]
@@ -2194,42 +2194,42 @@
       "requirements": [
         {
           "id": "POL-WP-074a",
-          "title": "MCP, skills and plugin runtime \u2014 mechanisms, data model and deterministic module",
+          "title": "MCP, skills and plugin runtime — mechanisms, data model and deterministic module",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-074b",
-          "title": "MCP, skills and plugin runtime \u2014 MCP client/server",
+          "title": "MCP, skills and plugin runtime — MCP client/server",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-074c",
-          "title": "MCP, skills and plugin runtime \u2014 skills loading",
+          "title": "MCP, skills and plugin runtime — skills loading",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-074d",
-          "title": "MCP, skills and plugin runtime \u2014 plugin manifest/sandbox/lifecycle",
+          "title": "MCP, skills and plugin runtime — plugin manifest/sandbox/lifecycle",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-074e",
-          "title": "MCP, skills and plugin runtime \u2014 marketplace install/revoke",
+          "title": "MCP, skills and plugin runtime — marketplace install/revoke",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-074f",
-          "title": "MCP, skills and plugin runtime \u2014 versioned schemas",
+          "title": "MCP, skills and plugin runtime — versioned schemas",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-074g",
-          "title": "MCP, skills and plugin runtime \u2014 permission declarations",
+          "title": "MCP, skills and plugin runtime — permission declarations",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-074h",
-          "title": "MCP, skills and plugin runtime \u2014 permission/tenant-isolation and recovery tests",
+          "title": "MCP, skills and plugin runtime — permission/tenant-isolation and recovery tests",
           "status": "NOT_STARTED"
         }
       ]
@@ -2241,62 +2241,62 @@
       "requirements": [
         {
           "id": "POL-WP-075a",
-          "title": "Cloud and virtual infrastructure management \u2014 mechanisms, data model and deterministic module",
+          "title": "Cloud and virtual infrastructure management — mechanisms, data model and deterministic module",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-075b",
-          "title": "Cloud and virtual infrastructure management \u2014 SSH/server mgmt",
+          "title": "Cloud and virtual infrastructure management — SSH/server mgmt",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-075c",
-          "title": "Cloud and virtual infrastructure management \u2014 containers",
+          "title": "Cloud and virtual infrastructure management — containers",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-075d",
-          "title": "Cloud and virtual infrastructure management \u2014 VMs",
+          "title": "Cloud and virtual infrastructure management — VMs",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-075e",
-          "title": "Cloud and virtual infrastructure management \u2014 self-hosted cloud",
+          "title": "Cloud and virtual infrastructure management — self-hosted cloud",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-075f",
-          "title": "Cloud and virtual infrastructure management \u2014 worker deploy",
+          "title": "Cloud and virtual infrastructure management — worker deploy",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-075g",
-          "title": "Cloud and virtual infrastructure management \u2014 API gateway",
+          "title": "Cloud and virtual infrastructure management — API gateway",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-075h",
-          "title": "Cloud and virtual infrastructure management \u2014 object storage",
+          "title": "Cloud and virtual infrastructure management — object storage",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-075i",
-          "title": "Cloud and virtual infrastructure management \u2014 DB servers",
+          "title": "Cloud and virtual infrastructure management — DB servers",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-075j",
-          "title": "Cloud and virtual infrastructure management \u2014 monitoring",
+          "title": "Cloud and virtual infrastructure management — monitoring",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-075k",
-          "title": "Cloud and virtual infrastructure management \u2014 load balancing/recovery",
+          "title": "Cloud and virtual infrastructure management — load balancing/recovery",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-075l",
-          "title": "Cloud and virtual infrastructure management \u2014 permission/tenant-isolation and recovery tests",
+          "title": "Cloud and virtual infrastructure management — permission/tenant-isolation and recovery tests",
           "status": "NOT_STARTED"
         }
       ]
@@ -2308,42 +2308,42 @@
       "requirements": [
         {
           "id": "POL-WP-076a",
-          "title": "Remote desktop and cross-device execution \u2014 mechanisms, data model and deterministic module",
+          "title": "Remote desktop and cross-device execution — mechanisms, data model and deterministic module",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-076b",
-          "title": "Remote desktop and cross-device execution \u2014 Remote desktop sessions",
+          "title": "Remote desktop and cross-device execution — Remote desktop sessions",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-076c",
-          "title": "Remote desktop and cross-device execution \u2014 authorised device gateway",
+          "title": "Remote desktop and cross-device execution — authorised device gateway",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-076d",
-          "title": "Remote desktop and cross-device execution \u2014 capability negotiation",
+          "title": "Remote desktop and cross-device execution — capability negotiation",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-076e",
-          "title": "Remote desktop and cross-device execution \u2014 approval on device",
+          "title": "Remote desktop and cross-device execution — approval on device",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-076f",
-          "title": "Remote desktop and cross-device execution \u2014 revocation",
+          "title": "Remote desktop and cross-device execution — revocation",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-076g",
-          "title": "Remote desktop and cross-device execution \u2014 device inventory",
+          "title": "Remote desktop and cross-device execution — device inventory",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-076h",
-          "title": "Remote desktop and cross-device execution \u2014 permission/tenant-isolation and recovery tests",
+          "title": "Remote desktop and cross-device execution — permission/tenant-isolation and recovery tests",
           "status": "NOT_STARTED"
         }
       ]
@@ -2355,47 +2355,47 @@
       "requirements": [
         {
           "id": "POL-WP-077a",
-          "title": "Credential vault and authenticated sessions \u2014 mechanisms, data model and deterministic module",
+          "title": "Credential vault and authenticated sessions — mechanisms, data model and deterministic module",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-077b",
-          "title": "Credential vault and authenticated sessions \u2014 Encrypted tenant secret store",
+          "title": "Credential vault and authenticated sessions — Encrypted tenant secret store",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-077c",
-          "title": "Credential vault and authenticated sessions \u2014 OS credential store",
+          "title": "Credential vault and authenticated sessions — OS credential store",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-077d",
-          "title": "Credential vault and authenticated sessions \u2014 scoped tokens",
+          "title": "Credential vault and authenticated sessions — scoped tokens",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-077e",
-          "title": "Credential vault and authenticated sessions \u2014 OAuth refresh",
+          "title": "Credential vault and authenticated sessions — OAuth refresh",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-077f",
-          "title": "Credential vault and authenticated sessions \u2014 session isolation",
+          "title": "Credential vault and authenticated sessions — session isolation",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-077g",
-          "title": "Credential vault and authenticated sessions \u2014 vault fill only (agent never sees plaintext)",
+          "title": "Credential vault and authenticated sessions — vault fill only (agent never sees plaintext)",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-077h",
-          "title": "Credential vault and authenticated sessions \u2014 rotation/revocation",
+          "title": "Credential vault and authenticated sessions — rotation/revocation",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-077i",
-          "title": "Credential vault and authenticated sessions \u2014 permission/tenant-isolation and recovery tests",
+          "title": "Credential vault and authenticated sessions — permission/tenant-isolation and recovery tests",
           "status": "NOT_STARTED"
         }
       ]
@@ -2407,49 +2407,49 @@
       "requirements": [
         {
           "id": "POL-WP-078a",
-          "title": "Permission profiles and administrative access \u2014 mechanisms, data model and deterministic module",
+          "title": "Permission profiles and administrative access — mechanisms, data model and deterministic module",
           "status": "IMPLEMENTED",
           "evidence": "server/approvals.py + migrations 009/010: risk classification, payload-digest binding, expiry, revocation, queues, delegation, events; tests test_approvals/test_approval_execution"
         },
         {
           "id": "POL-WP-078b",
-          "title": "Permission profiles and administrative access \u2014 Access levels read-only/sandbox/workspace/connected/admin/custom",
+          "title": "Permission profiles and administrative access — Access levels read-only/sandbox/workspace/connected/admin/custom",
           "status": "PARTIAL",
           "evidence": "API roles and authenticated principal binding implemented/enforced; full named access-level profile model (read-only/sandbox/workspace/connected/admin/custom) not implemented"
         },
         {
           "id": "POL-WP-078c",
-          "title": "Permission profiles and administrative access \u2014 persistent grants",
+          "title": "Permission profiles and administrative access — persistent grants",
           "status": "PARTIAL",
           "evidence": "persistent registered delegation grants with action-prefix/risk/expiry/revocation (approval_delegations) implemented; generalized persistent permission grants across features remain incomplete"
         },
         {
           "id": "POL-WP-078d",
-          "title": "Permission profiles and administrative access \u2014 approval centre bound to exact action",
+          "title": "Permission profiles and administrative access — approval centre bound to exact action",
           "status": "IMPLEMENTED",
           "evidence": "approval centre bound to exact action+payload digest/tenant/requester with atomic single-use consumption, API and dashboard; tests test_approval_execution"
         },
         {
           "id": "POL-WP-078e",
-          "title": "Permission profiles and administrative access \u2014 segregation of duties",
+          "title": "Permission profiles and administrative access — segregation of duties",
           "status": "IMPLEMENTED",
           "evidence": "separation of duties: high-risk requester cannot self-approve, API blocks approver/requester impersonation; tests test_approvals/test_security_wave2"
         },
         {
           "id": "POL-WP-078f",
-          "title": "Permission profiles and administrative access \u2014 emergency stop",
+          "title": "Permission profiles and administrative access — emergency stop",
           "status": "PARTIAL",
           "evidence": "approval revoke and job cancellation exist; no global emergency stop across all workers/agents"
         },
         {
           "id": "POL-WP-078g",
-          "title": "Permission profiles and administrative access \u2014 audit",
+          "title": "Permission profiles and administrative access — audit",
           "status": "IMPLEMENTED",
           "evidence": "approval_events, notifications, budget_events durable audit evidence; tests test_approval_execution/test_budget_reservations"
         },
         {
           "id": "POL-WP-078h",
-          "title": "Permission profiles and administrative access \u2014 permission/tenant-isolation and recovery tests",
+          "title": "Permission profiles and administrative access — permission/tenant-isolation and recovery tests",
           "status": "IMPLEMENTED",
           "evidence": "concurrent consumption/execution, altered payload/action/tenant/requester, revocation, expiry, cross-tenant worker/approval isolation tests; test_approval_execution/test_security_wave2/test_remote_workers"
         }
@@ -2462,52 +2462,52 @@
       "requirements": [
         {
           "id": "POL-WP-079a",
-          "title": "Autonomous research engine \u2014 mechanisms, data model and deterministic module",
+          "title": "Autonomous research engine — mechanisms, data model and deterministic module",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-079b",
-          "title": "Autonomous research engine \u2014 Research plans",
+          "title": "Autonomous research engine — Research plans",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-079c",
-          "title": "Autonomous research engine \u2014 multi-source discovery",
+          "title": "Autonomous research engine — multi-source discovery",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-079d",
-          "title": "Autonomous research engine \u2014 attribution",
+          "title": "Autonomous research engine — attribution",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-079e",
-          "title": "Autonomous research engine \u2014 contradictory-source detection",
+          "title": "Autonomous research engine — contradictory-source detection",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-079f",
-          "title": "Autonomous research engine \u2014 freshness",
+          "title": "Autonomous research engine — freshness",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-079g",
-          "title": "Autonomous research engine \u2014 schema-validated extraction",
+          "title": "Autonomous research engine — schema-validated extraction",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-079h",
-          "title": "Autonomous research engine \u2014 evidence store",
+          "title": "Autonomous research engine — evidence store",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-079i",
-          "title": "Autonomous research engine \u2014 report synthesis",
+          "title": "Autonomous research engine — report synthesis",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-079j",
-          "title": "Autonomous research engine \u2014 permission/tenant-isolation and recovery tests",
+          "title": "Autonomous research engine — permission/tenant-isolation and recovery tests",
           "status": "NOT_STARTED"
         }
       ]
@@ -2519,52 +2519,52 @@
       "requirements": [
         {
           "id": "POL-WP-080a",
-          "title": "Persistent context, memory and task recovery \u2014 mechanisms, data model and deterministic module",
+          "title": "Persistent context, memory and task recovery — mechanisms, data model and deterministic module",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-080b",
-          "title": "Persistent context, memory and task recovery \u2014 Short/long-term memory",
+          "title": "Persistent context, memory and task recovery — Short/long-term memory",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-080c",
-          "title": "Persistent context, memory and task recovery \u2014 tenant-scoped retrieval",
+          "title": "Persistent context, memory and task recovery — tenant-scoped retrieval",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-080d",
-          "title": "Persistent context, memory and task recovery \u2014 context assembly",
+          "title": "Persistent context, memory and task recovery — context assembly",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-080e",
-          "title": "Persistent context, memory and task recovery \u2014 checkpointing",
+          "title": "Persistent context, memory and task recovery — checkpointing",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-080f",
-          "title": "Persistent context, memory and task recovery \u2014 restart recovery",
+          "title": "Persistent context, memory and task recovery — restart recovery",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-080g",
-          "title": "Persistent context, memory and task recovery \u2014 reconciliation",
+          "title": "Persistent context, memory and task recovery — reconciliation",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-080h",
-          "title": "Persistent context, memory and task recovery \u2014 output persistence",
+          "title": "Persistent context, memory and task recovery — output persistence",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-080i",
-          "title": "Persistent context, memory and task recovery \u2014 retention/export",
+          "title": "Persistent context, memory and task recovery — retention/export",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-080j",
-          "title": "Persistent context, memory and task recovery \u2014 permission/tenant-isolation and recovery tests",
+          "title": "Persistent context, memory and task recovery — permission/tenant-isolation and recovery tests",
           "status": "NOT_STARTED"
         }
       ]
@@ -2576,42 +2576,42 @@
       "requirements": [
         {
           "id": "POL-WP-081a",
-          "title": "Universal access integration and qualification \u2014 mechanisms, data model and deterministic module",
+          "title": "Universal access integration and qualification — mechanisms, data model and deterministic module",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-081b",
-          "title": "Universal access integration and qualification \u2014 End-to-end qualification of the universal access engine: cross-capability workflows",
+          "title": "Universal access integration and qualification — End-to-end qualification of the universal access engine: cross-capability workflows",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-081c",
-          "title": "Universal access integration and qualification \u2014 permission enforcement",
+          "title": "Universal access integration and qualification — permission enforcement",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-081d",
-          "title": "Universal access integration and qualification \u2014 device matrix",
+          "title": "Universal access integration and qualification — device matrix",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-081e",
-          "title": "Universal access integration and qualification \u2014 recoverability",
+          "title": "Universal access integration and qualification — recoverability",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-081f",
-          "title": "Universal access integration and qualification \u2014 security audit",
+          "title": "Universal access integration and qualification — security audit",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-081g",
-          "title": "Universal access integration and qualification \u2014 standalone acceptance",
+          "title": "Universal access integration and qualification — standalone acceptance",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-081h",
-          "title": "Universal access integration and qualification \u2014 permission/tenant-isolation and recovery tests",
+          "title": "Universal access integration and qualification — permission/tenant-isolation and recovery tests",
           "status": "NOT_STARTED"
         }
       ]
@@ -2623,42 +2623,42 @@
       "requirements": [
         {
           "id": "POL-WP-082a",
-          "title": "Universal messaging gateway \u2014 mechanisms, data model and deterministic module",
+          "title": "Universal messaging gateway — mechanisms, data model and deterministic module",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-082b",
-          "title": "Universal messaging gateway \u2014 Unified identity/permissions across channels",
+          "title": "Universal messaging gateway — Unified identity/permissions across channels",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-082c",
-          "title": "Universal messaging gateway \u2014 web/desktop/mobile chat",
+          "title": "Universal messaging gateway — web/desktop/mobile chat",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-082d",
-          "title": "Universal messaging gateway \u2014 WhatsApp/Telegram/Slack/Teams/SMS/email adapters",
+          "title": "Universal messaging gateway — WhatsApp/Telegram/Slack/Teams/SMS/email adapters",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-082e",
-          "title": "Universal messaging gateway \u2014 push notifications",
+          "title": "Universal messaging gateway — push notifications",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-082f",
-          "title": "Universal messaging gateway \u2014 voice/smart devices",
+          "title": "Universal messaging gateway — voice/smart devices",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-082g",
-          "title": "Universal messaging gateway \u2014 channel-neutral task resume",
+          "title": "Universal messaging gateway — channel-neutral task resume",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-082h",
-          "title": "Universal messaging gateway \u2014 permission/tenant-isolation and recovery tests",
+          "title": "Universal messaging gateway — permission/tenant-isolation and recovery tests",
           "status": "NOT_STARTED"
         }
       ]
@@ -2670,57 +2670,57 @@
       "requirements": [
         {
           "id": "POL-WP-083a",
-          "title": "Business context graph and persistent memory \u2014 mechanisms, data model and deterministic module",
+          "title": "Business context graph and persistent memory — mechanisms, data model and deterministic module",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-083b",
-          "title": "Business context graph and persistent memory \u2014 Entity graph (customers",
+          "title": "Business context graph and persistent memory — Entity graph (customers",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-083c",
-          "title": "Business context graph and persistent memory \u2014 orders",
+          "title": "Business context graph and persistent memory — orders",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-083d",
-          "title": "Business context graph and persistent memory \u2014 invoices",
+          "title": "Business context graph and persistent memory — invoices",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-083e",
-          "title": "Business context graph and persistent memory \u2014 tasks)",
+          "title": "Business context graph and persistent memory — tasks)",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-083f",
-          "title": "Business context graph and persistent memory \u2014 relationships",
+          "title": "Business context graph and persistent memory — relationships",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-083g",
-          "title": "Business context graph and persistent memory \u2014 timeline",
+          "title": "Business context graph and persistent memory — timeline",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-083h",
-          "title": "Business context graph and persistent memory \u2014 tenant isolation",
+          "title": "Business context graph and persistent memory — tenant isolation",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-083i",
-          "title": "Business context graph and persistent memory \u2014 consent-aware retrieval",
+          "title": "Business context graph and persistent memory — consent-aware retrieval",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-083j",
-          "title": "Business context graph and persistent memory \u2014 export/portability",
+          "title": "Business context graph and persistent memory — export/portability",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-083k",
-          "title": "Business context graph and persistent memory \u2014 permission/tenant-isolation and recovery tests",
+          "title": "Business context graph and persistent memory — permission/tenant-isolation and recovery tests",
           "status": "NOT_STARTED"
         }
       ]
@@ -2732,47 +2732,47 @@
       "requirements": [
         {
           "id": "POL-WP-084a",
-          "title": "Proactive intelligence and opportunity detection \u2014 mechanisms, data model and deterministic module",
+          "title": "Proactive intelligence and opportunity detection — mechanisms, data model and deterministic module",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-084b",
-          "title": "Proactive intelligence and opportunity detection \u2014 Monitored event sources",
+          "title": "Proactive intelligence and opportunity detection — Monitored event sources",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-084c",
-          "title": "Proactive intelligence and opportunity detection \u2014 anomaly/priority detection",
+          "title": "Proactive intelligence and opportunity detection — anomaly/priority detection",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-084d",
-          "title": "Proactive intelligence and opportunity detection \u2014 durable action proposals",
+          "title": "Proactive intelligence and opportunity detection — durable action proposals",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-084e",
-          "title": "Proactive intelligence and opportunity detection \u2014 approval-before-action",
+          "title": "Proactive intelligence and opportunity detection — approval-before-action",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-084f",
-          "title": "Proactive intelligence and opportunity detection \u2014 dedupe",
+          "title": "Proactive intelligence and opportunity detection — dedupe",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-084g",
-          "title": "Proactive intelligence and opportunity detection \u2014 feedback loop",
+          "title": "Proactive intelligence and opportunity detection — feedback loop",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-084h",
-          "title": "Proactive intelligence and opportunity detection \u2014 no paid actions without authorisation",
+          "title": "Proactive intelligence and opportunity detection — no paid actions without authorisation",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-084i",
-          "title": "Proactive intelligence and opportunity detection \u2014 permission/tenant-isolation and recovery tests",
+          "title": "Proactive intelligence and opportunity detection — permission/tenant-isolation and recovery tests",
           "status": "NOT_STARTED"
         }
       ]
@@ -2784,37 +2784,37 @@
       "requirements": [
         {
           "id": "POL-WP-085a",
-          "title": "Daily briefings and intelligent notifications \u2014 mechanisms, data model and deterministic module",
+          "title": "Daily briefings and intelligent notifications — mechanisms, data model and deterministic module",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-085b",
-          "title": "Daily briefings and intelligent notifications \u2014 Configurable briefing modules (sales/cash/customers/projects/agents/risks)",
+          "title": "Daily briefings and intelligent notifications — Configurable briefing modules (sales/cash/customers/projects/agents/risks)",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-085c",
-          "title": "Daily briefings and intelligent notifications \u2014 scheduling",
+          "title": "Daily briefings and intelligent notifications — scheduling",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-085d",
-          "title": "Daily briefings and intelligent notifications \u2014 multi-channel delivery",
+          "title": "Daily briefings and intelligent notifications — multi-channel delivery",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-085e",
-          "title": "Daily briefings and intelligent notifications \u2014 approval requests",
+          "title": "Daily briefings and intelligent notifications — approval requests",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-085f",
-          "title": "Daily briefings and intelligent notifications \u2014 weekly/monthly/quarterly reports",
+          "title": "Daily briefings and intelligent notifications — weekly/monthly/quarterly reports",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-085g",
-          "title": "Daily briefings and intelligent notifications \u2014 permission/tenant-isolation and recovery tests",
+          "title": "Daily briefings and intelligent notifications — permission/tenant-isolation and recovery tests",
           "status": "NOT_STARTED"
         }
       ]
@@ -2826,42 +2826,42 @@
       "requirements": [
         {
           "id": "POL-WP-086a",
-          "title": "Conversational scheduling and recurring jobs \u2014 mechanisms, data model and deterministic module",
+          "title": "Conversational scheduling and recurring jobs — mechanisms, data model and deterministic module",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-086b",
-          "title": "Conversational scheduling and recurring jobs \u2014 Natural-language job creation",
+          "title": "Conversational scheduling and recurring jobs — Natural-language job creation",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-086c",
-          "title": "Conversational scheduling and recurring jobs \u2014 recurring/event triggers",
+          "title": "Conversational scheduling and recurring jobs — recurring/event triggers",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-086d",
-          "title": "Conversational scheduling and recurring jobs \u2014 time zones",
+          "title": "Conversational scheduling and recurring jobs — time zones",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-086e",
-          "title": "Conversational scheduling and recurring jobs \u2014 pause/resume",
+          "title": "Conversational scheduling and recurring jobs — pause/resume",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-086f",
-          "title": "Conversational scheduling and recurring jobs \u2014 failure alerts",
+          "title": "Conversational scheduling and recurring jobs — failure alerts",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-086g",
-          "title": "Conversational scheduling and recurring jobs \u2014 idempotent runs",
+          "title": "Conversational scheduling and recurring jobs — idempotent runs",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-086h",
-          "title": "Conversational scheduling and recurring jobs \u2014 permission/tenant-isolation and recovery tests",
+          "title": "Conversational scheduling and recurring jobs — permission/tenant-isolation and recovery tests",
           "status": "NOT_STARTED"
         }
       ]
@@ -2873,62 +2873,62 @@
       "requirements": [
         {
           "id": "POL-WP-087a",
-          "title": "Universal inbox, email and communications \u2014 mechanisms, data model and deterministic module",
+          "title": "Universal inbox, email and communications — mechanisms, data model and deterministic module",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-087b",
-          "title": "Universal inbox, email and communications \u2014 Unified inbox",
+          "title": "Universal inbox, email and communications — Unified inbox",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-087c",
-          "title": "Universal inbox, email and communications \u2014 classification/prioritisation",
+          "title": "Universal inbox, email and communications — classification/prioritisation",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-087d",
-          "title": "Universal inbox, email and communications \u2014 spam/phishing signals",
+          "title": "Universal inbox, email and communications — spam/phishing signals",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-087e",
-          "title": "Universal inbox, email and communications \u2014 thread summary",
+          "title": "Universal inbox, email and communications — thread summary",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-087f",
-          "title": "Universal inbox, email and communications \u2014 attachments",
+          "title": "Universal inbox, email and communications — attachments",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-087g",
-          "title": "Universal inbox, email and communications \u2014 lead extraction",
+          "title": "Universal inbox, email and communications — lead extraction",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-087h",
-          "title": "Universal inbox, email and communications \u2014 drafting/tone",
+          "title": "Universal inbox, email and communications — drafting/tone",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-087i",
-          "title": "Universal inbox, email and communications \u2014 follow-up",
+          "title": "Universal inbox, email and communications — follow-up",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-087j",
-          "title": "Universal inbox, email and communications \u2014 consent tracking",
+          "title": "Universal inbox, email and communications — consent tracking",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-087k",
-          "title": "Universal inbox, email and communications \u2014 bounce/delivery tracking",
+          "title": "Universal inbox, email and communications — bounce/delivery tracking",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-087l",
-          "title": "Universal inbox, email and communications \u2014 permission/tenant-isolation and recovery tests",
+          "title": "Universal inbox, email and communications — permission/tenant-isolation and recovery tests",
           "status": "NOT_STARTED"
         }
       ]
@@ -2940,47 +2940,47 @@
       "requirements": [
         {
           "id": "POL-WP-088a",
-          "title": "CRM, lead qualification and follow-up \u2014 mechanisms, data model and deterministic module",
+          "title": "CRM, lead qualification and follow-up — mechanisms, data model and deterministic module",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-088b",
-          "title": "CRM, lead qualification and follow-up \u2014 Accounts/contacts/deals",
+          "title": "CRM, lead qualification and follow-up — Accounts/contacts/deals",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-088c",
-          "title": "CRM, lead qualification and follow-up \u2014 lifecycle stages",
+          "title": "CRM, lead qualification and follow-up — lifecycle stages",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-088d",
-          "title": "CRM, lead qualification and follow-up \u2014 lead scoring",
+          "title": "CRM, lead qualification and follow-up — lead scoring",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-088e",
-          "title": "CRM, lead qualification and follow-up \u2014 activity history",
+          "title": "CRM, lead qualification and follow-up — activity history",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-088f",
-          "title": "CRM, lead qualification and follow-up \u2014 pipeline analytics",
+          "title": "CRM, lead qualification and follow-up — pipeline analytics",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-088g",
-          "title": "CRM, lead qualification and follow-up \u2014 follow-up reminders",
+          "title": "CRM, lead qualification and follow-up — follow-up reminders",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-088h",
-          "title": "CRM, lead qualification and follow-up \u2014 quotation linkage",
+          "title": "CRM, lead qualification and follow-up — quotation linkage",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-088i",
-          "title": "CRM, lead qualification and follow-up \u2014 permission/tenant-isolation and recovery tests",
+          "title": "CRM, lead qualification and follow-up — permission/tenant-isolation and recovery tests",
           "status": "NOT_STARTED"
         }
       ]
@@ -2992,57 +2992,57 @@
       "requirements": [
         {
           "id": "POL-WP-089a",
-          "title": "Advanced scheduling and resource allocation \u2014 mechanisms, data model and deterministic module",
+          "title": "Advanced scheduling and resource allocation — mechanisms, data model and deterministic module",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-089b",
-          "title": "Advanced scheduling and resource allocation \u2014 Calendars",
+          "title": "Advanced scheduling and resource allocation — Calendars",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-089c",
-          "title": "Advanced scheduling and resource allocation \u2014 booking availability",
+          "title": "Advanced scheduling and resource allocation — booking availability",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-089d",
-          "title": "Advanced scheduling and resource allocation \u2014 resource/vehicle/equipment assignment",
+          "title": "Advanced scheduling and resource allocation — resource/vehicle/equipment assignment",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-089e",
-          "title": "Advanced scheduling and resource allocation \u2014 shifts",
+          "title": "Advanced scheduling and resource allocation — shifts",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-089f",
-          "title": "Advanced scheduling and resource allocation \u2014 buffers",
+          "title": "Advanced scheduling and resource allocation — buffers",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-089g",
-          "title": "Advanced scheduling and resource allocation \u2014 conflict resolution",
+          "title": "Advanced scheduling and resource allocation — conflict resolution",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-089h",
-          "title": "Advanced scheduling and resource allocation \u2014 waiting lists",
+          "title": "Advanced scheduling and resource allocation — waiting lists",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-089i",
-          "title": "Advanced scheduling and resource allocation \u2014 field dispatch",
+          "title": "Advanced scheduling and resource allocation — field dispatch",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-089j",
-          "title": "Advanced scheduling and resource allocation \u2014 capacity forecasting",
+          "title": "Advanced scheduling and resource allocation — capacity forecasting",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-089k",
-          "title": "Advanced scheduling and resource allocation \u2014 permission/tenant-isolation and recovery tests",
+          "title": "Advanced scheduling and resource allocation — permission/tenant-isolation and recovery tests",
           "status": "NOT_STARTED"
         }
       ]
@@ -3054,63 +3054,63 @@
       "requirements": [
         {
           "id": "POL-WP-090a",
-          "title": "Invoicing, treasury and procurement \u2014 mechanisms, data model and deterministic module",
+          "title": "Invoicing, treasury and procurement — mechanisms, data model and deterministic module",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-090b",
-          "title": "Invoicing, treasury and procurement \u2014 AR invoices/reminders/ageing",
+          "title": "Invoicing, treasury and procurement — AR invoices/reminders/ageing",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-090c",
-          "title": "Invoicing, treasury and procurement \u2014 AP bills/approval chains",
+          "title": "Invoicing, treasury and procurement — AP bills/approval chains",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-090d",
-          "title": "Invoicing, treasury and procurement \u2014 purchase requests/quotes/supplier comparison",
+          "title": "Invoicing, treasury and procurement — purchase requests/quotes/supplier comparison",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-090e",
-          "title": "Invoicing, treasury and procurement \u2014 bank feeds + reconciliation",
+          "title": "Invoicing, treasury and procurement — bank feeds + reconciliation",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-090f",
-          "title": "Invoicing, treasury and procurement \u2014 cash-flow forecast",
+          "title": "Invoicing, treasury and procurement — cash-flow forecast",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-090g",
-          "title": "Invoicing, treasury and procurement \u2014 budgets",
+          "title": "Invoicing, treasury and procurement — budgets",
           "status": "PARTIAL",
           "evidence": "tenant/task token+USD budget enforcement engine exists (server/budgets.py); invoicing/procurement module-specific budget integration not implemented"
         },
         {
           "id": "POL-WP-090h",
-          "title": "Invoicing, treasury and procurement \u2014 expenses",
+          "title": "Invoicing, treasury and procurement — expenses",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-090i",
-          "title": "Invoicing, treasury and procurement \u2014 multi-currency",
+          "title": "Invoicing, treasury and procurement — multi-currency",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-090j",
-          "title": "Invoicing, treasury and procurement \u2014 P&L/BS/cash-flow statements",
+          "title": "Invoicing, treasury and procurement — P&L/BS/cash-flow statements",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-090k",
-          "title": "Invoicing, treasury and procurement \u2014 tax records",
+          "title": "Invoicing, treasury and procurement — tax records",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-090l",
-          "title": "Invoicing, treasury and procurement \u2014 permission/tenant-isolation and recovery tests",
+          "title": "Invoicing, treasury and procurement — permission/tenant-isolation and recovery tests",
           "status": "NOT_STARTED"
         }
       ]
@@ -3122,42 +3122,42 @@
       "requirements": [
         {
           "id": "POL-WP-091a",
-          "title": "Customer portals, quotations and contracts \u2014 mechanisms, data model and deterministic module",
+          "title": "Customer portals, quotations and contracts — mechanisms, data model and deterministic module",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-091b",
-          "title": "Customer portals, quotations and contracts \u2014 Quotation builder",
+          "title": "Customer portals, quotations and contracts — Quotation builder",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-091c",
-          "title": "Customer portals, quotations and contracts \u2014 approvals/acceptance",
+          "title": "Customer portals, quotations and contracts — approvals/acceptance",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-091d",
-          "title": "Customer portals, quotations and contracts \u2014 contract records/e-sign",
+          "title": "Customer portals, quotations and contracts — contract records/e-sign",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-091e",
-          "title": "Customer portals, quotations and contracts \u2014 portals",
+          "title": "Customer portals, quotations and contracts — portals",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-091f",
-          "title": "Customer portals, quotations and contracts \u2014 onboarding",
+          "title": "Customer portals, quotations and contracts — onboarding",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-091g",
-          "title": "Customer portals, quotations and contracts \u2014 subscription lifecycle",
+          "title": "Customer portals, quotations and contracts — subscription lifecycle",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-091h",
-          "title": "Customer portals, quotations and contracts \u2014 permission/tenant-isolation and recovery tests",
+          "title": "Customer portals, quotations and contracts — permission/tenant-isolation and recovery tests",
           "status": "NOT_STARTED"
         }
       ]
@@ -3169,37 +3169,37 @@
       "requirements": [
         {
           "id": "POL-WP-092a",
-          "title": "Meetings, voice and AI receptionist \u2014 mechanisms, data model and deterministic module",
+          "title": "Meetings, voice and AI receptionist — mechanisms, data model and deterministic module",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-092b",
-          "title": "Meetings, voice and AI receptionist \u2014 Meeting notes/actions",
+          "title": "Meetings, voice and AI receptionist — Meeting notes/actions",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-092c",
-          "title": "Meetings, voice and AI receptionist \u2014 voice transcription",
+          "title": "Meetings, voice and AI receptionist — voice transcription",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-092d",
-          "title": "Meetings, voice and AI receptionist \u2014 permissioned receptionist",
+          "title": "Meetings, voice and AI receptionist — permissioned receptionist",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-092e",
-          "title": "Meetings, voice and AI receptionist \u2014 call summaries",
+          "title": "Meetings, voice and AI receptionist — call summaries",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-092f",
-          "title": "Meetings, voice and AI receptionist \u2014 escalation",
+          "title": "Meetings, voice and AI receptionist — escalation",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-092g",
-          "title": "Meetings, voice and AI receptionist \u2014 permission/tenant-isolation and recovery tests",
+          "title": "Meetings, voice and AI receptionist — permission/tenant-isolation and recovery tests",
           "status": "NOT_STARTED"
         }
       ]
@@ -3211,47 +3211,47 @@
       "requirements": [
         {
           "id": "POL-WP-093a",
-          "title": "Reputation, social media and marketing \u2014 mechanisms, data model and deterministic module",
+          "title": "Reputation, social media and marketing — mechanisms, data model and deterministic module",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-093b",
-          "title": "Reputation, social media and marketing \u2014 Review monitoring",
+          "title": "Reputation, social media and marketing — Review monitoring",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-093c",
-          "title": "Reputation, social media and marketing \u2014 honest-feedback invitation policy compliance",
+          "title": "Reputation, social media and marketing — honest-feedback invitation policy compliance",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-093d",
-          "title": "Reputation, social media and marketing \u2014 response drafting",
+          "title": "Reputation, social media and marketing — response drafting",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-093e",
-          "title": "Reputation, social media and marketing \u2014 feedback pipeline",
+          "title": "Reputation, social media and marketing — feedback pipeline",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-093f",
-          "title": "Reputation, social media and marketing \u2014 campaigns",
+          "title": "Reputation, social media and marketing — campaigns",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-093g",
-          "title": "Reputation, social media and marketing \u2014 attribution",
+          "title": "Reputation, social media and marketing — attribution",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-093h",
-          "title": "Reputation, social media and marketing \u2014 social scheduling",
+          "title": "Reputation, social media and marketing — social scheduling",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-093i",
-          "title": "Reputation, social media and marketing \u2014 permission/tenant-isolation and recovery tests",
+          "title": "Reputation, social media and marketing — permission/tenant-isolation and recovery tests",
           "status": "NOT_STARTED"
         }
       ]
@@ -3263,57 +3263,57 @@
       "requirements": [
         {
           "id": "POL-WP-094a",
-          "title": "Visual workflow designer and automation SDK \u2014 mechanisms, data model and deterministic module",
+          "title": "Visual workflow designer and automation SDK — mechanisms, data model and deterministic module",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-094b",
-          "title": "Visual workflow designer and automation SDK \u2014 Drag-and-drop editor",
+          "title": "Visual workflow designer and automation SDK — Drag-and-drop editor",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-094c",
-          "title": "Visual workflow designer and automation SDK \u2014 NL workflow generation",
+          "title": "Visual workflow designer and automation SDK — NL workflow generation",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-094d",
-          "title": "Visual workflow designer and automation SDK \u2014 branches/loops/parallel/subworkflows",
+          "title": "Visual workflow designer and automation SDK — branches/loops/parallel/subworkflows",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-094e",
-          "title": "Visual workflow designer and automation SDK \u2014 AI/approval/browser/DB nodes",
+          "title": "Visual workflow designer and automation SDK — AI/approval/browser/DB nodes",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-094f",
-          "title": "Visual workflow designer and automation SDK \u2014 dry-run",
+          "title": "Visual workflow designer and automation SDK — dry-run",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-094g",
-          "title": "Visual workflow designer and automation SDK \u2014 versioning",
+          "title": "Visual workflow designer and automation SDK — versioning",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-094h",
-          "title": "Visual workflow designer and automation SDK \u2014 replay",
+          "title": "Visual workflow designer and automation SDK — replay",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-094i",
-          "title": "Visual workflow designer and automation SDK \u2014 BPMN import/export",
+          "title": "Visual workflow designer and automation SDK — BPMN import/export",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-094j",
-          "title": "Visual workflow designer and automation SDK \u2014 SDK",
+          "title": "Visual workflow designer and automation SDK — SDK",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-094k",
-          "title": "Visual workflow designer and automation SDK \u2014 permission/tenant-isolation and recovery tests",
+          "title": "Visual workflow designer and automation SDK — permission/tenant-isolation and recovery tests",
           "status": "NOT_STARTED"
         }
       ]
@@ -3325,67 +3325,67 @@
       "requirements": [
         {
           "id": "POL-WP-095a",
-          "title": "Connector marketplace and lifecycle management \u2014 mechanisms, data model and deterministic module",
+          "title": "Connector marketplace and lifecycle management — mechanisms, data model and deterministic module",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-095b",
-          "title": "Connector marketplace and lifecycle management \u2014 Shared connector framework (OAuth2/OIDC/API keys/webhooks/MCP)",
+          "title": "Connector marketplace and lifecycle management — Shared connector framework (OAuth2/OIDC/API keys/webhooks/MCP)",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-095c",
-          "title": "Connector marketplace and lifecycle management \u2014 versioned schemas",
+          "title": "Connector marketplace and lifecycle management — versioned schemas",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-095d",
-          "title": "Connector marketplace and lifecycle management \u2014 permission discovery",
+          "title": "Connector marketplace and lifecycle management — permission discovery",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-095e",
-          "title": "Connector marketplace and lifecycle management \u2014 pagination sync",
+          "title": "Connector marketplace and lifecycle management — pagination sync",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-095f",
-          "title": "Connector marketplace and lifecycle management \u2014 rate limits",
+          "title": "Connector marketplace and lifecycle management — rate limits",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-095g",
-          "title": "Connector marketplace and lifecycle management \u2014 retries",
+          "title": "Connector marketplace and lifecycle management — retries",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-095h",
-          "title": "Connector marketplace and lifecycle management \u2014 health",
+          "title": "Connector marketplace and lifecycle management — health",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-095i",
-          "title": "Connector marketplace and lifecycle management \u2014 revoke",
+          "title": "Connector marketplace and lifecycle management — revoke",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-095j",
-          "title": "Connector marketplace and lifecycle management \u2014 marketplace",
+          "title": "Connector marketplace and lifecycle management — marketplace",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-095k",
-          "title": "Connector marketplace and lifecycle management \u2014 tenant config",
+          "title": "Connector marketplace and lifecycle management — tenant config",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-095l",
-          "title": "Connector marketplace and lifecycle management \u2014 licence review",
+          "title": "Connector marketplace and lifecycle management — licence review",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-095m",
-          "title": "Connector marketplace and lifecycle management \u2014 permission/tenant-isolation and recovery tests",
+          "title": "Connector marketplace and lifecycle management — permission/tenant-isolation and recovery tests",
           "status": "NOT_STARTED"
         }
       ]
@@ -3397,52 +3397,52 @@
       "requirements": [
         {
           "id": "POL-WP-096a",
-          "title": "Structured research, crawling and pagination \u2014 mechanisms, data model and deterministic module",
+          "title": "Structured research, crawling and pagination — mechanisms, data model and deterministic module",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-096b",
-          "title": "Structured research, crawling and pagination \u2014 Crawl policy/robots",
+          "title": "Structured research, crawling and pagination — Crawl policy/robots",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-096c",
-          "title": "Structured research, crawling and pagination \u2014 sitemaps",
+          "title": "Structured research, crawling and pagination — sitemaps",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-096d",
-          "title": "Structured research, crawling and pagination \u2014 schema-validated extraction",
+          "title": "Structured research, crawling and pagination — schema-validated extraction",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-096e",
-          "title": "Structured research, crawling and pagination \u2014 source attribution",
+          "title": "Structured research, crawling and pagination — source attribution",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-096f",
-          "title": "Structured research, crawling and pagination \u2014 freshness",
+          "title": "Structured research, crawling and pagination — freshness",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-096g",
-          "title": "Structured research, crawling and pagination \u2014 duplicate detection",
+          "title": "Structured research, crawling and pagination — duplicate detection",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-096h",
-          "title": "Structured research, crawling and pagination \u2014 resume checkpoints",
+          "title": "Structured research, crawling and pagination — resume checkpoints",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-096i",
-          "title": "Structured research, crawling and pagination \u2014 evidence reproduction",
+          "title": "Structured research, crawling and pagination — evidence reproduction",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-096j",
-          "title": "Structured research, crawling and pagination \u2014 permission/tenant-isolation and recovery tests",
+          "title": "Structured research, crawling and pagination — permission/tenant-isolation and recovery tests",
           "status": "NOT_STARTED"
         }
       ]
@@ -3454,52 +3454,52 @@
       "requirements": [
         {
           "id": "POL-WP-097a",
-          "title": "Enterprise governance, portability and audit \u2014 mechanisms, data model and deterministic module",
+          "title": "Enterprise governance, portability and audit — mechanisms, data model and deterministic module",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-097b",
-          "title": "Enterprise governance, portability and audit \u2014 Audit log",
+          "title": "Enterprise governance, portability and audit — Audit log",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-097c",
-          "title": "Enterprise governance, portability and audit \u2014 tenant/role administration",
+          "title": "Enterprise governance, portability and audit — tenant/role administration",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-097d",
-          "title": "Enterprise governance, portability and audit \u2014 data export",
+          "title": "Enterprise governance, portability and audit — data export",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-097e",
-          "title": "Enterprise governance, portability and audit \u2014 workflow portability",
+          "title": "Enterprise governance, portability and audit — workflow portability",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-097f",
-          "title": "Enterprise governance, portability and audit \u2014 backups/DR",
+          "title": "Enterprise governance, portability and audit — backups/DR",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-097g",
-          "title": "Enterprise governance, portability and audit \u2014 retention",
+          "title": "Enterprise governance, portability and audit — retention",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-097h",
-          "title": "Enterprise governance, portability and audit \u2014 policy engine",
+          "title": "Enterprise governance, portability and audit — policy engine",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-097i",
-          "title": "Enterprise governance, portability and audit \u2014 independent verification records",
+          "title": "Enterprise governance, portability and audit — independent verification records",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-097j",
-          "title": "Enterprise governance, portability and audit \u2014 permission/tenant-isolation and recovery tests",
+          "title": "Enterprise governance, portability and audit — permission/tenant-isolation and recovery tests",
           "status": "NOT_STARTED"
         }
       ]
@@ -3511,47 +3511,47 @@
       "requirements": [
         {
           "id": "POL-WP-098a",
-          "title": "Industry-specific workflow templates \u2014 mechanisms, data model and deterministic module",
+          "title": "Industry-specific workflow templates — mechanisms, data model and deterministic module",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-098b",
-          "title": "Industry-specific workflow templates \u2014 Versioned templates (field services",
+          "title": "Industry-specific workflow templates — Versioned templates (field services",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-098c",
-          "title": "Industry-specific workflow templates \u2014 retail",
+          "title": "Industry-specific workflow templates — retail",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-098d",
-          "title": "Industry-specific workflow templates \u2014 professional services)",
+          "title": "Industry-specific workflow templates — professional services)",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-098e",
-          "title": "Industry-specific workflow templates \u2014 parameterisation",
+          "title": "Industry-specific workflow templates — parameterisation",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-098f",
-          "title": "Industry-specific workflow templates \u2014 dry-run",
+          "title": "Industry-specific workflow templates — dry-run",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-098g",
-          "title": "Industry-specific workflow templates \u2014 import/export",
+          "title": "Industry-specific workflow templates — import/export",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-098h",
-          "title": "Industry-specific workflow templates \u2014 template governance",
+          "title": "Industry-specific workflow templates — template governance",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-098i",
-          "title": "Industry-specific workflow templates \u2014 permission/tenant-isolation and recovery tests",
+          "title": "Industry-specific workflow templates — permission/tenant-isolation and recovery tests",
           "status": "NOT_STARTED"
         }
       ]
@@ -3563,51 +3563,51 @@
       "requirements": [
         {
           "id": "POL-WP-099a",
-          "title": "Billing, entitlements and usage analytics \u2014 mechanisms, data model and deterministic module",
+          "title": "Billing, entitlements and usage analytics — mechanisms, data model and deterministic module",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-099b",
-          "title": "Billing, entitlements and usage analytics \u2014 Usage metering",
+          "title": "Billing, entitlements and usage analytics — Usage metering",
           "status": "PARTIAL",
           "evidence": "budget usage events, provider usage reconciliation and durable reservation records exist; full product usage metering analytics/reporting not implemented"
         },
         {
           "id": "POL-WP-099c",
-          "title": "Billing, entitlements and usage analytics \u2014 free-first provider entitlements",
+          "title": "Billing, entitlements and usage analytics — free-first provider entitlements",
           "status": "IMPLEMENTED",
           "evidence": "providers.billing_class/_entitlement_key/requires_payment scoped provider/model/credential with free-first policy; tests test_ergynth3/test_budget"
         },
         {
           "id": "POL-WP-099d",
-          "title": "Billing, entitlements and usage analytics \u2014 budgets",
+          "title": "Billing, entitlements and usage analytics — budgets",
           "status": "IMPLEMENTED",
           "evidence": "server/budgets.py tenant/system limits, zero-budget, reservation/settlement/refund/reconciliation; tests test_budget_reservations"
         },
         {
           "id": "POL-WP-099e",
-          "title": "Billing, entitlements and usage analytics \u2014 plans",
+          "title": "Billing, entitlements and usage analytics — plans",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-099f",
-          "title": "Billing, entitlements and usage analytics \u2014 cost dashboards",
+          "title": "Billing, entitlements and usage analytics — cost dashboards",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-099g",
-          "title": "Billing, entitlements and usage analytics \u2014 zero-spend enforcement",
+          "title": "Billing, entitlements and usage analytics — zero-spend enforcement",
           "status": "IMPLEMENTED",
           "evidence": "providers zero-spend gates (POLSIA_ALLOW_PAID/POLSIA_MAX_SPEND_USD/price) with reservation enforcement; tests test_budget/test_ergynth3"
         },
         {
           "id": "POL-WP-099h",
-          "title": "Billing, entitlements and usage analytics \u2014 reporting",
+          "title": "Billing, entitlements and usage analytics — reporting",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-099i",
-          "title": "Billing, entitlements and usage analytics \u2014 permission/tenant-isolation and recovery tests",
+          "title": "Billing, entitlements and usage analytics — permission/tenant-isolation and recovery tests",
           "status": "IMPLEMENTED",
           "evidence": "concurrent spending/settlement, tenant isolation, crash reconciliation and audit tests; tests test_budget_reservations/test_security_wave2"
         }
@@ -3620,42 +3620,42 @@
       "requirements": [
         {
           "id": "POL-WP-100a",
-          "title": "Business forecasting and optimisation \u2014 mechanisms, data model and deterministic module",
+          "title": "Business forecasting and optimisation — mechanisms, data model and deterministic module",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-100b",
-          "title": "Business forecasting and optimisation \u2014 Cash/forecast models",
+          "title": "Business forecasting and optimisation — Cash/forecast models",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-100c",
-          "title": "Business forecasting and optimisation \u2014 capacity/planning",
+          "title": "Business forecasting and optimisation — capacity/planning",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-100d",
-          "title": "Business forecasting and optimisation \u2014 scenario comparison",
+          "title": "Business forecasting and optimisation — scenario comparison",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-100e",
-          "title": "Business forecasting and optimisation \u2014 decision support",
+          "title": "Business forecasting and optimisation — decision support",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-100f",
-          "title": "Business forecasting and optimisation \u2014 checked assumptions",
+          "title": "Business forecasting and optimisation — checked assumptions",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-100g",
-          "title": "Business forecasting and optimisation \u2014 provenance",
+          "title": "Business forecasting and optimisation — provenance",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-100h",
-          "title": "Business forecasting and optimisation \u2014 permission/tenant-isolation and recovery tests",
+          "title": "Business forecasting and optimisation — permission/tenant-isolation and recovery tests",
           "status": "NOT_STARTED"
         }
       ]
@@ -3667,42 +3667,42 @@
       "requirements": [
         {
           "id": "POL-WP-101a",
-          "title": "Native application and dashboard builder \u2014 mechanisms, data model and deterministic module",
+          "title": "Native application and dashboard builder — mechanisms, data model and deterministic module",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-101b",
-          "title": "Native application and dashboard builder \u2014 Schema-driven forms/tables",
+          "title": "Native application and dashboard builder — Schema-driven forms/tables",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-101c",
-          "title": "Native application and dashboard builder \u2014 dashboards",
+          "title": "Native application and dashboard builder — dashboards",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-101d",
-          "title": "Native application and dashboard builder \u2014 widgets",
+          "title": "Native application and dashboard builder — widgets",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-101e",
-          "title": "Native application and dashboard builder \u2014 role-aware visibility",
+          "title": "Native application and dashboard builder — role-aware visibility",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-101f",
-          "title": "Native application and dashboard builder \u2014 import/export",
+          "title": "Native application and dashboard builder — import/export",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-101g",
-          "title": "Native application and dashboard builder \u2014 versioning",
+          "title": "Native application and dashboard builder — versioning",
           "status": "NOT_STARTED"
         },
         {
           "id": "POL-WP-101h",
-          "title": "Native application and dashboard builder \u2014 permission/tenant-isolation and recovery tests",
+          "title": "Native application and dashboard builder — permission/tenant-isolation and recovery tests",
           "status": "NOT_STARTED"
         }
       ]
@@ -3893,7 +3893,7 @@
           "id": "POL-MC-006",
           "title": "Provider connection management UI for credential-reference registration/rotation",
           "status": "PARTIAL",
-          "evidence": "readiness and credential-reference status displayed; backend env-based configuration only, no in-UI registration/rotation yet"
+          "evidence": "Provider connection create/test/disable/enable/revoke + live probe/models discovery UI wired (Wave 8); full onboarding/model routing/fallback UI pending"
         }
       ]
     },
@@ -3967,7 +3967,7 @@
           "id": "POL-W7-004",
           "title": "Secure Provider Connection Manager with env credential references, honest states, rotate/disable/revoke and Mission Control UI",
           "status": "IMPLEMENTED",
-          "evidence": "server/provider_manager.py + /api/v1/providers/connections* + Mission Control Providers UI; test_provider_manager"
+          "evidence": "server/provider_manager.py + server/migrations/018_provider_probe_evidence.sql; live probe/model discovery APIs; Mission Control test/models/probe controls; env references only, no secrets stored/returned"
         },
         {
           "id": "POL-W7-005",

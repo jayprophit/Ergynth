@@ -77,5 +77,50 @@ class TestProviderManager(unittest.TestCase):
         self.assertEqual(st, 200); self.assertFalse(t["data"]["inference_verified"])
 
 
+    def test_opencode_go_genuine_probe_evidence_and_honest_failure(self):
+        from server import providers
+        with mock.patch.dict(os.environ, {"OPENCODE_GO_API_KEY": "secret-go-value",
+                                          "POLSIA_LIVE_INFERENCE": "1"}, clear=False):
+            prov = providers.build_provider("opencode_go", "iceman-contributor-free", "secret-go-value")
+            req = prov.build_request([{"role": "user", "content": "hi"}], stream=False)
+            self.assertEqual(req.url, "https://opencode.ai/inference/go/v1/chat/completions")
+            self.assertIn("x-opencode-session", req.headers)
+            self.assertEqual(req.headers["Authorization"], "Bearer secret-go-value")
+            self.assertEqual(providers.billing_class(prov), "free_tier")
+            self.assertFalse(providers.requires_payment(prov))
+            paid = providers.build_provider("opencode_go", "gpt-6-luna", "secret-go-value")
+            self.assertEqual(providers.billing_class(paid), "paid")
+            c2 = PM.add_connection(self.c, "tn_a", name="Go", kind="opencode_go",
+                                   model="iceman-contributor-free", key_env="OPENCODE_GO_API_KEY")
+            fake = {"text": "ERGYNTH_LIVE_OK", "usage": {"prompt_tokens": 10, "completion_tokens": 3,
+                                                          "total_tokens": 13, "cost": 0},
+                    "provenance": {"provider": "opencode-go", "model": "iceman-contributor-free",
+                                   "simulated": False}}
+            with mock.patch.object(providers, "infer", return_value=fake) as inf:
+                out = PM.probe_connection(self.c, "tn_a", c2["id"])
+            self.assertTrue(out["ok"]); self.assertTrue(out["genuine_inference"])
+            self.assertEqual(out["status"], "INFERENCE_VERIFIED")
+            self.assertNotIn("secret-go-value", json.dumps(out))
+            listed = PM.list_connections(self.c, "tn_a")[0]
+            self.assertEqual(listed["status"], "INFERENCE_VERIFIED")
+            self.assertTrue(listed["authenticated"]); self.assertTrue(listed["inference_verified"])
+            self.assertNotIn("secret-go-value", json.dumps(listed))
+            with mock.patch.object(providers, "infer", side_effect=providers.ProviderError("HTTP 429 rate limit")):
+                failed = PM.probe_connection(self.c, "tn_a", c2["id"])
+            self.assertFalse(failed["ok"]); self.assertEqual(failed["status"], "RATE_LIMITED")
+            self.assertFalse(failed["inference_verified"])
+            with mock.patch.object(providers, "list_models", return_value={"provider": "opencode-go", "count": 2,
+                    "models": [{"id": "iceman-contributor-free", "owned_by": ""}, {"id": "kimi-k3", "owned_by": ""}]}):
+                md = PM.discover_models(self.c, "tn_a", c2["id"])
+            self.assertTrue(md["ok"]); self.assertEqual(md["status"], "AVAILABLE"); self.assertEqual(md["count"], 2)
+            with mock.patch.dict(os.environ, {"POLSIA_LIVE_INFERENCE": "0"}, clear=False):
+                # live provider.infer would refuse; a fresh connection has no verified flags yet
+                c3 = PM.add_connection(self.c, "tn_a", name="Go2", kind="opencode_go",
+                                       model="iceman-contributor-free", key_env="OPENCODE_GO_API_KEY")
+                with mock.patch.object(providers, "infer", side_effect=providers.ProviderError("live inference is disabled")):
+                    blocked = PM.probe_connection(self.c, "tn_a", c3["id"])
+                self.assertFalse(blocked["ok"]); self.assertFalse(blocked["inference_verified"])
+
+
 if __name__ == "__main__":
     unittest.main()

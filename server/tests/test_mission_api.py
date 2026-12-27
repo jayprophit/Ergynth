@@ -48,7 +48,10 @@ class TestMissionControlAPI(unittest.TestCase):
         self.assertEqual(st, 200); self.assertIn("ergynth.capabilities/1", eco["data"]["manifests"]["schema"])
         self.assertEqual(eco["data"]["mat"]["records"], 119)
         st, req = self.call("GET", "/requirements/summary")
-        self.assertEqual(st, 200); self.assertEqual(req["data"]["total"], 630)
+        import json as _json
+        _reg = _json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "requirements", "registry.json")))
+        _expected_total = sum(len(wp["requirements"]) for wp in _reg["work_packages"])
+        self.assertEqual(st, 200); self.assertEqual(req["data"]["total"], _expected_total)
         self.assertIn("IMPLEMENTED", req["data"]["statuses"])
         st, prov = self.call("GET", "/providers/readiness")
         self.assertEqual(st, 200); self.assertIn(prov["data"]["status"], ("blocked_no_live_provider", "ready_for_live_probe"))

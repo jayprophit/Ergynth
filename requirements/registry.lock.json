@@ -1,0 +1,7 @@
+{
+  "schema": "ergynth.requirements.lock/1",
+  "baseline": "Wave 7",
+  "total_at_lock": 630,
+  "original_preserved": 590,
+  "ids_sha256": "4130bc267776aa91d9444d023968d54ec749a5aa7975da2d8b0e521a8a0471f5"
+}

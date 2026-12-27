@@ -164,6 +164,25 @@ class OpenAICompatProvider(Provider):
         return delta.get("content")
 
 
+class OpenCodeGoProvider(OpenAICompatProvider):
+    """OpenCode Go included-subscription inference endpoint (OpenAI-compatible).
+
+    Requires the x-opencode-session routing header. The credential is only ever
+    read from the environment by the caller and placed in the Authorization
+    header; it is never stored, logged or returned.
+    """
+    name = "opencode-go"
+
+    def __init__(self, url: str, model: str, api_key: str = "", local: bool = False):
+        super().__init__(url, model, api_key, local=local)
+        self._session = "ergynth-" + hashlib.sha256((model + ":" + str(time.time_ns())).encode()).hexdigest()[:32]
+
+    def build_request(self, messages, max_tokens=512, tools=None, stream=True):
+        req = super().build_request(messages, max_tokens=max_tokens, tools=tools, stream=stream)
+        req.headers["x-opencode-session"] = self._session
+        return req
+
+
 class OllamaProvider(Provider):
     name = "ollama"
 
@@ -338,6 +357,8 @@ def _profile_name() -> str:
 
 _RESERVATION = contextvars.ContextVar("polsia_external_reservation", default=None)
 FREE_BILLING = {"free", "free_tier", "subscription", "included"}
+# Explicitly zero-cost OpenCode Go contributor model observed with billing_source=go, list_cost=0.
+FREE_OPENCODE_GO_MODELS = {"iceman-contributor-free"}
 
 
 def _reservation_active(conn, rid: str) -> bool:
@@ -439,6 +460,10 @@ def billing_class(provider) -> str:
     if host == "openrouter.ai" or host.endswith(".openrouter.ai"):
         if model.endswith(":free"):
             return "free_tier"
+    if host == "opencode.ai" and model in FREE_OPENCODE_GO_MODELS:
+        path = urllib.parse.urlparse(getattr(provider, "url", "") or "").path
+        if path.startswith("/inference/go"):
+            return "free_tier"
     return "paid"
 
 
@@ -518,6 +543,67 @@ def _pinned_open(method, url, headers, body, timeout, context_ssl=None):
         conn = http.client.HTTPConnection(ip, port=port, timeout=timeout)
     conn.request(method, path, body=body, headers=h)
     return conn, conn.getresponse()
+
+
+def list_models(provider, timeout: float = 20.0, max_bytes: int = 1_000_000, signal=None):
+    """Read-only model discovery for a configured provider (no inference/tokens).
+
+    Applies the same live-inference gate, public-host preflight, pinned TLS
+    connection, redirect refusal, size limits and secret redaction as execute().
+    Model listing consumes no generation tokens, so no budget reservation is
+    needed; it never triggers paid fallback.
+    """
+    if isinstance(provider, MockProvider):
+        raise ProviderError("MockProvider makes no network calls")
+    if not _live_enabled():
+        raise ProviderError("live inference is disabled (set POLSIA_LIVE_INFERENCE=1 to allow provider calls)")
+    if provenance(provider)["kind"] == "external" and not _profile_allows_external():
+        raise ProviderError("runtime profile '%s' blocks external network calls" % _profile_name())
+    if signal is not None and signal():
+        raise ProviderError("cancelled")
+    headers = {"Accept": "application/json"}
+    if getattr(provider, "_key", ""):
+        headers["Authorization"] = "Bearer " + provider._key
+    if isinstance(provider, OpenCodeGoProvider):
+        headers["x-opencode-session"] = provider._session
+    req = HttpRequest("GET", provider.url + "/models", headers, b"")
+    deadline = time.monotonic() + float(timeout)
+    conn = None
+    try:
+        preflight(provider)
+        rem = max(0.1, deadline - time.monotonic())
+        conn, resp = _pinned_open(req.method, req.url, req.headers, req.body, rem)
+        if 300 <= resp.status < 400:
+            raise ProviderError("provider redirect (%d) refused: redirects are not followed" % resp.status)
+        if resp.status >= 400:
+            detail = resp.read(min(1000, max_bytes)).decode("utf8", "replace")
+            raise ProviderError(provider.redact("provider HTTP %d: %s" % (resp.status, detail[:200])))
+        raw = resp.read(max_bytes + 1)
+        if len(raw) > max_bytes:
+            raise ProviderError("model list response exceeded %d bytes" % max_bytes)
+        data = json.loads(raw.decode("utf8", "replace"))
+        rows = data.get("data") if isinstance(data, dict) else data
+        if not isinstance(rows, list):
+            raise ProviderError("provider returned an invalid model list")
+        models = []
+        for item in rows[:500]:
+            if isinstance(item, dict):
+                mid = item.get("id") or item.get("name")
+                if isinstance(mid, str) and mid:
+                    models.append({"id": mid[:200], "owned_by": str(item.get("owned_by") or "")[:100]})
+            elif isinstance(item, str):
+                models.append({"id": item[:200], "owned_by": ""})
+        return {"provider": provider.name, "models": models, "count": len(models)}
+    except ProviderError:
+        raise
+    except Exception as exc:
+        raise ProviderError(provider.redact(type(exc).__name__ + ": " + str(exc)[:200])) from exc
+    finally:
+        try:
+            if conn is not None:
+                conn.close()
+        except Exception:
+            pass
 
 
 def execute(provider, req: HttpRequest, timeout: float = 60.0, max_bytes: int = 2_000_000,
@@ -905,6 +991,8 @@ CATALOG = {
     "xai":      {"adapter": "openai",   "url": "https://api.x.ai/v1", "free": False},
     "mistral":  {"adapter": "openai",   "url": "https://api.mistral.ai/v1", "free": True},
     "openrouter": {"adapter": "openai", "url": "https://openrouter.ai/api/v1", "free": True},
+    "opencode_go": {"adapter": "opencode_go", "url": "https://opencode.ai/inference/go/v1", "free": True,
+                    "note": "OpenCode Go included subscription (existing plan, no paid fallback); free default model iceman-contributor-free"},
     "groq":     {"adapter": "openai",   "url": "https://api.groq.com/openai/v1", "free": True},
     "huggingface": {"adapter": "openai", "url": "https://api-inference.huggingface.co/v1", "free": True},
     "ollama":   {"adapter": "ollama",   "url": "http://127.0.0.1:11434", "local": True, "free": True},
@@ -925,6 +1013,8 @@ def build_provider(kind: str, model: str = "default", key: str = "", url: str = 
     adapter = entry["adapter"]
     if adapter == "ollama":
         return OllamaProvider(base, model, local=bool(entry.get("local")))
+    if adapter == "opencode_go":
+        return OpenCodeGoProvider(base, model, key)
     if adapter == "openai" and entry.get("local"):
         return OpenAICompatProvider(base, model, key, local=True)
     if adapter == "anthropic":

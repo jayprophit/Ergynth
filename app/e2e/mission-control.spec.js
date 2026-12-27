@@ -1,4 +1,9 @@
 import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const registry = JSON.parse(readFileSync(fileURLToPath(new URL('../../requirements/registry.json', import.meta.url)), 'utf8'));
+const requirementTotal = registry.work_packages.reduce((n, wp) => n + wp.requirements.length, 0);
 
 /* Functional Mission Control UI test against mocked backend responses.
  * Verifies every control is wired to the documented API contract. */
@@ -68,7 +73,7 @@ test('Mission Control signs in, creates a business/project and approves an appro
       return json(route, { data: { id: 'ap_1', status: approvals[0].status } });
     }
     if (path === '/notifications' && method === 'GET') return json(route, { data: [] });
-    if (path === '/requirements/summary') return json(route, { data: { total: 623, work_packages: 74,
+    if (path === '/requirements/summary') return json(route, { data: { total: requirementTotal, work_packages: registry.work_packages.length,
       statuses: { IMPLEMENTED: 180, PARTIAL: 60, NOT_STARTED: 370 }, updated: '2026-12-27' } });
     if (path === '/ecosystem/capabilities') return json(route, { data: { manifests: { schema: 'ergynth.capabilities/1', upstreams: {} },
       mat: { repository: 'jayprophit/Materials-Atlas-Table-Codex---MAT', revision: '9fe22a75', records: 119, read_only: true },
@@ -86,7 +91,7 @@ test('Mission Control signs in, creates a business/project and approves an appro
   await page.getByTestId('login-password').fill('correct horse battery');
   await page.getByTestId('login-submit').click();
   await expect(page.getByTestId('overview')).toBeVisible();
-  await expect(page.getByTestId('metric-requirements')).toHaveText('623');
+  await expect(page.getByTestId('metric-requirements')).toHaveText(String(requirementTotal));
   await expect(page.getByTestId('metric-businesses')).toHaveText('1');
   await expect(page.getByTestId('metric-live-provider')).toHaveText('blocked');
 
