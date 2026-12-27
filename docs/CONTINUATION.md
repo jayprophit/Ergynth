@@ -23,5 +23,11 @@
 4. Webhook receive + encrypted secrets; frontend F035–F044; pillar decomposition P01–P30 into measurable criteria with the 8-stage tracking scale (Specified → … → Complete).
 5. Licensing: POL-LIC-010 original Ergynth design/copy, provenance, third-party model licences, trademark/domain clearance (POL-LIC-012).
 
+
+## Scope expansion (universal access + proactive business platform — registration only)
+- Registered **POL-WP-067…081** (universal access engine: tools, browser automation, pagination/extraction, computer-use, terminal/code, filesystem/docs, GitHub/SWE, MCP/skills/plugins, cloud/VM, remote desktop/cross-device, credential vault, permission profiles, research engine, memory/recovery, integration qualification) and **POL-WP-082…101** (messaging gateway, business context graph, proactive intelligence, daily briefings, conversational scheduling, universal inbox, CRM, scheduling, invoicing/treasury/procurement, portals/quotations/contracts, meetings/voice, reputation/marketing, visual workflow designer + SDK, connector marketplace, structured research/crawling, governance/portability/audit, industry templates, billing/entitlements, forecasting, app/dashboard builder). All sub-requirements are NOT_STARTED — **nothing in these packages is implemented**.
+- Registry now 590 requirements; the weighted % is diluted by this registration (scope grew from 260 to 590), not a regression. First implementation step per the directive: finish the standalone agent harness (WP-052c/d/h/j/l/n, worker plan.step handler), then universal tool engine (WP-067) / browser engine (WP-068).
+- Architectural decision recorded: Ergynth Standalone has its own universal access engine; Agent Bridge, Genesis, Aetherius ONE, Pi-Agent are optional interchangeable adapters. Licensing: implement original interfaces; review third-party licences (e.g. fair-code) before reuse; no paid services.
+
 ## Rules
 £0 extra spend; never present fixtures/mocks as live; preserve evidence/history/IDs; Stage 61 belongs to Aetherius ONE.
