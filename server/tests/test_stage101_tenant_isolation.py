@@ -1,6 +1,6 @@
 """Stage 101: live SQLite tenant isolation qualification across auth, export, erase, backup/restore and concurrency."""
 from __future__ import annotations
-import json, os, sys, tempfile, threading, unittest
+import hashlib, json, os, sys, tempfile, threading, unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 from server import db, auth, tenant_lifecycle as tl
 
@@ -60,7 +60,14 @@ class Stage101TenantIsolation(unittest.TestCase):
         backup = self.d.backup_with_manifest(os.path.join(self.dir, "backup.db"))
         self.assertTrue(db.Database.verify_backup_manifest(backup["backup"], expected_schema_version=self.d.expected_version())["ok"])
         receipt = tl.erase_tenant_data(self.c, "tenant-beta", confirm_tenant_id="tenant-beta", requested_by="stage101-test")
-        self.assertEqual(receipt["tenant_id"], "tenant-beta")
+        expected = "sha256:" + hashlib.sha256(b"tenant-beta").hexdigest()
+        self.assertTrue(receipt["verified_absent"])
+        self.assertNotIn("tenant_id", receipt)
+        self.assertNotIn("tenant-beta", json.dumps(receipt))
+        self.assertEqual(receipt["tenant_id_hash"], expected)
+        stored = self.c.execute("SELECT tenant_id_hash, receipt_sha256 FROM tenant_erasure_receipts WHERE id=?",
+                                (receipt["receipt_id"],)).fetchone()
+        self.assertEqual(tuple(stored), (expected, receipt["receipt_sha256"]))
         self.assertIsNone(self.c.execute("SELECT 1 FROM tenants WHERE id='tenant-beta'").fetchone())
         self.assertIsNotNone(self.c.execute("SELECT 1 FROM tenants WHERE id='tenant-alpha'").fetchone())
         self.assertIsNotNone(self.c.execute("SELECT 1 FROM jobs WHERE id='job-tenant-alpha'").fetchone())
@@ -68,6 +75,7 @@ class Stage101TenantIsolation(unittest.TestCase):
         # export of erased tenant must fail rather than leak alpha data
         with self.assertRaises(tl.TenantLifecycleError):
             tl.export_tenant_data(self.c, "tenant-beta")
+        self.c.close()  # Quiesce readers before replacing the WAL database.
         restored = self.d.restore(backup["backup"], expected_schema_version=self.d.expected_version())
         self.assertTrue(restored["ok"])
         self.c = self.d.connect()
