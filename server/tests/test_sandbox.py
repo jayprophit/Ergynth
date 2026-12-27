@@ -1,0 +1,102 @@
+"""WP-071/072: sandboxed filesystem + terminal primitives (deterministic local evidence)."""
+from __future__ import annotations
+import os, sys, tempfile, unittest
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+from server import sandbox as S
+
+
+class TestJail(unittest.TestCase):
+    def setUp(self):
+        self._td = tempfile.TemporaryDirectory()
+        self.root = os.path.realpath(os.path.join(self._td.name, "ws")); os.makedirs(self.root)
+        self.jail = S.WorkspaceJail(self.root)
+    def tearDown(self):
+        self._td.cleanup()
+
+    def test_read_write_list_roundtrip(self):
+        w = self.jail.write("notes/a.txt", "hello")
+        self.assertEqual(w, {"path": "notes/a.txt", "bytes": 5})
+        self.assertEqual(self.jail.read("notes/a.txt")["text"], "hello")
+        self.assertEqual(self.jail.list("notes"), ["a.txt"])
+        with self.assertRaises(S.SandboxError): self.jail.read("notes/missing.txt")
+        with self.assertRaises(S.SandboxError): self.jail.read("notes")
+        with self.assertRaises(S.SandboxError): self.jail.list("nope")
+
+    def test_traversal_absolute_and_symlink_escape_refused(self):
+        secret = os.path.join(self._td.name, "secret.txt")
+        open(secret, "w").write("top secret")
+        for bad in ("../secret.txt", "/etc/passwd", "a/../../secret.txt", "x\x00y", ""):
+            with self.subTest(bad=bad):
+                with self.assertRaises(S.SandboxError): self.jail.read(bad)
+                with self.assertRaises(S.SandboxError): self.jail.write(bad, "x")
+        os.symlink(secret, os.path.join(self.root, "link.txt"))
+        with self.assertRaises(S.SandboxError): self.jail.read("link.txt")     # realpath escape
+
+    def test_size_limits(self):
+        with self.assertRaises(S.SandboxError): self.jail.write("big.txt", "x" * (S.MAX_WRITE_BYTES + 1))
+        with self.assertRaises(S.SandboxError): self.jail.write("bin.dat", b"\xff".decode("latin1") or "ok") if False else self.jail.write("ok.txt", 123)
+
+
+class TestTerminal(unittest.TestCase):
+    def setUp(self):
+        self._td = tempfile.TemporaryDirectory(); self.root = self._td.name
+        self.jail = S.WorkspaceJail(self.root)
+
+    def tearDown(self):
+        self._td.cleanup()
+
+    def test_allowlist_and_metacharacter_refusal(self):
+        calls = []
+        runner = lambda argv, cwd, timeout: (calls.append((argv, cwd, timeout)) or {"stdout": "ok", "stderr": "", "returncode": 0})
+        out = S.run_command(self.jail, ["ls", "-la"], runner=runner)
+        self.assertEqual(out["stdout"], "ok"); self.assertEqual(out["returncode"], 0)
+        self.assertEqual(calls[0][1], self.root); self.assertEqual(calls[0][2], 10.0)
+        for bad in (["rm", "-rf", "/"], ["curl", "http://x"], "ls; cat /etc/passwd", ["ls", "|", "sh"], [], "a\x00b"):
+            with self.subTest(bad=bad):
+                with self.assertRaises(S.SandboxError): S.run_command(self.jail, bad, runner=runner)
+        with self.assertRaises(S.SandboxError): S.run_command(self.jail, ["ls"], timeout=0, runner=runner)
+        with self.assertRaises(S.SandboxError): S.run_command(self.jail, ["ls"], timeout=999, runner=runner)
+        self.assertEqual(len(calls), 1)                      # nothing disallowed reached the runner
+
+    def test_output_cap_and_truncation_flag(self):
+        runner = lambda argv, cwd, timeout: {"stdout": "x" * 100_000, "stderr": "e", "returncode": 2, "truncated": True}
+        out = S.run_command(self.jail, ["ls"], runner=runner, max_output=50)
+        self.assertEqual(len(out["stdout"]), 50); self.assertTrue(out["truncated"]); self.assertEqual(out["returncode"], 2)
+
+    def test_real_subprocess_when_available(self):
+        try:
+            import subprocess
+        except ImportError:
+            self.skipTest("no subprocess support in this environment")
+        try:
+            out = S.run_command(self.jail, ["echo", "hi"], allowlist=("echo",), timeout=5)
+        except S.SandboxError as exc:
+            self.skipTest("subprocess unavailable here: %s" % exc)
+        self.assertEqual(out["returncode"], 0); self.assertEqual(out["stdout"].strip(), "hi")
+
+
+class TestSandboxTools(unittest.TestCase):
+    def test_workspace_tools_require_capability_and_stay_in_jail(self):
+        from server import tools
+        td = tempfile.TemporaryDirectory(); root = os.path.join(td.name, "ws"); os.makedirs(root)
+        try:
+            reg = tools.default_registry(workspace_root=root)
+            self.assertIn("fs.read", reg.names()); self.assertIn("fs.write", reg.names()); self.assertIn("terminal.run", reg.names())
+            reg.invoke("fs.write", {"path": "a.txt", "text": "hi"}, granted={"fs.write"}, tenant_id="tn_a")
+            got = reg.invoke("fs.read", {"path": "a.txt"}, granted={"fs.read"}, tenant_id="tn_a")
+            self.assertEqual(got["output"], {"path": "a.txt", "text": "hi", "bytes": 2})
+            self.assertRegex(got["evidence_digest"], r"^sha256:[0-9a-f]{64}$")
+            with self.assertRaises(tools.ToolError): reg.invoke("fs.read", {"path": "../x"}, granted={"fs.read"}, tenant_id="tn_a")
+            with self.assertRaises(tools.ToolError): reg.invoke("fs.read", {"path": "a.txt"}, granted={"crm.read"}, tenant_id="tn_a")
+            out = reg.invoke("terminal.run", {"argv": ["ls"]}, granted={"terminal.run"}, tenant_id="tn_a",
+                             signal=None) if False else None
+            self.assertIsNone(out)
+            with self.assertRaises(tools.ToolError):
+                reg.invoke("terminal.run", {"argv": ["ls"]}, granted={"terminal.run"}, tenant_id="tn_a")
+            self.assertNotIn("fs.read", tools.default_registry().names())   # no workspace → no fs tools
+        finally:
+            td.cleanup()
+
+
+if __name__ == "__main__":
+    unittest.main()

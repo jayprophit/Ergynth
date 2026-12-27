@@ -2001,7 +2001,8 @@
         {
           "id": "POL-WP-071a",
           "title": "Terminal and code execution engine \u2014 mechanisms, data model and deterministic module",
-          "status": "NOT_STARTED"
+          "status": "PARTIAL",
+          "evidence": "sandbox.run_command: argv-only (no shell), binary allowlist, metacharacter refusal, minimal env, timeout 0-120s, output cap/truncation flag, injectable runner, OS support detection (iOS ENOTSUP handled); real subprocess qualified on Linux CI only via test; shells/toolchains/containers/CI-CD NOT_STARTED"
         },
         {
           "id": "POL-WP-071b",
@@ -2063,12 +2064,14 @@
         {
           "id": "POL-WP-072a",
           "title": "Filesystem and document access engine \u2014 mechanisms, data model and deterministic module",
-          "status": "NOT_STARTED"
+          "status": "IMPLEMENTED",
+          "evidence": "server/sandbox.py WorkspaceJail (read/write/list, traversal/absolute/NUL/symlink-escape refusal, size caps, atomic write); tools fs.read/fs.write inside tenant workspace requiring fs.read/fs.write capabilities; tests"
         },
         {
           "id": "POL-WP-072b",
           "title": "Filesystem and document access engine \u2014 File CRUD/copy/move/rename",
-          "status": "NOT_STARTED"
+          "status": "PARTIAL",
+          "evidence": "jail core done; copy/move/rename/delete, search, documents/media/archives, versioning/backups, connected storage NOT_STARTED"
         },
         {
           "id": "POL-WP-072c",
