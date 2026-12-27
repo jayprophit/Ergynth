@@ -11,7 +11,7 @@
     "note": "Batch 5 implementation in PR #20 after PR #19; 311 tests, schema v20, all PR #19 checks green"
   },
   "schema_version": 24,
-  "backend_tests": 355,
+  "backend_tests": 365,
   "requirements_registry": {
     "total": 630,
     "original_preserved": 590,
@@ -99,8 +99,8 @@
     "PostgreSQL support remains a scaffold (psycopg optional); production lifecycle qualified on SQLite WAL file databases; tenant erasure is irreversible with hash-only receipts."
   ],
   "next_work_packages": [
-    "Publish/merge Stage 100 database lifecycle PR and verify post-merge CI; record evidence run.",
-    "Stage 96C durable engineering predictions against real repo/CI outcomes; Stage 97 seven-project build profiles; Stage 98 native function calling; Stage 99 Mission Control; Stage 100 visual creation; Stage 101 federated Hive Mind; Stage 102+ acceptance."
+    "Merge Stage 97 profiles PR and verify post-merge CI/stage97 main run; execute remaining canonical project profiles in their own CI/workspaces, resolve Hive Mind repo identity, add Aetherius OS test harness.",
+    "Stage 98 native function calling; Stage 99 Mission Control UI; Stage 100 visual editor; Stage 101 distributed Hive Mind; Stage 102+ acceptance."
   ],
   "authorisation_controls": [
     "\u00a30 extra spend",
@@ -108,7 +108,7 @@
     "no repo rename",
     "preserve permanent IDs/history/evidence"
   ],
-  "backend_tests_note": "355 local after Stage 100 database lifecycle tests (5 skipped on iPad: contained subprocess, isolated Genesis worker, HTTP worker); Linux CI executes skipped tests.",
+  "backend_tests_note": "365 local after Stage 97 profile tests (5 skipped on iPad executed on Linux where applicable)",
   "security_findings": [
     "FIXED: API allowed body-level approver/requester/delegator identity spoofing (could bypass separation of duties); now bound to authenticated principal with 403 identity_mismatch",
     "FIXED: expired approval decision raised and rolled back expiry transition; now persists expired status",
@@ -625,5 +625,65 @@
     "pr_checks": "11/11 green",
     "main_qualification_run": 52150100211,
     "post_merge_checks": "12/12 green on merge commit 6e02d752"
+  },
+  "stage97": {
+    "status": "LIVE_QUALIFIED_BRANCH_READY_FOR_PR",
+    "workflow_run": 52154669198,
+    "head_commit": "31a0f7856924767193b833818cee700eb21a721b4313a2c432110039715d31b9",
+    "profiles": [
+      {
+        "id": "ergynth",
+        "repository": "jayprophit/Ergynth",
+        "revision": "26a3b45486a27c1d0fa150452c6e48c05d86182259996290d78a0fd58b686a3e",
+        "status": "profile_ready"
+      },
+      {
+        "id": "genesis",
+        "repository": "jayprophit/Genesis",
+        "revision": "6ca94ba74d3d509bcb7a83a0235bc7e7443f48f4",
+        "status": "profile_ready"
+      },
+      {
+        "id": "aetherius_one",
+        "repository": "jayprophit/Aetherius_One",
+        "revision": "8ca9effa76d27300bdcfd5f09459f0d10263da16cdad8383cab2899c0ed4d93d",
+        "status": "profile_ready"
+      },
+      {
+        "id": "aetherius_os",
+        "repository": "jayprophit/Aetherius-OS",
+        "revision": "133c5d8d71dceaf4a6d239ec633b1bfb808683e2",
+        "status": "partial_profile"
+      },
+      {
+        "id": "agent_bridge",
+        "repository": "jayprophit/Agent-Bridge",
+        "revision": "25f855080f2ce994141b328119f144fbe3a2b0fe",
+        "status": "profile_ready"
+      },
+      {
+        "id": "mat",
+        "repository": "jayprophit/Materials-Atlas-Table-Codex---MAT",
+        "revision": "3b68842f993a31f8385579b47ad3f1d800c8e669",
+        "status": "profile_ready"
+      },
+      {
+        "id": "hive_mind",
+        "repository": null,
+        "revision": null,
+        "status": "blocked_repository_not_found"
+      }
+    ],
+    "ergynth_build": "passed 3 steps (compileall, npm ci, npm run build)",
+    "ergynth_test": "passed 2 steps (backend unittest, frontend vitest)",
+    "local_tests": 365,
+    "skipped_ipad": 5,
+    "limitations": [
+      "Only Ergynth build/test profile was live-executed in this run; other canonical project profiles are declared and validated but not yet built in their own checkouts, except historical qualifications.",
+      "Aetherius OS profile is partial: no upstream test harness was discovered at observed revision; test phase explicitly fails with no_commands_for_phase.",
+      "Hive Mind canonical repository was not found among 599 examined public repositories; profile is blocked with next executable action; independent in-project Hive runtimes remain authoritative and no central Hive is invented."
+    ],
+    "evidence": "docs/evidence/stage97-profiles.json",
+    "spend_gbp": 0
   }
 }

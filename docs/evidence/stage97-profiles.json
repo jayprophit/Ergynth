@@ -1,0 +1,123 @@
+{
+ "canonical_projects": [
+  {
+   "id": "ergynth",
+   "repository": "jayprophit/Ergynth",
+   "revision": "26a3b45486a27c1d0fa150452c6e48c05d86182259996290d78a0fd58b686a3e",
+   "status": "profile_ready"
+  },
+  {
+   "id": "genesis",
+   "repository": "jayprophit/Genesis",
+   "revision": "6ca94ba74d3d509bcb7a83a0235bc7e7443f48f4",
+   "status": "profile_ready"
+  },
+  {
+   "id": "aetherius_one",
+   "repository": "jayprophit/Aetherius_One",
+   "revision": "8ca9effa76d27300bdcfd5f09459f0d10263da16cdad8383cab2899c0ed4d93d",
+   "status": "profile_ready"
+  },
+  {
+   "id": "aetherius_os",
+   "repository": "jayprophit/Aetherius-OS",
+   "revision": "133c5d8d71dceaf4a6d239ec633b1bfb808683e2",
+   "status": "partial_profile"
+  },
+  {
+   "id": "agent_bridge",
+   "repository": "jayprophit/Agent-Bridge",
+   "revision": "25f855080f2ce994141b328119f144fbe3a2b0fe",
+   "status": "profile_ready"
+  },
+  {
+   "id": "mat",
+   "repository": "jayprophit/Materials-Atlas-Table-Codex---MAT",
+   "revision": "3b68842f993a31f8385579b47ad3f1d800c8e669",
+   "status": "profile_ready"
+  },
+  {
+   "id": "hive_mind",
+   "repository": null,
+   "revision": null,
+   "status": "blocked_repository_not_found"
+  }
+ ],
+ "files": [
+  "server/project_profiles.py",
+  "scripts/run_project_profile.py",
+  "server/api.py",
+  "server/tests/test_stage97.py",
+  ".github/workflows/stage97-profiles.yml"
+ ],
+ "generated_at": "2026-12-27T18:48:19Z",
+ "honest_scope": [
+  "Only Ergynth build/test profile was live-executed in this run; other canonical project profiles are declared and validated but not yet built in their own checkouts, except historical qualifications.",
+  "Aetherius OS profile is partial: no upstream test harness was discovered at observed revision; test phase explicitly fails with no_commands_for_phase.",
+  "Hive Mind canonical repository was not found among 599 examined public repositories; profile is blocked with next executable action; independent in-project Hive runtimes remain authoritative and no central Hive is invented."
+ ],
+ "local_tests": {
+  "passed": 365,
+  "skipped": 5,
+  "total": 365
+ },
+ "observed_at": "2026-12-27",
+ "scope": "seven-project executable build profiles and argv-only profile runner",
+ "spend_gbp": 0,
+ "stage": 97,
+ "workflow_qualification": {
+  "executed_profiles": {
+   "ergynth_build": {
+    "commands": [
+     [
+      "python3",
+      "-m",
+      "compileall",
+      "-q",
+      "server"
+     ],
+     [
+      "npm",
+      "--prefix",
+      "app",
+      "ci"
+     ],
+     [
+      "npm",
+      "--prefix",
+      "app",
+      "run",
+      "build"
+     ]
+    ],
+    "status": "passed",
+    "steps": 3
+   },
+   "ergynth_test": {
+    "commands": [
+     [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "server/tests",
+      "-q"
+     ],
+     [
+      "npm",
+      "--prefix",
+      "app",
+      "run",
+      "test"
+     ]
+    ],
+    "status": "passed",
+    "steps": 2
+   }
+  },
+  "head_commit": "31a0f7856924767193b833818cee700eb21a721b4313a2c432110039715d31b9",
+  "result": "SUCCESS",
+  "run_id": 52154669198
+ }
+}
