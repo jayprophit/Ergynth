@@ -47,6 +47,7 @@ export function mountField(main, api, esc, tab) {
       <strong>${esc(item.name)}</strong> · ${esc(item.equipment_id)}
       <p>${position(item)}</p>
       <button data-view="${esc(item.equipment_id)}">History &amp; move</button>
+      <button data-delete="${esc(item.equipment_id)}" aria-label="Delete ${esc(item.name)}">Delete</button>
       <div class="history"></div></article>`).join('') || '<p>No matching equipment.</p>';
     const button = [...list.querySelectorAll('[data-view]')].find(b => b.dataset.view === selected);
     if (button) await history(button);
@@ -91,6 +92,17 @@ export function mountField(main, api, esc, tab) {
   panel.onclick = event => {
     const button = event.target.closest('button');
     if (button?.dataset.view) run(() => history(button));
+    if (button?.dataset.delete) {
+      const id = button.dataset.delete;
+      if (button.dataset.confirm === 'yes' || window.confirm('Delete equipment "' + id + '"? This removal is permanent.')) {
+        run(async () => {
+          await api.request('DELETE', path+'/'+encodeURIComponent(id));
+          $('#find').reset();
+          await inventory();
+          return 'Equipment deleted.';
+        });
+      }
+    }
     if (button?.dataset.remove) run(async () => {
       await api.post(path+'/remove', { project_id: $('#project').value, depends_on_project_id: button.dataset.remove });
       await dependencies();

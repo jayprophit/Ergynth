@@ -1,0 +1,22 @@
+{
+ "schema": "ergynth.engineering-evidence/v1",
+ "stage": 105,
+ "feature": "equipment DELETE HTTP transport + Mission Control deletion + browser/cross-tenant qualification",
+ "status": "IMPLEMENTED_PENDING_CI",
+ "changes": [
+  "server/run.py: do_DELETE and CORS Allow-Methods DELETE",
+  "app/src/mission-field.js: visible Delete action with explicit confirmation and post-delete refresh",
+  "app/e2e/backend-flow.spec.js: browser deletion workflow and cross-tenant API denial before deletion"
+ ],
+ "files_sha256": {
+  "ergynth_stage105/server/run.py": "275435f2bffce3e96faff5f5fab2cb444fd1c42d1dd4f288b2455aa14d4f8e53",
+  "ergynth_stage105/app/src/mission-field.js": "46b38c0689acf72d01718fe426291f879f25a19820a502bee28c0f82834a3211",
+  "ergynth_stage105/app/e2e/backend-flow.spec.js": "9bbe216dceed60be6f0f0d960db2cbfabd51a0bfdf7eafac7ef88cdbd464083d"
+ },
+ "not_claimed": [
+  "CI pending at evidence creation",
+  "Full two-tenant browser UI testing still limited; cross-tenant described via API request in browser test",
+  "Ergynth-internal live provider execution still outstanding"
+ ],
+ "generated_at": "2026-12-27T19:31:02Z"
+}

@@ -165,4 +165,15 @@ test('Mission Control tracks moves and project blockers against SQLite', async (
   await project.selectOption(ids[1]);
   await page.locator('[data-remove]').click();
   await expect(page.locator('#list')).toContainText('No outstanding direct requirements');
+  // cross-tenant API refusal for equipment before authorized UI deletion
+  const other = await post('/auth/register', {email:'other-'+Date.now()+'@example.com', password:'field test password', tenant_name:'Other'});
+  const foreign = await request.get(base + '/api/v1/equipment/' + encodeURIComponent('A & B'), {headers:{Authorization:'Bearer '+other.token}});
+  expect(foreign.status()).toBe(404);
+  await page.locator('[data-tab=equipment]').click();
+  await expect(page.locator('[data-delete]')).toHaveCount(1);
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('[data-delete]').click();
+  await expect(page.locator('#field-status')).toContainText('Equipment deleted.');
+  await expect(page.locator('#list')).toContainText('No matching equipment.');
+  await expect(page.locator('[data-delete]')).toHaveCount(0);
 });
