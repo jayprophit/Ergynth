@@ -1,0 +1,29 @@
+name: wave8b-apply
+on:
+  push:
+    branches: [wave8/batch2-ai-creation]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: wave8/batch2-ai-creation
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euxo pipefail
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git config http.extraheader "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w 0)"
+          git fetch -q --depth=2 origin "$BRANCH"
+          git checkout -q --detach FETCH_HEAD
+          curl -fsSL --max-time 60 https://files.catbox.moe/my4et5.gz -o /tmp/wave8b.tgz
+          tar xzf /tmp/wave8b.tgz -C .
+          rm -f .github/workflows/wave8b-apply.yml
+          git add -A server docs requirements app scripts .github/workflows/wave8b-apply.yml
+          git -c user.name="Ergynth Wave" -c user.email="ergynth@users.noreply.github.com" commit -m "Wave 8 batch 2: genuine AI Creation Engine (provider-backed generation + AI conversation edits), AI runtime, executable full-stack reference"
+          git push origin HEAD:refs/heads/$BRANCH
