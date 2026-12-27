@@ -22,3 +22,9 @@ remain independent; no mandatory central controller exists.
   blocked on authorised credentials/local model availability.
 - Cross-project federation, distributed cross-host Hive execution, Aetherius OS
   Hive qualification and MAT integration remain outstanding.
+
+## Wave 3 update (2026-12-27)
+
+- MAT canonical repository located and inspected: `jayprophit/Materials-Atlas-Table-Codex---MAT` @ `9fe22a75b11ebf0a19560d42a3957661fd851d09`. Ergynth now has a read-only MAT adapter (`server/mat.py`) with 119 validated canonical records, source registry, properties and evidence receipts.
+- Ergynth federation protocol (`server/federation.py`, migration 014) qualified across two independent SQLite Hive databases: authenticated peers, capability exchange, scoped/revocable grants, delegation with duplicate prevention, receiver-local approval/budget enforcement, result verification and partition reconciliation.
+- Deployed cross-project federation (Ergynth<->Genesis/Aetherius ONE/Aetherius OS) and independent Hive Mind qualification in those repositories remain outstanding.

@@ -3,27 +3,34 @@
   "written": "2026-12-27",
   "repository": "jayprophit/Ergynth",
   "branch": "main",
-  "verified_baseline_commit": "223b309a27fa9c6cac08e8baa150f9dd4d3464c4f3472badc1a2e12b1a10a582",
+  "verified_baseline_commit": "e1b70f7e11197197cc0b709ca31c47dfc2c63e8cf57d3503e8333cd986548ae9",
   "merged_pr": {
-    "number": 6,
-    "merge_commit": "223b309a27fa9c6cac08e8baa150f9dd4d3464c4f3472badc1a2e12b1a10a582",
-    "head_commit": "5c3b15feb7a6aaeeb42fceda964bb275a2478505e5e15a9d9867d01b364b3364",
-    "parent": "9b8dfd4a045987109273ab1584c3e5bcaa42caf5db4d3ae6cf997ebaa28ea0c8",
-    "note": "PR #6 merged after all 11 checks (ci 4/4, harness 4/4, quality bundle budget, lighthouse, licence, GitGuardian) green; previous PR #5 merge 326b757a"
+    "number": 7,
+    "merge_commit": "e1b70f7e11197197cc0b709ca31c47dfc2c63e8cf57d3503e8333cd986548ae9",
+    "head_commit": "6440495de3f53c0ef2d7bc1a16be7d67f6234616fbc4bd37cf8479ebf6b74b12",
+    "base_before_pr": "99527362ea464268e593ed122c673536ed1c775e3f8f489ec4e07f207b267916",
+    "concurrent_preserved": "eea6d530556508968930c90279427450359a94e0c5824f78b70f0f32210e7839 (Stage 75 business ledger reconciliation; app/bridge only, preserved in merge)",
+    "note": "PR #7 merged after all 11 checks green; previous PR #6 merge 223b309a"
   },
-  "schema_version": 13,
-  "backend_tests": 262,
+  "schema_version": 14,
+  "backend_tests": 275,
   "requirements_registry": {
-    "total": 590,
-    "work_packages": 71,
-    "note": "original 590 preserved; new discovered workstreams tracked separately in this handoff"
+    "total": 604,
+    "original_preserved": 590,
+    "new_separately_tracked": 14,
+    "work_packages": 73,
+    "weighted_pct": 25.3,
+    "any_progress_pct": 36.8,
+    "complete_pct": 0.3,
+    "pillar_estimate_pct": 20.33,
+    "note": "original 590 IDs unchanged; +6 MAT (POL-MAT-001..006) +8 federation (POL-FED-001..008)"
   },
   "ci_verified": {
-    "commit": "5c3b15feb7a6aaeeb42fceda964bb275a2478505e5e15a9d9867d01b364b3364",
+    "commit": "6440495de3f53c0ef2d7bc1a16be7d67f6234616fbc4bd37cf8479ebf6b74b12",
     "workflow": "ci + quality + harness + lighthouse",
     "passed": 11,
     "total": 11,
-    "note": "all check runs success on PR #6 head; backend job includes 262 tests + requirements registry"
+    "note": "all 11 check runs success on PR #7 head; backend job ran 275 tests + registry check"
   },
   "spend_gbp": 0,
   "implemented": [
@@ -46,33 +53,36 @@
     "Genuine-intelligence architecture (server/hive_intelligence.py, migration 013 hive_inferences): provider-chain structured Hive agent reasoning with JSON validation/repair, dynamic model selection, credential env references only, bounded fallback + per-provider circuit breakers, memory-grounded context, capability-gated tool selection/execution, approval-bound consequential tools, multi-agent debate with shared-dependency independence report, independent AI verifier, reflection/learning, budget/cancellation enforcement; fixture/mock inference explicitly labelled simulated, genuine live provider qualification status honest",
     "Authenticated remote Hive workers (server/remote_workers.py, API /workers/remote + /worker/*): one-time worker tokens stored only as SHA-256 hash, capability negotiation, atomic claim, leases/heartbeats/fencing, server-side ergynth.tool/2 receipt verification, completion/failure, revocation, cross-tenant isolation, client runner",
     "Security hardening wave 2: API blocks approver/requester/delegator identity impersonation, expired approval decisions persist status, Hive HMAC key rotation with key IDs and fingerprints (old proofs verifiable), thread-safe CircuitBreaker, cross-tenant worker authorization checks",
-    "Workstream C partial: traceable Hive Mind capability comparison across Genesis dd177e57, Aetherius ONE 7c3b79d8, Aetherius OS f3d49547, Agent-Bridge 6dca7ad0 and Ergynth (docs/HIVE_MIND_CAPABILITY_COMPARISON.md)"
+    "Workstream C partial: traceable Hive Mind capability comparison across Genesis dd177e57, Aetherius ONE 7c3b79d8, Aetherius OS f3d49547, Agent-Bridge 6dca7ad0 and Ergynth (docs/HIVE_MIND_CAPABILITY_COMPARISON.md)",
+    "MAT read-only scientific integration (server/mat.py + vendored canonical snapshot @ 9fe22a75): 119 MAT records validated against schema 1.0.0, source registry + aliases, properties/units/uncertainty without invented data, evidence receipts, bounded pinned sync, /api/v1/mat/*, ergynth.tool/2 mat.* tools, Hive research agent tool execution; tests test_mat",
+    "Two-database authenticated Hive federation (server/federation.py + migration 014): signed hello/capability exchange with nonce replay protection, scoped expiring revocable grants, cross-DB delegation with duplicate task/result prevention, receiver-local approval+budget enforcement, sealed result verification, partition reconcile/reissue; tests test_federation",
+    "Provider readiness diagnostics (/api/v1/providers/readiness): credential reference presence, provider/model status, blockers, never returns secret values; tests test_hive_intelligence",
+    "Requirements reconciliation: evidence-backed status updates for Wave 1/2/3 mechanisms; board regenerated to 604 requirements (original 590 preserved + 6 MAT + 8 federation); check-requirements passes"
   ],
   "not_implemented_highlights": [
-    "Genuine live AI inference execution: blocked \u2014 no authorised provider credential or local model available in environment (OpenRouter no-key 401, no Ollama); implementation ready for configured ERG_HIVE_PROVIDERS/POLSIA_PROVIDER",
-    "Workstream B multi-host deployment qualification: remote worker protocol/evidence qualified in-process only; no deployed separate-host endpoint run",
-    "Workstream C/D: independent Hive Mind implementation/qualification in Genesis/Aetherius ONE/Aetherius OS (inspection only) and federated Hive Mind collaboration",
-    "MAT canonical repository not located/connected; scientific integration outstanding",
-    "Browser automation/extraction (WP-068/069), OS-level terminal/filesystem isolation qualification (WP-071/072), WP-055 complete business journey, business engines WP-082..101",
-    "Optional third-party integrations (Workstream J) not activated (no credentials/cost verification)",
-    "Application UI wiring for new intelligence/worker/approval surfaces (Workstream K)"
+    "Genuine live AI inference remains blocked: no authorised provider credential reference or local model endpoint available to backend environment (OpenRouter no-key 401, no Ollama); provider readiness API reports blocked_no_live_provider",
+    "Federation deployed cross-project qualification (Ergynth<->Genesis/Aetherius ONE/Aetherius OS over network/Agent-Bridge) outstanding; only two independent SQLite databases protocol qualification completed",
+    "Workstream C/D independent Hive Minds in Genesis/Aetherius ONE/Aetherius OS and MAT repository service interface not modified/qualified",
+    "Remote workers multi-host deployment qualification outstanding (protocol/in-process only)",
+    "Browser automation/extraction (WP-068/069), OS-level execution containment (WP-071/072), WP-055 business delivery, Mission Control UI, third-party integrations"
   ],
   "known_limitations": [
-    "Genuine live provider inference NOT executed; all model tests use deterministic fixtures explicitly marked simulated; repeated same provider/model is reported with shared_dependency limitation",
-    "Remote worker tests use two worker identities over the transport-free API, not separate machines",
-    "Aetherius ONE/Agent-Bridge adapters remain contract-tested fixtures; Aetherius OS and MAT are not-connected/not-located",
-    "Terminal execution remains fail-closed unless an isolated runner is configured",
-    "Hive HMAC federation/identity proofs use symmetric HMAC secrets stored in the local SQLite DB; key rotation supported but hardware-backed key storage is not implemented",
-    "README/CONTINUATION historical lines retain older checkpoint notes; HANDOFF.json is authoritative for this wave"
+    "Genuine live provider inference NOT executed; all Hive intelligence tests use deterministic fixtures labelled simulated",
+    "Federation HMAC uses symmetric shared secrets stored in local SQLite; no hardware-backed key store; re-pairing rotates secret",
+    "Federation peers qualified in two separate SQLite databases in one process, not over deployed network transport",
+    "MAT adapter uses vendored canonical snapshot; because the full MAT repository archive is ~150MB compressed, only structured record YAML/schema/sources were vendored; live sync_record tested with injected bytes, not live network",
+    "Requirements percentages reflect registry weights (weighted 25.3%, any-progress 36.8%, complete 0.3%) and are not production readiness",
+    "Terminal execution remains fail-closed unless isolated runner configured"
   ],
   "next_work_packages": [
-    "Configure authorised live provider credential or local model (e.g. ERG_HIVE_PROVIDERS + env key ref / Ollama endpoint) and run genuine inference qualification with real usage receipts, then record qualification status without overclaiming",
-    "Deploy API endpoint and qualify remote workers across genuinely separate hosts (GitHub Actions/Codespaces/Crabbox) with network failure recovery",
-    "Implement qualified federation protocol between independent Hive Minds (peer discovery, capability exchange, scoped revocable delegation, partition reconciliation) using Agent-Bridge where verified",
-    "Implement/federate independent Hive Minds in Genesis, Aetherius ONE, Aetherius OS; locate and integrate MAT",
-    "WP-068/069 browser/extraction and WP-071/072 isolated terminal/filesystem backend qualification",
-    "WP-055 complete autonomous business workflow connecting approvals, budgets, Hive intelligence and workers",
-    "Application UI for Hive mission control, worker management and intelligence evidence"
+    "Configure a live authorised provider credential reference or local model endpoint and execute genuine inference qualification (all 12 required checks), recording real usage receipts and provenance without exposing secrets",
+    "Qualify MAT sync over live pinned GitHub raw with rate/timeout handling and add read-only MAT service interface in MAT repo",
+    "Extend federation from two SQLite databases to deployed two-project network peers (prefer Ergynth<->Genesis via Agent-Bridge contract), including partition/network failure qualification",
+    "Deploy remote worker endpoint and qualify across separate hosts (GitHub Actions/Codespaces/Crabbox) with restart/cancellation/revocation recovery",
+    "WP-068/069 browser/extraction and WP-071/072 isolated execution backend qualification",
+    "WP-055 end-to-end business workflow using MAT, federation, approvals, budgets and workers",
+    "Mission Control UI wiring for MAT, federation, providers, Hive memory and approval/budget dashboards",
+    "Continue requirements crosswalk and independent security/quality review for Wave 3 mechanisms"
   ],
   "authorisation_controls": [
     "\u00a30 extra spend",
@@ -80,21 +90,40 @@
     "no repo rename",
     "preserve permanent IDs/history/evidence"
   ],
-  "backend_tests_note": "262 discovered locally, 1 skipped (subprocess unavailable on iPad); CI backend job passed",
+  "backend_tests_note": "275 discovered locally, 1 skipped (subprocess unavailable on iPad); CI backend job passed; plus app/bridge tests",
   "security_findings": [
     "FIXED: API allowed body-level approver/requester/delegator identity spoofing (could bypass separation of duties); now bound to authenticated principal with 403 identity_mismatch",
     "FIXED: expired approval decision raised and rolled back expiry transition; now persists expired status",
     "FIXED: Hive identity HMAC key could not rotate; added key_id proofs, rotation, old-key verification and non-secret fingerprints; secrets never exposed",
     "FIXED: CircuitBreaker state transitions unsynchronised across threads; now lock-protected",
-    "FIXED: remote worker routes lacked tenant check for claim/heartbeat/fail; now hives/tasks tenant-bound; worker tokens only authenticate worker routes"
+    "FIXED: remote worker routes lacked tenant check for claim/heartbeat/fail; now hives/tasks tenant-bound; worker tokens only authenticate worker routes",
+    "FIXED/NEW: federation receiver enforces its own approval and budget even when sender approved; tests assert zero-budget receiver refusal and dual approval for consequential capability",
+    "VERIFIED: federation duplicate delegation/accept/result prevented by unique constraints + idempotency; tampered/replayed envelopes rejected",
+    "VERIFIED: provider diagnostics and handoff contain no secret values; readiness test asserts injected secret value absent from output"
   ],
   "next_executable_work_packages": [
-    "Configure authorised live provider credential or local model (e.g. ERG_HIVE_PROVIDERS + env key ref / Ollama endpoint) and run genuine inference qualification with real usage receipts, then record qualification status without overclaiming",
-    "Deploy API endpoint and qualify remote workers across genuinely separate hosts (GitHub Actions/Codespaces/Crabbox) with network failure recovery",
-    "Implement qualified federation protocol between independent Hive Minds (peer discovery, capability exchange, scoped revocable delegation, partition reconciliation) using Agent-Bridge where verified",
-    "Implement/federate independent Hive Minds in Genesis, Aetherius ONE, Aetherius OS; locate and integrate MAT",
-    "WP-068/069 browser/extraction and WP-071/072 isolated terminal/filesystem backend qualification",
-    "WP-055 complete autonomous business workflow connecting approvals, budgets, Hive intelligence and workers",
-    "Application UI for Hive mission control, worker management and intelligence evidence"
-  ]
+    "Configure a live authorised provider credential reference or local model endpoint and execute genuine inference qualification (all 12 required checks), recording real usage receipts and provenance without exposing secrets",
+    "Qualify MAT sync over live pinned GitHub raw with rate/timeout handling and add read-only MAT service interface in MAT repo",
+    "Extend federation from two SQLite databases to deployed two-project network peers (prefer Ergynth<->Genesis via Agent-Bridge contract), including partition/network failure qualification",
+    "Deploy remote worker endpoint and qualify across separate hosts (GitHub Actions/Codespaces/Crabbox) with restart/cancellation/revocation recovery",
+    "WP-068/069 browser/extraction and WP-071/072 isolated execution backend qualification",
+    "WP-055 end-to-end business workflow using MAT, federation, approvals, budgets and workers",
+    "Mission Control UI wiring for MAT, federation, providers, Hive memory and approval/budget dashboards",
+    "Continue requirements crosswalk and independent security/quality review for Wave 3 mechanisms"
+  ],
+  "wave3_evidence": {
+    "mat_repo": "jayprophit/Materials-Atlas-Table-Codex---MAT @ 9fe22a75b11ebf0a19560d42a3957661fd851d09",
+    "mat_records_validated": 119,
+    "federation_databases": 2,
+    "federation_checks": [
+      "signed hello + nonce replay rejection",
+      "capability exchange",
+      "scoped expiring revocable grants",
+      "duplicate task/result prevention",
+      "receiver budget+approval enforcement",
+      "evidence sealing/verification",
+      "partition reconcile/reissue"
+    ],
+    "live_inference_executed": false
+  }
 }
