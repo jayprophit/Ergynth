@@ -69,7 +69,7 @@ def run_benchmark(genesis_root: str, training_seeds, heldout_seeds) -> dict:
             mean_conf = sum(confidences) / len(confidences) if confidences else 0.0
             records.append({"seed": seed, "group": "heldout_seed" if seed in heldout_set else "training_seed",
                             "model": name, "solution_class": SOLUTION_CLASS[name],
-                            "accuracy": metrics["accuracy"], "mean_manhattan": metrics["mean_manhattan"],
+                            "accuracy": metrics["accuracy"], "mean_manhattan": metrics.get("mean_manhattan_error", metrics.get("mean_manhattan", 0.0)),
                             "correct": metrics["correct"], "total": metrics["total"],
                             "fit_ms": fit_ms, "eval_ms": eval_ms, "checkpoint_bytes": cp_bytes,
                             "fit_peak_bytes": peak, "mean_confidence": mean_conf,
@@ -87,7 +87,7 @@ def run_benchmark(genesis_root: str, training_seeds, heldout_seeds) -> dict:
         records.append({"seed": seed, "group": "heldout_seed" if seed in heldout_set else "training_seed",
                         "model": "genesis_hybrid_v3", "solution_class": SOLUTION_CLASS["genesis_hybrid_v3"],
                         "selected_model": chosen, "selection_candidates": [x.get("name") for x in selection],
-                        "accuracy": metrics["accuracy"], "mean_manhattan": metrics["mean_manhattan"],
+                        "accuracy": metrics["accuracy"], "mean_manhattan": metrics.get("mean_manhattan_error", metrics.get("mean_manhattan", 0.0)),
                         "correct": metrics["correct"], "total": metrics["total"],
                         "fit_ms": fit_ms, "eval_ms": eval_ms, "checkpoint_bytes": cp_bytes,
                         "fit_peak_bytes": None, "mean_confidence": 1.0, "calibration_gap": None})
