@@ -3937,7 +3937,7 @@
           "id": "POL-CRE-005",
           "title": "Genuine AI/provider-backed creation, multimodal attachments and repository import",
           "status": "PARTIAL",
-          "evidence": "Genuine AI creation + document-to-software spec workflow live-qualified (docs/evidence/wave8-batch8-knowledge-jepa.json); repository import/multimodal attachments pending"
+          "evidence": "Genuine AI creation + doc-to-software + GitHub repo import/analysis + isolated repo development live-qualified; multimodal attachments pending"
         },
         {
           "id": "POL-CRE-006",
@@ -3991,8 +3991,8 @@
         {
           "id": "POL-W7-007",
           "title": "GitHub repository import/branch/PR/deploy and template ecosystem",
-          "status": "NOT_STARTED",
-          "evidence": "zip export only; GitHub integration pending"
+          "status": "PARTIAL",
+          "evidence": "Secure GitHub read-only import + repository intelligence live-qualified (140 files, 29 Python syntax-aware, symbols/deps/db/security/gaps, graph 1299 nodes); isolated repo-development workflow passed 4/4 tests, verified with artifacts, rollback verified; commit manifest prepared but remote branch/PR/publication and deploy/template ecosystem pending; docs/evidence/wave8-batch9-repo-intelligence.json"
         }
       ]
     }
