@@ -1,0 +1,32 @@
+{
+ "schema": "ergynth.ai-engineering-evidence/v1",
+ "stage": 103,
+ "feature": "tenant-scoped project dependency graph plus equipment-table lifecycle coverage",
+ "status": "IMPLEMENTED_PENDING_CI",
+ "provider": "OpenCode Go",
+ "model": "glm-5.3-flash",
+ "genuine_inference": true,
+ "inference_calls": 1,
+ "tokens": {
+  "prompt": 571,
+  "completion": 2525,
+  "total": 3096
+ },
+ "actual_additional_expenditure_gbp": 0,
+ "subscription_list_cost_usd": 0.00134815,
+ "session": "stage103-deps",
+ "source_files_sha256": {
+  "server/migrations/026_project_dependencies.sql": "1794996f98f972389256ae8965d43ffbe4b8ded4bd5705009aa8a734c7d5783e",
+  "server/project_dependencies.py": "d4b0b8a3b961010293955bdc676f56e8f61d02bd437ecb90ab29b4fedfb933a3",
+  "server/tests/test_project_dependencies.py": "7dad2ae7011d2cbbbf9af9defcf00c0afcf9d46588ee7b920e61111aa7cceb48"
+ },
+ "engineering_corrections": [
+  "Completed truncated blocked_status() helper manually from generated design.",
+  "Wrote/validated test suite against actual business_projects schema and dynamic schema version; added explicit equipment export/erasure/backup-restore lifecycle test for new tables."
+ ],
+ "not_claimed": [
+  "CI result pending at evidence creation",
+  "No HTTP API/frontend yet",
+  "No Ergynth-internal provider execution yet"
+ ]
+}
