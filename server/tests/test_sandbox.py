@@ -127,5 +127,81 @@ class TestToolBoundaryRegression(unittest.TestCase):
             td.cleanup()
 
 
+class TestSandboxHardening(unittest.TestCase):
+    def test_terminal_requires_explicit_isolated_backend(self):
+        from server import tools
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as root:
+            reg = tools.default_registry(workspace_root=root, workspace_tenant="tn_a")
+            with patch.object(S, "run_command") as run:
+                with self.assertRaises(tools.ToolError):
+                    reg.invoke("terminal.run", {"argv": ["ls"]}, granted={"terminal.run"}, tenant_id="tn_a")
+                run.assert_not_called()
+            with self.assertRaises(tools.ToolError):
+                tools.default_registry(workspace_root=root, isolated_runner=lambda *a: {})
+            calls = []
+            def isolated_fixture(argv, cwd, timeout):
+                calls.append((argv, cwd, timeout))
+                return {"stdout": "fixture", "returncode": 0}
+            reg = tools.default_registry(workspace_root=root, workspace_tenant="tn_a", isolated_runner=isolated_fixture)
+            result = reg.invoke("terminal.run", {"argv": ["ls"]}, granted={"terminal.run"}, tenant_id="tn_a")
+            self.assertEqual(result["output"]["stdout"], "fixture")
+            self.assertTrue(tools.verify_receipt(result, tenant_id="tn_a", tool_name="terminal.run"))
+            with self.assertRaises(tools.ToolError):
+                reg.invoke("terminal.run", {"argv": ["ls"]}, granted={"terminal.run"}, tenant_id="tn_b")
+            self.assertEqual(len(calls), 1)
+
+    def test_workspace_tenant_binding(self):
+        from server import tools
+        with tempfile.TemporaryDirectory() as root:
+            for reg in (tools.default_registry(workspace_root=root, workspace_tenant="tn_a"),
+                        tools.default_registry(workspace_root=root)):
+                reg.invoke("fs.write", {"path": "a", "text": "private"}, granted={"fs.write"}, tenant_id="tn_a")
+                with self.assertRaises(tools.ToolError):
+                    reg.invoke("fs.read", {"path": "a"}, granted={"fs.read"}, tenant_id="tn_b")
+                with self.assertRaises(tools.ToolError):
+                    reg.invoke("fs.write", {"path": "a", "text": "changed"}, granted={"fs.write"}, tenant_id="tn_b")
+                self.assertEqual(reg.invoke("fs.read", {"path": "a"}, granted={"fs.read"}, tenant_id="tn_a")["output"]["text"], "private")
+
+    def test_links_and_temporary_file_safety(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = os.path.join(td, "ws")
+            os.mkdir(root)
+            outside = os.path.join(td, "outside")
+            with open(outside, "w") as f:
+                f.write("private")
+            jail = S.WorkspaceJail(root)
+            os.link(outside, os.path.join(root, "hard"))
+            os.symlink(td, os.path.join(root, "dir"))
+            os.symlink(outside, os.path.join(root, "a.tmp~"))
+            for path in ("hard", "dir/outside", "a.tmp~"):
+                with self.subTest(path=path):
+                    with self.assertRaises(S.SandboxError):
+                        jail.read(path)
+                    with self.assertRaises(S.SandboxError):
+                        jail.write(path, "changed")
+            jail.write("a", "safe")
+            with open(outside) as f:
+                self.assertEqual(f.read(), "private")
+
+    def test_direct_runner_refuses_unsafe_inputs(self):
+        with tempfile.TemporaryDirectory() as root:
+            jail = S.WorkspaceJail(root)
+            calls = []
+            def runner(*args):
+                calls.append(args)
+                return {"stdout": "", "stderr": "long", "returncode": 1}
+            for argv in ("ls", ["/usr/bin/ls"], ["sh"], ["python3"], ["git"]):
+                with self.subTest(argv=argv), self.assertRaises(S.SandboxError):
+                    S.run_command(jail, argv, runner=runner)
+            for timeout in (float("nan"), float("inf"), True):
+                with self.assertRaises(S.SandboxError):
+                    S.run_command(jail, ["ls"], timeout=timeout, runner=runner)
+            self.assertEqual(calls, [])
+            out = S.run_command(jail, ["ls"], runner=runner, max_output=2)
+            self.assertTrue(out["truncated"])
+            self.assertEqual(out["stderr"], "lo")
+
+
 if __name__ == "__main__":
     unittest.main()
