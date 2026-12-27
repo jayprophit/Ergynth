@@ -9,8 +9,8 @@
     "merge_commit": "ea202a169492fa1468a3f365e29e167238832cccbb2a47b374b300a96d9dbf8f",
     "note": "PR #3 superseded and closed; candidate 05a382d4, reconciled 565bd885"
   },
-  "schema_version": 8,
-  "backend_tests": 195,
+  "schema_version": 9,
+  "backend_tests": 201,
   "requirements_registry": {
     "total": 590,
     "work_packages": 71,
@@ -34,7 +34,8 @@
     "authoritative tool boundary ergynth.tool/2: depth/node/size limits, strict schemas, context-bound receipts, detached args, sanitised errors, cancellation, verify_receipt",
     "sandboxed workspace jail (O_NOFOLLOW dirfd traversal, hard-link refusal) + terminal runner FAIL-CLOSED unless an explicitly configured isolated runner is supplied",
     "worker handlers: task.execute, plan.step (permission/lease/payload checks, parallel worker qualification matrix, local concurrency)",
-    "fixture-level contract adapters for Genesis/Aetherius ONE/Agent Bridge (NOT live)"
+    "fixture-level contract adapters for Genesis/Aetherius ONE/Agent Bridge (NOT live)",
+    "approval centre core (server/approvals.py, migration 009): risk classification, payload-digest action binding, separation of duties for high risk, delegated approval, TTL expiry, revocation, tenant-scoped queues (WP-078a); API/UI wiring open"
   ],
   "not_implemented_highlights": [
     "WP-068 browser automation",

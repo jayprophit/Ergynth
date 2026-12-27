@@ -1,12 +1,13 @@
 # Continuation state (durable — every session is disposable)
 
 ## CURRENT STATUS
+- **WP-078a IMPLEMENTED** (schema v9, migration 009): approval centre core with risk classification, payload-digest binding (approval cannot be replayed for another action/payload/tenant), separation of duties, delegation label, TTL expiry, revocation. API + UI wiring (WP-078b) NOT_STARTED.
 - Checkpoint `ea202a16` (PR #4 merged): fail-closed terminal execution unless an isolated runner is configured; hardened FS traversal (dirfd/no-follow, hard-link refusal); cross-tenant workspace binding tests. F123 now IMPLEMENTED per regression tests. Backend 195 tests; registry 590; HANDOFF.json reconciled.
 - **WP-071/072 first slice (functional)**: `server/sandbox.py` workspace jail + argv-only allowlisted command runner + `fs.read`/`fs.write`/`terminal.run` tools (capability-gated, tenant workspace). 162 tests (1 skipped where OS forbids subprocess). Not yet: shell toolchains, containers, delete/search, WP-068/069, WP-055.
 - Machine-readable handoff: `docs/HANDOFF.json` (baseline eff20df1, next packages WP-068/069/071/072, approval centre, WP-055).
 - Main now includes **PR #2 merged** (merge commit 36394de2; candidate 9761c800): parallel harness remediation — strict tool input validation/cancellation/context-bound receipts, tenant-isolated atomic agent assignment, atomic job linkage/revision fencing/bounded retries/completed-job reconciliation, worker permission enforcement + immutable payload checks, 4-runner parallel qualification matrix. Local 183/183 tests; main CI 10/10 green including Lighthouse and deployed Playwright. Parallel workers exist as a CI job matrix (local runtime concurrency, not live third-party AI or multi-host).
 - Repository **jayprophit/Ergynth** · product **Ergynth** (retired: Engynth, Polsia). Identity: `docs/IDENTITY.md`.
-- **195 backend tests**, schema **v8**, spend **£0**. Metrics live only in the generated `docs/REQUIREMENTS.md` / `docs/requirements-history/`.
+- **201 backend tests**, schema **v8**, spend **£0**. Metrics live only in the generated `docs/REQUIREMENTS.md` / `docs/requirements-history/`.
 - Implemented: hardened backend/API, durable jobs + worker leases, provider catalogue + router, budget controls + entitlements (provider/model/credential), finance double-entry (currency-separated), runtime profiles with transport enforcement, validated planner (schema, governance rejection, graph, evidence-bound completion), decomposition into durable jobs, agent manager + coordinator, tool registry boundary (capability checks, tenant-bound evidence receipts, deterministic tools), worker `plan.step` handler, revision approval + obsolete-job cancellation + reconcile sweep, pinned fixture-level ecosystem clients (Genesis/Aetherius ONE/Agent Bridge — contract-tested only).
 
 ## Next (functional execution first — no further roadmap expansion)
