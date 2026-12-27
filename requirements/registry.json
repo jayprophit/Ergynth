@@ -3853,6 +3853,92 @@
           "evidence": "server/tests/test_remote_worker_http.py (runs on Linux CI; skipped on iPad) + RemoteWorker HTTP client"
         }
       ]
+    },
+    {
+      "id": "POL-WP-106",
+      "title": "Mission Control application (Wave 6)",
+      "priority": "P1",
+      "requirements": [
+        {
+          "id": "POL-MC-001",
+          "title": "Mission Control authenticated shell, configurable backend base URL and session recovery",
+          "status": "IMPLEMENTED",
+          "evidence": "app/mission-control/index.html + app/src/mission-control.js; token in sessionStorage; app/tests/mission-control.test.js"
+        },
+        {
+          "id": "POL-MC-002",
+          "title": "Business management UI: create business/project, advance workflow steps, invoice approval binding",
+          "status": "IMPLEMENTED",
+          "evidence": "mission-control Businesses tab wired to /business* APIs; app/e2e/mission-control.spec.js"
+        },
+        {
+          "id": "POL-MC-003",
+          "title": "Hive Mind control UI: initialise, agents/lifecycle, memory, tasks, decisions",
+          "status": "IMPLEMENTED",
+          "evidence": "mission-control Hive tab + /hive* APIs (server/api.py); server/tests/test_mission_api.py"
+        },
+        {
+          "id": "POL-MC-004",
+          "title": "Providers, workers, approvals, ecosystem/MAT and requirements dashboards wired to real APIs",
+          "status": "IMPLEMENTED",
+          "evidence": "mission-control tabs call /providers/readiness, /workers*, /approvals*, /ecosystem/capabilities, /mat/*, /requirements/summary; e2e mock contract test"
+        },
+        {
+          "id": "POL-MC-005",
+          "title": "Responsive iPad/mobile accessibility and deployed automated browser qualification",
+          "status": "PARTIAL",
+          "evidence": "responsive CSS + Playwright e2e spec added; deployed e2e qualification pending post-merge run"
+        },
+        {
+          "id": "POL-MC-006",
+          "title": "Provider connection management UI for credential-reference registration/rotation",
+          "status": "PARTIAL",
+          "evidence": "readiness and credential-reference status displayed; backend env-based configuration only, no in-UI registration/rotation yet"
+        }
+      ]
+    },
+    {
+      "id": "POL-WP-107",
+      "title": "Universal creation engine (Wave 6 first slice)",
+      "priority": "P1",
+      "requirements": [
+        {
+          "id": "POL-CRE-001",
+          "title": "Idea-to-requirements, editable plan and conceptual specialist team generation",
+          "status": "IMPLEMENTED",
+          "evidence": "server/creation.py create_project; migration 016; tests test_creation"
+        },
+        {
+          "id": "POL-CRE-002",
+          "title": "Deterministic working application file generation with editable files and checkpoints",
+          "status": "IMPLEMENTED",
+          "evidence": "server/creation.py _generate_files/update_file; test_creation"
+        },
+        {
+          "id": "POL-CRE-003",
+          "title": "Deterministic static integrity tests and zip export archive",
+          "status": "IMPLEMENTED",
+          "evidence": "server/creation.py test_project/export_archive; test_creation validates zip contents"
+        },
+        {
+          "id": "POL-CRE-004",
+          "title": "Mission Control Create tab with idea form, live preview, file editing, test and export controls",
+          "status": "PARTIAL",
+          "evidence": "app/src/mission-control.js renderCreation; backend tests pass; dedicated Playwright creation-UI e2e not yet added"
+        },
+        {
+          "id": "POL-CRE-005",
+          "title": "Genuine AI/provider-backed creation, multimodal attachments and repository import",
+          "status": "NOT_STARTED",
+          "evidence": "deterministic generator explicitly labelled ai_executed=false; live AI blocked and multimodal import not built"
+        },
+        {
+          "id": "POL-CRE-006",
+          "title": "Creation deployment/GitHub push and template ecosystem",
+          "status": "NOT_STARTED",
+          "evidence": "zip export exists; no GitHub/deploy/template workflows yet"
+        }
+      ]
     }
   ],
   "pillars_version": "2026-12-26",
