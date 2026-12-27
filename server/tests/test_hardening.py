@@ -80,7 +80,7 @@ class TestConcurrentMigration(unittest.TestCase):
             [t.start() for t in threads]
             [t.join() for t in threads]
             self.assertEqual(errors, [])
-            self.assertEqual(sorted(sum(results, [])), list(range(1, 24)))  # every migration applied exactly once
+            self.assertEqual(sorted(sum(results, [])), list(range(1, 25)))  # every migration applied exactly once
 
 
 class TestMemoryDatabase(unittest.TestCase):
@@ -123,7 +123,7 @@ class TestBackup(unittest.TestCase):
             self.assertEqual(sorted(os.listdir(os.path.dirname(dest))), ["b.db"])
             info = db.Database.verify_backup(dest)
             self.assertTrue(info["ok"])
-            self.assertEqual(info["schema_version"], 23)
+            self.assertEqual(info["schema_version"], 24)
             # restore = open the backup as a database and use it
             restored = api_mod.Api(db.Database(dest), auth_limit=10)
             st, _ = restored.handle("POST", "/api/v1/auth/register",
@@ -142,7 +142,7 @@ class TestHealthAndReadiness(unittest.TestCase):
         st, p = api.handle("GET", "/api/v1/ready")
         self.assertEqual(st, 200)
         self.assertTrue(p["ok"])
-        self.assertEqual(p["readiness"]["schema_version"], 23)
+        self.assertEqual(p["readiness"]["schema_version"], 24)
 
         # break the schema: readiness must fail, liveness still passes
         conn = d.connect(); conn.execute("DROP TABLE companies"); conn.commit(); conn.close()
