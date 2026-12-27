@@ -132,7 +132,8 @@ def _limits(cpu_seconds: int, memory_mb: int, fsize_mb: int = 16):
 
 
 def run_script(files: dict, script: str, *args: str, timeout: float = 10.0, memory_mb: int = 256,
-               cpu_seconds: int = 8, max_output_bytes: int = 200_000) -> dict:
+               cpu_seconds: int = 8, max_output_bytes: int = 200_000,
+               require_os_containment: bool = False) -> dict:
     max_output_bytes = max(0, min(int(max_output_bytes), 16 * 1024 * 1024))
     st = status()
     result = {"available": st["available"], "backend": st["backend"], "os_containment": st["os_containment"],
@@ -143,6 +144,11 @@ def run_script(files: dict, script: str, *args: str, timeout: float = 10.0, memo
               "stdout_sha256": "", "stderr_sha256": "", "workspace_cleaned": False, "duration_ms": 0}
     if not st["available"]:
         result["reason"] = st["reason_unavailable"]
+        return result
+    if require_os_containment and not st.get("os_containment"):
+        result["available"] = False
+        result["reason"] = ("OS containment required for untrusted repository execution; "
+                            "restricted-subprocess is not an OS boundary and no fallback is allowed")
         return result
     if not isinstance(files, dict) or script not in files:
         result["reason"] = "script not present in files"
@@ -204,7 +210,8 @@ def run_script(files: dict, script: str, *args: str, timeout: float = 10.0, memo
         result["workspace_cleaned"] = not os.path.exists(td)
 
 
-def run_project_tests(conn, tenant_id: str, project_id: str, *, timeout: float = 20.0) -> dict:
+def run_project_tests(conn, tenant_id: str, project_id: str, *, timeout: float = 20.0,
+                      require_os_containment: bool = False) -> dict:
     """Execute Python unittest tests of a creation project in contained child process."""
     from . import creation
     p = creation.get_project(conn, tenant_id, project_id)
@@ -221,7 +228,8 @@ def run_project_tests(conn, tenant_id: str, project_id: str, *, timeout: float =
               "print('TESTS_RUN', res.testsRun, 'FAILURES', len(res.failures), 'ERRORS', len(res.errors))\n"
               "sys.exit(0 if res.wasSuccessful() and res.testsRun > 0 else 1)\n")
     payload = dict(files); payload["__containment_runner__.py"] = runner
-    res = run_script(payload, "__containment_runner__.py", timeout=timeout)
+    res = run_script(payload, "__containment_runner__.py", timeout=timeout,
+                     require_os_containment=require_os_containment)
     res["passed"] = bool(res.get("ran") and not res.get("timed_out") and res.get("exit_code") == 0)
     res["test_files"] = test_files
     res["execution_environment"] = res["backend"]
