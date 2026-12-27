@@ -1,13 +1,13 @@
 name: stage95-qualification
 on:
-  workflow_dispatch:
+  workflow_disparch:
   push:
-    branches: [main]
+    branches: [main, stage95/repo-containment]
 permissions:
   contents: read
 jobs:
   qualify:
-    runs-on: ubuntu-latest
+    runs: ubuntu-latest
     timeout-minutes: 15
     steps:
       - name: checkout verified revision
