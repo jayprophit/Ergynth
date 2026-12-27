@@ -11,6 +11,7 @@ property is fabricated.
 """
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import os
@@ -549,26 +550,42 @@ class MatAdapter:
         """
         rec = self.get(mat_id)
         rel = rec["provenance"]["source_path"]
-        rev = revision or MAT_REVISION
+        rev = self.revision if revision is None else revision
+        if rev != MAT_REVISION or self.revision != MAT_REVISION:
+            raise MatError("revision does not match the approved MAT snapshot")
         key = rev + ":" + rel
         if key in self._remote_cache:
-            return self._remote_cache[key]
+            return copy.deepcopy(self._remote_cache[key])
         url = "https://raw.githubusercontent.com/%s/%s/%s" % (MAT_REPO, rev, rel)
-        fetch = opener or (lambda u: urllib.request.urlopen(u, timeout=15).read(1_048_577))
-        raw = fetch(url)
+        if opener is None:
+            # Reject redirects before they can leave the approved origin.
+            class NoRedirect(urllib.request.HTTPRedirectHandler):
+                def redirect_request(self, *args, **kwargs):
+                    return None
+
+            with urllib.request.build_opener(NoRedirect()).open(url, timeout=15) as response:
+                if response.status != 200 or response.geturl() != url:
+                    raise MatError("unexpected MAT response")
+                raw = response.read(1_048_577)
+        else:
+            raw = opener(url)
         if not isinstance(raw, (bytes, bytearray)) or len(raw) > 1_048_576:
             raise MatError("remote MAT record exceeds bound")
-        raw_data = parse_yaml(bytes(raw).decode("utf8"))
+        raw = bytes(raw)
+        digest = hashlib.sha256(raw).hexdigest()
+        if "sha256:" + digest != rec["provenance"]["file_sha256"]:
+            raise MatError("remote bytes differ from the pinned MAT snapshot")
+        raw_data = parse_yaml(raw.decode("utf8"))
         data = _normalise_record(raw_data)
         if str(data.get("mat_id")) != str(mat_id):
             raise MatError("remote MAT record identity mismatch")
         validation = self._validate(data)
         if not validation["valid"]:
             raise MatError("remote MAT record failed validation: " + "; ".join(validation["errors"]))
-        entry = {"path": rel, "sha256": hashlib.sha256(bytes(raw)).hexdigest(), "data": data,
+        entry = {"path": rel, "sha256": digest, "data": data,
                  "layout": "registry-record" if "record_id" in raw_data else "header-record"}
         out = self._decorate(entry, via="github-raw-pinned")
-        self._remote_cache[key] = out
+        self._remote_cache[key] = copy.deepcopy(out)
         return out
 
 
