@@ -1,13 +1,13 @@
 name: stage95-qualification
 on:
-  workflow_disparch:
+  workflow_dispatch:
   push:
     branches: [main, stage95/repo-containment]
 permissions:
   contents: read
 jobs:
   qualify:
-    runs: ubuntu-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - name: checkout verified revision
@@ -21,8 +21,8 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq bubblewrap
       - name: enable unprivileged user namespaces for qualification runner
         run: |
-          sudo sysctl -w kernel.apparmor_restrict_unprivileged_usersn=0 || true
-          sudo sysctl -w kernel.unprivileged_users_clone=1 || true
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          sudo sysctl -w kernel.unprivileged_userns_clone=1 || true
       - name: fetch pinned qualified Genesis executable-checkpoint revision
         run: |
           curl -fsSL -o /tmp/genesis.tar.gz https://github.com/jayprophit/Genesis/archive/76b4d3506f7190d86a1a5515358cb2b95a4cd3ba.tar.gz
