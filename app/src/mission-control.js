@@ -92,7 +92,11 @@ const state = {
   lastWorkerToken: '',
   creationProjects: [],
   selectedCreation: null,
-  creationExport: null
+  creationExport: null,
+  creationMessages: [],
+  creationVersions: [],
+  creationProgress: null,
+  providerConnections: []
 };
 
 function api() { return new MissionAPI(state.base, state.token); }
@@ -255,12 +259,29 @@ async function handleForm(form, root) {
     await loadCreationProjects();
     return;
   }
+  if (name === 'creation-converse') {
+    if (!state.selectedCreation) throw new Error('Select a creation project first');
+    const out = await api().post(`/creation/projects/${encodeURIComponent(state.selectedCreation.id)}/conversation`,
+      { message: data.message });
+    setMessage(out.applied ? ('Applied change in version ' + out.version + ': ' + out.summary) : ('No change: ' + out.reason));
+    await loadCreationProject(state.selectedCreation.id);
+    return;
+  }
   if (name === 'creation-save') {
     if (!state.selectedCreation) throw new Error('Select a creation project first');
     const out = await api().post(`/creation/projects/${encodeURIComponent(state.selectedCreation.id)}/files`,
       { path: data.path, content: data.content });
-    state.selectedCreation = await api().get('/creation/projects/' + encodeURIComponent(state.selectedCreation.id));
+    await loadCreationProject(state.selectedCreation.id);
     setMessage('Saved ' + data.path + ' (checkpoint ' + out.checkpoint + ').');
+    return;
+  }
+  if (name === 'provider-connection-create') {
+    await api().post('/providers/connections', {
+      name: data.name, kind: data.kind, model: data.model, key_env: data.key_env || '',
+      url: data.url || '', local: data.local === '1', priority: Number(data.priority || 0)
+    });
+    setMessage('Provider connection saved (credential reference only).');
+    await loadProviderConnections();
     return;
   }
   if (name === 'mat-search') {
@@ -304,14 +325,27 @@ async function handleAction(dataset, root) {
   }
   if (action === 'refresh') { await refreshActive(root); return; }
   if (action === 'creation-select') {
-    state.selectedCreation = await api().get('/creation/projects/' + encodeURIComponent(dataset.id));
+    await loadCreationProject(dataset.id);
     state.creationExport = null;
+    return;
+  }
+  if (action === 'creation-restore') {
+    const out = await api().post(`/creation/projects/${encodeURIComponent(state.selectedCreation.id)}/restore`,
+      { version: Number(dataset.version) });
+    setMessage('Restored version ' + out.restored_from + ' as new version ' + out.version + '.');
+    await loadCreationProject(state.selectedCreation.id);
+    return;
+  }
+  if (action === 'provider-conn-action') {
+    const out = await api().post(`/providers/connections/${encodeURIComponent(dataset.id)}/${dataset.act}`, {});
+    setMessage('Provider connection ' + (out.status || dataset.act) + '.');
+    await loadProviderConnections();
     return;
   }
   if (action === 'creation-test') {
     const out = await api().post(`/creation/projects/${encodeURIComponent(dataset.id)}/test`, {});
     setMessage('Creation tests: ' + (out.passed ? 'passed' : 'failed') + ' (' + out.checks.length + ' checks).');
-    state.selectedCreation = await api().get('/creation/projects/' + encodeURIComponent(dataset.id));
+    await loadCreationProject(dataset.id);
     return;
   }
   if (action === 'creation-export') {
@@ -415,10 +449,22 @@ async function loadOverview() {
   state.overview = { businesses, hive, approvals, readiness, workers, requirements, notifications };
 }
 async function loadCreationProjects() { state.creationProjects = await api().get('/creation/projects'); }
+async function loadCreationProject(id) {
+  state.selectedCreation = await api().get('/creation/projects/' + encodeURIComponent(id));
+  const [messages, versions, progress] = await Promise.all([
+    api().get(`/creation/projects/${encodeURIComponent(id)}/conversation`),
+    api().get(`/creation/projects/${encodeURIComponent(id)}/versions`),
+    api().get(`/creation/projects/${encodeURIComponent(id)}/progress`)
+  ]);
+  state.creationMessages = messages || [];
+  state.creationVersions = versions || [];
+  state.creationProgress = progress || null;
+}
 async function loadBusinesses() { state.businesses = await api().get('/business'); }
 async function loadBusinessReport(id) { state.businessReport = await api().get('/business/' + encodeURIComponent(id)); }
 async function loadHive() { state.hive = await api().get('/hive'); }
-async function loadReadiness() { state.readiness = await api().get('/providers/readiness'); }
+async function loadReadiness() { state.readiness = await api().get('/providers/readiness'); await loadProviderConnections(); }
+async function loadProviderConnections() { state.providerConnections = await api().get('/providers/connections'); }
 async function loadWorkers() {
   state.remoteWorkers = await api().get('/workers/remote');
   try { state.localWorkers = (await api().get('/workers')) || []; } catch (e) { state.localWorkers = []; }
@@ -505,14 +551,26 @@ function renderCreation() {
     const srcDoc = htmlFile
       .replace('<link rel="stylesheet" href="styles.css">', '<style>' + css + '</style>')
       .replace('<script src="app.js"></script>', '<script>' + js + '</script>');
+    const messages = (state.creationMessages || []).map(m => `<li><span class="pill">${escapeHtml(m.role)}</span> ${escapeHtml(m.content)} <span class="muted mono">${escapeHtml(m.engine || '')}</span></li>`).join('') || '<li class="muted">No conversation yet.</li>';
+    const versions = (state.creationVersions || []).map(v => `<li><span class="pill">v${escapeHtml(v.version)}</span> ${escapeHtml(v.summary)} <span class="mono">${escapeHtml(v.digest.slice(0, 20))}</span> ${Number(v.version) !== Number(p.checkpoint) ? `<button data-action="creation-restore" data-version="${escapeHtml(v.version)}">Restore</button>` : '<span class="pill">current</span>'}</li>`).join('');
+    const prog = state.creationProgress;
+    const progressHtml = prog ? `<div class="row wrap" data-testid="creation-progress">${Object.entries(prog.percentages || {}).map(([k, v]) => `<span class="pill">${escapeHtml(k)}: ${escapeHtml(v)}% (${prog.numerators[k]}/${prog.denominator})</span>`).join('')}</div><p class="muted">${escapeHtml(prog.calculation)}</p>` : '';
     detail = card('Creation: ' + p.name, `<div data-testid="creation-detail">
       <div class="row wrap"><span class="pill">${escapeHtml(p.status)}</span><span class="pill">checkpoint ${escapeHtml(p.checkpoint)}</span><span class="pill mono">${escapeHtml(p.digest)}</span></div>
       <p class="muted">${escapeHtml(p.idea)}</p>
+      ${progressHtml}
       <div class="row wrap"><button data-action="creation-test" data-id="${escapeHtml(p.id)}" data-testid="test-creation">Run deterministic tests</button>
       <button data-action="creation-export" data-id="${escapeHtml(p.id)}" data-testid="export-creation">Prepare export archive</button></div>
       ${state.creationExport ? `<div class="banner ok" data-testid="creation-export">${escapeHtml(state.creationExport.filename)} · ${state.creationExport.bytes} bytes · sha256 ${escapeHtml(state.creationExport.sha256)}</div>` : ''}
       <h3>Live preview</h3>
       <iframe data-testid="creation-preview" sandbox="allow-scripts" style="width:100%;height:320px;border:1px solid var(--line);border-radius:10px;background:#fff" srcdoc="${escapeHtml(srcDoc)}"></iframe>
+      <h3>Conversation</h3>
+      <ul class="list" data-testid="creation-messages">${messages}</ul>
+      <form data-form="creation-converse" class="row" data-testid="creation-converse-form">
+        <input name="message" placeholder="Request a change (e.g. make it dark mode, change title to...)" required maxlength="4000" style="flex:1">
+        <button type="submit" data-testid="send-conversation">Send</button></form>
+      <h3>Version history</h3>
+      <ul class="list" data-testid="creation-versions">${versions}</ul>
       <h3>Editable source files</h3>${files}
     </div>`);
   }
@@ -606,7 +664,16 @@ function renderProviders() {
   if (!r) return card('Providers', '<p class="muted">No readiness data.</p>');
   const rows = (r.providers || []).map(p => `<tr><td>${escapeHtml(p.kind)}</td><td>${escapeHtml(p.model)}</td><td>${escapeHtml(p.status)}</td><td class="mono">${escapeHtml(p.key_ref || '—')}</td></tr>`).join('');
   const refs = Object.entries(r.credential_refs || {}).map(([k, v]) => `<li>${escapeHtml(k)}: ${v.configured ? 'configured' : 'missing'} <span class="mono">${escapeHtml(v.ref)}</span></li>`).join('');
+  const conns = (state.providerConnections || []).map(c => `<li><strong>${escapeHtml(c.name)}</strong> <span class="pill">${escapeHtml(c.status)}</span> · ${escapeHtml(c.kind)}/${escapeHtml(c.model)} · <span class="mono">${escapeHtml(c.key_ref || 'local')}</span> <button data-action="provider-conn-action" data-id="${escapeHtml(c.id)}" data-act="test">Test</button><button data-action="provider-conn-action" data-id="${escapeHtml(c.id)}" data-act="${c.enabled ? 'disable' : 'enable'}">${c.enabled ? 'Disable' : 'Enable'}</button><button data-action="provider-conn-action" data-id="${escapeHtml(c.id)}" data-act="revoke">Revoke</button></li>`).join('') || '<li class="muted">No configured provider connections.</li>';
+  const connForm = `<form data-form="provider-connection-create" class="stack" data-testid="provider-connection-form">
+      <h3>Add provider connection (reference only)</h3>
+      <div class="row"><input name="name" placeholder="Connection name" required><select name="kind">${['openrouter','ollama','openai','anthropic','gemini','groq','mistral','huggingface','mock'].map(k => `<option>${k}</option>`).join('')}</select><input name="model" placeholder="Model" required></div>
+      <div class="row"><input name="key_env" placeholder="Credential env NAME e.g. OPENROUTER_API_KEY"><input name="url" placeholder="Local loopback URL (ollama only)"><select name="local"><option value="0">Remote</option><option value="1">Local loopback</option></select><input name="priority" type="number" value="0" style="width:90px"></div>
+      <button type="submit" data-testid="create-provider-connection">Save connection</button>
+      <p class="muted">Raw secrets are rejected. Values remain in server environment storage only; states never claim authentication without a live probe.</p>
+    </form>`;
   return `<div data-testid="providers-view">
+    ${card('Provider connections', '<ul class="list" data-testid="provider-connections">' + conns + '</ul>' + connForm)}
     ${card('Provider readiness', `<div class="row wrap"><span class="pill" data-testid="provider-status">${escapeHtml(r.status)}</span><span class="pill">${r.genuine_live_provider_configured ? 'live configured' : 'live blocked'}</span></div>
       <p class="muted">${escapeHtml(r.note)}</p>
       <table><thead><tr><th>Kind</th><th>Model</th><th>Status</th><th>Credential reference</th></tr></thead><tbody>${rows || '<tr><td colspan="4" class="muted">No providers configured.</td></tr>'}</tbody></table>

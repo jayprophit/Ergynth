@@ -48,7 +48,7 @@ class TestMissionControlAPI(unittest.TestCase):
         self.assertEqual(st, 200); self.assertIn("ergynth.capabilities/1", eco["data"]["manifests"]["schema"])
         self.assertEqual(eco["data"]["mat"]["records"], 119)
         st, req = self.call("GET", "/requirements/summary")
-        self.assertEqual(st, 200); self.assertEqual(req["data"]["total"], 623)
+        self.assertEqual(st, 200); self.assertEqual(req["data"]["total"], 630)
         self.assertIn("IMPLEMENTED", req["data"]["statuses"])
         st, prov = self.call("GET", "/providers/readiness")
         self.assertEqual(st, 200); self.assertIn(prov["data"]["status"], ("blocked_no_live_provider", "ready_for_live_probe"))
