@@ -1,0 +1,82 @@
+{
+  "schema": "ergynth.stage94.namespace-qualification/1",
+  "main_commit": "55283e92276ae10134463141590fe93ef7ea87b3b9f23a89156c69ee65d05cc4",
+  "recovered_concurrent_changes": [
+    "server/containment.py Linux namespace backend",
+    "server/tests/test_namespace_runner.py",
+    "server/fullstack_templates.py summarise_files",
+    "server/tests/test_summarise.py"
+  ],
+  "main_ci": {
+    "status": "all observed checks success",
+    "checks": [
+      "deploy",
+      "playwright e2e (deployed site)",
+      "build",
+      "app (vitest + vite build)",
+      "bundle budget",
+      "bridge",
+      "backend (server)+requirements",
+      "backend integration e2e",
+      "lighthouse",
+      "licence gate"
+    ]
+  },
+  "workflow": {
+    "name": "namespace-qualification",
+    "run_id": 52140605232,
+    "job_id": 161228417872,
+    "conclusion": "success",
+    "runner": "ubuntu-26.04",
+    "kernel": "Linux 7.0.0-1024-azure x86_64",
+    "tools": [
+      "/usr/bin/unshare",
+      "/usr/bin/bwrap",
+      "/usr/bin/prlimit",
+      "/usr/bin/python3"
+    ],
+    "env": {
+      "ERGYNTH_CONTAINMENT": "linux-namespace",
+      "ERGYNTH_REQUIRE_NAMESPACE": "1"
+    },
+    "initial_attempt": {
+      "run_id": 52140447550,
+      "job_id": 161227917192,
+      "result": "failure",
+      "error": "unshare: write failed /proc/self/uid_map: Operation not permitted",
+      "cause": "hosted Ubuntu runner AppArmor restricts unprivileged user namespaces"
+    },
+    "remediation": "qualification enables sysctl kernel.apparmor_restrict_unprivileged_userns=0 and kernel.unprivileged_userns_clone=1 as approved runner root step before executing mandatory negative tests",
+    "tests": {
+      "command": "python3 -m unittest server.tests.test_namespace_runner -v",
+      "passed": 4,
+      "total": 4,
+      "cases": [
+        "missing_backend_never_falls_back",
+        "reject_noncanonical_paths_before_execution",
+        "output_limit_and_cleanup",
+        "namespace_boundaries"
+      ]
+    }
+  },
+  "negative_boundaries_verified": [
+    "host-only file outside workspace not visible",
+    "parent-only environment sentinel not inherited",
+    "/proc/1/root absent",
+    "workspace /work read-only",
+    "private network namespace blocks connection to host loopback listener",
+    "timeout terminates namespace process group",
+    "temporary workspace cleaned",
+    "unknown/missing namespace backend fails closed with no fallback",
+    "noncanonical paths rejected before staging"
+  ],
+  "honest_limits": [
+    "optional backend requires unshare+bubblewrap+prlimit+system Python and host user-namespace policy enabled",
+    "default backend remains restricted-subprocess and is not OS containment",
+    "the sysctl relaxation is a runner qualification prerequisite, not a production host recommendation",
+    "not qualified on macOS/Windows/iOS; iOS fails closed Errno 45",
+    "no claim of container-grade or multi-tenant production isolation without host policy review"
+  ],
+  "evidence_workflow_commit": "66954261b02a20493e244a5d3f48d3d9d92c2f4cf86666de99e7dc6b7d13b526",
+  "spend_gbp": 0
+}
