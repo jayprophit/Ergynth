@@ -219,6 +219,45 @@ class BusinessJourney:
         self._save()
         return fb
 
+    def reconcile(self):
+        """Verify authoritative ledger consistency without mutating state."""
+        issues = []
+        invoices = self.data["invoices"]
+        accounting = [a for a in self.data["accounting"] if a.get("type") == "sale"]
+        payments = self.data["payments"]
+        acct_total = round(sum(float(a.get("amount", 0)) for a in accounting), 2)
+        inv_total = round(sum(float(i.get("amount", 0)) for i in invoices.values()), 2)
+        if abs(acct_total - inv_total) > 0.005:
+            issues.append({"type": "ledger_invoice_mismatch", "accounting": acct_total, "invoices": inv_total})
+        seen_invoices = {}
+        for a in accounting:
+            ref = a.get("invoice_id")
+            if ref in seen_invoices:
+                issues.append({"type": "duplicate_sale_entry", "invoice_id": ref})
+            seen_invoices[ref] = seen_invoices.get(ref, 0) + 1
+        paid_by_invoice = {}
+        for pay in payments:
+            ref = pay.get("invoice_id")
+            paid_by_invoice[ref] = round(paid_by_invoice.get(ref, 0.0) + float(pay.get("amount", 0)), 2)
+        for inv_id, inv in invoices.items():
+            paid = paid_by_invoice.get(inv_id, 0.0)
+            if abs(paid - float(inv.get("paid", 0))) > 0.005:
+                issues.append({"type": "invoice_paid_mismatch", "invoice_id": inv_id,
+                               "invoice_paid": inv.get("paid"), "payment_sum": paid})
+            expected_balance = round(float(inv.get("amount", 0)) - paid, 2)
+            if abs(expected_balance - float(inv.get("balance", 0))) > 0.005:
+                issues.append({"type": "invoice_balance_mismatch", "invoice_id": inv_id,
+                               "balance": inv.get("balance"), "expected": expected_balance})
+            if paid > float(inv.get("amount", 0)) + 1e-9:
+                issues.append({"type": "overpayment", "invoice_id": inv_id,
+                               "paid": paid, "amount": inv.get("amount")})
+        return {"ok": not issues, "issues": issues,
+                "totals": {"invoiced": inv_total, "accounting_sales": acct_total,
+                           "payments": round(sum(float(p.get("amount", 0)) for p in payments), 2)},
+                "counts": {"invoices": len(invoices), "accounting_entries": len(accounting),
+                           "payments": len(payments)},
+                "audit_events": len(self.data["audit"])}
+
     def report(self):
         total_invoiced = round(sum(i["amount"] for i in self.data["invoices"].values()), 2)
         total_paid = round(sum(p["amount"] for p in self.data["payments"]), 2)

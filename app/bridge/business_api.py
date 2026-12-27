@@ -60,6 +60,7 @@ ACTIONS = {
     "record_payment": ("record_payment", ("invoice_id", "amount", "method")),
     "request_feedback": ("request_feedback", ("job_id", "score", "comment")),
     "report": ("report", ()),
+    "reconcile": ("reconcile", ()),
 }
 
 
@@ -104,6 +105,8 @@ def action(body: dict) -> dict:
             return _result(False, "Business store I/O error: " + str(exc)[:160], error="storage_io")
     if name == "report":
         return _result(True, "Business report generated.", value)
+    if name == "reconcile":
+        return _result(bool(value.get("ok")), "Business ledger reconciliation completed.", value)
     return _result(True, "Business action '" + name + "' completed.", value)
 
 
