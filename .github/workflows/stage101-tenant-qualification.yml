@@ -14,7 +14,23 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout (sha256 object format)
+        run: |
+          set -euo pipefail
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          expected="${EXPECTED_SHA:-${GITHUB_SHA}}"
+          [[ "$expected" =~ ^[0-9a-f]{64}$ ]] || { echo "Invalid expected SHA-256"; exit 1; }
+          git fetch -q --depth=1 origin "${GITHUB_REF}"
+          if [ "$(git rev-parse FETCH_HEAD)" != "$expected" ]; then
+            # Raw SHA fetch is unavailable for this remote. Recover a recent
+            # ancestor from the event ref or fail closed instead of testing HEAD.
+            git fetch -q --deepen=50 origin "${GITHUB_REF}"
+          fi
+          git cat-file -e "$expected^{commit}" || { echo "Event revision is unavailable"; exit 1; }
+          git checkout -q --detach "$expected"
+          test "$(git rev-parse HEAD)" = "$expected"
+          echo "verified checkout $expected"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
