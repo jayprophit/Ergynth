@@ -59,25 +59,37 @@ def _event(conn, job_id, event, worker_id=None, detail=None):
                  (job_id, _now(), event, worker_id, _detail(detail)))
 
 
-def enqueue(conn, tenant_id: str, kind: str, payload: dict | None = None, max_attempts: int = 3,
-            idempotency_key: str | None = None) -> str:
+def _enqueue_in_tx(conn, tenant_id: str, kind: str, payload: dict | None = None,
+                   max_attempts: int = 3, idempotency_key: str | None = None) -> str:
+    """Insert/reuse a job within the caller's write transaction.
+
+    Planner decomposition must link its step and enqueue its job atomically;
+    this private helper never begins, commits or rolls back another unit of work.
+    """
+    if not conn.in_transaction:
+        raise JobError("enqueue requires an active transaction")
     body = _dump(payload or {}, MAX_PAYLOAD_BYTES, "payload")
     if idempotency_key is not None:
         idempotency_key = str(idempotency_key)[:200]
+    if idempotency_key:
+        row = conn.execute("SELECT id FROM jobs WHERE tenant_id = ? AND idempotency_key = ?",
+                           (tenant_id, idempotency_key)).fetchone()
+        if row is not None:
+            return row["id"]
+    job_id = "jb_" + secrets.token_hex(8)
+    conn.execute(
+        "INSERT INTO jobs (id, tenant_id, kind, payload, status, attempts, max_attempts, fence, created_at, updated_at, idempotency_key) "
+        "VALUES (?, ?, ?, ?, 'queued', 0, ?, 0, ?, ?, ?)",
+        (job_id, tenant_id, kind[:80], body, int(max_attempts), _now(), _now(), idempotency_key))
+    _event(conn, job_id, "queued")
+    return job_id
+
+
+def enqueue(conn, tenant_id: str, kind: str, payload: dict | None = None, max_attempts: int = 3,
+            idempotency_key: str | None = None) -> str:
+    conn.execute("BEGIN IMMEDIATE")
     try:
-        conn.execute("BEGIN IMMEDIATE")
-        if idempotency_key:
-            row = conn.execute("SELECT id FROM jobs WHERE tenant_id = ? AND idempotency_key = ?",
-                               (tenant_id, idempotency_key)).fetchone()
-            if row is not None:
-                conn.commit()
-                return row["id"]
-        job_id = "jb_" + secrets.token_hex(8)
-        conn.execute(
-            "INSERT INTO jobs (id, tenant_id, kind, payload, status, attempts, max_attempts, fence, created_at, updated_at, idempotency_key) "
-            "VALUES (?, ?, ?, ?, 'queued', 0, ?, 0, ?, ?, ?)",
-            (job_id, tenant_id, kind[:80], body, int(max_attempts), _now(), _now(), idempotency_key))
-        _event(conn, job_id, "queued")
+        job_id = _enqueue_in_tx(conn, tenant_id, kind, payload, max_attempts, idempotency_key)
         conn.commit()
         return job_id
     except Exception:
@@ -187,21 +199,42 @@ def fail(conn, job_id: str, worker_id: str, fence: int, error: str, retry_delay:
         raise
 
 
-def cancel(conn, tenant_id: str, job_id: str) -> bool:
+def _cancel_in_tx(conn, tenant_id: str, job_id: str, reason: str = "requested") -> bool:
+    """Revoke any outstanding lease and record a cancellation in this transaction."""
+    if not conn.in_transaction:
+        raise JobError("cancellation requires an active transaction")
     cur = conn.execute(
-        "UPDATE jobs SET status = 'cancelled', lease_expires = NULL, updated_at = ? "
+        "UPDATE jobs SET status = 'cancelled', lease_expires = NULL, fence = fence + 1, updated_at = ? "
         "WHERE id = ? AND tenant_id = ? AND status IN ('queued', 'running')",
         (_now(), job_id, tenant_id))
     if cur.rowcount == 1:
-        _event(conn, job_id, "cancelled")
-    conn.commit()
+        _event(conn, job_id, "cancelled", detail={"reason": reason})
     return cur.rowcount == 1
 
 
-def cancel_requested(conn, job_id: str) -> bool:
-    """Cooperative cancellation flag polled by a running worker (F053)."""
-    row = conn.execute("SELECT status FROM jobs WHERE id = ?", (job_id,)).fetchone()
-    return row is None or row["status"] in ("cancelled", "dead")
+def cancel(conn, tenant_id: str, job_id: str) -> bool:
+    conn.execute("BEGIN IMMEDIATE")
+    try:
+        changed = _cancel_in_tx(conn, tenant_id, job_id)
+        conn.commit()
+        return changed
+    except Exception:
+        conn.rollback()
+        raise
+
+
+def cancel_requested(conn, job_id: str, *, worker_id: str | None = None,
+                     fence: int | None = None) -> bool:
+    """Cooperative cancellation check; optionally also reject a stale lease."""
+    row = conn.execute("SELECT status, worker_id, fence, lease_expires FROM jobs WHERE id = ?",
+                       (job_id,)).fetchone()
+    if row is None or row["status"] in ("cancelled", "dead"):
+        return True
+    if worker_id is not None or fence is not None:
+        return (row["status"] != "running" or row["worker_id"] != worker_id
+                or row["fence"] != fence or not row["lease_expires"]
+                or row["lease_expires"] <= _now())
+    return False
 
 
 def get(conn, tenant_id: str, job_id: str):

@@ -115,23 +115,55 @@ class Worker:
         from . import agents, planner, tools
         payload = job["payload"] or {}
         tenant, plan_id, step_key, cap = job["tenant_id"], payload.get("plan_id"), payload.get("step_key"), payload.get("capability")
+        revision = payload.get("revision")
+        if type(revision) is not int:
+            raise RuntimeError("plan.step job lacks an explicit revision")
         plan = planner.get_plan(conn, tenant, plan_id)
+        if plan["revision"] != revision or plan["status"] != "approved":
+            raise RuntimeError("stale or unapproved plan.step job refused")
         step = next((s for s in plan["steps"] if s["key"] == step_key), None)
-        if step is None or step.get("job_id") != job["id"]:
-            raise RuntimeError("stale plan.step job refused (no longer the step's current job)")
+        if step is None or step.get("job_id") != job["id"] or step["capability"] != cap:
+            raise RuntimeError("stale or mismatched plan.step job refused")
+
+        if payload != planner._step_job_payload(plan, step):
+            raise RuntimeError("leased payload does not match the approved plan step")
+
+        # A requested capability is NOT a grant. Only the authoritative
+        # tenant/assignment/lease check can supply one.
+        def authority(c):
+            return agents.authorize_step(c, tenant, plan_id, revision, step_key, cap,
+                                         job["id"], worker_id=self.worker_id, fence=job["fence"], expected_payload=payload)
+
+        grant = authority(conn)
+        agent_id = grant["agent_id"]
         reg = tools.default_registry()
         matches = [n for n in reg.names() if reg.describe(n)["capability"] == cap]
-        if not matches:
-            raise RuntimeError("no registered tool for capability: %s" % cap)
-        agent_id = agents.agent_for_step(conn, tenant, plan_id, plan["revision"], step_key)
-        if agent_id is not None:
-            ag = conn.execute("SELECT capabilities FROM agents WHERE id = ? AND tenant_id = ?", (agent_id, tenant)).fetchone()
-            if ag is None or cap not in json.loads(ag["capabilities"]):
-                raise RuntimeError("assigned agent is not authorised for this capability")
-        receipt = reg.invoke(matches[0], payload.get("args") or {}, granted=[cap], tenant_id=tenant, signal=signal)
-        return {"plan_id": plan_id, "step_key": step_key, "revision": plan["revision"], "agent_id": agent_id,
-                "capability": cap, "evidence_digest": receipt["evidence_digest"], "receipt": receipt["receipt"],
-                "output": receipt["output"]}
+        if len(matches) != 1:
+            raise RuntimeError("capability has no unambiguous registered tool")
+
+        def cancelled():
+            if self._stop.is_set():
+                return True
+            if signal is not None:
+                check_signal = signal if callable(signal) else getattr(signal, "is_set", None)
+                if not callable(check_signal) or check_signal():
+                    return True
+            check = self.db.connect()
+            try:
+                # Re-read authority using a fresh connection; a revoked agent,
+                # changed assignment, expired fence or revised plan cancels.
+                return authority(check)["agent_id"] != agent_id
+            except agents.AgentError:
+                return True
+            finally:
+                check.close()
+
+        context = {"plan_id": plan_id, "revision": revision, "step_key": step_key,
+                   "job_id": job["id"], "agent_id": agent_id}
+        receipt = reg.invoke(matches[0], payload.get("args", {}), granted=grant["granted"],
+                             tenant_id=tenant, signal=cancelled, context=context)
+        return {**context, "capability": cap, "evidence_digest": receipt["evidence_digest"],
+                "receipt": receipt["receipt"], "output": receipt["output"]}
 
     # ---------- one job ----------
     def run_once(self):
@@ -170,11 +202,11 @@ class Worker:
             hb_thread.start()
 
             def cancelled():
-                if lost.is_set():
+                if lost.is_set() or self._stop.is_set():
                     return True
                 c = self.db.connect()
                 try:
-                    return jobs.cancel_requested(c, job["id"])
+                    return jobs.cancel_requested(c, job["id"], worker_id=self.worker_id, fence=job["fence"])
                 finally:
                     c.close()
 
@@ -190,12 +222,14 @@ class Worker:
                 stop_hb.set()
                 if hb_thread is not None:
                     hb_thread.join(timeout=1.0)
-            if lost.is_set():
+            if lost.is_set() or self._stop.is_set():
                 return {"id": job["id"], "status": "lease_lost"}      # discard result (F066)
             c = self.db.connect()
             try:
                 if jobs.cancel_requested(c, job["id"]):
                     return {"id": job["id"], "status": "cancelled_after_work_discarded"}
+                if jobs.cancel_requested(c, job["id"], worker_id=self.worker_id, fence=job["fence"]):
+                    return {"id": job["id"], "status": "lease_lost"}
             finally:
                 c.close()
             if not jobs.complete(conn, job["id"], self.worker_id, job["fence"], result):

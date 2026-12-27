@@ -1,0 +1,12 @@
+test_assignment_must_match_real_approved_tenant_revision_and_capability (server.tests.test_agent_manager_batch.AgentAuthorityBatch.test_assignment_must_match_real_approved_tenant_revision_and_capability) ... ok
+test_authority_rejects_unassigned_stale_lease_or_revoked_agent (server.tests.test_agent_manager_batch.AgentAuthorityBatch.test_authority_rejects_unassigned_stale_lease_or_revoked_agent) ... ok
+test_complete_job_payload_and_dependency_binding_before_tool (server.tests.test_agent_manager_batch.AgentAuthorityBatch.test_complete_job_payload_and_dependency_binding_before_tool) ... ok
+test_parallel_coordinator_serialises_duplicate_check_and_insert (server.tests.test_agent_manager_batch.AgentAuthorityBatch.test_parallel_coordinator_serialises_duplicate_check_and_insert) ... ok
+test_registration_and_failed_assignment_leave_connection_usable (server.tests.test_agent_manager_batch.AgentAuthorityBatch.test_registration_and_failed_assignment_leave_connection_usable) ... ok
+test_stale_revision_history_retained_and_agent_capability_rechecked (server.tests.test_agent_manager_batch.AgentAuthorityBatch.test_stale_revision_history_retained_and_agent_capability_rechecked) ... ok
+test_unassigned_or_legacy_ambiguous_assignment_does_not_grant (server.tests.test_agent_manager_batch.AgentAuthorityBatch.test_unassigned_or_legacy_ambiguous_assignment_does_not_grant) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.044s
+
+OK

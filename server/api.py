@@ -266,6 +266,8 @@ class Api:
                     kind = self._s(data, "kind", 80)
                     if kind is False or not kind:
                         return err(422, "invalid_kind", "kind must be a string of 1-80 characters")
+                    if kind == "plan.step":
+                        return err(403, "reserved_kind", "Plan steps can only be created by the approved-plan coordinator")
                     payload = data.get("payload", {})
                     if not isinstance(payload, dict):
                         return err(422, "invalid_payload", "payload must be an object")

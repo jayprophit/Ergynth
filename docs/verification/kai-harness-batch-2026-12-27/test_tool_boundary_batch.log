@@ -1,0 +1,12 @@
+test_bounded_strict_json_inputs_outputs_and_context (server.tests.test_tool_boundary_batch.ToolBoundaryTests.test_bounded_strict_json_inputs_outputs_and_context) ... ok
+test_cancellation_callable_and_event_pre_and_post_handler (server.tests.test_tool_boundary_batch.ToolBoundaryTests.test_cancellation_callable_and_event_pre_and_post_handler) ... ok
+test_detached_arguments_and_sanitised_handler_errors (server.tests.test_tool_boundary_batch.ToolBoundaryTests.test_detached_arguments_and_sanitised_handler_errors) ... ok
+test_placeholder_tools_are_labelled_and_schema_enforced (server.tests.test_tool_boundary_batch.ToolBoundaryTests.test_placeholder_tools_are_labelled_and_schema_enforced) ... ok
+test_receipt_is_recomputed_and_scope_bound (server.tests.test_tool_boundary_batch.ToolBoundaryTests.test_receipt_is_recomputed_and_scope_bound) ... ok
+test_schema_validation_fails_closed_and_is_immutable (server.tests.test_tool_boundary_batch.ToolBoundaryTests.test_schema_validation_fails_closed_and_is_immutable) ... ok
+test_valid_and_required_types_nested_and_ranges (server.tests.test_tool_boundary_batch.ToolBoundaryTests.test_valid_and_required_types_nested_and_ranges) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.007s
+
+OK
