@@ -717,10 +717,25 @@ class Api:
                     except Exception:  # noqa: BLE001
                         fed = None
                 adapter = mat_mod.default_adapter()
+                from . import project_profiles as pp_mod
+                pv = pp_mod.validate_manifest()
                 return 200, {"data": {"manifests": int_mod.capability_manifests(),
                                       "mat": {"repository": mat_mod.MAT_REPO, "revision": adapter.revision,
                                               "records": len(adapter.records()), "read_only": True},
+                                      "project_profiles": {"schema": pp_mod.PROFILE_SCHEMA, "count": pv["profile_count"],
+                                                           "valid": pv["ok"]},
                                       "federation": fed, "profiles": ["standalone", "ecosystem", "hybrid", "offline"]}}
+            if route == "/ecosystem/project-profiles" and method == "GET":
+                from . import project_profiles as pp_mod
+                return 200, {"data": pp_mod.manifest(), "validation": pp_mod.validate_manifest()}
+            if route.startswith("/ecosystem/project-profiles/") and route.endswith("/plan") and method == "GET":
+                from . import project_profiles as pp_mod
+                pid = route[len("/ecosystem/project-profiles/"):-len("/plan")].strip("/")
+                phase = (query.get("phase", ["test"])[0] or "test")
+                try:
+                    return 200, {"data": pp_mod.plan(pid, phase)}
+                except pp_mod.ProfileError as exc:
+                    return err(422, "profile_error", str(exc))
             if route == "/requirements/summary" and method == "GET":
                 from . import requirements as req_mod
                 try:
