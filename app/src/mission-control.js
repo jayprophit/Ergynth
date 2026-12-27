@@ -1,3 +1,4 @@
+import { mountKnowledge } from './mission-knowledge.js';
 /* Ergynth Mission Control — functional client wired to the Ergynth backend API.
  * Token is kept in sessionStorage (never localStorage); provider secrets never
  * enter the browser. API base URL is configurable for self-hosted backends. */
@@ -56,6 +57,7 @@ export class MissionAPI {
 const SECTIONS = [
   ['overview', 'Overview'],
   ['creation', 'Create'],
+  ['knowledge', 'Knowledge'],
   ['businesses', 'Businesses'],
   ['hive', 'Hive Mind'],
   ['providers', 'Providers'],
@@ -569,6 +571,7 @@ function render(root) {
   if (state.busy) { main.innerHTML = '<div class="loading" data-testid="loading">Loading…</div>'; return; }
   if (state.tab === 'overview') main.innerHTML = renderOverview();
   else if (state.tab === 'creation') main.innerHTML = renderCreation();
+  else if (state.tab === 'knowledge') mountKnowledge(main, api(), escapeHtml);
   else if (state.tab === 'businesses') main.innerHTML = renderBusinesses();
   else if (state.tab === 'hive') main.innerHTML = renderHive();
   else if (state.tab === 'providers') main.innerHTML = renderProviders();

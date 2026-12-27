@@ -62,3 +62,50 @@ test.describe('account page ↔ backend API', () => {
     await expect(page.locator('#acct-me')).toHaveCount(0);
   });
 });
+
+test('Mission Control links a saved specification and repository to a real project', async ({ page, request }) => {
+  test.skip(!enabled, 'requires the local backend');
+  const base = 'http://127.0.0.1:8788';
+  const post = async (path, data, token) => {
+    const response = await request.post(base+'/api/v1'+path, {
+      data, headers: token ? { Authorization: 'Bearer '+token } : {}
+    });
+    expect(response.ok(), path + " HTTP " + response.status()).toBeTruthy();
+    return (await response.json()).data;
+  };
+  const {token} = await post('/auth/register', {
+    email: 'kb-'+Date.now()+'@example.com', password: 'knowledge test password', tenant_name: 'Knowledge'
+  });
+  const project = await post('/creation/projects', {
+    name: 'Inventory', idea: 'Track equipment locations in a warehouse', kind: 'website'
+  }, token);
+  await post('/repositories/import-local', {
+    name: 'inventory', files: {'stock.py': 'count = 3'}, docs_ingest: false
+  }, token);
+  await page.addInitScript(({base, token}) => {
+    localStorage.setItem('ergynth.apiBase', base);
+    sessionStorage.setItem('ergynth.token', token);
+  }, {base, token});
+  await page.goto('mission-control/');
+  await expect(page.locator('[data-testid=loading]')).toHaveCount(0);
+  await page.locator('[data-tab=knowledge]').click();
+  await page.getByLabel('Specification', {exact:true}).fill(
+    '# Inventory\n## Requirements\n- REQ-1: The system must track forklift locations.\n<img id="unsafe-preview" src=x>');
+  await page.getByText('Save document', {exact:true}).click();
+  await expect(page.locator('#kb-saved')).toContainText('Saved');
+  await expect(page.locator('#kb-preview summary')).toBeVisible();
+  await page.locator('#kb-link select[name=project]').selectOption(project.project_id);
+  await page.locator('#kb-link input').check();
+  await page.getByText('Link to project', {exact:true}).click();
+  await expect(page.locator('#kb-status')).toHaveText(/[1-9]\d* blocks linked · [1-9]\d* tasks added/);
+  await page.getByText('Save document', {exact:true}).click();
+  await expect(page.locator('#kb-saved')).toContainText('Already saved');
+  await page.locator('#kb-search input').fill('forklift');
+  await page.locator('#kb-search button').click();
+  await expect(page.locator('#kb-results')).toContainText('unsafe-preview');
+  await expect(page.locator('#unsafe-preview')).toHaveCount(0);
+  await page.locator('#kb-link select[name=source]').selectOption({index:2});
+  await expect(page.locator('#kb-preview')).toContainText('local-upload');
+  await page.getByText('Link to project', {exact:true}).click();
+  await expect(page.locator('#kb-status')).toHaveText(/[1-9]\d* nodes linked/);
+});

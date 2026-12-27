@@ -4,6 +4,11 @@ name: e2e-backend
 # Starts the API on 127.0.0.1:8788 (CORS for the preview origin), serves the
 # built app on 127.0.0.1:4173 and runs e2e/backend-flow.spec.js.
 on:
+  pull_request:
+    paths:
+      - "app/src/mission-*.js"
+      - "app/mission-control/**"
+      - "app/e2e/backend-flow.spec.js"
   push:
     branches: [main]
   workflow_dispatch:
