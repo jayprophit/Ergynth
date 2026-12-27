@@ -1,0 +1,91 @@
+{
+ "schema": "ergynth.ai-engineering-evidence/v1",
+ "stage": 102,
+ "stage_namespace": "Ergynth Wave 8 / ecosystem Stage 102",
+ "feature": "tenant-scoped equipment location management",
+ "status": "QUALIFIED",
+ "generated_at": "2026-12-27T18:46:09Z",
+ "provider": "OpenCode Go",
+ "model": "glm-5.3-flash",
+ "genuine_inference": true,
+ "inference_calls": 4,
+ "calls": [
+  {
+   "call": 1,
+   "tool": "go_chat",
+   "purpose": "initial implementation generation",
+   "prompt_tokens": 553,
+   "completion_tokens": 5000,
+   "total_tokens": 5553,
+   "finish": "length_truncated",
+   "actual_cost_gbp": 0,
+   "list_cost_usd": 0.00258295,
+   "session": "stage102-equipment"
+  },
+  {
+   "call": 2,
+   "tool": "go_chat",
+   "purpose": "retry concise generation",
+   "prompt_tokens": 251,
+   "completion_tokens": 2157,
+   "total_tokens": 2408,
+   "finish": "truncated_output",
+   "actual_cost_gbp": 0,
+   "list_cost_usd": 0.00111615,
+   "session": "stage102-equipment-2"
+  },
+  {
+   "call": 3,
+   "tool": "go_full",
+   "purpose": "complete migration and service module generation",
+   "prompt_tokens": 319,
+   "completion_tokens": 2476,
+   "total_tokens": 2795,
+   "finish": "stop",
+   "actual_cost_gbp": 0,
+   "list_cost_usd": 0.00128585,
+   "session": "stage102-equipment-full"
+  },
+  {
+   "call": 4,
+   "tool": "go_full",
+   "purpose": "complete unittest generation",
+   "prompt_tokens": 298,
+   "completion_tokens": 1372,
+   "total_tokens": 1670,
+   "finish": "stop",
+   "actual_cost_gbp": 0,
+   "list_cost_usd": 0.0007307,
+   "session": "stage102-equipment-test"
+  }
+ ],
+ "total_tokens": 12426,
+ "actual_additional_expenditure_gbp": 0,
+ "subscription_list_cost_usd": 0.00571565,
+ "source_files_sha256": {
+  "server/migrations/025_equipment_location.sql": "58f1a0c891851e8229f78aa20b6c3a2a862ab5b2048752fef33f6e4f0f2c5b43",
+  "server/equipment_location.py": "471ed4c1f6ca3d859240dc5fc2bad500de8baea92cc07cd96bc720b13f484349",
+  "server/tests/test_equipment_location.py": "91f847a5518ada1bdaa0e250567447be256a22e415b807dca218412a240ded3f"
+ },
+ "engineering_validation_corrections": [
+  "Corrected model-generated schema types tenant_id/equipment_id from INTEGER to TEXT to match Ergynth tenant/user identifiers and foreign keys.",
+  "Corrected model-generated tests: Database.migrate()/connect() signatures, initial history means register+2 updates=3 entries, delete on missing raises LookupError, added cross-tenant history/list denial and lat/lon both-or-none validation."
+ ],
+ "not_claimed": [
+  "No frontend changes in this bounded backend slice.",
+  "No production deployment.",
+  "No frontend integration in this bounded backend/migration slice",
+  "No project-dependency feature yet",
+  "No production deployment"
+ ],
+ "reproduction": {
+  "test_workflow": ".github/workflows/stage102-equipment-ai.yml",
+  "command": "python3 -m unittest server.tests.test_stage101_tenant_isolation server.tests.test_equipment_location -v"
+ },
+ "ci": {
+  "workflow": "stage102-equipment-ai",
+  "run_id": 52154796142,
+  "conclusion": "success",
+  "implementation_commit": "6fbc10345fbc70f2ce13ecf016be8bd6c79377038d8c585dc9f062946edf2150"
+ }
+}
