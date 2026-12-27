@@ -30,6 +30,7 @@ SOURCE_FILES = ("world_model/jepa.py", "world_model/jepa_v2.py",
                 "world_model/jepa_v3.py", "world_model/observable.py")
 QUALIFIED_SOURCE_DIGESTS = {
     "76b4d3506f7190d86a1a5515358cb2b95a4cd3ba": "sha256:73a54a6597f1b4c18e2feb4aac1f737ecbef0691784724d3143d78b1dbd712fe",
+    "6ca94ba74d3d509bcb7a83a0235bc7e7443f48f4": "sha256:3ed082cd5b8eb8ba1d83156cbc69a13f5dcb8f5af5a48beb5c9e5610fafb0750",
 }
 
 

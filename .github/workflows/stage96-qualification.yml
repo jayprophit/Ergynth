@@ -1,0 +1,41 @@
+name: stage96-qualification
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: checkout verified revision
+        run: |
+          set -euxo pipefail
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch -q --depth=1 origin "${GITHUB_SHA}"
+          git checkout -q --detach FETCH_HEAD
+      - name: fetch and verify canonical restored Genesis revision with git metadata
+        run: |
+          set -euxo pipefail
+          git init -q "${RUNNER_TEMP}/genesis"
+          git -C "${RUNNER_TEMP}/genesis" remote add origin https://github.com/jayprophit/Genesis.git
+          git -C "${RUNNER_TEMP}/genesis" fetch -q --depth=1 origin 6ca94ba74d3d509bcb7a83a0235bc7e7443f48f4
+          git -C "${RUNNER_TEMP}/genesis" checkout -q --detach FETCH_HEAD
+          test "$(git -C "${RUNNER_TEMP}/genesis" rev-parse HEAD)" = "6ca94ba74d3d509bcb7a83a0235bc7e7443f48f4"
+      - name: run Stage 96 canonical Genesis and predictive benchmark qualification
+        id: qualification
+        run: |
+          set -euo pipefail
+          python3 scripts/stage96_qualify.py --genesis-root "${RUNNER_TEMP}/genesis" \
+            --genesis-commit 6ca94ba74d3d509bcb7a83a0235bc7e7443f48f4 \
+            --output "${RUNNER_TEMP}/stage96-qualification.json" | tee "${RUNNER_TEMP}/qual.out"
+      - name: upload qualification evidence including failure reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage96-qualification
+          path: ${{ runner.temp }}/stage96-qualification.json
+          if-no-files-found: error
