@@ -1,0 +1,23 @@
+{
+ "schema": "ergynth.engineering-evidence/v1",
+ "stage": 104,
+ "feature": "authenticated equipment-location and project-dependency HTTP API integration",
+ "status": "IMPLEMENTED_PENDING_CI",
+ "changes": [
+  "server/api.py: /api/v1/equipment CRUD/search/history endpoints with session-derived tenant/actor, role gates, validation and commit/rollback mapping",
+  "server/api.py: /api/v1/dependencies add/remove/list/prerequisites/dependents/order/blocked/impact endpoints with cycle/validation errors",
+  "server/project_dependencies.py: BEGIN IMMEDIATE concurrency guard and subset topo ordering fix",
+  "migration 026 dependency export/erasure/backup/restore API+lifecycle tests"
+ ],
+ "files_sha256": {
+  "ergynth_stage104/server/api.py": "090a9cc54c5d615b0bccc263350660e4950ae7625a720444b81162a39c4f3223",
+  "ergynth_stage104/server/project_dependencies.py": "dcb75f646aff9bab9519c0c5b9d9c895aa25bc2e83a150b45f7545b0d632d033",
+  "ergynth_stage104/server/tests/test_stage104_api.py": "6f4e2be249c757ff6658f8de9a9b2eacce803a4029d364c5cd3b6aff790c3964"
+ },
+ "not_claimed": [
+  "CI pending at evidence creation",
+  "No frontend/browser E2E yet",
+  "No Ergynth-internal live provider execution yet"
+ ],
+ "generated_at": "2026-12-27T19:18:18Z"
+}

@@ -3,13 +3,13 @@ export function mountField(main, api, esc, tab) {
   const panel = document.createElement('div');
   main.replaceChildren(panel);
   panel.style.overflowWrap = 'anywhere';
-  const path = '/business/' + tab;
+  const path = '/' + tab;
   const $ = selector => panel.querySelector(selector);
   const coords = `<div class="row">
     <label>Latitude <input type="number" step="any" min="-90" max="90" name="latitude"></label>
     <label>Longitude <input type="number" step="any" min="-180" max="180" name="longitude"></label>
     </div><small>Optional · Enter both coordinates or leave both blank.</small>`;
-  const location = `<input name="location" aria-label="Location" placeholder="Location" required maxlength="300">${coords}`;
+  const location = `<input name="location" aria-label="Location" placeholder="Location" required maxlength="240">${coords}`;
   const option = (id, label) => `<option value="${esc(id)}">${esc(label)}</option>`;
   const position = item => esc(item.location) + (item.latitude == null ? '' :
     ' · '+esc(item.latitude)+', '+esc(item.longitude));
@@ -42,7 +42,7 @@ export function mountField(main, api, esc, tab) {
     finally { panel.inert = false; busy = false; }
   }
   async function inventory(selected = '') {
-    const items = await api.get(path+'?q='+encodeURIComponent($('#find').elements.q.value));
+    const items = await api.get(path+'?location='+encodeURIComponent($('#find').elements.q.value));
     list.innerHTML = items.map(item => `<article class="subcard">
       <strong>${esc(item.name)}</strong> · ${esc(item.equipment_id)}
       <p>${position(item)}</p>
@@ -53,7 +53,7 @@ export function mountField(main, api, esc, tab) {
   }
   async function history(button) {
     const id = button.dataset.view;
-    const entries = await api.get(path+'/history?id='+encodeURIComponent(id));
+    const entries = await api.get(path+'/'+encodeURIComponent(id)+'/history');
     button.nextElementSibling.innerHTML = `<ol>${entries.map(e =>
       `<li>${position(e)} · ${esc(e.changed_at)}</li>`).join('')}</ol>
       <form class="stack" data-move="${esc(id)}">${location}
@@ -62,7 +62,14 @@ export function mountField(main, api, esc, tab) {
   }
   async function dependencies() {
     const select = $('#project'), id = select.value;
-    const result = await api.get(path+'?id='+encodeURIComponent(id));
+    const query = '?project_id='+encodeURIComponent(id);
+    const [projects, links, blocked, prerequisites, dependents] = await Promise.all([
+      api.get(path+'/projects'), ...(id ? [
+        api.get(path+query), api.get(path+'/blocked'),
+        api.get(path+'/prerequisites'+query), api.get(path+'/dependents'+query)
+      ] : [])
+    ]);
+    const result = {projects, links, blocked_by: blocked?.[id] || [], prerequisites, dependents};
     const names = new Map(result.projects.map(p => [p.id, p.business+' · '+p.customer_name+' · '+p.brief.slice(0,50)+' · '+p.id.slice(-8)]));
     const choices = except => [...names].filter(([key]) => key !== except)
       .map(([key,label]) => option(key,label)).join('');
@@ -101,11 +108,13 @@ export function mountField(main, api, esc, tab) {
         return 'Link saved.';
       }
       for (const key of ['latitude', 'longitude']) data[key] = data[key] === '' ? null : Number(data[key]);
-      if (form.dataset.move) data.equipment_id = form.dataset.move;
-      await api.post(path+(form.dataset.move ? '/move' : ''), data);
+      const id = form.dataset.move || data.equipment_id.trim();
+      if (id === '.' || id === '..') throw new Error('Choose a different asset ID.');
+      if (form.dataset.move) await api.request('PATCH', path+'/'+encodeURIComponent(id), data);
+      else await api.post(path, data);
       form.reset();
       $('#find').reset();
-      await inventory(data.equipment_id.trim());
+      await inventory(id);
       return 'Location saved.';
     });
   };
