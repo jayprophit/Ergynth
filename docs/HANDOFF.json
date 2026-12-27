@@ -3,33 +3,32 @@
   "written": "2026-12-27",
   "repository": "jayprophit/Ergynth",
   "branch": "main",
-  "verified_baseline_commit": "80757c2786a0fbe02ae7d964e00be8e3c8cd0378ffd03468a657e9eab22806fb",
+  "verified_baseline_commit": "b3fa479bfa32eee8ab5e604fe8e03d2d4d9fa772eeec25a699ba27e26efcecb5",
   "merged_pr": {
-    "number": 14,
-    "merge_commit": "80757c2786a0fbe02ae7d964e00be8e3c8cd0378ffd03468a657e9eab22806fb",
-    "head_commit": "1f5e0f49177f9a7e902c038ab309b327141b486cda22fb4bce121c0d30f62289",
-    "base_before_pr": "3de2df5d55be6e9cea4e466cb5c0c3c7420dc4d8dc44c3d824037cb49183967d",
-    "note": "PR #14 merged after all 11 checks green; 296 backend tests (2 local skips run on Linux CI); schema v18; £0"
+    "number": 16,
+    "merge_commit": "b3fa479bfa32eee8ab5e604fe8e03d2d4d9fa772eeec25a699ba27e26efcecb5",
+    "head_commit": "ae45ddebce6340ae01e3e76bf23306562d73d07f975cf1721f713ee2c0b879a3",
+    "base_before_pr": "a22af685559be319ea27e08f5ae5fa8c52a3208bbbe30c69b9ed7d28ba5d5612",
+    "note": "PR #16 all 11 checks green; 302 backend tests (2 local skips); £0"
   },
   "schema_version": 18,
-  "backend_tests": 296,
+  "backend_tests": 302,
   "requirements_registry": {
     "total": 630,
     "original_preserved": 590,
     "new_separately_tracked": 40,
     "work_packages": 76,
-    "weighted_pct": 27.4,
-    "any_progress_pct": 39.8,
+    "weighted_pct": 27.8,
+    "any_progress_pct": 40.5,
     "complete_pct": 0.3,
     "pillar_estimate_pct": 20.33,
     "note": "590 original + 6 MAT + 8 federation + 7 Wave5 business/HTTP + 6 Mission Control + 6 Creation Engine + 7 Wave7 creation v2/providers"
   },
   "ci_verified": {
-    "commit": "1f5e0f49177f9a7e902c038ab309b327141b486cda22fb4bce121c0d30f62289",
-    "workflow": "ci + quality + harness + lighthouse",
+    "commit": "ae45ddebce6340ae01e3e76bf23306562d73d07f975cf1721f713ee2c0b879a3",
     "passed": 11,
     "total": 11,
-    "note": "all PR #14 checks success; post-merge main CI 10/10 success including deployed Playwright e2e, backend integration e2e, Lighthouse"
+    "note": "all PR #16 checks green"
   },
   "spend_gbp": 0,
   "implemented": [
@@ -68,7 +67,10 @@
     "Mission Control Create tab: conversation thread + send-change form, version history + restore, progress percentages; Providers tab: connection create/test/disable/enable/revoke/list",
     "Genuine live AI inference execution qualified via OpenCode Go included endpoint (env ref OPENCODE_GO_API_KEY; model iceman-contributor-free; response ERGYNTH_LIVE_OK; 62 tokens; cost 0; simulated=false), evidence docs/evidence/wave8-live-inference.json; OpenCodeGoProvider adapter with x-opencode-session; explicit free-model billing class; no paid fallback",
     "Provider Connection Manager Wave 8: migration 018 probe evidence columns; live probe + read-only model discovery endpoints; honest states INFERENCE_VERIFIED/AUTHENTICATED/AVAILABLE/RATE_LIMITED/DEGRADED/OFFLINE; sanitized evidence only",
-    "Registry consistency: server/requirements.py validation + requirements/registry.lock.json; check-requirements uses validator; backend and Playwright derive totals from registry; PR #13 concurrent app fixes preserved"
+    "Registry consistency: server/requirements.py validation + requirements/registry.lock.json; check-requirements uses validator; backend and Playwright derive totals from registry; PR #13 concurrent app fixes preserved",
+    "Genuine provider-backed Creation Engine: server/ai_runtime.py + creation_ai.py; create_project(use_ai=True) generated a website with OpenCode Go gpt-5.6-luna (4,456 tokens, cost 0, ai_executed=true) and converse(use_ai=True) applied a live AI file edit as version 2; deterministic fallback labelled",
+    "Executable full-stack reference generator (server/fullstack_templates.py): stdlib backend/SQLite/PBKDF2 auth/bearer sessions/tenant isolation/project-task CRUD/responsive frontend/migrations/tests; generated tests executed in isolated temp dir 2/2 passed",
+    "OpenCode Go included subscription models classified subscription (existing plan allowance) with no pay-as-you-go fallback; free model free_tier"
   ],
   "not_implemented_highlights": [
     "Genuine live AI inference EXECUTED at minimal probe/model-discovery level via OpenCode Go (zero cost); genuine AI conversational creation/generation, streaming and multimodal ingestion remain outstanding.",
@@ -230,6 +232,37 @@
       "commit": "80757c2786a0fbe02ae7d964e00be8e3c8cd0378ffd03468a657e9eab22806fb",
       "checks": "10/10 success including deployed Playwright, backend integration e2e, Lighthouse"
     },
+    "spend_gbp": 0
+  },
+  "wave8_batch2_evidence": {
+    "pr": 16,
+    "tests": 302,
+    "schema": 18,
+    "requirements": 630,
+    "live_ai_creation": {
+      "website": {
+        "ai_executed": true,
+        "provider": "opencode_go",
+        "model": "gpt-5.6-luna",
+        "usage_total_tokens": 4456,
+        "cost": 0,
+        "static_tests": true
+      },
+      "conversation_edit": {
+        "ai_executed": true,
+        "version": 2,
+        "changed_paths": [
+          "index.html"
+        ]
+      }
+    },
+    "fullstack_reference": {
+      "generator": "deterministic",
+      "tests_run": 2,
+      "passed": true,
+      "ai_executed": false
+    },
+    "evidence": "docs/evidence/wave8-batch2-ai-creation.json",
     "spend_gbp": 0
   }
 }
