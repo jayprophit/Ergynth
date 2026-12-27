@@ -240,7 +240,7 @@ class Api:
                     and not route.startswith("/workers/remote/") and not route.startswith("/mat") and not route.startswith("/business")
                     and not route.startswith("/hive") and not route.startswith("/ecosystem") and not route.startswith("/requirements")
                     and not route.startswith("/creation")
-                    and not route.startswith("/providers") and not route.startswith("/knowledge")):
+                    and not route.startswith("/providers") and not route.startswith("/knowledge") and not route.startswith("/repositories") and not route.startswith("/execution")):
                 return err(404, "not_found", "Unknown route")
 
             if not token:
@@ -475,6 +475,11 @@ class Api:
                             return err(422, "invalid_paths", "changed_paths list required")
                         return 200, {"data": dev_graph.impact(conn, user["tenant_id"], pid,
                                                                [str(x) for x in paths][:50])}
+                    if len(parts) == 2 and parts[1] == "contained-tests" and method == "POST":
+                        if user["role"] not in WRITE_ROLES:
+                            return err(403, "forbidden", "Your role cannot execute project tests")
+                        from . import containment as c_mod
+                        return 200, {"data": c_mod.run_project_tests(conn, user["tenant_id"], pid)}
                     if len(parts) == 2 and parts[1] == "predict" and method == "POST":
                         from . import predictive as pred_mod
                         try:
@@ -831,6 +836,50 @@ class Api:
                 except pm_mod.ProviderManagerError as exc:
                     return err(422, "provider_connection_error", str(exc))
                 return err(404, "not_found", "Unknown provider connection route")
+            if route == "/execution/containment" and method == "GET":
+                from . import containment as c_mod
+                return 200, {"data": c_mod.status()}
+            if route == "/repositories" or route.startswith("/repositories/"):
+                from . import repo_intel as ri_mod
+                if route == "/repositories" and method == "GET":
+                    return 200, {"data": ri_mod.list_repositories(conn, user["tenant_id"])}
+                if route == "/repositories/import" and method == "POST":
+                    if user["role"] not in WRITE_ROLES:
+                        return err(403, "forbidden", "Your role cannot import repositories")
+                    if any(k in data for k in ("token", "access_token", "api_key")):
+                        return err(422, "secret_rejected", "Raw credentials are not accepted; server-side credential reference only")
+                    try:
+                        out = ri_mod.import_github(conn, user["tenant_id"], data.get("owner"), data.get("repo"),
+                                                   ref=data.get("ref"), max_files=int(data.get("max_files", 120)))
+                    except ri_mod.RepoError as exc:
+                        return err(422, "repository_error", str(exc))
+                    return 201, {"data": out}
+                if route == "/repositories/import-local" and method == "POST":
+                    if user["role"] not in WRITE_ROLES:
+                        return err(403, "forbidden", "Your role cannot import repositories")
+                    try:
+                        out = ri_mod.import_repository(conn, user["tenant_id"], data.get("name"), data.get("files"),
+                                                       provider="local-upload", docs_ingest=bool(data.get("docs_ingest", True)))
+                    except ri_mod.RepoError as exc:
+                        return err(422, "repository_error", str(exc))
+                    return 201, {"data": out}
+                if route.startswith("/repositories/") and method == "GET":
+                    parts = [p for p in route[len("/repositories/"):].split("/") if p]
+                    if len(parts) == 1:
+                        try:
+                            return 200, {"data": ri_mod.get_repository(conn, user["tenant_id"], parts[0], include_files=query.get("files", ["0"])[0] == "1")}
+                        except ri_mod.RepoError as exc:
+                            return err(404, "not_found", str(exc))
+                if route.startswith("/repositories/") and route.endswith("/graph-sync") and method == "POST":
+                    if user["role"] not in WRITE_ROLES:
+                        return err(403, "forbidden", "Your role cannot sync repository graph")
+                    rid = route[len("/repositories/"):-len("/graph-sync")].strip("/")
+                    try:
+                        out = ri_mod.sync_to_graph(conn, user["tenant_id"], rid, project_id=data.get("project_id"))
+                    except ri_mod.RepoError as exc:
+                        return err(422, "repository_error", str(exc))
+                    return 200, {"data": out}
+                return err(404, "not_found", "Unknown repository route")
             if route == "/knowledge" or route.startswith("/knowledge/"):
                 from . import knowledge as kn_mod
                 if route == "/knowledge/documents" and method == "GET":

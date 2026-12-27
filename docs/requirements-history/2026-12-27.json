@@ -3,9 +3,9 @@
  "metrics": {
   "registered_scope": 630,
   "scope_coverage_work_packages": 77,
-  "weighted_implementation_progress_pct": 28.5,
+  "weighted_implementation_progress_pct": 28.6,
   "fully_completed_pct": 0.3,
-  "any_progress_pct": 41.6,
+  "any_progress_pct": 41.7,
   "integration_or_better_pct": 0.3,
   "tested_or_better_pct": 0.8,
   "live_or_independent_pct": 0.3,
@@ -13,9 +13,9 @@
  },
  "counts_by_status": {
   "IMPLEMENTED": 183,
-  "NOT_STARTED": 368,
+  "NOT_STARTED": 367,
   "COMPLETE": 2,
-  "PARTIAL": 69,
+  "PARTIAL": 70,
   "SPECIFIED": 2,
   "TESTED": 3,
   "SIMULATED": 3
@@ -97,6 +97,6 @@
   "POL-WP-105": 64.3,
   "POL-WP-106": 66.7,
   "POL-WP-107": 54.2,
-  "POL-WP-108": 57.1
+  "POL-WP-108": 64.3
  }
 }

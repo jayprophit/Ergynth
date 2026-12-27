@@ -1,0 +1,427 @@
+{
+  "schema": "ergynth.wave8.batch9.repo-intelligence/1",
+  "credential_value_recorded": false,
+  "spend_gbp": 0,
+  "containment": {
+    "available": false,
+    "backend": "unavailable",
+    "os_containment": false,
+    "filesystem_boundary": "no execution",
+    "network_isolation": "not enforced (no namespace backend qualified)",
+    "enforced_if_available": [
+      "isolated Python -I",
+      "minimal environment excluding parent secrets",
+      "wall-clock timeout with process-group termination",
+      "CPU seconds limit",
+      "address-space limit",
+      "file-size limit",
+      "temporary workspace cleanup"
+    ],
+    "reason_unavailable": "subprocess execution unavailable on this platform: [Errno 45] ios does not support processes.",
+    "note": "Do not describe this as OS-level containment without container/namespace negative tests."
+  },
+  "repository_import": {
+    "ok": true,
+    "repository_id": "repo_b632eba79c5f7ce2",
+    "provider": "github",
+    "commit_sha": "be00148172589bd5c10a5f1167ffb08567e01dfe4b026e7dfb3b9553430ee032",
+    "branch": "main",
+    "licence": "MIT",
+    "file_count": 140,
+    "languages": {
+      "javascript": 42,
+      "css": 8,
+      "markdown": 14,
+      "json": 29,
+      "python": 29,
+      "yaml": 18
+    },
+    "symbol_counts": {
+      "function": 1037,
+      "class": 39,
+      "method": 83
+    },
+    "syntax_aware_files": [
+      "server/agents.py",
+      "server/ai_runtime.py",
+      "server/ai_teams.py",
+      "server/ai_tools.py",
+      "server/api.py",
+      "server/approvals.py",
+      "server/auth.py",
+      "server/auto_dev.py",
+      "server/budgets.py",
+      "server/business_workflow.py",
+      "server/creation.py",
+      "server/creation_ai.py",
+      "server/dashboard.py",
+      "server/db.py",
+      "server/dev_graph.py",
+      "server/federation.py",
+      "server/file_mutation.py",
+      "server/finance.py",
+      "server/fullstack_ai.py",
+      "server/fullstack_templates.py"
+    ],
+    "dependency_count": 235,
+    "test_files_count": 0,
+    "endpoints": [],
+    "database_tables": [
+      {
+        "name": "schema_migrations",
+        "file": "server/db.py"
+      },
+      {
+        "name": "users",
+        "file": "server/fullstack_templates.py"
+      },
+      {
+        "name": "sessions",
+        "file": "server/fullstack_templates.py"
+      },
+      {
+        "name": "projects",
+        "file": "server/fullstack_templates.py"
+      },
+      {
+        "name": "tasks",
+        "file": "server/fullstack_templates.py"
+      },
+      {
+        "name": "users",
+        "file": "server/fullstack_templates.py"
+      },
+      {
+        "name": "sessions",
+        "file": "server/fullstack_templates.py"
+      },
+      {
+        "name": "projects",
+        "file": "server/fullstack_templates.py"
+      },
+      {
+        "name": "tasks",
+        "file": "server/fullstack_templates.py"
+      }
+    ],
+    "security_sensitive_files": [
+      "app/src/security.js",
+      "server/approvals.py",
+      "server/auth.py",
+      "server/budgets.py",
+      "server/business_workflow.py"
+    ],
+    "requirement_mapping_sample": [
+      {
+        "block_id": "kb_f2a9975ac8316874",
+        "description": "Causali E is not automatically treated as established physical law. Individual statements must be tested against mathematics, experiment and existing scientific knowledge.",
+        "matched_symbols": [],
+        "implementation_status": "missing",
+        "tested": false
+      },
+      {
+        "block_id": "kb_4e7ec140bbc3509b",
+        "description": "These categories must remain distinguishable.",
+        "matched_symbols": [],
+        "implementation_status": "missing",
+        "tested": false
+      },
+      {
+        "block_id": "kb_e024a7dca7dfbaad",
+        "description": "Uncertainty must be retained where known.",
+        "matched_symbols": [],
+        "implementation_status": "missing",
+        "tested": false
+      },
+      {
+        "block_id": "kb_16a3f9aad5db6c1d",
+        "description": "Sources and provenance must be traceable.",
+        "matched_symbols": [
+          "_provenance",
+          "provenance"
+        ],
+        "implementation_status": "candidate-implemented",
+        "tested": false
+      },
+      {
+        "block_id": "kb_841c1188ab89e1b6",
+        "description": "Measured values must be distinguishable from calculated, predicted and hypothetical values.",
+        "matched_symbols": [],
+        "implementation_status": "missing",
+        "tested": false
+      },
+      {
+        "block_id": "kb_848678c04c95d14f",
+        "description": "Units must be explicit.",
+        "matched_symbols": [],
+        "implementation_status": "missing",
+        "tested": false
+      },
+      {
+        "block_id": "kb_a44007ee7e671143",
+        "description": "A property must include its conditions when those conditions materially affect the value.",
+        "matched_symbols": [],
+        "implementation_status": "missing",
+        "tested": false
+      },
+      {
+        "block_id": "kb_d2981b9cb40acf4f",
+        "description": "Added unittest file `test_summarise.py` must pass alongside existing baseline tests.",
+        "matched_symbols": [],
+        "implementation_status": "missing",
+        "tested": false
+      },
+      {
+        "block_id": "kb_4eacb25b5042999b",
+        "description": "REQ-3: The function must preserve all existing behaviour of `generate_fullstack_files`.",
+        "matched_symbols": [
+          "generate_fullstack_files"
+        ],
+        "implementation_status": "candidate-implemented",
+        "tested": false
+      },
+      {
+        "block_id": "kb_1bb2ce7c43251750",
+        "description": "REQ-1: The system must add a top-level function `summarise_files(files)` to `fullstack_templates.py` returning `{'count': int, 'total_bytes': int, 'paths': sorted list of keys}`.",
+        "matched_symbols": [
+          "_files"
+        ],
+        "implementation_status": "candidate-implemented",
+        "tested": false
+      }
+    ],
+    "gaps": {
+      "missing_requirements_count": 9,
+      "missing_requirements_sample": [
+        {
+          "block_id": "kb_f2a9975ac8316874",
+          "description": "Causali E is not automatically treated as established physical law. Individual statements must be tested against mathematics, experiment and existing scientific knowledge.",
+          "matched_symbols": [],
+          "implementation_status": "missing",
+          "tested": false
+        },
+        {
+          "block_id": "kb_4e7ec140bbc3509b",
+          "description": "These categories must remain distinguishable.",
+          "matched_symbols": [],
+          "implementation_status": "missing",
+          "tested": false
+        },
+        {
+          "block_id": "kb_e024a7dca7dfbaad",
+          "description": "Uncertainty must be retained where known.",
+          "matched_symbols": [],
+          "implementation_status": "missing",
+          "tested": false
+        },
+        {
+          "block_id": "kb_841c1188ab89e1b6",
+          "description": "Measured values must be distinguishable from calculated, predicted and hypothetical values.",
+          "matched_symbols": [],
+          "implementation_status": "missing",
+          "tested": false
+        },
+        {
+          "block_id": "kb_848678c04c95d14f",
+          "description": "Units must be explicit.",
+          "matched_symbols": [],
+          "implementation_status": "missing",
+          "tested": false
+        }
+      ],
+      "untested_components_count": 100,
+      "security_sensitive_count": 5
+    },
+    "documents_ingested_count": 13,
+    "api_token_reference_used": true,
+    "limitations": [
+      "Python uses AST syntax-aware analysis; other languages currently use labelled text-pattern analyzers",
+      "endpoint/SQL discovery is heuristic; call graph and full type resolution are not yet implemented",
+      "binary files and files over 1 MiB are skipped"
+    ]
+  },
+  "graph_integration": {
+    "ok": true,
+    "project_id": "cp_0f0336662191ccb7",
+    "nodes_linked": 1299,
+    "graph_node_count": 1380,
+    "contains_repository_node": true
+  },
+  "requirement_extraction": {
+    "requirement_blocks": [
+      {
+        "id": "kb_1bb2ce7c43251750",
+        "entity_type": "requirement",
+        "description": "REQ-1: The system must add a top-level function `summarise_files(files)` to `fullstack_templates.py` returning `{'count': int, 'total_bytes': int, 'paths': sorted list of keys}`.",
+        "source_location": "line 7"
+      },
+      {
+        "id": "kb_43465932a7377d05",
+        "entity_type": "constraint",
+        "description": "REQ-2: The function must compute `total_bytes` using UTF-8 encoding of each content string and must not mutate the input mapping.",
+        "source_location": "line 8"
+      },
+      {
+        "id": "kb_4eacb25b5042999b",
+        "entity_type": "requirement",
+        "description": "REQ-3: The function must preserve all existing behaviour of `generate_fullstack_files`.",
+        "source_location": "line 9"
+      },
+      {
+        "id": "kb_ef89e6f25ae691a3",
+        "entity_type": "acceptance_criteria",
+        "description": "Acceptance Criteria",
+        "source_location": "line 11"
+      },
+      {
+        "id": "kb_7b0515803af8811f",
+        "entity_type": "acceptance_criteria",
+        "description": "Acceptance test 1 verifies empty input returns `{'count': 0, 'total_bytes': 0, 'paths': []}`.",
+        "source_location": "line 12"
+      },
+      {
+        "id": "kb_07b796894dfe4e38",
+        "entity_type": "acceptance_criteria",
+        "description": "Acceptance test 2 verifies multiple files including non-ASCII text return accurate count and UTF-8 byte total.",
+        "source_location": "line 13"
+      },
+      {
+        "id": "kb_89c6e0540ff51d33",
+        "entity_type": "acceptance_criteria",
+        "description": "Acceptance test 3 verifies unsorted input keys return sorted path output.",
+        "source_location": "line 14"
+      },
+      {
+        "id": "kb_d2981b9cb40acf4f",
+        "entity_type": "requirement",
+        "description": "Added unittest file `test_summarise.py` must pass alongside existing baseline tests.",
+        "source_location": "line 15"
+      },
+      {
+        "id": "kb_3c96f6bc275db331",
+        "entity_type": "constraint",
+        "description": "Must not require external dependencies or credentials.",
+        "source_location": "line 18"
+      },
+      {
+        "id": "kb_38f1c51ddc3034f9",
+        "entity_type": "constraint",
+        "description": "Must not modify unrelated functions or behaviour.",
+        "source_location": "line 19"
+      }
+    ],
+    "source_document_ids": [
+      "kd_17983360b25419a4"
+    ]
+  },
+  "prediction": {
+    "prediction_id": "wmp_edc7c3f7a6f2a745",
+    "risk": 0.525,
+    "recommended": "test_first",
+    "alternatives": [
+      "direct_change",
+      "test_first",
+      "staged_change"
+    ],
+    "authoritative": false
+  },
+  "repository_development": {
+    "ok": true,
+    "workspace_project": "cp_fba5d9afe36b83da",
+    "source_repository": "repo_b632eba79c5f7ce2",
+    "changed_paths": [
+      "fullstack_templates.py",
+      "test_summarise.py"
+    ],
+    "tests_after": {
+      "tests_run": 4,
+      "failures": 0,
+      "errors": 0,
+      "passed": true,
+      "output_sha256": "sha256:e6ec182765cd965f2837d8eeaef5a64af48a104f245cd1a0b7281559194c57c1"
+    },
+    "verification": {
+      "verified": true,
+      "provider": "opencode_go",
+      "model": "glm-5.3-flash",
+      "independence_level": "distinct-model-shared-provider",
+      "shared_provider": true,
+      "independence_claimed": false
+    },
+    "rollback_verified": true,
+    "production_repository_modified": false,
+    "commit_manifest": {
+      "prepared": true,
+      "published": false,
+      "publication_status": "prepared-local-qualification-only; no remote branch/PR created in this run",
+      "branch": "ergynth/wave8-repository-dev",
+      "base_commit": "be00148172589bd5c10a5f1167ffb08567e01dfe4b026e7dfb3b9553430ee032",
+      "files": [
+        {
+          "path": "fullstack_templates.py",
+          "before_sha256": "sha256:e59354e13647949fea3b03a8dc5bff91dd91bf660a5316488e7f7bb1a0f8d32b",
+          "after_sha256": "sha256:b552131cb4a683868d7d8e0b6c55c1b7f5dbe42183cf69504ab889b3c580c934",
+          "diff_preview": "--- v1/fullstack_templates.py\n+++ v3/fullstack_templates.py\n@@ -1,6 +1,15 @@\n \"\"\"Deterministic full-stack reference application templates (stdlib backend + SQLite + auth).\"\"\"\n from __future__ import annotations\n import html, json\n+\n+\n+def summarise_files(files) -> dict:\n+    \"\"\"Return summary information for a mapping of file contents.\"\"\"\n+    return {\n+        'count': len(files),\n+        'total_bytes': sum(len(content.encode('utf-8')) for content in files.values()),\n+        'paths': sorted(files.keys()),\n+    }\n \n \n def generate_fullstack_files(name: str, idea: str) -> dict:\n"
+        },
+        {
+          "path": "test_summarise.py",
+          "before_sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "after_sha256": "sha256:8d5f99719dbc9c08bc61579a915c1b19eaf0543fb590708a747ae586c2621dec",
+          "diff_preview": "--- v1/test_summarise.py\n+++ v3/test_summarise.py\n@@ -0,0 +1,33 @@\n+import unittest\n+\n+from fullstack_templates import summarise_files\n+\n+\n+class SummariseFilesTests(unittest.TestCase):\n+    def test_empty_input(self):\n+        self.assertEqual(\n+            summarise_files({}),\n+            {'count': 0, 'total_bytes': 0, 'paths': []},\n+        )\n+\n+    def test_multiple_files_use_utf8_byte_lengths(self):\n+        files = {'index.html': 'Hello', '\u4e16\u754c.txt': '\u4f60\u597d'}\n+        self.assertEqual(\n+            summarise_files(files),\n+            {\n+                'count': 2,\n+                'total_bytes': len('Hello'.encode('utf-8')) + len('\u4f60\u597d'.encode('utf-8')),\n+                'paths': ['index.html', '\u4e16\u754c.txt'],\n+            },\n+        )\n+\n+    def test_paths_are_sorted_and_input_is_unchanged(self):\n+        files = {'z.txt': 'z', 'a.txt': 'a', 'm.txt': 'm'}\n+        original = files.copy()\n+        result = summarise_files(files)\n+        self.assertEqual(result['paths'], ['a.txt', 'm.txt', 'z.txt'])\n+        self.assertEqual(files, original)\n+\n+\n+if __name__ == '__main__':\n+    unittest.main()\n"
+        }
+      ],
+      "tests": {
+        "tests_run": 4,
+        "failures": 0,
+        "errors": 0,
+        "passed": true,
+        "output_sha256": "sha256:e6ec182765cd965f2837d8eeaef5a64af48a104f245cd1a0b7281559194c57c1"
+      },
+      "review": {
+        "verified": true,
+        "provider": "opencode_go",
+        "model": "glm-5.3-flash",
+        "independence_level": "distinct-model-shared-provider",
+        "shared_provider": true,
+        "independence_claimed": false
+      },
+      "rollback": {
+        "performed": true,
+        "restored_from": 1,
+        "new_version": 4,
+        "verified": true,
+        "baseline_digest": "sha256:428e367885fe8cb889655bbd0340f4534093557d7261148104c6e0214c21abd4",
+        "final_digest": "sha256:428e367885fe8cb889655bbd0340f4534093557d7261148104c6e0214c21abd4",
+        "history_versions": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    "prediction_evaluated": {
+      "error": 0.5556,
+      "actual": {
+        "passed": true,
+        "changed_paths": [
+          "fullstack_templates.py",
+          "test_summarise.py"
+        ],
+        "tokens_used": 32156
+      }
+    },
+    "trace": [
+      "repository:repo_b632eba79c5f7ce2@be0014817258",
+      "source_document:kd_17983360b25419a4",
+      "requirements:kb_1bb2ce7c43251750",
+      "graph_project:cp_0f0336662191ccb7",
+      "workspace_project:cp_fba5d9afe36b83da",
+      "changed_files:fullstack_templates.py,test_summarise.py",
+      "tests_passed:True",
+      "review_verified:True",
+      "publication:prepared_not_pushed"
+    ]
+  },
+  "ok": true
+}
