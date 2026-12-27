@@ -870,6 +870,17 @@ class Api:
                             return 200, {"data": ri_mod.get_repository(conn, user["tenant_id"], parts[0], include_files=query.get("files", ["0"])[0] == "1")}
                         except ri_mod.RepoError as exc:
                             return err(404, "not_found", str(exc))
+                if route.startswith("/repositories/") and route.endswith("/contained-tests") and method == "POST":
+                    if user["role"] not in WRITE_ROLES:
+                        return err(403, "forbidden", "Your role cannot execute repository tests")
+                    rid = route[len("/repositories/"):-len("/contained-tests")].strip("/")
+                    if not rid or "/" in rid:
+                        return err(404, "not_found", "Unknown repository route")
+                    from . import repo_execution
+                    out = repo_execution.run_repository_tests(
+                        conn, user["tenant_id"], rid, commit_sha=data.get("commit_sha"),
+                        test_files=data.get("test_files"), timeout=min(float(data.get("timeout", 30)), 60.0))
+                    return 200, {"data": out}
                 if route.startswith("/repositories/") and route.endswith("/graph-sync") and method == "POST":
                     if user["role"] not in WRITE_ROLES:
                         return err(403, "forbidden", "Your role cannot sync repository graph")
