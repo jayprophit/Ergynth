@@ -747,6 +747,19 @@ class Api:
                 from . import business_workflow as biz_mod
                 if user["role"] not in WRITE_ROLES and method != "GET":
                     return err(403, "forbidden", "Your role cannot modify business workflows")
+                if route.startswith(("/business/equipment", "/business/dependencies")):
+                    from . import field_api
+                    from urllib.parse import parse_qs
+                    query = parse_qs(qs)
+                    try:
+                        result = field_api.handle(conn, user, route[len("/business/"):], method, data, query)
+                    except ValueError as exc:
+                        return err(422, "invalid_field_request", str(exc))
+                    except LookupError as exc:
+                        if str(exc) == "equipment already registered":
+                            return err(409, "duplicate_equipment", str(exc))
+                        return err(404, "not_found", "Record or operation not found")
+                    return 200, {"data": result}
                 if route == "/business":
                     if method == "GET":
                         return 200, {"data": biz_mod.list_businesses(conn, user["tenant_id"])}

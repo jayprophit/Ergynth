@@ -109,3 +109,60 @@ test('Mission Control links a saved specification and repository to a real proje
   await page.getByText('Link to project', {exact:true}).click();
   await expect(page.locator('#kb-status')).toHaveText(/[1-9]\d* nodes linked/);
 });
+
+test('Mission Control tracks moves and project blockers against SQLite', async ({page, request}) => {
+  test.skip(!enabled, 'requires local backend');
+  const base = 'http://127.0.0.1:8788';
+  let token;
+  async function post(path, data) {
+    const response = await request.post(base+'/api/v1'+path, {
+      data, headers: token ? {Authorization:'Bearer '+token} : {}
+    });
+    expect(response.ok(), path+' HTTP '+response.status()).toBeTruthy();
+    return (await response.json()).data;
+  }
+  token = (await post('/auth/register', {email:'ops-'+Date.now()+'@example.com',
+    password:'field test password', tenant_name:'Field'})).token;
+  const biz = await post('/business', {name:'Field', purpose:'Manage equipment'});
+  const ids = [];
+  for (const name of ['Survey','Delivery']) {
+    const p = await post('/business/'+biz.business_id+'/projects', {
+      customer_name:name, brief:'Manage the work for '+name, idempotency_key:name
+    });
+    ids.push(p.project_id);
+  }
+  await page.addInitScript(({base,token}) => {
+    localStorage.setItem('ergynth.apiBase', base);
+    sessionStorage.setItem('ergynth.token', token);
+  }, {base,token});
+  await page.goto('mission-control/');
+  await expect(page.locator('[data-testid=loading]')).toHaveCount(0);
+  await page.locator('[data-tab=equipment]').click();
+  const reg = page.locator('#register');
+  await reg.locator('[name=equipment_id]').fill('A & B');
+  await reg.locator('[name=name]').fill('Loader');
+  await reg.locator('[name=location]').fill('Depot');
+  await reg.locator('button').click();
+  await page.locator('[data-move] [name=location]').fill('Site 2');
+  await page.locator('[data-move] button').click();
+  await expect(page.locator('.history li')).toHaveCount(2);
+  await page.reload();
+  await expect(page.locator('[data-testid=loading]')).toHaveCount(0);
+  await page.locator('[data-tab=equipment]').click();
+  await page.locator('[data-view]').click();
+  await expect(page.locator('.history li').last()).toContainText('Site 2');
+  await page.locator('[data-tab=dependencies]').click();
+  const project = page.locator('#project');
+  async function add(a,b) {
+    await project.selectOption(ids[a]);
+    await page.locator('[name=depends_on_project_id]').selectOption(ids[b]);
+    await page.locator('#link button').click();
+  }
+  await add(1,0);
+  await expect(page.locator('#list')).toContainText('Blocked by');
+  await add(0,1);
+  await expect(page.locator('#field-status')).toContainText('cycle');
+  await project.selectOption(ids[1]);
+  await page.locator('[data-remove]').click();
+  await expect(page.locator('#list')).toContainText('No outstanding direct requirements');
+});

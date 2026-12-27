@@ -1,3 +1,4 @@
+import { mountField } from './mission-field.js';
 import { mountKnowledge } from './mission-knowledge.js';
 /* Ergynth Mission Control — functional client wired to the Ergynth backend API.
  * Token is kept in sessionStorage (never localStorage); provider secrets never
@@ -59,6 +60,8 @@ const SECTIONS = [
   ['creation', 'Create'],
   ['knowledge', 'Knowledge'],
   ['businesses', 'Businesses'],
+  ['equipment', 'Equipment'],
+  ['dependencies', 'Dependencies'],
   ['hive', 'Hive Mind'],
   ['providers', 'Providers'],
   ['workers', 'Workers'],
@@ -573,6 +576,7 @@ function render(root) {
   else if (state.tab === 'creation') main.innerHTML = renderCreation();
   else if (state.tab === 'knowledge') mountKnowledge(main, api(), escapeHtml);
   else if (state.tab === 'businesses') main.innerHTML = renderBusinesses();
+  else if (['equipment', 'dependencies'].includes(state.tab)) mountField(main, api(), escapeHtml, state.tab);
   else if (state.tab === 'hive') main.innerHTML = renderHive();
   else if (state.tab === 'providers') main.innerHTML = renderProviders();
   else if (state.tab === 'workers') main.innerHTML = renderWorkers();
