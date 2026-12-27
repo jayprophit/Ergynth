@@ -2,7 +2,7 @@
  "schema": "ergynth.engineering-evidence/v1",
  "stage": 105,
  "feature": "equipment DELETE HTTP transport + Mission Control deletion + browser/cross-tenant qualification",
- "status": "IMPLEMENTED_PENDING_CI",
+ "status": "QUALIFIED",
  "changes": [
   "server/run.py: do_DELETE and CORS Allow-Methods DELETE",
   "app/src/mission-field.js: visible Delete action with explicit confirmation and post-delete refresh",
@@ -14,9 +14,18 @@
   "ergynth_stage105/app/e2e/backend-flow.spec.js": "9bbe216dceed60be6f0f0d960db2cbfabd51a0bfdf7eafac7ef88cdbd464083d"
  },
  "not_claimed": [
-  "CI pending at evidence creation",
   "Full two-tenant browser UI testing still limited; cross-tenant described via API request in browser test",
-  "Ergynth-internal live provider execution still outstanding"
+  "Ergynth-internal live provider execution still outstanding",
+  "Ergynth-internal live provider execution still outstanding",
+  "Full two-tenant browser UI scenario not yet added; cross-tenant denial checked via real browser-request API",
+  "No native iPad qualification"
  ],
- "generated_at": "2026-12-27T19:31:02Z"
+ "generated_at": "2026-12-27T19:31:02Z",
+ "ci": {
+  "workflow": "e2e-backend",
+  "run_id": 52160435631,
+  "conclusion": "success",
+  "implementation_commit": "39ac03ebb80e1f6a3ca8af0150676cd53586b75d88942f4b432dfb164c6353ed",
+  "test_fix_commit": "b25246e1c45c2bde069032c4cb68597daefd16120fc3fe4830c34383a6eedca4"
+ }
 }
