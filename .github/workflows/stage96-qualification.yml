@@ -2,7 +2,7 @@ name: stage96-qualification
 on:
   workflow_dispatch:
   push:
-    branches: [main, stage96/genesis-canonical]
+    branches: [main]
 permissions:
   contents: read
 jobs:
