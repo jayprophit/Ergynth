@@ -1,0 +1,46 @@
+{
+ "generated_at": "2026-12-27T18:20:36Z",
+ "implementation_files": [
+  "server/db.py",
+  "server/tenant_lifecycle.py",
+  "server/migrations/024_tenant_erasure_receipts.sql",
+  "scripts/db_operations.py",
+  "server/tests/test_stage100.py"
+ ],
+ "limitations": [
+  "PostgreSQL remains optional psycopg scaffold; qualified lifecycle is SQLite WAL file DB",
+  "tenant erasure permanently deletes tenant rows; receipt retains tenant hash, counts, digest only",
+  "no multi-node HA or external KMS claim",
+  "CLI export/erase not exposed as web route to avoid credential/PII exposure"
+ ],
+ "local_tests": {
+  "note": "iPad skips are subprocess-dependent tests executed on Linux CI",
+  "passed": 355,
+  "skipped": 5,
+  "total": 355
+ },
+ "migration": "024_tenant_erasure_receipts.sql",
+ "new_tests": [
+  "backup manifest integrity/restore with safety backup",
+  "tampered/symlink backup rejection without touching live",
+  "transaction rollback and concurrent serialised write",
+  "tenant-scoped deterministic bounded export",
+  "FK-safe atomic tenant erasure with durable receipt and audit",
+  "erasure rollback on trigger/FK failure"
+ ],
+ "post_merge": {
+  "checks": "12/12 green",
+  "commit": "6e02d752451c4ca7888739ba9bf65b9e73c844c81f0caaab48c288221e68a91c",
+  "includes": "backend CI, E2E, Pages, Quality/Lighthouse, stage96 qualification"
+ },
+ "pr": {
+  "checks": "11/11 green",
+  "head_commit": "a91984afd449fbd044719d9c12d645ae95ef1646611d88a55fe7e4afeb90e828",
+  "merge_commit": "6e02d752451c4ca7888739ba9bf65b9e73c844c81f0caaab48c288221e68a91c",
+  "number": 31
+ },
+ "schema_version": 24,
+ "scope": "Ergynth production database lifecycle and tenant lifecycle isolation",
+ "spend_gbp": 0,
+ "stage": 100
+}

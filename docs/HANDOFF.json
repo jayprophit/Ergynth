@@ -3,7 +3,7 @@
   "written": "2026-12-27",
   "repository": "jayprophit/Ergynth",
   "branch": "main",
-  "verified_baseline_commit": "19c989fdec1b25e56bd9147fa5b067fc58823f88ea63e53aab80495364669485",
+  "verified_baseline_commit": "6e02d752451c4ca7888739ba9bf65b9e73c844c81f0caaab48c288221e68a91c",
   "merged_pr": {
     "number": 19,
     "merge_commit": "d1631991094ff1cb5c80f3702cb2d449e8266bc754bcf389d162afb0047adf33",
@@ -24,11 +24,10 @@
     "note": "590 original + 40 Wave5-8; statuses reassessed from evidence in batch5 without adding IDs"
   },
   "ci_verified": {
-    "commit": "19c989fdec1b25e56bd9147fa5b067fc58823f88ea63e53aab80495364669485",
-    "checks_passed": 11,
-    "checks_total": 11,
-    "stage95_main_run": 52147025966,
-    "note": "post-Stage-95 merge; Lighthouse home 0.74 vs 0.75 flake on first run, rerun passed"
+    "commit": "6e02d752451c4ca7888739ba9bf65b9e73c844c81f0caaab48c288221e68a91c",
+    "checks_passed": 12,
+    "checks_total": 12,
+    "note": "post-Stage-100 merge all checks green"
   },
   "spend_gbp": 0,
   "implemented": [
@@ -586,7 +585,7 @@
     "post_merge_checks": "12/12 green on main including stage96-qualification run 52150100211"
   },
   "stage100": {
-    "status": "IMPLEMENTED_LOCAL_PR_PENDING",
+    "status": "MERGED",
     "focus": "Ergynth production database lifecycle and tenant erasure/export/isolation",
     "migration": "024_tenant_erasure_receipts.sql",
     "schema_version": 24,
@@ -619,6 +618,12 @@
       "tenant erasure permanently deletes data; receipts retain only tenant hash and counts",
       "no claim of external multi-node database HA"
     ],
-    "spend_gbp": 0
+    "spend_gbp": 0,
+    "pr": 31,
+    "merge_commit": "6e02d752451c4ca7888739ba9bf65b9e73c844c81f0caaab48c288221e68a91c",
+    "head_commit": "a91984afd449fbd044719d9c12d645ae95ef1646611d88a55fe7e4afeb90e828",
+    "pr_checks": "11/11 green",
+    "main_qualification_run": 52150100211,
+    "post_merge_checks": "12/12 green on merge commit 6e02d752"
   }
 }
