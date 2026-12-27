@@ -2,12 +2,15 @@
   "schema": "ergynth.handoff/1",
   "written": "2026-12-27",
   "repository": "jayprophit/Erganth",
-  "branch": "wave/approval-budget-hive",
-  "verified_baseline_commit": "01361ec38a321e5cc41c452b1ee62f9003da339a4d183ce142c181f494e6bcb2",
+  "branch": "main",
+  "verified_baseline_commit": "326b757a73093c1979d14733b1a362685eb251c84d0418cc888cc6b5feeca074",
   "merged_pr": {
-    "number": 4,
-    "merge_commit": "ea202a169492fa1468a3f365e29e167238832cccbb2a47b374b300a96d9dbf8f",
-    "note": "PR #3 superseded and closed; candidate 05a382d4, reconciled 565bd885"
+    "number": 5,
+    "merge_commit": "326b757a73093c1979d14733b1a362685eb251c84d0418cc888cc6b5feeca074",
+    "head_commit": "9b577e4f5f786bd0655fd9dfabdeb6459d7f9a6149aade92c28ec9cf8db91b06",
+    "feature_commit": "dfbbf8bad17833faa3323668633faa701d04170f2a7557f13c24366ed92587b5",
+    "base_commit": "01361ec38a321e5cc41c452b1ee62f9003da339a4d183ce142c181f494e6bcb2",
+    "note": "PR #5 merged after CI 4/4, quality, harness (4 jobs), lighthouse, licence gate and GitGuardian all green; previous PR #4 merge ea202a16"
   },
   "schema_version": 12,
   "backend_tests": 236,
@@ -17,11 +20,11 @@
     "note": "original 590 preserved; new discovered workstreams tracked separately in this handoff"
   },
   "ci_verified": {
-    "commit": "0f8c6ae654b89d65696bab3d6e0b29f6ff0124b7b3a1a041734abb7a6d18896c",
-    "workflow": "ci",
-    "passed": 4,
-    "total": 4,
-    "note": "app vitest/build, backend 236 unittest + registry, licence gate (LIC-009), bridge unittest all success on PR #5 head; harness qualification and quality workflows also triggered on PR #5"
+    "commit": "9b577e4f5f786bd0655fd9dfabdeb6459d7f9a6149aade92c28ec9cf8db91b06",
+    "workflow": "ci + quality + harness + lighthouse",
+    "passed": 11,
+    "total": 11,
+    "note": "all check runs on PR #5 head success (ci 4/4, harness 4/4, quality bundle budget, lighthouse, licence gate, GitGuardian, registry); backend 236 tests local + CI"
   },
   "spend_gbp": 0,
   "implemented": [
@@ -75,12 +78,5 @@
     "paid inference disabled unless live+allow-paid+finite ceiling+explicit price+validated reservation",
     "no repo rename",
     "preserve permanent IDs/history/evidence"
-  ],
-  "open_pr": {
-    "number": 5,
-    "head": "0f8c6ae654b89d65696bab3d6e0b29f6ff0124b7b3a1a041734abb7a6d18896c",
-    "feature_commit": "dfbbf8bad17833faa3323668633faa701d04170f2a7557f13c24366ed92587b5",
-    "base": "01361ec38a321e5cc41c452b1ee62f9003da339a4d183ce142c181f494e6bcb2",
-    "note": "Temporary apply workflow removed; net diff 21 files, +3408/-147"
-  }
+  ]
 }
