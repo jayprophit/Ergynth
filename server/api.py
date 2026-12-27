@@ -475,9 +475,80 @@ class Api:
                             return err(422, "invalid_paths", "changed_paths list required")
                         return 200, {"data": dev_graph.impact(conn, user["tenant_id"], pid,
                                                                [str(x) for x in paths][:50])}
+                    if len(parts) >= 2 and parts[1] == "tasks":
+                        from . import graph_executor as gx_mod
+                        if len(parts) == 2 and method == "GET":
+                            return 200, {"data": gx_mod.list_tasks(conn, user["tenant_id"], pid)}
+                        if len(parts) == 2 and method == "POST":
+                            if user["role"] not in WRITE_ROLES:
+                                return err(403, "forbidden", "Your role cannot enqueue graph tasks")
+                            return 200, {"data": gx_mod.enqueue_tasks(conn, user["tenant_id"], pid, data.get("tasks"))}
+                        if len(parts) == 3 and parts[2] == "lease" and method == "POST":
+                            if user["role"] not in WRITE_ROLES:
+                                return err(403, "forbidden", "Your role cannot lease graph tasks")
+                            try:
+                                task = gx_mod.lease_task(conn, user["tenant_id"], pid, data.get("worker_id"),
+                                                         kinds=data.get("kinds"), ttl_seconds=data.get("ttl_seconds", 300))
+                            except gx_mod.GraphTaskError as exc:
+                                return err(422, "graph_task_error", str(exc))
+                            return 200, {"data": task}
+                        if len(parts) == 3 and parts[2] == "run-next" and method == "POST":
+                            if user["role"] not in WRITE_ROLES:
+                                return err(403, "forbidden", "Your role cannot execute graph tasks")
+                            try:
+                                out = gx_mod.run_next(conn, user["tenant_id"], pid, data.get("worker_id"),
+                                                      ttl_seconds=data.get("ttl_seconds", 300))
+                            except gx_mod.GraphTaskError as exc:
+                                return err(422, "graph_task_error", str(exc))
+                            return 200, {"data": out}
+                        if len(parts) == 4 and parts[3] == "complete" and method == "POST":
+                            if user["role"] not in WRITE_ROLES:
+                                return err(403, "forbidden", "Your role cannot complete graph tasks")
+                            try:
+                                out = gx_mod.complete_task(conn, user["tenant_id"], pid, parts[2], data.get("worker_id"),
+                                                           data.get("result") or {}, passed=bool(data.get("passed")),
+                                                           error=str(data.get("error") or ""))
+                            except gx_mod.GraphTaskError as exc:
+                                return err(422, "graph_task_error", str(exc))
+                            return 200, {"data": out}
+                        if len(parts) == 4 and parts[3] == "cancel" and method == "POST":
+                            if user["role"] not in WRITE_ROLES:
+                                return err(403, "forbidden", "Your role cannot cancel graph tasks")
+                            try:
+                                return 200, {"data": gx_mod.cancel_task(conn, user["tenant_id"], pid, parts[2])}
+                            except gx_mod.GraphTaskError as exc:
+                                return err(422, "graph_task_error", str(exc))
+                        return err(404, "not_found", "Unknown graph task route")
                 except creation_mod.CreationError as exc:
                     return err(422, "creation_error", str(exc))
                 return err(405, "method_not_allowed", "Unsupported creation route")
+            if route == "/hive/teams" or route.startswith("/hive/teams/"):
+                from . import ai_teams as team_mod
+                if route == "/hive/teams" and method == "GET":
+                    return 200, {"data": {"runs": team_mod.list_runs(conn, user["tenant_id"]),
+                                          "capabilities": team_mod.model_capabilities(conn, user["tenant_id"]),
+                                          "roles": sorted(team_mod.ROLES)}}
+                if route == "/hive/teams/run" and method == "POST":
+                    if user["role"] not in WRITE_ROLES:
+                        return err(403, "forbidden", "Your role cannot run AI teams")
+                    try:
+                        out = team_mod.run_team(conn, user["tenant_id"], data.get("goal"),
+                                                project_id=data.get("project_id") or "",
+                                                orchestrator_model=data.get("orchestrator_model"),
+                                                specialist_models=data.get("specialist_models") or {},
+                                                parallel=bool(data.get("parallel", False)),
+                                                max_tasks=data.get("max_tasks", 5),
+                                                independent_verification=bool(data.get("independent_verification", True)))
+                    except team_mod.TeamError as exc:
+                        return err(422, "team_error", str(exc))
+                    return 201, {"data": out}
+                if route.startswith("/hive/teams/") and method == "GET":
+                    rid = route[len("/hive/teams/"):]
+                    try:
+                        return 200, {"data": team_mod.get_run(conn, user["tenant_id"], rid)}
+                    except team_mod.TeamError as exc:
+                        return err(404, "not_found", str(exc))
+                return err(405, "method_not_allowed", "Use GET /hive/teams, POST /hive/teams/run or GET /hive/teams/{id}")
             if route == "/hive" and method == "GET":
                 from . import hive as hive_mod
                 row = conn.execute("SELECT hive_id FROM hive_identities WHERE tenant_id = ?", (user["tenant_id"],)).fetchone()
