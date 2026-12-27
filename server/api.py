@@ -241,7 +241,7 @@ class Api:
                     and not route.startswith("/hive") and not route.startswith("/ecosystem") and not route.startswith("/requirements")
                     and not route.startswith("/equipment") and not route.startswith("/dependencies")
                     and not route.startswith("/creation")
-                    and not route.startswith("/providers") and not route.startswith("/knowledge") and not route.startswith("/repositories") and not route.startswith("/execution")):
+                    and not route.startswith("/providers") and not route.startswith("/knowledge") and not route.startswith("/repositories") and not route.startswith("/execution") and not route.startswith("/native-tools")):
                 return err(404, "not_found", "Unknown route")
 
             if not token:
@@ -612,6 +612,31 @@ class Api:
                         except kn_mod.KnowledgeError as exc:
                             return err(422, "knowledge_error", str(exc))
                         return 200, {"data": out}
+                    if len(parts) == 2 and parts[1] == "native-tools" and method == "POST":
+                        if user["role"] not in WRITE_ROLES:
+                            return err(403, "forbidden", "Your role cannot run native AI tools")
+                        from . import ai_tools, native_tools as nt_mod
+                        allowed = {"creation.read", "creation.test", "creation.write"}
+                        req_grant = data.get("granted")
+                        if req_grant is None:
+                            grant = ["creation.read", "creation.test"]
+                        elif isinstance(req_grant, list) and all(isinstance(x, str) and x in allowed for x in req_grant):
+                            grant = req_grant
+                        else:
+                            return err(422, "invalid_grant", "granted must be subset of creation.read/test/write")
+                        reg = ai_tools.build_project_registry(conn, user["tenant_id"], pid)
+                        reg.parallel_safe = False
+                        try:
+                            out = nt_mod.run_native_tool_loop(
+                                conn, user["tenant_id"], pid, data.get("prompt") or data.get("messages"),
+                                registry=reg, granted=grant, model=data.get("model"),
+                                tool_choice=data.get("tool_choice", "auto"),
+                                parallel=bool(data.get("parallel", True)),
+                                max_steps=data.get("max_steps", 6), max_tokens=data.get("max_tokens", 1200),
+                                timeout=min(float(data.get("timeout", 90.0)), 300.0), persist=True)
+                        except (nt_mod.NativeToolError, ValueError) as exc:
+                            return err(422, "native_tool_error", str(exc)[:300])
+                        return 200, {"data": out}
                     if len(parts) == 2 and parts[1] == "ai-tools" and method == "POST":
                         if user["role"] not in WRITE_ROLES:
                             return err(403, "forbidden", "Your role cannot run AI tools")
@@ -826,6 +851,15 @@ class Api:
                                       "project_profiles": {"schema": pp_mod.PROFILE_SCHEMA, "count": pv["profile_count"],
                                                            "valid": pv["ok"]},
                                       "federation": fed, "profiles": ["standalone", "ecosystem", "hybrid", "offline"]}}
+            if route == "/native-tools/capabilities" and method == "GET":
+                from . import native_tools as nt_mod
+                return 200, {"data": {"states": list(nt_mod.CAPABILITY_STATES),
+                                       "connections": nt_mod.capability_status(conn, user["tenant_id"])}}
+            if route == "/native-tools/runs" and method == "GET":
+                from . import native_tools as nt_mod
+                limit = min(int(query.get("limit", ["50"])[0] or 50), 200)
+                rows = conn.execute("SELECT id,project_id,provider_kind,model,connection_id,native_protocol,tool_choice,status,completed,simulated,steps,tool_calls,usage_json,evidence_digest,error,started_at,finished_at FROM native_tool_runs WHERE tenant_id=? ORDER BY started_at DESC LIMIT ?", (user["tenant_id"], limit)).fetchall()
+                return 200, {"data": [dict(r) for r in rows]}
             if route == "/ecosystem/project-profiles" and method == "GET":
                 from . import project_profiles as pp_mod
                 return 200, {"data": pp_mod.manifest(), "validation": pp_mod.validate_manifest()}

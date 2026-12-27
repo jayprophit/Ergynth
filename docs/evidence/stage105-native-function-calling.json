@@ -1,0 +1,233 @@
+{
+ "baseline_files": [
+  "README.md",
+  "app.js",
+  "index.html",
+  "requirements.json",
+  "styles.css"
+ ],
+ "capability_status": [
+  {
+   "connection_id": "pc_5bc021f885b018cb",
+   "evidence_digest": "sha256:0f6717b60417a19b7c8d2095356517e67506059655e29b6cae9a7b881c7ff4bd",
+   "last_status": "",
+   "model": "gpt-5.6-luna",
+   "native_protocol": "opencode_go.openai_chat_completions.tools",
+   "parallel_tools": false,
+   "provider_kind": "opencode_go",
+   "state": "NATIVE_TOOLS_VERIFIED",
+   "streaming_tools": true
+  }
+ ],
+ "credential_value_recorded": false,
+ "durable_history_runs": 3,
+ "evidence_meta": {
+  "concrete_live_workflows": [
+   "native read-only project.list_files + project.read_file with receipt verification",
+   "native write project.create_file + project.run_tests + rollback verification",
+   "native forced-tool negative capability denial (missing creation.write)",
+   "streaming provider streamed tool arguments assembled before execution"
+  ],
+  "independent_verification": "not independently verified; single provider qualification; receipts internally verified by ToolRegistry",
+  "model": "gpt-5.6-luna",
+  "native_protocol": "opencode_go.openai_chat_completions.tools",
+  "negative_unit_coverage": [
+   "invalid arguments JSON",
+   "unknown tool",
+   "missing capability",
+   "forced tool wrong name",
+   "duplicate call IDs",
+   "tool call limit",
+   "empty/invalid model output",
+   "provider error/timeout classification",
+   "cancellation signal",
+   "consequential approval required",
+   "untrusted prompt injection cannot grant permission",
+   "parallel concurrency only when registry opts in and honest sequential label otherwise"
+  ],
+  "not_live_verified": [
+   "Anthropic tools live transport",
+   "Gemini tools live transport",
+   "Ollama tools live transport",
+   "consequential approval execute live",
+   "multi-host/provider fallback live across multiple providers"
+  ],
+  "provider": "opencode_go",
+  "qualification_run": "local Pi runtime with authorised OPENCODE_GO_API_KEY via secret reference (value never printed/stored)",
+  "spend_gbp": 0,
+  "tests": "server/tests/test_stage105.py 9 tests passed; full backend local 390 tests, 5 iPad skips"
+ },
+ "generated_at": "2026-12-27T19:40:10Z",
+ "model": "gpt-5.6-luna",
+ "negative_capability": {
+  "denied": true,
+  "file_absent": true,
+  "ok": true,
+  "status": "max_steps",
+  "tool_calls": [
+   {
+    "executed": false,
+    "permission_decision": "denied_missing_capability",
+    "tool": "project.create_file"
+   },
+   {
+    "executed": false,
+    "permission_decision": "denied_missing_capability",
+    "tool": "project.create_file"
+   }
+  ]
+ },
+ "provider": "opencode_go",
+ "qualified": true,
+ "read_workflow": {
+  "answer": "Files: README.md, app.js, index.html, requirements.json, and styles.css; index.html contains an `<h1>`.",
+  "completed": true,
+  "model": "gpt-5.6-luna",
+  "native_protocol": "opencode_go.openai_chat_completions.tools",
+  "native_tool_calling": true,
+  "ok": true,
+  "provider": "opencode_go",
+  "provider_attempts": [],
+  "run_id": "ntr_a76ea802f7b48131",
+  "simulated": false,
+  "status": "completed",
+  "steps": [
+   {
+    "executed": 1,
+    "execution_mode": "sequential_safe",
+    "requested": 1,
+    "step": 0,
+    "type": "tool_calls"
+   },
+   {
+    "executed": 1,
+    "execution_mode": "sequential_safe",
+    "requested": 1,
+    "step": 1,
+    "type": "tool_calls"
+   },
+   {
+    "executed": null,
+    "execution_mode": null,
+    "requested": null,
+    "step": 2,
+    "type": "final"
+   }
+  ],
+  "tool_calls": [
+   {
+    "capability": "creation.read",
+    "error": null,
+    "executed": true,
+    "id": "call_b480c67dc22f4832ad35ebf9fb909f79",
+    "permission_decision": "allowed",
+    "receipt_verified": true,
+    "tool": "project.list_files"
+   },
+   {
+    "capability": "creation.read",
+    "error": null,
+    "executed": true,
+    "id": "call_b25edc4ff10e45e197227094c2a239e3",
+    "permission_decision": "allowed",
+    "receipt_verified": true,
+    "tool": "project.read_file"
+   }
+  ],
+  "tool_choice": "auto",
+  "usage_total": {
+   "completion_tokens": 99,
+   "cost": 0,
+   "prompt_tokens": 2678,
+   "total_tokens": 2777
+  }
+ },
+ "rollback": {
+  "created_file_absent": true,
+  "ok": true,
+  "original_files_intact": true,
+  "restored": 3
+ },
+ "schema": "ergynth.stage105.native-tool-qualification/1",
+ "spend_gbp": 0,
+ "streaming_tool_turn": {
+  "assembled_tool_calls": 1,
+  "deltas": 0,
+  "finish_reason": "tool_calls",
+  "model": "gpt-5.6-luna",
+  "native_protocol": "opencode_go.openai_chat_completions.tools",
+  "ok": true,
+  "provider": "opencode_go",
+  "streamed": true,
+  "tool_names": [
+   "project.list_files"
+  ],
+  "usage": {
+   "completion_tokens": 21,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "cost": 0,
+   "opencode": {
+    "allowance": 0.0005672,
+    "billing_source": "go",
+    "list_cost": 0.0001418,
+    "tokens": {
+     "cache_read": 0,
+     "cache_write_1h": 0,
+     "cache_write_5m": 0,
+     "input": 583,
+     "output": 21,
+     "reasoning": 0
+    }
+   },
+   "prompt_tokens": 583,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "total_tokens": 604
+  }
+ },
+ "write_test_workflow": {
+  "answer": "Created `NATIVE_TOOL_EVIDENCE.md` with the requested content; all project tests passed.",
+  "completed": true,
+  "created_file": true,
+  "file_content_matches": true,
+  "model": "gpt-5.6-luna",
+  "native_protocol": "opencode_go.openai_chat_completions.tools",
+  "ok": true,
+  "provider": "opencode_go",
+  "run_id": "ntr_90d57041978afaa2",
+  "status": "completed",
+  "test_tool_executed": true,
+  "tool_calls": [
+   {
+    "error": null,
+    "executed": true,
+    "id": "call_97ad2e9a9d65427c862ffc14534aa8a9",
+    "receipt_verified": true,
+    "tool": "project.list_files"
+   },
+   {
+    "error": null,
+    "executed": true,
+    "id": "call_a01cb94f48c34bbe8ff095cd37c81f21",
+    "receipt_verified": true,
+    "tool": "project.create_file"
+   },
+   {
+    "error": null,
+    "executed": true,
+    "id": "call_3e3a622e034e41c890e2985ab0118b94",
+    "receipt_verified": true,
+    "tool": "project.run_tests"
+   }
+  ],
+  "usage_total": {
+   "completion_tokens": 128,
+   "cost": 0,
+   "prompt_tokens": 3794,
+   "total_tokens": 3922
+  }
+ }
+}

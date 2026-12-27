@@ -3,25 +3,25 @@
   "written": "2026-12-27",
   "repository": "jayprophit/Ergynth",
   "branch": "main",
-  "verified_baseline_commit": "93587fac85619ce8d1c3762c6d231c6fc3406fd5391c90ab54b2b343ccf12f9e",
+  "verified_baseline_commit": "9fef0926a6b5f5848bb8538166c354bb96096518956362585461cba18bd23782",
   "merged_pr": {
     "number": 19,
     "merge_commit": "d1631991094ff1cb5c80f3702cb2d449e8266bc754bcf389d162afb0047adf33",
     "head_commit": "d5e625cb0532d2d06622b76f185fc41b142fa2ecd5945368ded88fd5d0338575",
     "note": "Batch 5 implementation in PR #20 after PR #19; 311 tests, schema v20, all PR #19 checks green"
   },
-  "schema_version": 26,
-  "backend_tests": 375,
+  "schema_version": 27,
+  "backend_tests": 390,
   "requirements_registry": {
     "total": 630,
     "original_preserved": 590,
     "new_separately_tracked": 40,
-    "work_packages": 76,
-    "weighted_pct": 30.85,
-    "any_progress_pct": 45.1,
+    "work_packages": 77,
+    "weighted_pct": 31.3,
+    "any_progress_pct": 45.7,
     "complete_pct": 0.3,
     "pillar_estimate_pct": 20.33,
-    "note": "Evidence reconciliation Stage 102: 27 requirements updated from actual evidence; scope preserved at 630 (590 original + 40); lock unchanged. Prior 28.58% superseded."
+    "note": "Stage 102 evidence reconciliation + Stage 105 native tools evidence; 630 IDs preserved; lock unchanged"
   },
   "ci_verified": {
     "commit": "6e02d752451c4ca7888739ba9bf65b9e73c844c81f0caaab48c288221e68a91c",
@@ -96,11 +96,12 @@
     "Genesis adapter inference delegates to canonical Genesis code, not an independent model; predictive outputs are advisory only and cannot bypass permissions or evidence controls.",
     "Repository development changes have not been remotely published; no claim of push/PR automation.",
     "Seven-project build profiles, visual editor, Mission Control repo/knowledge UI, native tool calling, distributed deployment and full acceptance remain incomplete.",
-    "PostgreSQL support remains a scaffold (psycopg optional); production lifecycle qualified on SQLite WAL file databases; tenant erasure is irreversible with hash-only receipts."
+    "PostgreSQL support remains a scaffold (psycopg optional); production lifecycle qualified on SQLite WAL file databases; tenant erasure is irreversible with hash-only receipts.",
+    "Native provider function calling live-qualified on OpenCode Go gpt-5.6-luna; other provider transports and independent verification remain outstanding. PostgreSQL remains scaffold; production DB qualified on SQLite."
   ],
   "next_work_packages": [
-    "Commit/merge Stage 102 registry reconciliation, verify main CI; reconcile remaining 346 NOT_STARTED requirements with evidence without adding IDs.",
-    "Complete equipment-location frontend and project-dependency UI/integration; native function calling; visual creation editor; distributed Hive Mind; business modules; native packaging; production deployment and independent acceptance."
+    "Commit/merge Stage105 native function calling, verify post-merge CI; retain evidence and registry reconciliation.",
+    "Stage 106 advanced autonomous AI teams using native tools; Stage 107 controlled self-development workflow; Stage 108 Mission Control engineering centre; Stage 109 visual creation; Stage 110 browser/terminal tool integration; Stage 111 remaining project profiles; Stage 112 distributed Hive Mind; Stage 113+ business modules and acceptance."
   ],
   "authorisation_controls": [
     "\u00a30 extra spend",
@@ -108,7 +109,7 @@
     "no repo rename",
     "preserve permanent IDs/history/evidence"
   ],
-  "backend_tests_note": "375 tests on merged main 926/935 (5 skipped on iPad; Linux CI executes; namespace tests separate)",
+  "backend_tests_note": "390 local tests, 5 iPad skips; Linux CI executes additional namespace/HTTP tests; Stage105 live qualification used local Pi runtime authorised OpenCode Go secret reference (never printed)",
   "security_findings": [
     "FIXED: API allowed body-level approver/requester/delegator identity spoofing (could bypass separation of duties); now bound to authenticated principal with 403 identity_mismatch",
     "FIXED: expired approval decision raised and rolled back expiry transition; now persists expired status",
@@ -714,5 +715,77 @@
     "reassessed_count": 27,
     "scope_preserved": 630,
     "lock_unchanged": true
+  },
+  "stage104_observed": {
+    "pr": 36,
+    "main_commit": "9fef0926a6b5f5848bb8538166c354bb96096518956362585461cba18bd23782",
+    "status": "MERGED_VERIFIED",
+    "features": [
+      "Mission Control Equipment and Dependencies tabs",
+      "equipment registration/location/lat-long/history/search",
+      "project dependency management with required/informational relations and cycle prevention",
+      "cross-tenant isolation",
+      "PATCH support"
+    ],
+    "verification": "381 backend tests 380 passed 1 namespace skip; Stage104 API 17/17; real-backend browser 4/4; workflows 8/8; CI jobs 13/13"
+  },
+  "stage105": {
+    "status": "LIVE_QUALIFIED_BRANCH_READY",
+    "files": [
+      "server/providers.py",
+      "server/native_tools.py",
+      "server/migrations/027_native_tool_calling.sql",
+      "server/api.py",
+      "server/tests/test_stage105.py",
+      "scripts/stage105_live_qualify.py",
+      "docs/evidence/stage105-native-function-calling.json"
+    ],
+    "capabilities": [
+      "canonical ergynth.native-tool/v1 declarations from ToolRegistry schemas",
+      "provider translation OpenAI-compatible/OpenCode Go/Anthropic/Gemini/Ollama",
+      "tool_choice auto/required/none/tool:<name>",
+      "provider-returned tool call IDs; multiple calls; parallel execution when registry opts in, honest sequential label otherwise",
+      "streaming tool argument assembly via StreamCollector and stream_native_turn",
+      "tool-result continuation multi-turn loop",
+      "schema validation via ToolRegistry",
+      "capability enforcement and consequential approval requirement",
+      "idempotency duplicate call ID prevention",
+      "bounded max steps/tool calls/cancellation/timeout",
+      "durable native_tool_runs/native_tool_calls/capability tables migration 027",
+      "receipt creation and verification",
+      "provider fallback attempt classification",
+      "API /native-tools/capabilities,/native-tools/runs,/creation/projects/{id}/native-tools"
+    ],
+    "live_qualification": {
+      "provider": "opencode_go",
+      "model": "gpt-5.6-luna",
+      "native_protocol": "opencode_go.openai_chat_completions.tools",
+      "simulated": false,
+      "credential_reference": "env:OPENCODE_GO_API_KEY",
+      "credential_value_recorded": false,
+      "spend_gbp": 0,
+      "live_workflows": [
+        "read-only list_files+read_file",
+        "write create_file+run_tests",
+        "authoritative rollback restore version",
+        "forced-tool missing capability denial",
+        "live streaming tool-call assembly"
+      ],
+      "evidence": "docs/evidence/stage105-native-function-calling.json"
+    },
+    "tests": {
+      "stage105": 9,
+      "local_total": 390,
+      "skipped_ipad": 5
+    },
+    "honest_limits": [
+      "Anthropic/Gemini/Ollama native tool transports only request-shape/unit tested, not live-qualified",
+      "live qualification used one provider gpt-5.6-luna; not multi-provider live fallback",
+      "consequential approval execution not live-qualified",
+      "no independent verification claim; receipts internally verified",
+      "streaming live turn verified single forced tool; full multi-turn streaming loop not independently qualified",
+      "legacy ai_tools structured JSON loop remains labelled non-native"
+    ],
+    "spend_gbp": 0
   }
 }
