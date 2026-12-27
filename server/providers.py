@@ -114,7 +114,8 @@ class Provider:
         self._key = api_key
 
     # -- to implement --
-    def build_request(self, messages: list[dict], max_tokens: int = 512, tools: list | None = None, stream: bool = True) -> HttpRequest:
+    def build_request(self, messages: list[dict], max_tokens: int = 512, tools: list | None = None, stream: bool = True,
+                      tool_choice=None, parallel_tool_calls: bool = True) -> HttpRequest:
         raise NotImplementedError
 
     def parse_response(self, raw) -> dict:
@@ -132,10 +133,14 @@ class OpenAICompatProvider(Provider):
     name = "openai-compatible"
     supports_tools = True
 
-    def build_request(self, messages, max_tokens=512, tools=None, stream=True):
+    def build_request(self, messages, max_tokens=512, tools=None, stream=True, tool_choice=None, parallel_tool_calls=True):
         body = {"model": self.model, "messages": messages, "max_tokens": max_tokens, "stream": stream}
         if tools:
             body["tools"] = tools
+            if tool_choice is not None:
+                body["tool_choice"] = tool_choice
+            if parallel_tool_calls is False:
+                body["parallel_tool_calls"] = False
         headers = {"Content-Type": "application/json", "Accept": "text/event-stream" if stream else "application/json"}
         if self._key:
             headers["Authorization"] = "Bearer " + self._key
@@ -177,19 +182,21 @@ class OpenCodeGoProvider(OpenAICompatProvider):
         super().__init__(url, model, api_key, local=local)
         self._session = "ergynth-" + hashlib.sha256((model + ":" + str(time.time_ns())).encode()).hexdigest()[:32]
 
-    def build_request(self, messages, max_tokens=512, tools=None, stream=True):
-        req = super().build_request(messages, max_tokens=max_tokens, tools=tools, stream=stream)
+    def build_request(self, messages, max_tokens=512, tools=None, stream=True, tool_choice=None, parallel_tool_calls=True):
+        req = super().build_request(messages, max_tokens=max_tokens, tools=tools, stream=stream,
+                                    tool_choice=tool_choice, parallel_tool_calls=parallel_tool_calls)
         req.headers["x-opencode-session"] = self._session
         return req
 
 
 class OllamaProvider(Provider):
     name = "ollama"
+    supports_tools = True
 
     def __init__(self, url: str, model: str, api_key: str = "", local: bool = False):
         super().__init__(url, model, api_key, local=local)
 
-    def build_request(self, messages, max_tokens=512, tools=None, stream=True):
+    def build_request(self, messages, max_tokens=512, tools=None, stream=True, tool_choice=None, parallel_tool_calls=True):
         body = {"model": self.model, "messages": messages, "stream": stream, "options": {"num_predict": max_tokens}}
         if tools:
             body["tools"] = tools
@@ -217,14 +224,24 @@ class AnthropicProvider(Provider):
     name = "anthropic"
     supports_tools = True
 
-    def build_request(self, messages, max_tokens=512, tools=None, stream=True):
-        system = " ".join(m.get("content", "") for m in messages if m.get("role") == "system")
+    def build_request(self, messages, max_tokens=512, tools=None, stream=True, tool_choice=None, parallel_tool_calls=True):
+        system_parts = []
+        for m in messages:
+            if m.get("role") == "system":
+                c = m.get("content", "")
+                if isinstance(c, list):
+                    system_parts.append(" ".join(str(p.get("text", "")) for p in c if isinstance(p, dict)))
+                else:
+                    system_parts.append(str(c))
+        system = " ".join(system_parts)
         convo = [m for m in messages if m.get("role") != "system"]
         body = {"model": self.model, "max_tokens": max_tokens, "messages": convo, "stream": stream}
         if system:
             body["system"] = system
         if tools:
             body["tools"] = tools
+            if tool_choice is not None:
+                body["tool_choice"] = tool_choice
         headers = {"Content-Type": "application/json", "anthropic-version": "2023-06-01"}
         if self._key:
             headers["x-api-key"] = self._key
@@ -260,9 +277,9 @@ class MockProvider(Provider):
         super().__init__("https://mock.invalid", "mock-model", "")
         self.reply = reply
 
-    def build_request(self, messages, max_tokens=512, tools=None, stream=True):
+    def build_request(self, messages, max_tokens=512, tools=None, stream=True, tool_choice=None, parallel_tool_calls=True):
         return HttpRequest("POST", self.url + "/mock", {"Content-Type": "application/json"},
-                           json.dumps({"messages": messages, "max_tokens": max_tokens}).encode())
+                           json.dumps({"messages": messages, "max_tokens": max_tokens, "tools": tools}).encode())
 
     def parse_response(self, raw):
         data = json.loads(raw) if isinstance(raw, (str, bytes)) else raw
@@ -844,11 +861,15 @@ class StreamCollector:
                 "events": self.events}
 
 
-def estimate_input_tokens(messages: list[dict]) -> int:
-    """Cheap, conservative input-token estimate (chars/4 + 8 per message)."""
+def estimate_input_tokens(messages: list[dict], tools: list | None = None) -> int:
+    """Cheap, conservative input-token estimate (chars/4 + 8 per message/tool)."""
     total = 0
     for m in messages or []:
         total += len(str(m.get("content", ""))) // 4 + 8
+        if m.get("tool_calls"):
+            total += len(json.dumps(m.get("tool_calls"))) // 4
+    if tools:
+        total += len(json.dumps(tools)) // 4
     return max(1, total)
 
 
@@ -864,7 +885,8 @@ def price_usd(tokens: int, active: bool = True) -> float:
 
 
 def infer(provider, messages: list[dict], max_tokens: int = 512, tenant_id: str | None = None,
-          conn=None, timeout: float = 60.0, signal=None) -> dict:
+          conn=None, timeout: float = 60.0, signal=None, tools: list | None = None,
+          tool_choice=None, parallel_tool_calls: bool = True) -> dict:
     """One non-streaming inference through a provider adapter (POL-WP-010).
 
     Budget handling (POL-F056/074/075/081/082/083):
@@ -879,7 +901,9 @@ def infer(provider, messages: list[dict], max_tokens: int = 512, tenant_id: str 
     prov = provenance(provider)
     reservation = None
     reserved_tokens = 0
-    input_estimate = estimate_input_tokens(messages)
+    input_estimate = estimate_input_tokens(messages, tools)
+    if tools and not getattr(provider, "supports_tools", False):
+        raise ProviderError("provider %s does not support native tool calling" % provider.name)
     planned_tokens = input_estimate + int(max_tokens)
     budget_api = __import__("server.jobs", fromlist=["jobs"])
     external = prov["kind"] == "external"                          # F105: external needs a reservation
@@ -914,7 +938,8 @@ def infer(provider, messages: list[dict], max_tokens: int = 512, tenant_id: str 
             if reservation is None:
                 raise ProviderError("tenant budget exceeded")
             reserved_tokens = planned_tokens
-        req = provider.build_request(messages, max_tokens=max_tokens, stream=False)
+        req = provider.build_request(messages, max_tokens=max_tokens, stream=False, tools=tools,
+                                     tool_choice=tool_choice, parallel_tool_calls=parallel_tool_calls)
         if isinstance(provider, MockProvider):
             raw = req.body
         else:
@@ -944,13 +969,27 @@ class GeminiProvider(Provider):
     name = "gemini"
     supports_tools = True
 
-    def build_request(self, messages, max_tokens=512, tools=None, stream=True):
-        system = " ".join(m.get("content", "") for m in messages if m.get("role") == "system")
-        contents = [{"role": "model" if m.get("role") == "assistant" else "user",
-                     "parts": [{"text": str(m.get("content", ""))}]} for m in messages if m.get("role") != "system"]
+    def build_request(self, messages, max_tokens=512, tools=None, stream=True, tool_choice=None, parallel_tool_calls=True):
+        system_parts = []
+        contents = []
+        for m in messages:
+            role = m.get("role")
+            if role == "system":
+                c = m.get("content", "")
+                system_parts.append(str(c) if not isinstance(c, list) else " ".join(str(p.get("text", "")) for p in c if isinstance(p, dict)))
+                continue
+            parts = m.get("content")
+            if not isinstance(parts, list):
+                parts = [{"text": str(parts if parts is not None else "")}]
+            contents.append({"role": "model" if role == "assistant" else "user", "parts": parts})
+        system = " ".join(system_parts)
         body = {"contents": contents, "generationConfig": {"maxOutputTokens": max_tokens}}
         if system:
             body["systemInstruction"] = {"parts": [{"text": system}]}
+        if tools:
+            body["tools"] = tools
+            if tool_choice is not None:
+                body["toolConfig"] = {"functionCallingConfig": tool_choice}
         sep = "&" if "?" in self.url else "?"
         url = self.url + "/models/" + self.model + ":generateContent" + sep + "key=" + self._key
         headers = {"Content-Type": "application/json"}

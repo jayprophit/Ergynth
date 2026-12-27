@@ -290,7 +290,7 @@
           "id": "POL-WP-010a",
           "title": "Provider adapters (OpenAI-compatible, Ollama, Anthropic): request build, response parse, SSE stream parse, MockProvider, SSRF guard, key redaction, token budget helper",
           "status": "TESTED",
-          "evidence": "OpenCode Go adapter (x-opencode-session), provider shape tests and live inference qualification; docs/evidence/wave8-live-inference.json, wave8-batch2-ai-creation.json"
+          "evidence": "provider adapters + native tool schema translation (OpenAI/OpenCode/Anthropic/Gemini/Ollama); live OpenCode Go native tool calls verified Stage105"
         },
         {
           "id": "POL-WP-010b",
@@ -323,8 +323,8 @@
         {
           "id": "POL-WP-010h",
           "title": "Router wired into API/worker task execution (per-task routing + fallback)",
-          "status": "NOT_STARTED",
-          "evidence": ""
+          "status": "PARTIAL",
+          "evidence": "native_tools provider candidate selection/fallback + API /creation/projects/{id}/native-tools wired; worker per-task routing and multi-provider live fallback qualification pending"
         }
       ]
     },
@@ -801,8 +801,8 @@
         {
           "id": "POL-F057",
           "title": "Streaming assembles tool calls, usage, finish reason",
-          "status": "IMPLEMENTED",
-          "evidence": "providers.StreamCollector (OpenAI + Anthropic tests)"
+          "status": "TESTED",
+          "evidence": "StreamCollector assembles OpenAI/Anthropic streamed tool arguments; live stage105 streaming native tool turn assembled and parsed tool call"
         },
         {
           "id": "POL-F058",
@@ -1799,13 +1799,14 @@
         {
           "id": "POL-WP-067a",
           "title": "Universal tool execution engine \u2014 mechanisms, data model and deterministic module",
-          "status": "PARTIAL",
-          "evidence": "server/tools.py is the single execution boundary (also WP-052h); discovery/sandbox/timeouts beyond signal check pending"
+          "status": "TESTED",
+          "evidence": "Stage105 server/native_tools.py + migration 027: native tool loop, durable runs/calls, receipts, capability/approval checks; 9 unit tests + live OpenCode Go qualification"
         },
         {
           "id": "POL-WP-067b",
           "title": "Universal tool execution engine \u2014 Tool discovery",
-          "status": "NOT_STARTED"
+          "status": "IMPLEMENTED",
+          "evidence": "ToolRegistry.describe + canonical_tool_definitions produce provider tool declarations from registered schemas; dynamic external discovery pending"
         },
         {
           "id": "POL-WP-067c",
@@ -1822,24 +1823,26 @@
         {
           "id": "POL-WP-067e",
           "title": "Universal tool execution engine \u2014 composition/chaining",
-          "status": "NOT_STARTED"
+          "status": "PARTIAL",
+          "evidence": "native loop supports multi-turn sequential dependent tool calls with tool-result continuation; arbitrary composition/chaining SDK pending"
         },
         {
           "id": "POL-WP-067f",
           "title": "Universal tool execution engine \u2014 sandbox boundaries",
-          "status": "NOT_STARTED"
+          "status": "PARTIAL",
+          "evidence": "capability grants, tenant-scoped receipts, approval requirement and bounded loops enforced; OS-contained imported repo execution separate; per-tool OS sandbox pending"
         },
         {
           "id": "POL-WP-067g",
           "title": "Universal tool execution engine \u2014 execution receipts",
-          "status": "IMPLEMENTED",
-          "evidence": "validated execution receipts with tenant-bound evidence verification in server/tools.py and server/ai_tools.py"
+          "status": "TESTED",
+          "evidence": "native loop verifies ToolRegistry receipts internally per call; live workflow receipts verified 4/4; durable native_tool_calls history migration 027"
         },
         {
           "id": "POL-WP-067h",
           "title": "Universal tool execution engine \u2014 permission/tenant-isolation and recovery tests",
           "status": "TESTED",
-          "evidence": "tool boundary, cancellation, invalid input, tenant isolation and receipt tests in test_tool_boundary_batch.py and test_batch6.py"
+          "evidence": "Stage105 tests cover capability denial, unknown tool, invalid args, duplicates, tool call limits, cancellation, prompt injection containment, tenant persistence; live negative capability passed"
         }
       ]
     },
@@ -3032,7 +3035,7 @@
           "id": "POL-WP-089d",
           "title": "Advanced scheduling and resource allocation \u2014 resource/vehicle/equipment assignment",
           "status": "PARTIAL",
-          "evidence": "equipment location inventory/history backend + tenant-scoped tests and migration 025 passed targeted qualification; scheduling/vehicle assignment integration pending"
+          "evidence": "Stage104 equipment registration/location/lat-long/history/search backend+UI and cross-tenant tests live-qualified; project resource allocation scheduling pending"
         },
         {
           "id": "POL-WP-089e",
@@ -3909,13 +3912,13 @@
           "id": "POL-MC-004",
           "title": "Providers, workers, approvals, ecosystem/MAT and requirements dashboards wired to real APIs",
           "status": "TESTED",
-          "evidence": "Mission Control dashboards wired to live APIs incl providers/workers/approvals/ecosystem/MAT/requirements and Knowledge tab; real-backend browser tests 3/3 passed"
+          "evidence": "Mission Control dashboards wired to real APIs incl Knowledge, Equipment and Dependencies tabs; real-backend browser tests 4/4 passed Stage104"
         },
         {
           "id": "POL-MC-005",
           "title": "Responsive iPad/mobile accessibility and deployed automated browser qualification",
           "status": "PARTIAL",
-          "evidence": "responsive CSS + Playwright e2e spec added; deployed e2e qualification pending post-merge run"
+          "evidence": "responsive shell and real-backend browser qualification 4/4; full iPad/mobile accessibility audit still pending"
         },
         {
           "id": "POL-MC-006",
