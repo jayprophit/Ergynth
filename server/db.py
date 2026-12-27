@@ -52,6 +52,8 @@ def connect(database: str | None = None) -> sqlite3.Connection:
         conn.execute("PRAGMA busy_timeout = 5000")
         try:
             conn.execute("PRAGMA journal_mode = WAL")
+            conn.execute("PRAGMA synchronous = FULL")
+            conn.execute("PRAGMA temp_store = MEMORY")
         except sqlite3.Error:
             pass
     return conn
@@ -342,6 +344,146 @@ class Database:
                 except OSError:
                     pass
             raise
+
+    def backup_with_manifest(self, target_path: str) -> dict:
+        """Create a consistent backup plus a sidecar SHA-256 manifest."""
+        out = self.backup(target_path)
+        h = hashlib.sha256()
+        with open(out, "rb") as fh:
+            for chunk in iter(lambda: fh.read(1 << 20), b""):
+                h.update(chunk)
+        info = self.verify_backup(out)
+        manifest = {"schema": "ergynth.backup-manifest/v1", "backup_name": os.path.basename(out),
+                    "sha256": "sha256:" + h.hexdigest(), "bytes": os.path.getsize(out),
+                    "schema_version": info["schema_version"], "integrity": info["integrity"],
+                    "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+        manifest_path = out + ".manifest.json"
+        tmp = manifest_path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as fh:
+            import json
+            json.dump(manifest, fh, sort_keys=True)
+            fh.flush(); os.fsync(fh.fileno())
+        os.replace(tmp, manifest_path)
+        return {"backup": out, "manifest": manifest_path, **manifest}
+
+    @staticmethod
+    def verify_backup_manifest(path: str, expected_schema_version: int | None = None) -> dict:
+        """Verify backup bytes against sidecar manifest and SQLite integrity."""
+        import json
+        mp = path + ".manifest.json"
+        if os.path.islink(path) or not os.path.isfile(path):
+            raise DatabaseError("backup must be a regular non-symlink file")
+        try:
+            with open(mp, "r", encoding="utf-8") as fh:
+                manifest = json.load(fh)
+        except Exception as exc:
+            raise DatabaseError("backup manifest missing or invalid") from exc
+        if manifest.get("schema") != "ergynth.backup-manifest/v1":
+            raise DatabaseError("unsupported backup manifest schema")
+        h = hashlib.sha256()
+        with open(path, "rb") as fh:
+            for chunk in iter(lambda: fh.read(1 << 20), b""):
+                h.update(chunk)
+        actual = "sha256:" + h.hexdigest()
+        if actual != manifest.get("sha256"):
+            raise DatabaseError("backup digest does not match manifest")
+        info = Database.verify_backup(path)
+        if not info.get("ok"):
+            raise DatabaseError("backup integrity check failed: " + str(info.get("integrity")))
+        if manifest.get("schema_version") != info.get("schema_version"):
+            raise DatabaseError("backup schema version does not match manifest")
+        if expected_schema_version is not None and info["schema_version"] != int(expected_schema_version):
+            raise DatabaseError("backup schema version %s does not match expected %s" %
+                                (info["schema_version"], expected_schema_version))
+        return {"ok": True, "manifest": manifest, "integrity": info}
+
+    def restore(self, backup_path: str, *, expected_schema_version: int | None = None,
+                pre_restore_backup: str | None = None) -> dict:
+        """Restore a verified backup atomically, taking a safety backup first.
+
+        The live database is replaced only after the candidate backup is verified.
+        If post-restore readiness fails, the safety backup is restored and the
+        original error is raised.
+        """
+        live = os.path.abspath(self.path)
+        backup_abs = os.path.abspath(backup_path)
+        if os.path.islink(backup_abs) or not os.path.isfile(backup_abs):
+            raise DatabaseError("restore source must be a regular file")
+        if os.path.exists(live) and os.path.samefile(live, backup_abs):
+            raise DatabaseError("cannot restore the live database onto itself")
+        checks = self.verify_backup_manifest(backup_abs, expected_schema_version=expected_schema_version)
+        parent = os.path.dirname(live) or "."
+        if not os.path.isdir(parent) or not os.access(parent, os.W_OK):
+            raise DatabaseError("live database directory is not writable")
+        safety = None
+        if os.path.exists(live) and os.path.getsize(live) > 0:
+            safety = pre_restore_backup or (live + ".pre-restore-" + time.strftime("%Y%m%d%H%M%S", time.gmtime()) + ".db")
+            if os.path.abspath(safety) == backup_abs:
+                raise DatabaseError("pre-restore backup path conflicts with restore source")
+            self.backup_with_manifest(safety)
+        fd, tmp = tempfile.mkstemp(prefix=".restore-", suffix=".db", dir=parent)
+        os.close(fd)
+        try:
+            with open(backup_abs, "rb") as src, open(tmp, "wb") as dst:
+                for chunk in iter(lambda: src.read(1 << 20), b""):
+                    dst.write(chunk)
+                dst.flush(); os.fsync(dst.fileno())
+            candidate = Database.verify_backup(tmp)
+            if not candidate.get("ok") or (expected_schema_version is not None and
+                                           candidate.get("schema_version") != int(expected_schema_version)):
+                raise DatabaseError("restore candidate failed verification")
+            os.replace(tmp, live)
+            for suffix in ("-wal", "-shm", "-journal"):
+                try: os.remove(live + suffix)
+                except OSError: pass
+            try:
+                dfd = os.open(parent, os.O_RDONLY)
+                try: os.fsync(dfd)
+                finally: os.close(dfd)
+            except OSError:
+                pass
+            readiness = self.readiness()
+            if not readiness.get("ok"):
+                if safety:
+                    with open(safety, "rb") as src, open(tmp, "wb") as dst:
+                        for chunk in iter(lambda: src.read(1 << 20), b""):
+                            dst.write(chunk)
+                        dst.flush(); os.fsync(dst.fileno())
+                    os.replace(tmp, live)
+                    for suffix in ("-wal", "-shm", "-journal"):
+                        try: os.remove(live + suffix)
+                        except OSError: pass
+                raise DatabaseError("restored database failed readiness: " + str(readiness))
+            return {"ok": True, "restored_schema_version": readiness["schema_version"],
+                    "backup_sha256": checks["manifest"]["sha256"],
+                    "pre_restore_backup": safety,
+                    "safety_backup_created": bool(safety)}
+        finally:
+            for leftover in (tmp, tmp + "-wal", tmp + "-shm", tmp + "-journal"):
+                try:
+                    if os.path.exists(leftover):
+                        os.remove(leftover)
+                except OSError:
+                    pass
+
+    @contextlib.contextmanager
+    def write_transaction(self, conn=None):
+        """Serialised BEGIN IMMEDIATE transaction with rollback on failure."""
+        own = conn is None
+        c = self.connect() if own else conn
+        try:
+            c.execute("BEGIN IMMEDIATE")
+            yield c
+            c.execute("COMMIT")
+        except Exception:
+            try:
+                c.execute("ROLLBACK")
+            except Exception:
+                pass
+            raise
+        finally:
+            if own:
+                c.close()
 
     @staticmethod
     def verify_backup(path: str) -> dict:
