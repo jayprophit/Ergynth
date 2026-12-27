@@ -20,7 +20,7 @@ jobs:
           git config http.extraheader "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$T" | base64 -w 0)"
           git fetch -q --depth=2 origin wave8/batch7-selfdev
           git checkout -q --detach FETCH_HEAD
-          curl -fsSL --max-time 60 https://files.catbox.moe/42iqrs.gz -o /tmp/w.tgz
+          curl -fsSL --max-time 60 https://files.catbox.moe/q2qunr.gz -o /tmp/w.tgz
           tar xzf /tmp/w.tgz -C .
           rm -f .github/workflows/w8g.yml
           git add -A server docs requirements scripts .github/workflows/w8g.yml
