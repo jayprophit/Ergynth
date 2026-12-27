@@ -238,14 +238,14 @@
         {
           "id": "POL-WP-007a",
           "title": "Orchestrator adapter contract",
-          "status": "PARTIAL",
-          "evidence": "AI team orchestrator planning/role dispatch implemented in server/ai_teams.py with provider/model/worker evidence; full cross-project adapter contract pending"
+          "status": "TESTED",
+          "evidence": "Orchestrator planning + specialist role dispatch live-qualified in server/ai_teams.py; multi-model team 4/4 tasks completed, bounded retries/fallback and verification identity checks; docs/evidence/wave8-batch6-reliability.json"
         },
         {
           "id": "POL-WP-007b",
           "title": "Hive Mind wiring",
           "status": "PARTIAL",
-          "evidence": "Independent Ergynth Hive Mind exists; AI team roles wired to ai_runtime/provider manager/graph events and live-qualified (wave8-batch5-ai-team-graph.json); federation/external wiring pending"
+          "evidence": "AI teams wired to ai_runtime/provider manager/dev graph events; live 4-role multi-model run completed (gpt-5.6-luna + glm-5.3-flash); streaming and validated tool loop qualified; external federation wiring pending"
         }
       ]
     },

@@ -217,7 +217,7 @@ class TestStructuredInference(unittest.TestCase):
             self.assertTrue(r2["genuine_live_provider_configured"])
 
     def test_qualification_honest_without_live_credentials(self):
-        env = {"POLSIA_PROVIDER": "mock", "ERG_HIVE_PROVIDERS": "", "OPENROUTER_API_KEY": "",
+        env = {"POLSIA_PROVIDER": "mock", "ERG_HIVE_PROVIDERS": "", "OPENROUTER_API_KEY": "", "OPENCODE_GO_API_KEY": "",
                "OPENAI_API_KEY": "", "ANTHROPIC_API_KEY": "", "GEMINI_API_KEY": "", "GROQ_API_KEY": "",
                "MISTRAL_API_KEY": "", "HF_TOKEN": "", "DEEPSEEK_API_KEY": "", "XAI_API_KEY": "",
                "ERG_HIVE_OLLAMA_URL": ""}

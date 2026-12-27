@@ -167,12 +167,14 @@ def chat(conn, tenant_id: str, messages, *, system: str | None = None, model: st
         prov = out.get("provenance") or providers.provenance(provider)
         text = str(out.get("text") or "")
         usage = out.get("usage") if isinstance(out.get("usage"), dict) else {}
+        finish = out.get("finish_reason")
         base = {"provider": conn_row["kind"], "provider_name": prov.get("provider", provider.name),
                 "model": prov.get("model", conn_row["model"]),
                 "connection_id": conn_row["id"], "simulated": bool(prov.get("simulated")),
                 "ai_executed": not bool(prov.get("simulated")),
                 "usage": {k: v for k, v in usage.items() if isinstance(v, (int, float, str))},
-                "billing_class": providers.billing_class(provider)}
+                "billing_class": providers.billing_class(provider),
+                "finish_reason": finish, "truncated": finish in ("length", "max_tokens")}
         if json_schema is not None:
             try:
                 parsed = extract_json(text)
@@ -206,3 +208,84 @@ def chat(conn, tenant_id: str, messages, *, system: str | None = None, model: st
 def probe_models(conn, tenant_id: str, connection_id: str) -> dict:
     """Read-only models listing via provider manager (re-export for callers)."""
     return pm.discover_models(conn, tenant_id, connection_id)
+
+
+
+def chat_stream(conn, tenant_id: str, messages, *, system: str | None = None, model: str | None = None,
+                max_tokens: int = 512, timeout: float = 60.0, signal=None):
+    """Genuine provider streaming generator (SSE) with budget/usage accounting.
+
+    Yields incremental {"type": "delta", "text": ...} events, then one final event.
+    Partial text is never a validated final deliverable; callers must validate.
+    """
+    import contextlib, contextvars, queue, threading
+    from . import jobs as jobs_mod
+    provider, conn_row = select_connection(conn, tenant_id, model=model)
+    convo = _normalise_messages(messages, system=system)
+    prov_meta = providers.provenance(provider)
+    external = prov_meta["kind"] == "external"
+    if not providers._live_enabled():
+        yield {"type": "error", "error": "live inference is disabled (set POLSIA_LIVE_INFERENCE=1)", "completed": False}
+        return
+    if external and not providers._profile_allows_external():
+        yield {"type": "error", "error": "runtime profile blocks external network inference", "completed": False}
+        return
+    if not providers.spend_allowed(provider):
+        yield {"type": "error", "error": "paid inference blocked by zero-spend policy", "completed": False}
+        return
+    planned = providers.estimate_input_tokens(convo) + int(max_tokens)
+    reservation = None
+    if conn is not None and tenant_id:
+        reservation = jobs_mod.budget_reserve(conn, tenant_id, planned, 0.0)
+        if reservation is None:
+            yield {"type": "error", "error": "budget reservation rejected", "completed": False}
+            return
+    collector = providers.StreamCollector(provider)
+    req = provider.build_request(convo, max_tokens=int(max_tokens), stream=True)
+    if external:
+        with providers.reservation_scope(conn=conn, reservation=reservation):
+            worker_ctx = contextvars.copy_context()
+    else:
+        worker_ctx = contextvars.copy_context()
+    q = queue.Queue()
+    stream_err = {"error": None}
+
+    def on_line(line):
+        piece = collector.feed(line)
+        if piece:
+            q.put(("delta", piece))
+
+    def worker():
+        try:
+            worker_ctx.run(lambda: providers.execute_stream(provider, req, on_line, timeout=float(timeout), signal=signal))
+        except Exception as exc:  # noqa: BLE001
+            stream_err["error"] = provider.redact(str(exc))[:300] if hasattr(provider, "redact") else str(exc)[:300]
+        finally:
+            q.put(("done", None))
+
+    t = threading.Thread(target=worker, daemon=True); t.start()
+    while True:
+        kind, payload = q.get()
+        if kind == "delta":
+            yield {"type": "delta", "text": payload, "completed": False}
+        else:
+            break
+    t.join(timeout=1.0)
+    result = collector.result()
+    usage = result.get("usage") if isinstance(result.get("usage"), dict) else {}
+    est_out = max(1, len(result.get("text", "")) // 4) if not usage else 0
+    total_tokens = int(usage.get("total_tokens") or usage.get("eval_count") or 0) or max(1, est_out)
+    if reservation is not None and conn is not None and tenant_id:
+        try: jobs_mod.budget_settle(conn, reservation, min(planned, max(1, total_tokens)), 0.0)
+        except Exception: pass
+    if stream_err["error"]:
+        yield {"type": "error", "error": stream_err["error"], "completed": False, "text": result.get("text", "")}
+        return
+    finish = result.get("finish_reason")
+    text = result.get("text", "")
+    yield {"type": "final", "text": text, "usage": usage, "finish_reason": finish,
+           "truncated": finish in ("length", "max_tokens"),
+           "completed": finish not in ("length", "max_tokens") and bool(text.strip()),
+           "provider": conn_row["kind"], "model": conn_row["model"],
+           "simulated": bool(prov_meta.get("simulated")), "ai_executed": not bool(prov_meta.get("simulated")),
+           "billing_class": providers.billing_class(provider), "tool_calls": result.get("tool_calls") or []}
