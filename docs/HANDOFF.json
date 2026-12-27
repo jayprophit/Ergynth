@@ -3,47 +3,33 @@
   "written": "2026-12-27",
   "repository": "jayprophit/Ergynth",
   "branch": "main",
-  "verified_baseline_commit": "3ce1d1babb441629dc35088443d5cefb802b833873e483b74197bd3c1c736249",
+  "verified_baseline_commit": "fcd46c74aed015317d765a385257990c65aee0f358cb394ac48753b82152d816",
   "merged_pr": {
-    "number": 10,
-    "merge_commit": "3ce1d1babb441629dc35088443d5cefb802b833873e483b74197bd3c1c736249",
-    "head_commit": "b6df9fe4d11c877cc3b7c4d8e24d8686c12ca7aa7a1b5ef1c7b1891bc3e81836",
-    "base_before_pr": "0a7f61a0e0c17a42cb03d24126df2892a4e0dfa36f7ec025dc6ada1dd8a6e5de",
-    "previous_wave4_merges": [
-      {
-        "pr": 8,
-        "merge_commit": "d2ba74b2d942a1d2e55c47c7a2d7c6ab3856ba9e065e5c7372a49ad3b6cfd583",
-        "head": "1ea254dc94598474193d8a05636652da25c3913896c543c23024abfeeee85958",
-        "title": "Verify live MAT sync against pinned snapshot and protect cached provenance"
-      },
-      {
-        "pr": 9,
-        "merge_commit": "0a7f61a0e0c17a42cb03d24126df2892a4e0dfa36f7ec025dc6ada1dd8a6e5de",
-        "head": "e57c094c880d8faedb74b9e7eaca981916bec0b882c886c4373211b6168c2353",
-        "title": "WP-068/069 bounded Chromium extraction for supplied HTML snapshots"
-      }
-    ],
-    "note": "PR #8/#9 Wave4 merged; PR #10 Wave5 merged after all 11 checks green; 284 backend tests; \u00a30"
+    "number": 11,
+    "merge_commit": "fcd46c74aed015317d765a385257990c65aee0f358cb394ac48753b82152d816",
+    "head_commit": "ddcdbfa4bdb97665077ad568c1a16b9cb7d24ba43e55dcf849163cbdfd239450",
+    "base_before_pr": "a54294a97a2731d0cb5917c18fd6c3ee1425bb61a0aac5b61d9c55f70df1b3d2",
+    "note": "PR #11 merged after all 11 checks green; 287 backend tests; Vitest + build green; Lighthouse green; \u00a30"
   },
-  "schema_version": 15,
-  "backend_tests": 284,
+  "schema_version": 16,
+  "backend_tests": 287,
   "requirements_registry": {
-    "total": 611,
+    "total": 623,
     "original_preserved": 590,
-    "new_separately_tracked": 21,
-    "work_packages": 74,
-    "weighted_pct": 26.7,
-    "any_progress_pct": 38.8,
+    "new_separately_tracked": 33,
+    "work_packages": 75,
+    "weighted_pct": 27.3,
+    "any_progress_pct": 39.6,
     "complete_pct": 0.3,
     "pillar_estimate_pct": 20.33,
-    "note": "590 original + 6 MAT + 8 federation + 7 Wave5 business/HTTP (+ browser/MAT status reconciliations); board regenerated"
+    "note": "590 original + 6 MAT + 8 federation + 7 Wave5 business/HTTP + 6 Mission Control + 6 Creation Engine"
   },
   "ci_verified": {
-    "commit": "b6df9fe4d11c877cc3b7c4d8e24d8686c12ca7aa7a1b5ef1c7b1891bc3e81836",
+    "commit": "ddcdbfa4bdb97665077ad568c1a16b9cb7d24ba43e55dcf849163cbdfd239450",
     "workflow": "ci + quality + harness + lighthouse",
     "passed": 11,
     "total": 11,
-    "note": "all PR #10 checks success; backend job includes 284 tests incl separate-process HTTP remote worker qualification"
+    "note": "all PR #11 checks success including app vitest/build, bundle budget, backend 287 tests+registry, lighthouse, licence, GitGuardian"
   },
   "spend_gbp": 0,
   "implemented": [
@@ -73,31 +59,34 @@
     "Requirements reconciliation: evidence-backed status updates for Wave 1/2/3 mechanisms; board regenerated to 604 requirements (original 590 preserved + 6 MAT + 8 federation); check-requirements passes",
     "Wave 4: live pinned MAT synchronisation hardening (exact revision/redirect/byte integrity/immutable cache; PR #8) and bounded Chromium snapshot table extraction with pagination/dedupe/source provenance/no-script/no-network policy (WP-068/069 partial; PR #9)",
     "Wave 5 WP-055 standalone autonomous business workflow (server/business_workflow.py, migration 015, /api/v1/business*): business creation/governance/departments/Hive agents; budget-enforced synthetic project with idempotent resume; genuine MAT-backed research; Hive report.render analysis + receipt; independent QA verification; quotation; high-risk approval-gated invoice with transactional double-entry accounting; delivery package; report/lessons; 4 tests in test_business_workflow",
-    "Wave 5 separate-process HTTP remote-worker qualification (server/tests/test_remote_worker_http.py + client HTTP error handling): real server.run child process, authenticated worker registration, claim/heartbeat/complete/receipt verification/revocation over HTTP on Linux CI; one-host separate-process only"
+    "Wave 5 separate-process HTTP remote-worker qualification (server/tests/test_remote_worker_http.py + client HTTP error handling): real server.run child process, authenticated worker registration, claim/heartbeat/complete/receipt verification/revocation over HTTP on Linux CI; one-host separate-process only",
+    "Wave 6 Mission Control responsive web application (app/mission-control/index.html + app/src/mission-control.js, Vite multi-page input): login/register with sessionStorage token, configurable self-hosted API base, Overview metrics, Create workspace, Businesses create/project/step/invoice approval, Hive Mind init/agents/lifecycle/memory/tasks/decisions, Provider readiness, Remote/local workers register/revoke, Approval centre inspect payload/events + approve/reject/revoke, Ecosystem/MAT search, Requirements/health; Vitest helper tests and Playwright contract e2e added",
+    "Wave 6 backend APIs: /hive (status/init/agents/lifecycle/memory/tasks/decisions), /ecosystem/capabilities, /requirements/summary, /creation/projects*; server/tests/test_mission_api.py",
+    "Universal Creation Engine first deterministic vertical slice (server/creation.py, migration 016, /api/v1/creation/*): idea -> requirements/plan/conceptual roles -> working responsive editable app files -> preview in Mission Control -> file edit checkpoints -> deterministic static integrity tests -> valid zip export; explicit ai_executed=false; HTML escaping and tenant isolation; tests test_creation + UI Create tab"
   ],
   "not_implemented_highlights": [
-    "Genuine live AI inference remains blocked: no authorised provider credential reference or local model endpoint available to backend environment (OpenRouter no-key 401, no Ollama)",
-    "Separate-host/multi-host distributed workers unqualified (HTTP separate-process same-host only)",
-    "Deployed cross-project Hive federation (Ergynth<->Genesis/Aetherius ONE/Aetherius OS) unqualified; two-DB protocol only",
-    "Live website browser automation and Hive-dispatched browsing outstanding (controlled snapshot extraction only)",
-    "OS-level terminal/filesystem containment, Mission Control UI, third-party integrations, full business engines beyond WP-055 pilot"
+    "Genuine live AI inference remains blocked: no authorised provider credential reference or local model endpoint available to backend environment (OpenRouter no-key 401, no Ollama). Creation Engine is deterministic, not live AI generation.",
+    "Provider Connection Manager/UI for credential-reference registration/rotation is partial (env references + readiness diagnostics only)",
+    "Multi-host/separate-host distributed workers unqualified (separate-process HTTP on one host only)",
+    "Deployed cross-project Hive federation unqualified (two SQLite DBs protocol only)",
+    "Live browser automation beyond supplied HTML snapshots; OS-level execution containment; third-party integrations",
+    "Universal Creation Engine advanced capabilities: multimodal attachments, repository import/GitHub push/deploy, genuine AI generation, templates ecosystem, visual canvas/IDE"
   ],
   "known_limitations": [
     "Genuine live provider inference NOT executed; deterministic/simulated fixtures clearly labelled",
-    "WP-055 business workflow is a controlled synthetic qualification (synthetic customer, external_delivery_performed=false, no real charges/contracts/messages); not a production commercial transaction",
-    "HTTP remote-worker qualification is separate processes over HTTP on one host, not separate hosts",
-    "Federation two independent SQLite DBs in one process; HMAC symmetric shared secrets in local SQLite",
-    "MAT adapter uses vendored snapshot; live pinned sync qualified in Wave4 PR #8; full MAT repo not vendored due ~150MB compressed size",
-    "Terminal execution remains fail-closed unless isolated runner configured"
+    "Mission Control is a static SPA configured with an API base URL; provider secrets never in browser storage; deployed Playwright Mission Control e2e is contract-mocked (no live backend on GitHub Pages)",
+    "Creation Engine first slice is deterministic and static-tested only; generated app browser qualification and AI generation are separate outstanding gates",
+    "WP-055 business journey is synthetic controlled qualification; no real external commercial actions",
+    "HTTP remote worker qualification is separate processes on one host, not multi-host",
+    "Federation remains two-database protocol; HMAC shared secrets local SQLite; MAT vendored canonical snapshot with pinned sync"
   ],
   "next_work_packages": [
-    "Configure authorised live provider credential reference or local model endpoint and run the 12-check genuine inference qualification with real receipts",
-    "Qualify remote workers across genuinely separate hosts (GitHub Actions/Codespaces/Crabbox) with partition/restart/revocation recovery",
-    "Build deployed two-project federation (prefer Ergynth<->Genesis via Agent-Bridge) over real transport",
-    "Extend WP-055 with entity/business isolation, multiple projects, customer quote acceptance, payment/reconciliation and Mission Control UI",
-    "Complete browser automation (live authorised read-only sources + Hive dispatch) and OS-level execution containment",
-    "Mission Control UI connected to business/Hive/MAT/federation/workers/approvals/providers",
-    "Third-party integrations, packaging/PWA/desktop/mobile and licensing remediation; continue independent security review"
+    "Configure authorised live provider credential reference or local model endpoint and execute 12-check genuine inference qualification; implement Provider Connection Manager registration/rotation APIs + Mission Control UI",
+    "Complete Creation Engine toward Universal Creation directive: multimodal attachments, repository import/GitHub export, AI provider-backed generation, visual editing, deployed browser preview qualification",
+    "Build separate-host remote worker qualification (GitHub Actions/Codespaces/Crabbox) with real transport and failure recovery",
+    "Deploy two-project Hive federation (Ergynth<->Genesis via Agent-Bridge) and qualify independent Hive Minds in Genesis/Aetherius ONE/Aetherius OS",
+    "Live browser automation, OS-level execution containment, third-party integrations, additional business types/concurrent isolated businesses",
+    "Mission Control provider-configuration UI, live backend e2e against self-hosted server, production deployment/packaging, licensing remediation"
   ],
   "authorisation_controls": [
     "\u00a30 extra spend",
@@ -105,7 +94,7 @@
     "no repo rename",
     "preserve permanent IDs/history/evidence"
   ],
-  "backend_tests_note": "284 discovered locally, 2 skipped on iPad (sandbox subprocess + HTTP remote-worker subprocess); both executed/passed on Linux CI backend job",
+  "backend_tests_note": "287 local (2 skipped on iPad: sandbox subprocess + HTTP worker); Linux CI backend passed; app Vitest + Vite build passed",
   "security_findings": [
     "FIXED: API allowed body-level approver/requester/delegator identity spoofing (could bypass separation of duties); now bound to authenticated principal with 403 identity_mismatch",
     "FIXED: expired approval decision raised and rolled back expiry transition; now persists expired status",
@@ -116,16 +105,17 @@
     "VERIFIED: federation duplicate delegation/accept/result prevented by unique constraints + idempotency; tampered/replayed envelopes rejected",
     "VERIFIED: provider diagnostics and handoff contain no secret values; readiness test asserts injected secret value absent from output",
     "VERIFIED Wave5: invoice action added to high-risk classification; requester cannot self-approve; approval is single-use, bound to exact invoice payload; altered amount/requester refused with no ledger entries",
-    "VERIFIED: business workflow idempotency prevents duplicate project/research/invoice/delivery; zero-budget project creation refused; failed approval leaves approval available"
+    "VERIFIED: business workflow idempotency prevents duplicate project/research/invoice/delivery; zero-budget project creation refused; failed approval leaves approval available",
+    "VERIFIED Wave6: Creation Engine escapes generated idea/name (no script injection), limits file sizes/paths, isolates projects by tenant; export archive validated",
+    "VERIFIED Mission Control stores session token in sessionStorage (not localStorage), never stores provider secrets; API base configurable; all rendered server content HTML-escaped"
   ],
   "next_executable_work_packages": [
-    "Configure authorised live provider credential reference or local model endpoint and run the 12-check genuine inference qualification with real receipts",
-    "Qualify remote workers across genuinely separate hosts (GitHub Actions/Codespaces/Crabbox) with partition/restart/revocation recovery",
-    "Build deployed two-project federation (prefer Ergynth<->Genesis via Agent-Bridge) over real transport",
-    "Extend WP-055 with entity/business isolation, multiple projects, customer quote acceptance, payment/reconciliation and Mission Control UI",
-    "Complete browser automation (live authorised read-only sources + Hive dispatch) and OS-level execution containment",
-    "Mission Control UI connected to business/Hive/MAT/federation/workers/approvals/providers",
-    "Third-party integrations, packaging/PWA/desktop/mobile and licensing remediation; continue independent security review"
+    "Configure authorised live provider credential reference or local model endpoint and execute 12-check genuine inference qualification; implement Provider Connection Manager registration/rotation APIs + Mission Control UI",
+    "Complete Creation Engine toward Universal Creation directive: multimodal attachments, repository import/GitHub export, AI provider-backed generation, visual editing, deployed browser preview qualification",
+    "Build separate-host remote worker qualification (GitHub Actions/Codespaces/Crabbox) with real transport and failure recovery",
+    "Deploy two-project Hive federation (Ergynth<->Genesis via Agent-Bridge) and qualify independent Hive Minds in Genesis/Aetherius ONE/Aetherius OS",
+    "Live browser automation, OS-level execution containment, third-party integrations, additional business types/concurrent isolated businesses",
+    "Mission Control provider-configuration UI, live backend e2e against self-hosted server, production deployment/packaging, licensing remediation"
   ],
   "wave3_evidence": {
     "mat_repo": "jayprophit/Materials-Atlas-Table-Codex---MAT @ 9fe22a75b11ebf0a19560d42a3957661fd851d09",
@@ -149,5 +139,34 @@
     "requirements_total": 611,
     "live_ai_executed": false,
     "external_commitments": false
-  }
+  },
+  "wave6_targets": {
+    "W6-001": "BLOCKED (no authorised credential/local model)",
+    "W6-002": "PARTIAL (readiness API + env config; registration/rotation UI pending)",
+    "W6-003": "NOT_QUALIFIED (same-host separate-process HTTP only)",
+    "W6-004": "PARTIAL (lease/revocation/receipt tests; multi-host reconnect pending)",
+    "W6-005": "IMPLEMENTED (responsive Mission Control + mocked e2e; deployed e2e pending verification)",
+    "W6-006": "IMPLEMENTED (business create/project forms wired; e2e mocked)",
+    "W6-007": "IMPLEMENTED (approval inspect/approve/reject/revoke wired; e2e mocked)",
+    "W6-008": "PARTIAL (supplied snapshot extraction; Hive-dispatched live browser pending)",
+    "W6-009": "NOT_QUALIFIED",
+    "W6-010": "PARTIAL (federation contract only; no Genesis deployment)",
+    "W6-011": "NOT_STARTED",
+    "W6-012": "NOT_STARTED",
+    "W6-013": "PARTIAL (contract fixture only)",
+    "W6-014": "PARTIAL (Ergynth MAT adapter; Genesis/Aetherius connections outstanding)",
+    "W6-015": "PARTIAL (Ergynth independent Hive qualified locally; other three outstanding)",
+    "W6-016": "PARTIAL (two-database federation only)",
+    "W6-017": "PARTIAL (deterministic synthetic business; live AI blocked)",
+    "W6-018": "PARTIAL (research business pilot; other types pending)",
+    "W6-019": "PARTIAL (schema supports multiple businesses; concurrency isolation tests pending)",
+    "W6-020": "IMPLEMENTED (standalone backend/tests no ecosystem runtime required)",
+    "W6-021": "PARTIAL (provider architecture/readiness; live provider blocked)",
+    "W6-022": "PARTIAL (hybrid manifests/profiles; live hybrid pending)",
+    "W6-023": "PARTIAL (deterministic offline adapter/MAT snapshot; degraded e2e pending)",
+    "W6-024": "PARTIAL (separate counts/statuses in HANDOFF/registry; per-dimension matrix pending)",
+    "W6-025": "PARTIAL (CI build/deploy of static app; self-host/backup restore validation pending)",
+    "Creation-Engine": "DETERMINISTIC-FIRST-SLICE IMPLEMENTED; live AI/multimodal/repo/deploy pending"
+  },
+  "expenditure_gbp": 0
 }
