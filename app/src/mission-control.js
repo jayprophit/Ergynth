@@ -415,7 +415,11 @@ async function handleAction(dataset, root) {
   }
   if (action === 'provider-conn-action') {
     const out = await api().post(`/providers/connections/${encodeURIComponent(dataset.id)}/${dataset.act}`, {});
-    setMessage('Provider connection ' + (out.status || dataset.act) + '.');
+    let extra = '';
+    if (dataset.act === 'probe') extra = out.ok ? ' · genuine inference verified (' + out.model + ')' : ' · ' + (out.error || 'not verified');
+    if (dataset.act === 'models') extra = out.ok ? ' · ' + out.count + ' models discovered' : ' · ' + (out.error || 'unavailable');
+    setMessage('Provider connection ' + (out.status || dataset.act) + extra + '.');
+    state.providerProbe = out;
     await loadProviderConnections();
     return;
   }
@@ -744,16 +748,16 @@ function renderProviders() {
   if (!r) return card('Providers', '<p class="muted">No readiness data.</p>');
   const rows = (r.providers || []).map(p => `<tr><td>${escapeHtml(p.kind)}</td><td>${escapeHtml(p.model)}</td><td>${escapeHtml(p.status)}</td><td class="mono">${escapeHtml(p.key_ref || '—')}</td></tr>`).join('');
   const refs = Object.entries(r.credential_refs || {}).map(([k, v]) => `<li>${escapeHtml(k)}: ${v.configured ? 'configured' : 'missing'} <span class="mono">${escapeHtml(v.ref)}</span></li>`).join('');
-  const conns = (state.providerConnections || []).map(c => `<li><strong>${escapeHtml(c.name)}</strong> <span class="pill">${escapeHtml(c.status)}</span> · ${escapeHtml(c.kind)}/${escapeHtml(c.model)} · <span class="mono">${escapeHtml(c.key_ref || 'local')}</span> <button data-action="provider-conn-action" data-id="${escapeHtml(c.id)}" data-act="test">Test</button><button data-action="provider-conn-action" data-id="${escapeHtml(c.id)}" data-act="${c.enabled ? 'disable' : 'enable'}">${c.enabled ? 'Disable' : 'Enable'}</button><button data-action="provider-conn-action" data-id="${escapeHtml(c.id)}" data-act="revoke">Revoke</button></li>`).join('') || '<li class="muted">No configured provider connections.</li>';
+  const conns = (state.providerConnections || []).map(c => `<li><strong>${escapeHtml(c.name)}</strong> <span class="pill">${escapeHtml(c.status)}</span> · ${escapeHtml(c.kind)}/${escapeHtml(c.model)} · <span class="mono">${escapeHtml(c.key_ref || 'local')}</span> <button data-action="provider-conn-action" data-id="${escapeHtml(c.id)}" data-act="test">Test config</button><button data-action="provider-conn-action" data-id="${escapeHtml(c.id)}" data-act="models">Models</button><button data-action="provider-conn-action" data-id="${escapeHtml(c.id)}" data-act="probe">Live probe</button><button data-action="provider-conn-action" data-id="${escapeHtml(c.id)}" data-act="${c.enabled ? 'disable' : 'enable'}">${c.enabled ? 'Disable' : 'Enable'}</button><button data-action="provider-conn-action" data-id="${escapeHtml(c.id)}" data-act="revoke">Revoke</button></li>`).join('') || '<li class="muted">No configured provider connections.</li>';
   const connForm = `<form data-form="provider-connection-create" class="stack" data-testid="provider-connection-form">
       <h3>Add provider connection (reference only)</h3>
-      <div class="row"><input name="name" placeholder="Connection name" required><select name="kind">${['openrouter','ollama','openai','anthropic','gemini','groq','mistral','huggingface','mock'].map(k => `<option>${k}</option>`).join('')}</select><input name="model" placeholder="Model" required></div>
+      <div class="row"><input name="name" placeholder="Connection name" required><select name="kind">${['opencode_go','openrouter','ollama','openai','anthropic','gemini','groq','mistral','huggingface','mock'].map(k => `<option>${k}</option>`).join('')}</select><input name="model" placeholder="Model" required></div>
       <div class="row"><input name="key_env" placeholder="Credential env NAME e.g. OPENROUTER_API_KEY"><input name="url" placeholder="Local loopback URL (ollama only)"><select name="local"><option value="0">Remote</option><option value="1">Local loopback</option></select><input name="priority" type="number" value="0" style="width:90px"></div>
       <button type="submit" data-testid="create-provider-connection">Save connection</button>
       <p class="muted">Raw secrets are rejected. Values remain in server environment storage only; states never claim authentication without a live probe.</p>
     </form>`;
   return `<div data-testid="providers-view">
-    ${card('Provider connections', '<ul class="list" data-testid="provider-connections">' + conns + '</ul>' + connForm)}
+    ${card('Provider connections', '<ul class="list" data-testid="provider-connections">' + conns + '</ul>' + (state.providerProbe ? '<p class="muted" data-testid="provider-probe-result">' + escapeHtml(JSON.stringify({status: state.providerProbe.status, ok: state.providerProbe.ok, model: state.providerProbe.model, inference_verified: state.providerProbe.inference_verified, count: state.providerProbe.count}).slice(0, 300)) + '</p>' : '') + connForm)}
     ${card('Provider readiness', `<div class="row wrap"><span class="pill" data-testid="provider-status">${escapeHtml(r.status)}</span><span class="pill">${r.genuine_live_provider_configured ? 'live configured' : 'live blocked'}</span></div>
       <p class="muted">${escapeHtml(r.note)}</p>
       <table><thead><tr><th>Kind</th><th>Model</th><th>Status</th><th>Credential reference</th></tr></thead><tbody>${rows || '<tr><td colspan="4" class="muted">No providers configured.</td></tr>'}</tbody></table>

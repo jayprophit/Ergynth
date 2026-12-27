@@ -35,6 +35,7 @@ _JSON_FENCE = re.compile(r"^```(?:json)?\s*|\s*```$", re.IGNORECASE)
 
 CREDENTIAL_ENV = {
     "openrouter": "OPENROUTER_API_KEY",
+    "opencode_go": "OPENCODE_GO_API_KEY",
     "openai": "OPENAI_API_KEY",
     "anthropic": "ANTHROPIC_API_KEY",
     "gemini": "GEMINI_API_KEY",
@@ -46,6 +47,7 @@ CREDENTIAL_ENV = {
 }
 DEFAULT_FREE_MODELS = {
     "openrouter": "prime-intellect/intellect-4:free",
+    "opencode_go": "iceman-contributor-free",
     "gemini": "gemini-2.0-flash",
     "groq": "llama-3.1-8b-instant",
 }

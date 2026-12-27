@@ -1,0 +1,46 @@
+{
+  "schema": "ergynth.wave8.live-inference/1",
+  "provider_kind": "opencode_go",
+  "endpoint_base": "https://opencode.ai/inference/go/v1",
+  "credential_reference": "env:OPENCODE_GO_API_KEY",
+  "credential_value_recorded": false,
+  "model": "iceman-contributor-free",
+  "before_status": "CONFIGURED",
+  "models_discovery": {
+    "ok": true,
+    "status": "AVAILABLE",
+    "count": 42,
+    "sample": [
+      "deepseek-v4.1-flash",
+      "deepseek-v4-pro",
+      "glm-5.3",
+      "grok-4.7",
+      "glm-5.3-flash",
+      "gpt-5.6-luna",
+      "gpt-6-luna",
+      "claude-haiku-5-5"
+    ]
+  },
+  "probe": {
+    "ok": true,
+    "status": "INFERENCE_VERIFIED",
+    "authenticated": true,
+    "inference_verified": true,
+    "genuine_inference": true,
+    "simulated": false,
+    "provider": "opencode-go",
+    "model": "iceman-contributor-free",
+    "response_preview": "ERGYNTH_LIVE_OK",
+    "usage": {
+      "prompt_tokens": 32,
+      "completion_tokens": 30,
+      "total_tokens": 62,
+      "cost": 0
+    }
+  },
+  "after_status": "INFERENCE_VERIFIED",
+  "after_inference_verified": true,
+  "spend_gbp": 0,
+  "billing_class": "free_tier",
+  "note": "Genuine inference executed via OpenCode Go included endpoint; only the minimal probe prompt was sent. Paid fallback disabled."
+}
