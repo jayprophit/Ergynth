@@ -1,4 +1,11 @@
-"""Execution containment for untrusted project code (Wave 8 batch 9).
+"""Execution containment for project code.
+
+Set ERGYNTH_CONTAINMENT=linux-namespace on a dedicated Linux worker with
+unshare, prlimit, bubblewrap, user namespaces and /usr/bin/python3.
+Qualify with ERGYNTH_REQUIRE_NAMESPACE=1 python3 -m unittest server.tests.test_namespace_runner.
+Inputs are read-only. Use /tmp for scratch. This does not enforce a process
+count or total disk quota. Apply worker-level cgroup and storage limits.
+The default restricted-subprocess mode is for trusted jobs only.
 
 Provides a restricted child-process runner where the host Python supports
 subprocesses and POSIX resource limits (Linux CI/workers). It uses isolated
@@ -11,6 +18,7 @@ and reports no execution.
 """
 from __future__ import annotations
 
+import ntpath
 import hashlib, json, os, shutil, signal, sys, tempfile, time
 
 try:
@@ -43,7 +51,52 @@ def _probe():
     return _PROBE["available"], _PROBE["reason"]
 
 
+NAMESPACE = "linux-namespace"
+
+
+def _namespace_command(root):
+    # A fresh network namespace has no host interfaces or loopback listener.
+    # Only expose the system runtime and the per-job read-only inputs.
+    cmd = ["/usr/bin/unshare", "--user", "--map-root-user", "--net",
+           "/usr/bin/bwrap", "--unshare-pid", "--unshare-ipc", "--unshare-uts",
+           "--die-with-parent", "--cap-drop", "ALL",
+           "--ro-bind", "/usr/lib", "/usr/lib", "--symlink", "usr/lib", "lib"]
+    if os.path.isdir("/usr/lib64"):
+        cmd += ["--ro-bind", "/usr/lib64", "/usr/lib64", "--symlink", "usr/lib64", "lib64"]
+    return cmd + ["--ro-bind", "/usr/bin/python3", "/usr/bin/python3",
+                  "--dev", "/dev", "--tmpfs", "/tmp", "--ro-bind", root, "/work",
+                  "--chdir", "/work", "--", "/usr/bin/python3", "-ISB"]
+
+
+def _namespace_probe():
+    if not sys.platform.startswith("linux") or subprocess is None or resource is None:
+        return False, "Linux subprocess and resource support required"
+    if not os.access("/usr/bin/prlimit", os.X_OK):
+        return False, "prlimit unavailable"
+    try:
+        with tempfile.TemporaryDirectory() as td:
+            probe = subprocess.run(_namespace_command(td) + ["-c", "import sqlite3, unittest, socket"],
+                                   env={"PATH": "/usr/bin:/bin"}, stdin=subprocess.DEVNULL,
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=5)
+        if probe.returncode:
+            return False, probe.stderr[:180].decode("utf-8", "replace") or "namespace probe failed"
+        return True, None
+    except (OSError, subprocess.SubprocessError) as exc:
+        return False, str(exc)[:180]
+
+
 def status() -> dict:
+    mode = os.environ.get("ERGYNTH_CONTAINMENT", BACKEND)
+    if mode != BACKEND:
+        ok, reason = _namespace_probe() if mode == NAMESPACE else (False, "unknown containment mode")
+        return {"available": ok, "backend": NAMESPACE if ok else "unavailable",
+                "os_containment": ok, "reason_unavailable": reason,
+                "filesystem_boundary": "read-only runtime and workspace, private tmpfs" if ok else "no execution",
+                "network_isolation": "private Linux network namespace" if ok else "no execution",
+                "enforced_if_available": ["PID, IPC, UTS, mount, user and network namespaces",
+                                          "resource limits", "minimal environment"] if ok else [],
+                "note": "Linux namespace mode requires unshare, bubblewrap and system Python. No fallback."}
+
     available, reason = _probe()
     return {"available": available, "backend": BACKEND if available else "unavailable",
             "os_containment": False,
@@ -80,8 +133,9 @@ def _limits(cpu_seconds: int, memory_mb: int, fsize_mb: int = 16):
 
 def run_script(files: dict, script: str, *args: str, timeout: float = 10.0, memory_mb: int = 256,
                cpu_seconds: int = 8, max_output_bytes: int = 200_000) -> dict:
+    max_output_bytes = max(0, min(int(max_output_bytes), 16 * 1024 * 1024))
     st = status()
-    result = {"available": st["available"], "backend": st["backend"], "os_containment": False,
+    result = {"available": st["available"], "backend": st["backend"], "os_containment": st["os_containment"],
               "filesystem_boundary": st["filesystem_boundary"], "network_isolation": st["network_isolation"],
               "resource_limits": {"wall_timeout_seconds": float(timeout), "memory_mb": int(memory_mb),
                                   "cpu_seconds": int(cpu_seconds), "max_output_bytes": int(max_output_bytes)},
@@ -93,33 +147,47 @@ def run_script(files: dict, script: str, *args: str, timeout: float = 10.0, memo
     if not isinstance(files, dict) or script not in files:
         result["reason"] = "script not present in files"
         return result
+    for path in files:
+        if (not isinstance(path, str) or ntpath.splitdrive(path)[0] or chr(92) in path
+                or chr(0) in path or any(part in ("", ".", "..") for part in path.split("/"))):
+            result["reason"] = "unsafe workspace path"
+            return result
     td = tempfile.mkdtemp(prefix="ergynth_contained_")
     t0 = time.monotonic()
     try:
         for path, content in files.items():
-            p = str(path).replace("\\", "/").lstrip("./")
-            if not p or p.startswith("/") or ".." in p.split("/"):
-                result["reason"] = "unsafe workspace path"; return result
+            p = path
             fp = os.path.join(td, p); os.makedirs(os.path.dirname(fp), exist_ok=True)
             with open(fp, "w") as fh: fh.write(str(content))
         env = {"PATH": "/usr/bin:/bin:/usr/local/bin", "PYTHONIOENCODING": "utf-8",
                "PYTHONDONTWRITEBYTECODE": "1", "HOME": td, "TMPDIR": td, "LANG": "C.UTF-8"}
         cmd = [sys.executable, "-I", os.path.join(td, script)] + [str(a) for a in args]
-        proc = subprocess.Popen(cmd, cwd=td, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                preexec_fn=_limits(cpu_seconds, memory_mb), close_fds=True)
-        result["ran"] = True
-        try:
-            out, err = proc.communicate(timeout=float(timeout))
-            rc = proc.returncode
-        except subprocess.TimeoutExpired:
-            result["timed_out"] = True
-            try: os.killpg(proc.pid, signal.SIGKILL)
-            except Exception:
-                try: proc.kill()
-                except Exception: pass
-            try: out, err = proc.communicate(timeout=2)
-            except Exception: out, err = b"", b""
-            rc = -9
+        launch = {"start_new_session": True}
+        if st["backend"] == NAMESPACE:
+            env.update(HOME="/tmp", TMPDIR="/tmp")
+            cmd = ["/usr/bin/prlimit", "--cpu=" + str(int(cpu_seconds)),
+                   "--as=" + str(int(memory_mb) * 1024 * 1024), "--fsize=16777216", "--"]
+            cmd += _namespace_command(td) + ["/work/" + script] + [str(a) for a in args]
+        else:
+            launch = {"preexec_fn": _limits(cpu_seconds, memory_mb)}
+        # Keep untrusted output out of unbounded communicate() buffers.
+        with tempfile.TemporaryFile() as stdout_file, tempfile.TemporaryFile() as stderr_file:
+            proc = subprocess.Popen(cmd, cwd=td, env=env, stdin=subprocess.DEVNULL,
+                                    stdout=stdout_file, stderr=stderr_file,
+                                    close_fds=True, **launch)
+            result["ran"] = True
+            try:
+                rc = proc.wait(timeout=float(timeout))
+            except subprocess.TimeoutExpired:
+                result["timed_out"] = True
+                try: os.killpg(proc.pid, signal.SIGKILL)
+                except OSError: proc.kill()
+                proc.wait(timeout=2)
+                rc = -9
+            stdout_file.seek(0)
+            stderr_file.seek(0)
+            out = stdout_file.read(max_output_bytes)
+            err = stderr_file.read(max_output_bytes)
         result["exit_code"] = rc
         stdout = (out or b"")[:max_output_bytes].decode("utf-8", "replace")
         stderr = (err or b"")[:max_output_bytes].decode("utf-8", "replace")
@@ -144,7 +212,7 @@ def run_project_tests(conn, tenant_id: str, project_id: str, *, timeout: float =
     test_files = [path for path in files if os.path.basename(path).lower().startswith("test") and path.endswith(".py")]
     if not test_files:
         return {"available": status()["available"], "ran": False, "passed": False, "reason": "no Python test files found",
-                "execution_environment": "restricted-subprocess" if status()["available"] else "unavailable"}
+                "execution_environment": status()["backend"]}
     # build a small runner inside the contained workspace
     runner = ("import sys, unittest\n"
               "loader = unittest.defaultTestLoader\n"
@@ -156,6 +224,6 @@ def run_project_tests(conn, tenant_id: str, project_id: str, *, timeout: float =
     res = run_script(payload, "__containment_runner__.py", timeout=timeout)
     res["passed"] = bool(res.get("ran") and not res.get("timed_out") and res.get("exit_code") == 0)
     res["test_files"] = test_files
-    res["execution_environment"] = BACKEND if res["available"] else "unavailable"
-    res["note"] = "Contained subprocess with resource limits and minimal env; not OS/network containment."
+    res["execution_environment"] = res["backend"]
+    res["note"] = res["filesystem_boundary"] + " / " + res["network_isolation"]
     return res
