@@ -18,12 +18,12 @@ class TestDatabaseLifecycle(unittest.TestCase):
 
     def test_backup_manifest_restore_and_safety_backup(self):
         b = self.d.backup_with_manifest(os.path.join(self.dir, "snap.db"))
-        self.assertEqual(b["schema_version"], 24)
+        self.assertEqual(b["schema_version"], 25)
         self.assertTrue(os.path.exists(b["manifest"]))
-        self.assertTrue(db.Database.verify_backup_manifest(b["backup"], expected_schema_version=24)["ok"])
+        self.assertTrue(db.Database.verify_backup_manifest(b["backup"], expected_schema_version=25)["ok"])
         with self.d.write_transaction() as c:
             c.execute("INSERT INTO tenants (id,name) VALUES ('tb','B')")
-        res = self.d.restore(b["backup"], expected_schema_version=24)
+        res = self.d.restore(b["backup"], expected_schema_version=25)
         self.assertTrue(res["ok"]); self.assertTrue(res["safety_backup_created"])
         c = self.d.connect()
         self.assertEqual([r[0] for r in c.execute("SELECT id FROM tenants ORDER BY id")], ["ta"])
