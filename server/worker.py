@@ -29,7 +29,7 @@ import uuid
 from . import db as db_mod
 from . import jobs, providers
 
-HANDLED_KINDS = ("task.execute", "plan.step")
+HANDLED_KINDS = ("task.execute", "plan.step", "hive.task")
 LEASE_SECONDS = float(os.environ.get("POLSIA_WORKER_LEASE", "30"))
 
 
@@ -106,6 +106,9 @@ class Worker:
                     "usage": out.get("usage", {}), "provenance": out.get("provenance")}
         if job["kind"] == "plan.step":
             return self._handle_plan_step(conn, job, signal)
+        if job["kind"] == "hive.task":
+            from . import hive
+            return hive.handle_job(conn, job, self.worker_id)
         raise RuntimeError("no handler for job kind: " + job["kind"])
 
     def _handle_plan_step(self, conn, job: dict, signal=None) -> dict:

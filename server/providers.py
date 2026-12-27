@@ -331,14 +331,32 @@ FREE_BILLING = {"free", "free_tier", "subscription", "included"}
 
 
 def _reservation_active(conn, rid: str) -> bool:
-    """POL-F115: a reservation is active only if the row exists, is unsettled and
-    the current time is within its lifetime."""
+    """POL-F115: a reservation is active only if the row exists, is open, is
+    unsettled, is not expired and the current time is within its lifetime."""
     try:
         row = conn.execute(
-            "SELECT settled_at FROM budget_reservations WHERE id = ?", (rid,)).fetchone()
-    except Exception:  # noqa: BLE001
+            "SELECT settled_at, status, expires_at FROM budget_reservations WHERE id = ?", (rid,)).fetchone()
+    except Exception:  # noqa: BLE001 — legacy schema without status/expires_at
+        try:
+            row = conn.execute(
+                "SELECT settled_at FROM budget_reservations WHERE id = ?", (rid,)).fetchone()
+        except Exception:  # noqa: BLE001
+            return False
+        return bool(row is not None and row["settled_at"] is None)
+    if row is None or row["settled_at"] is not None:
         return False
-    return bool(row is not None and row["settled_at"] is None)
+    try:
+        if row["status"] not in (None, "open"):
+            return False
+        exp = row["expires_at"]
+    except (IndexError, KeyError):
+        return True
+    if exp:
+        from datetime import datetime, timezone
+        now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+        if exp <= now:
+            return False
+    return True
 
 
 @contextlib.contextmanager

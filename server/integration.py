@@ -59,6 +59,9 @@ class EcosystemClient:
         url = self.base_url + path
         payload = json.dumps(body, sort_keys=True).encode("utf8") if body is not None else None
         last: Exception | None = None
+        breaker = _client_breaker(self)
+        if not breaker.allow():
+            raise UpstreamError("circuit breaker open for %s" % self.upstream, upstream=self.upstream)
         for attempt in range(retries + 1):
             started = time.monotonic()
             try:
@@ -70,12 +73,18 @@ class EcosystemClient:
                     pool.shutdown(wait=False)
             except (TimeoutError, concurrent.futures.TimeoutError) as exc:
                 self._record(method, path, None, started, idempotency_key, "timeout")
+                breaker.record_failure()
                 last = UpstreamError("timeout after %.1fs" % self.timeout, upstream=self.upstream)
                 break                                    # timeouts are not retried blindly
             except Exception as exc:                     # noqa: BLE001
                 self._record(method, path, None, started, idempotency_key, "error")
+                breaker.record_failure()
                 raise UpstreamError("transport error: " + type(exc).__name__, upstream=self.upstream) from exc
             self._record(method, path, status, started, idempotency_key)
+            if status is not None and status >= 500:
+                breaker.record_failure()
+            elif status is not None and status < 400:
+                breaker.record_success()
             retry_safe = (method == "GET") or bool(idempotency_key)
             if status in (429, 502, 503, 504) and retry_safe and attempt < retries:
                 continue                                 # F118: state-changing calls without an idempotency key are never retried
@@ -201,3 +210,100 @@ class AgentBridgeClient(EcosystemClient):
     def finalise(self, execution_id: str, result: dict, idempotency_key: str = ""):
         return self._call("POST", "/bridge/v1/executions/%s/finalise" % urllib.parse.quote(execution_id, safe=""),
                           {"result": result}, idempotency_key or None)
+
+
+# ---------------------------------------------------------------------------
+# Versioned capability manifests, circuit breaker and health checks
+# ---------------------------------------------------------------------------
+CAPABILITY_MANIFEST_VERSION = "ergynth.capabilities/1"
+CAPABILITY_MANIFESTS = {
+    "genesis": {
+        "version": "1.0", "pin": PINS["genesis"], "state": "contract-tested",
+        "capabilities": ["chat", "agent", "models", "tools"],
+        "note": "HTTP contract verified with deterministic fixtures; no live endpoint provisioned.",
+    },
+    "aetherius_one": {
+        "version": "1.0", "pin": PINS["aetherius_one"], "state": "contract-tested",
+        "capabilities": ["programme.tasks", "leases", "heartbeat", "recovery"],
+        "note": "Contract fixtures only; upstream file-backed leasing is not distributed leasing.",
+    },
+    "aetherius_os": {
+        "version": "1.0", "pin": None, "state": "not-connected",
+        "capabilities": ["os.services", "compute.resources", "virtual.infrastructure"],
+        "note": "Repository discovered (jayprophit/Aetherius-OS); live interface not yet qualified.",
+    },
+    "agent_bridge": {
+        "version": "1.0", "pin": PINS["agent_bridge"], "state": "contract-tested",
+        "capabilities": ["execution.start", "checkpoint", "verify", "finalise"],
+        "note": "HTTP contract verified with deterministic fixtures; no live endpoint provisioned.",
+    },
+    "mat": {
+        "version": "1.0", "pin": None, "state": "not-connected",
+        "capabilities": ["scientific.research", "materials", "engineering", "manufacturing"],
+        "note": "No canonical MAT repository/interface verified yet.",
+    },
+    "hive_federation": {
+        "version": "1.0", "pin": None, "state": "local-only",
+        "capabilities": ["identity.proof", "capability.exchange"],
+        "note": "Local Ergynth Hive identity proofs exist; cross-project federation is not qualified.",
+    },
+}
+
+
+def capability_manifests() -> dict:
+    """Return a copy of the versioned capability manifests (no over-claiming)."""
+    return {"schema": CAPABILITY_MANIFEST_VERSION,
+            "upstreams": json.loads(json.dumps(CAPABILITY_MANIFESTS, sort_keys=True))}
+
+
+class CircuitBreaker:
+    """Simple bounded circuit breaker: open after consecutive failures, half-open
+    after a cooldown, closes on a successful probe."""
+
+    def __init__(self, failure_threshold: int = 3, recovery_seconds: float = 30.0, clock=time.monotonic):
+        self.failure_threshold = int(failure_threshold)
+        self.recovery_seconds = float(recovery_seconds)
+        self._clock = clock
+        self.failures = 0
+        self.opened_at = None
+
+    def state(self) -> str:
+        if self.opened_at is None:
+            return "closed"
+        if self._clock() - self.opened_at >= self.recovery_seconds:
+            return "half-open"
+        return "open"
+
+    def allow(self) -> bool:
+        return self.state() != "open"
+
+    def record_success(self) -> None:
+        self.failures = 0
+        self.opened_at = None
+
+    def record_failure(self) -> None:
+        self.failures += 1
+        if self.failures >= self.failure_threshold:
+            self.opened_at = self._clock()
+
+
+def _client_breaker(client):
+    if getattr(client, "breaker", None) is None:
+        client.breaker = CircuitBreaker()
+    return client.breaker
+
+
+def health_check(client: "EcosystemClient") -> dict:
+    """Bounded GET /health with the client's circuit breaker. Returns a structured
+    result and never turns a contract fixture into a claim of live connectivity."""
+    breaker = _client_breaker(client)
+    if not breaker.allow():
+        return {"upstream": client.upstream, "ok": False, "error": "circuit_open",
+                "breaker": breaker.state(), "state": "contract-tested"}
+    try:
+        data = client._call("GET", "/health", retries=0, require_pin=False)
+        return {"upstream": client.upstream, "ok": True, "health": data,
+                "breaker": breaker.state(), "state": "contract-tested"}
+    except UpstreamError as exc:
+        return {"upstream": client.upstream, "ok": False, "error": str(exc)[:200],
+                "breaker": breaker.state(), "state": "contract-tested"}

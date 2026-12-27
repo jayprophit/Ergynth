@@ -23,7 +23,9 @@ import time
 from collections import defaultdict, deque
 from datetime import datetime, timezone
 
+from . import approvals as approvals_mod
 from . import auth
+from . import dashboard as dashboard_mod
 from . import db as db_mod
 from . import finance as fin_mod
 from . import jobs as jobs_mod
@@ -147,7 +149,8 @@ class Api:
                 auth.revoke_session(conn, token)
                 return 204, None
 
-            if route not in ("/me", "/companies", "/tasks", "/jobs", "/accounts", "/journal", "/trial-balance", "/workers") and not route.startswith("/jobs/"):
+            if (route not in ("/me", "/companies", "/tasks", "/jobs", "/accounts", "/journal", "/trial-balance", "/workers", "/approvals", "/notifications")
+                    and not route.startswith("/jobs/") and not route.startswith("/approvals/") and not route.startswith("/notifications/")):
                 return err(404, "not_found", "Unknown route")
 
             if not token:
@@ -160,6 +163,151 @@ class Api:
             if route == "/me" and method == "GET":
                 return 200, {"data": {"id": user["user_id"], "email": user["email"], "role": user["role"],
                                        "tenant_id": user["tenant_id"]}}
+
+            if route == "/approvals":
+                if method == "GET":
+                    status_filter = (query.get("status", [None])[0] or None)
+                    if status_filter not in (None, "pending", "approved", "rejected", "revoked", "expired", "consumed"):
+                        return err(422, "invalid_status", "Unknown approval status filter")
+                    try:
+                        page = self._page(query)
+                        limit = page[1] if page else DEFAULT_LIMIT
+                    except Exception:
+                        limit = DEFAULT_LIMIT
+                    return 200, {"data": approvals_mod.list_approvals(conn, user["tenant_id"], status_filter, limit or DEFAULT_LIMIT)}
+                if method == "POST":
+                    if user["role"] not in WRITE_ROLES:
+                        return err(403, "forbidden", "Your role cannot request approvals")
+                    action = self._s(data, "action", 120)
+                    if action is False or not action:
+                        return err(422, "invalid_action", "action must be a string of 1-120 characters")
+                    payload = data.get("payload")
+                    if not isinstance(payload, dict):
+                        return err(422, "invalid_payload", "payload must be an object")
+                    requester = self._s(data, "requester", 200) or user["user_id"]
+                    if requester is False:
+                        return err(422, "invalid_requester", "requester must be a string")
+                    ttl = data.get("ttl_seconds", approvals_mod.DEFAULT_TTL_SECONDS)
+                    if isinstance(ttl, bool) or not isinstance(ttl, int):
+                        return err(422, "invalid_ttl", "ttl_seconds must be an integer")
+                    reason = self._s(data, "reason", 500) or ""
+                    try:
+                        out = approvals_mod.request(conn, user["tenant_id"], action, payload, requester, ttl, reason)
+                    except approvals_mod.ApprovalError as exc:
+                        return err(422, "invalid_approval", str(exc))
+                    return 201, {"data": out}
+                return err(405, "method_not_allowed", "Use GET or POST")
+
+            if route == "/approvals/dashboard" and method == "GET":
+                conn.close()
+                conn = self.db.connect()
+                try:
+                    html_doc = dashboard_mod.render_approvals_dashboard(conn, user["tenant_id"])
+                    data_summary = dashboard_mod.summary(conn, user["tenant_id"])
+                finally:
+                    conn.close()
+                return 200, {"data": data_summary, "html": html_doc}
+
+            if route == "/approvals/escalate" and method == "POST":
+                if user["role"] not in WRITE_ROLES:
+                    return err(403, "forbidden", "Your role cannot escalate approvals")
+                older = data.get("older_than_seconds", approvals_mod.DEFAULT_ESCALATION_SECONDS)
+                if isinstance(older, bool) or not isinstance(older, (int, float)) or older < 0:
+                    return err(422, "invalid_threshold", "older_than_seconds must be non-negative")
+                count = approvals_mod.escalate_pending(conn, user["tenant_id"], float(older))
+                return 200, {"data": {"escalated": count}}
+
+            if route == "/approvals/delegations" and method == "POST":
+                if user["role"] not in WRITE_ROLES:
+                    return err(403, "forbidden", "Your role cannot create delegations")
+                delegator = self._s(data, "delegator", 200) or user["user_id"]
+                delegate = self._s(data, "delegate", 200)
+                if not delegate:
+                    return err(422, "invalid_delegate", "delegate is required")
+                ttl = data.get("ttl_seconds", approvals_mod.DEFAULT_TTL_SECONDS)
+                try:
+                    out = approvals_mod.delegate_authority(
+                        conn, user["tenant_id"], delegator, delegate,
+                        action_prefix=self._s(data, "action_prefix", 120) or "",
+                        max_risk=data.get("max_risk", "low"), ttl_seconds=ttl)
+                except approvals_mod.ApprovalError as exc:
+                    return err(422, "invalid_delegation", str(exc))
+                return 201, {"data": out}
+
+            if route.startswith("/approvals/"):
+                parts = [p for p in route[len("/approvals/"):].split("/") if p]
+                if not parts or not parts[0].startswith("ap_") or len(parts[0]) > 40:
+                    return err(404, "not_found", "Unknown approval")
+                aid = parts[0]
+                if len(parts) == 1 and method == "GET":
+                    try:
+                        return 200, {"data": approvals_mod.get(conn, user["tenant_id"], aid)}
+                    except approvals_mod.ApprovalError as exc:
+                        return err(404, "not_found", str(exc))
+                if len(parts) == 2 and parts[1] == "events" and method == "GET":
+                    try:
+                        approvals_mod.get(conn, user["tenant_id"], aid)
+                    except approvals_mod.ApprovalError:
+                        return err(404, "not_found", "Unknown approval")
+                    return 200, {"data": approvals_mod.events(conn, user["tenant_id"], aid)}
+                if len(parts) == 2 and parts[1] == "decide" and method == "POST":
+                    if user["role"] not in WRITE_ROLES:
+                        return err(403, "forbidden", "Your role cannot decide approvals")
+                    approve = data.get("approve")
+                    if type(approve) is not bool:
+                        return err(422, "invalid_decision", "approve must be true or false")
+                    approver = self._s(data, "approver", 200) or user["user_id"]
+                    try:
+                        out = approvals_mod.decide(conn, user["tenant_id"], aid, approver, approve,
+                                                   self._s(data, "reason", 500) or "",
+                                                   self._s(data, "delegation", 120) or "")
+                    except approvals_mod.ApprovalError as exc:
+                        return err(409, "approval_conflict", str(exc))
+                    return 200, {"data": out}
+                if len(parts) == 2 and parts[1] == "revoke" and method == "POST":
+                    if user["role"] not in WRITE_ROLES:
+                        return err(403, "forbidden", "Your role cannot revoke approvals")
+                    try:
+                        out = approvals_mod.revoke(conn, user["tenant_id"], aid, user["user_id"],
+                                                   self._s(data, "reason", 500) or "")
+                    except approvals_mod.ApprovalError as exc:
+                        return err(409, "approval_conflict", str(exc))
+                    return 200, {"data": out}
+                if len(parts) == 2 and parts[1] == "execute" and method == "POST":
+                    if user["role"] not in WRITE_ROLES:
+                        return err(403, "forbidden", "Your role cannot execute approvals")
+                    payload = data.get("payload")
+                    if not isinstance(payload, dict):
+                        return err(422, "invalid_payload", "payload must be an object")
+                    idem = self._s(data, "idempotency_key", 200)
+                    if not idem:
+                        return err(422, "idempotency_key", "idempotency_key is required")
+                    requester = self._s(data, "requester", 200) or user["user_id"]
+                    try:
+                        out = fin_mod.post_approved_entry(conn, user["tenant_id"], aid, requester,
+                                                          user["user_id"], payload, idem)
+                    except approvals_mod.ApprovalError as exc:
+                        return err(409, "approval_conflict", str(exc))
+                    except fin_mod.LedgerError as exc:
+                        return err(422, "invalid_entry", str(exc))
+                    return 201, {"data": out}
+                return err(405, "method_not_allowed", "Unsupported approval route")
+
+            if route == "/notifications" and method == "GET":
+                recipient = self._s(data, "recipient", 200)
+                unread = query.get("unread", [""])[0] in ("1", "true")
+                if not recipient and user["role"] not in WRITE_ROLES:
+                    recipient = user["user_id"]
+                return 200, {"data": approvals_mod.notifications(conn, user["tenant_id"], recipient, unread)}
+
+            if route.startswith("/notifications/") and method == "POST":
+                parts = [p for p in route[len("/notifications/"):].split("/") if p]
+                if len(parts) == 2 and parts[1] == "read" and parts[0].startswith("nt_"):
+                    ok = approvals_mod.mark_notification_read(conn, user["tenant_id"], parts[0])
+                    if not ok:
+                        return err(404, "not_found", "Unknown notification")
+                    return 200, {"data": {"id": parts[0], "read": True}}
+                return err(404, "not_found", "Unknown notification route")
 
             if route == "/companies":
                 if method == "GET":
@@ -241,6 +389,20 @@ class Api:
             if route == "/journal" and method == "POST":
                 if user["role"] not in WRITE_ROLES:
                     return err(403, "forbidden", "Your role cannot post journal entries")
+                if data.get("approval_id"):
+                    aid = self._s(data, "approval_id", 40)
+                    idem = self._s(data, "idempotency_key", 200) or ("journal:" + aid)
+                    payload = {"memo": data.get("memo", ""), "lines": data.get("lines"),
+                               "currency": data.get("currency", "USD")}
+                    requester = self._s(data, "requester", 200) or user["user_id"]
+                    try:
+                        entry = fin_mod.post_approved_entry(conn, user["tenant_id"], aid, requester,
+                                                            user["user_id"], payload, idem)
+                    except approvals_mod.ApprovalError as exc:
+                        return err(409, "approval_conflict", str(exc))
+                    except fin_mod.LedgerError as exc:
+                        return err(422, "invalid_entry", str(exc))
+                    return 201, {"data": entry}
                 try:
                     entry = fin_mod.post_entry(conn, user["tenant_id"], data.get("memo", ""), data.get("lines"),
                                                idempotency_key=data.get("idempotency_key"),

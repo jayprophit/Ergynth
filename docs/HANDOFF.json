@@ -1,26 +1,27 @@
 {
   "schema": "ergynth.handoff/1",
   "written": "2026-12-27",
-  "repository": "jayprophit/Ergynth",
-  "branch": "main",
-  "verified_baseline_commit": "ea202a169492fa1468a3f365e29e167238832cccbb2a47b374b300a96d9dbf8f",
+  "repository": "jayprophit/Erganth",
+  "branch": "wave/approval-budget-hive",
+  "verified_baseline_commit": "01361ec38a321e5cc41c452b1ee62f9003da339a4d183ce142c181f494e6bcb2",
   "merged_pr": {
     "number": 4,
     "merge_commit": "ea202a169492fa1468a3f365e29e167238832cccbb2a47b374b300a96d9dbf8f",
     "note": "PR #3 superseded and closed; candidate 05a382d4, reconciled 565bd885"
   },
-  "schema_version": 9,
-  "backend_tests": 201,
+  "schema_version": 12,
+  "backend_tests": 236,
   "requirements_registry": {
     "total": 590,
     "work_packages": 71,
-    "not_started_approx_pct": 70
+    "note": "original 590 preserved; new discovered workstreams tracked separately in this handoff"
   },
   "ci_verified": {
-    "commit": "ea202a169492fa1468a3f365e29e167238832cccbb2a47b374b300a96d9dbf8f",
-    "passed": 10,
-    "total": 10,
-    "note": "reported by Kai review of PR #4 / post-merge CI; backend 195 tests"
+    "commit": "0f8c6ae654b89d65696bab3d6e0b29f6ff0124b7b3a1a041734abb7a6d18896c",
+    "workflow": "ci",
+    "passed": 4,
+    "total": 4,
+    "note": "app vitest/build, backend 236 unittest + registry, licence gate (LIC-009), bridge unittest all success on PR #5 head; harness qualification and quality workflows also triggered on PR #5"
   },
   "spend_gbp": 0,
   "implemented": [
@@ -35,44 +36,51 @@
     "sandboxed workspace jail (O_NOFOLLOW dirfd traversal, hard-link refusal) + terminal runner FAIL-CLOSED unless an explicitly configured isolated runner is supplied",
     "worker handlers: task.execute, plan.step (permission/lease/payload checks, parallel worker qualification matrix, local concurrency)",
     "fixture-level contract adapters for Genesis/Aetherius ONE/Agent Bridge (NOT live)",
-    "approval centre core (server/approvals.py, migration 009): risk classification, payload-digest action binding, separation of duties for high risk, delegated approval, TTL expiry, revocation, tenant-scoped queues (WP-078a); API/UI wiring open"
+    "approval centre core (server/approvals.py, migration 009): risk classification, payload-digest action binding, separation of duties for high risk, delegated approval, TTL expiry, revocation, tenant-scoped queues (WP-078a); API/UI wiring open",
+    "WP-078a/078b approval execution integrity: atomic single-use consumption CAS under BEGIN IMMEDIATE, 4-way concurrent consumption/execution tests, replay prevention, action/payload/tenant/requester binding, registered delegation validation with expiry/revocation, durable approval_executions with provider idempotency keys, uncertain-outcome reconciliation and resume, audit events, notifications, escalation, HTTP APIs /api/v1/approvals*, /notifications*, functional self-contained approval dashboard, transactional finance.post_approved_entry, ToolRegistry.invoke_approved for consequential tools",
+    "F087/F115 budget reservation engine (server/budgets.py): ownership/task/worker binding, expiry auto-release, atomic creation, zero/tenant/system-wide USD limits, single-use settlement, concurrent spending/settlement tests, streaming incremental usage with idempotent event keys and overrun refusal, cancel/refund, provider usage reconciliation deduped by (provider, provider_request_id), downward credit, durable budget_events",
+    "Independent Ergynth Hive Mind (server/hive.py, migration 012): persistent identity/HMAC proofs, per-hive governance, memory/knowledge sharing, specialist agents via agents.py, goal planning via planner.py, capability assignment, durable tasks with leases/heartbeats/fencing/recovery via jobs.py, budget+approval enforcement, consensus/disagreement with honest simulated provenance, collective reasoning, evidence aggregation, independent verification, continuous improvement, worker hive.task handler, standalone qualification",
+    "Workstream F partial: ergynth.capabilities/1 versioned manifests with honest states (contract-tested/not-connected/local-only), health checks, bounded circuit breaker in server/integration.py"
   ],
   "not_implemented_highlights": [
-    "WP-068 browser automation",
-    "WP-069 pagination/extraction",
-    "WP-071 terminal",
-    "WP-072 filesystem",
-    "WP-055 first standalone business workflow",
-    "approval centre UI/API",
-    "live provider-backed AI workers",
-    "distributed multi-host workers",
-    "PWA/desktop/mobile",
-    "most business engines WP-082..101",
-    "licensing/branding remediation"
+    "Workstream D: independent Hive Mind qualification/implementation across Genesis, Aetherius ONE, Aetherius OS repositories (repos discovered: jayprophit/Genesis, Aetherius_One, Aetherius-OS, Agent-Bridge)",
+    "Workstream E: federated Hive Mind collaboration (only local identity proofs exist)",
+    "Workstream F: Aetherius OS, MAT and live ecosystem adapters not qualified; no live endpoints",
+    "WP-068 browser automation and WP-069 pagination/extraction",
+    "WP-071/072 full OS-level isolation backend qualification (terminal remains fail-closed)",
+    "WP-055 first standalone business workflow and WP-082..101 business engines",
+    "Workstream G third-party integrations (no paid/provider activation; only contract/fixture level)",
+    "licensing/branding remediation (existing LICENSE/repo name untouched)"
   ],
   "known_limitations": [
-    "no live AI, browser or remote execution qualified; ecosystem adapters are fixtures only",
-    "terminal execution is disabled (fail closed) until an isolation backend is configured; process-tree kill, resource quotas, network isolation, streaming caps not implemented",
-    "filesystem protections depend on a trusted workspace provisioner; cross-tenant isolation enforced by workspace tenant binding",
-    "F087 streaming budget accounting and F115 reservation ownership/expiry/single-use still open (partly mitigated by DB-validated scope)",
-    "weighted registry % (21.8%) mixes statuses and is not production readiness; simulated/tested/accepted not separated",
-    "parallel matrix is local CI concurrency, not live distributed multi-host workers",
-    "no repo rename; licensing/branding remediation open"
+    "external exactly-once execution is NOT claimed; provider idempotency keys + durable uncertain-outcome reconciliation are implemented and tested with deterministic functions",
+    "AI inference tests use mock/deterministic providers explicitly labelled simulated; genuine live provider inference was not activated (\u00a30, no credentials verified)",
+    "Hive Mind collective reasoning qualification is local/deterministic; no multi-host or cross-repo federation qualified",
+    "Aetherius ONE/Agent-Bridge adapters remain contract-tested fixtures; Aetherius OS/MAT are not-connected",
+    "terminal execution remains disabled fail-closed unless an isolated runner is configured",
+    "approval dashboard is returned as JSON payload containing self-contained HTML at /api/v1/approvals/dashboard; no separate browser route/static page added",
+    "repo uses SHA-256 git object format; publication was performed through GitHub API and a temporary self-removing Actions apply workflow (removed from branch head)"
   ],
   "next_work_packages": [
-    "WP-071/072 isolation backend qualification",
-    "WP-068 browser automation",
-    "WP-069 pagination/extraction",
-    "approval centre API/UI",
-    "WP-055 first standalone business workflow",
-    "live provider-backed AI worker qualification",
-    "F087/F115",
-    "WP-082..101 business engines"
+    "WP-055 standalone business workflow using approvals + budget reservations + hive tasks",
+    "Workstream D: implement/qualify independent Hive Minds in Genesis/Aetherius ONE/Aetherius OS (no central Hive Mind)",
+    "Workstream E: federation contracts (peer discovery, capability exchange, scoped revocable delegation, partition recovery)",
+    "WP-068 browser automation and WP-069 pagination/extraction inside isolated execution boundary",
+    "WP-071/072 OS-level isolation backend qualification",
+    "Workstream G third-party integrations after credential/cost verification",
+    "Workstream A follow-up: wire more consequential tool handlers and payment posting adapters to invoke_approved"
   ],
   "authorisation_controls": [
     "\u00a30 extra spend",
     "paid inference disabled unless live+allow-paid+finite ceiling+explicit price+validated reservation",
     "no repo rename",
     "preserve permanent IDs/history/evidence"
-  ]
+  ],
+  "open_pr": {
+    "number": 5,
+    "head": "0f8c6ae654b89d65696bab3d6e0b29f6ff0124b7b3a1a041734abb7a6d18896c",
+    "feature_commit": "dfbbf8bad17833faa3323668633faa701d04170f2a7557f13c24366ed92587b5",
+    "base": "01361ec38a321e5cc41c452b1ee62f9003da339a4d183ce142c181f494e6bcb2",
+    "note": "Temporary apply workflow removed; net diff 21 files, +3408/-147"
+  }
 }

@@ -298,10 +298,12 @@ class ToolRegistry:
         return t
 
     def invoke(self, name: str, args: dict, *, granted: set[str] | list[str], tenant_id: str,
-               signal=None, context: dict | None = None) -> dict:
+               signal=None, context: dict | None = None, _approval_granted: bool = False) -> dict:
         """Validate, invoke and issue a bounded, tenant- and context-bound receipt."""
         t = self._get(name)
         _identity(tenant_id, "tenant")
+        if consequential(name, t["capability"]) and not _approval_granted:
+            raise ToolError("consequential tool requires approved execution (invoke_approved)")
         if not isinstance(granted, (set, list, tuple, frozenset)) or any(type(cap) is not str for cap in granted) or t["capability"] not in granted:
             raise ToolError("required capability is not granted")
         if type(args) is not dict:
@@ -327,6 +329,43 @@ class ToolRegistry:
         _check_cancelled(signal)
         return {"output": clean_out, "evidence_digest": evidence,
                 "receipt": {**metadata, "evidence_digest": evidence}}
+
+    def invoke_approved(self, name: str, args: dict, *, granted: set[str] | list[str], tenant_id: str,
+                        conn, approval_id: str, requester: str, executor: str, idempotency_key: str,
+                        signal=None, context: dict | None = None) -> dict:
+        """Invoke a consequential tool under a single-use approval bound to the
+        exact tool name, arguments, grant set and context. Consumption and a
+        durable execution intent are recorded before the handler runs; a crash
+        mid-handler leaves an uncertain intent for reconciliation rather than
+        silently re-running the side effect."""
+        from . import approvals
+        t = self._get(name)
+        _identity(tenant_id, "tenant")
+        if not isinstance(granted, (set, list, tuple, frozenset)) or any(type(cap) is not str for cap in granted) or t["capability"] not in granted:
+            raise ToolError("required capability is not granted")
+        action = "tool.invoke:" + t["capability"]
+        payload = {"tool": name, "args": args, "granted": sorted(set(granted)),
+                   "context": context if context is not None else {}}
+
+        def _run(_provider_key):
+            return self.invoke(name, args, granted=granted, tenant_id=tenant_id, signal=signal,
+                               context=context, _approval_granted=True)
+
+        return approvals.execute_external(conn, tenant_id, approval_id, action, payload, requester,
+                                          executor, idempotency_key, _run)
+
+
+CONSEQUENTIAL_CAPABILITY_PREFIXES = ("payment", "finance.write", "delete", "publish", "deploy",
+                                     "role.change", "credential", "transfer", "purchase")
+
+
+def consequential(name: str, capability: str) -> bool:
+    """True when a tool may cause an irreversible/high-impact external effect."""
+    cap = (capability or "").lower()
+    nm = (name or "").lower()
+    if any(cap == p or cap.startswith(p + ".") for p in CONSEQUENTIAL_CAPABILITY_PREFIXES):
+        return True
+    return any(k in nm for k in ("pay", "publish", "delete", "deploy", "transfer", "purchase"))
 
 
 def default_registry(workspace_root: str | None = None, *, workspace_tenant: str | None = None,
