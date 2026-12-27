@@ -100,6 +100,27 @@ class TestRepoIntel(unittest.TestCase):
 
 
 class TestContainment(unittest.TestCase):
+    def test_script_and_workspace_paths_reject_noncanonical_inputs(self):
+        # Validate on every platform, including iOS where subprocess is unavailable.
+        for path in ("/tmp/outside.py", "../outside.py", "./a.py", "a/../b.py",
+                     "a//b.py", "a/./b.py", "C:/outside.py", "a\\b.py", "a\x00b.py"):
+            with self.subTest(path=path):
+                with self.assertRaises(ValueError):
+                    containment._workspace_path(path)
+        self.assertEqual(containment._workspace_path("src/main.py"), "src/main.py")
+        fake_status = {"available": True, "backend": "restricted-subprocess",
+                       "filesystem_boundary": "temporary directory", "network_isolation": "not enforced"}
+        with mock.patch.object(containment, "status", return_value=fake_status):
+            with mock.patch.object(containment.tempfile, "mkdtemp") as mkdtemp:
+                for bad in ("/tmp/outside.py", "../outside.py", "./a.py"):
+                    res = containment.run_script({bad: "print('not executed')"}, bad)
+                    self.assertFalse(res["ran"])
+                    self.assertEqual(res["reason"], "unsafe workspace path")
+                res = containment.run_script({"main.py": "pass", "../outside.py": "pass"}, "main.py")
+                self.assertFalse(res["ran"])
+                self.assertEqual(res["reason"], "unsafe workspace path")
+                mkdtemp.assert_not_called()
+
     def test_status_and_containment_execution(self):
         st = containment.status()
         self.assertIn("available", st); self.assertFalse(st["os_containment"])

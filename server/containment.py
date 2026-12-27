@@ -78,6 +78,15 @@ def _limits(cpu_seconds: int, memory_mb: int, fsize_mb: int = 16):
     return _apply
 
 
+def _workspace_path(path: str) -> str:
+    """Require a canonical relative path; never strip unsafe leading components."""
+    if not isinstance(path, str) or not path or "\x00" in path or "\\" in path or ":" in path:
+        raise ValueError("unsafe workspace path")
+    if any(part in ("", ".", "..") for part in path.split("/")):
+        raise ValueError("unsafe workspace path")
+    return path
+
+
 def run_script(files: dict, script: str, *args: str, timeout: float = 10.0, memory_mb: int = 256,
                cpu_seconds: int = 8, max_output_bytes: int = 200_000) -> dict:
     st = status()
@@ -90,17 +99,23 @@ def run_script(files: dict, script: str, *args: str, timeout: float = 10.0, memo
     if not st["available"]:
         result["reason"] = st["reason_unavailable"]
         return result
-    if not isinstance(files, dict) or script not in files:
+    if not isinstance(files, dict):
+        result["reason"] = "script not present in files"
+        return result
+    try:
+        script = _workspace_path(script)
+        staged = {_workspace_path(path): content for path, content in files.items()}
+    except ValueError as exc:
+        result["reason"] = str(exc)
+        return result
+    if script not in staged:
         result["reason"] = "script not present in files"
         return result
     td = tempfile.mkdtemp(prefix="ergynth_contained_")
     t0 = time.monotonic()
     try:
-        for path, content in files.items():
-            p = str(path).replace("\\", "/").lstrip("./")
-            if not p or p.startswith("/") or ".." in p.split("/"):
-                result["reason"] = "unsafe workspace path"; return result
-            fp = os.path.join(td, p); os.makedirs(os.path.dirname(fp), exist_ok=True)
+        for path, content in staged.items():
+            fp = os.path.join(td, path); os.makedirs(os.path.dirname(fp), exist_ok=True)
             with open(fp, "w") as fh: fh.write(str(content))
         env = {"PATH": "/usr/bin:/bin:/usr/local/bin", "PYTHONIOENCODING": "utf-8",
                "PYTHONDONTWRITEBYTECODE": "1", "HOME": td, "TMPDIR": td, "LANG": "C.UTF-8"}
