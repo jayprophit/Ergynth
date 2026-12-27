@@ -13,6 +13,7 @@ import hmac
 import json
 import math
 import re
+import threading
 
 TOOL_SCHEMA = "ergynth.tool/2"
 _NAME = re.compile(r"^[a-z][a-z0-9_.-]{1,63}$")
@@ -328,10 +329,19 @@ class ToolRegistry:
                 "receipt": {**metadata, "evidence_digest": evidence}}
 
 
-def default_registry(workspace_root: str | None = None) -> ToolRegistry:
+def default_registry(workspace_root: str | None = None, *, workspace_tenant: str | None = None,
+                     isolated_runner=None) -> ToolRegistry:
     """Small deterministic read-only tool set available offline. Filesystem and
     terminal tools are only registered when an explicit tenant workspace root is
-    supplied (WP-071/072) and remain capability-gated inside this boundary."""
+    supplied (WP-071/072) and remain capability-gated inside this boundary.
+    Bind workspace_tenant explicitly for service use. Legacy direct callers bind
+    a private registry to the first authenticated tenant; never share an unbound
+    registry between tenants. Terminal execution needs a trusted, separately
+    qualified isolated runner; a working host subprocess is not isolation."""
+    if workspace_tenant is not None:
+        _identity(workspace_tenant, "tenant")
+    if isolated_runner is not None and (not callable(isolated_runner) or not workspace_root or workspace_tenant is None):
+        raise ToolError("isolated runner requires an explicit tenant workspace")
     r = ToolRegistry()
     no_args = {"type": "object", "additionalProperties": False}
     r.register("crm.list_accounts", "crm.read",
@@ -343,21 +353,45 @@ def default_registry(workspace_root: str | None = None) -> ToolRegistry:
     if workspace_root:
         from . import sandbox
         jail = sandbox.WorkspaceJail(workspace_root)
+        bound_tenant = workspace_tenant
+        binding_lock = threading.Lock()
+
+        def check_workspace(ctx):
+            nonlocal bound_tenant
+            with binding_lock:
+                if bound_tenant is None:
+                    bound_tenant = ctx["tenant_id"]
+                if ctx["tenant_id"] != bound_tenant:
+                    raise ToolError("workspace tenant mismatch")
+
+        def read_workspace(args, ctx):
+            check_workspace(ctx)
+            return jail.read(args["path"])
+
+        def write_workspace(args, ctx):
+            check_workspace(ctx)
+            return jail.write(args["path"], args["text"])
+
+        def run_workspace(args, ctx):
+            check_workspace(ctx)
+            if isolated_runner is None:
+                raise ToolError("terminal isolation backend is not configured")
+            return sandbox.run_command(jail, args["argv"], timeout=args.get("timeout", 10),
+                                       runner=isolated_runner)
         r.register("fs.read", "fs.read",
-                   lambda a, ctx: jail.read(a["path"]),
+                   read_workspace,
                    "Read a UTF-8 text file inside the tenant workspace",
                    inputs={"type": "object", "additionalProperties": False, "required": ["path"],
                            "properties": {"path": {"type": "string", "minLength": 1, "maxLength": 400}}})
         r.register("fs.write", "fs.write",
-                   lambda a, ctx: jail.write(a["path"], a["text"]),
+                   write_workspace,
                    "Atomically write a UTF-8 text file inside the tenant workspace",
                    inputs={"type": "object", "additionalProperties": False, "required": ["path", "text"],
                            "properties": {"path": {"type": "string", "minLength": 1, "maxLength": 400},
                                           "text": {"type": "string", "maxLength": 1000000}}})
         r.register("terminal.run", "terminal.run",
-                   lambda a, ctx: sandbox.run_command(jail, a["argv"], timeout=float(a.get("timeout", 10)),
-                                                      runner=ctx.get("runner") if isinstance(ctx, dict) else None),
-                   "Run an allowlisted argv command inside the tenant workspace (no shell)",
+                   run_workspace,
+                   "Run an allowlisted argv command via an explicitly configured isolated runner",
                    inputs={"type": "object", "additionalProperties": False, "required": ["argv"],
                            "properties": {"argv": {"type": "array", "minItems": 1, "maxItems": 64,
                                                    "items": {"type": "string", "minLength": 1, "maxLength": 1000}},
