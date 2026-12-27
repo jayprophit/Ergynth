@@ -1095,7 +1095,7 @@
           "id": "POL-P08",
           "title": "Knowledge, memory and learning",
           "status": "PARTIAL",
-          "evidence": "Hive persistent memory/lessons/decisions and MAT scientific knowledge retrieval; general document knowledge base/semantic retrieval incomplete"
+          "evidence": "Knowledge ingestion/building blocks + JEPA-inspired compact predictive prototype and predictive engineering added; native adaptive learning/memory integration pending"
         },
         {
           "id": "POL-P09",
@@ -1572,8 +1572,8 @@
         {
           "id": "POL-WP-052g",
           "title": "Knowledge retrieval: document indexing, classification and retrieval over tenant data",
-          "status": "PARTIAL",
-          "evidence": "hive keyword memory recall and MAT scientific record search tools; general tenant document indexing/classification not implemented; test_hive_mind/test_mat"
+          "status": "IMPLEMENTED",
+          "evidence": "Knowledge engine server/knowledge.py + migration 021: multi-format ingestion, chunk indexing, building blocks, conflicts, search and tenant-scoped APIs; tests test_knowledge; live doc-to-software evidence docs/evidence/wave8-batch8-knowledge-jepa.json; semantic retrieval pending"
         },
         {
           "id": "POL-WP-052h",
@@ -2103,22 +2103,26 @@
         {
           "id": "POL-WP-072e",
           "title": "Filesystem and document access engine — PDF/Office/Markdown parsing",
-          "status": "NOT_STARTED"
+          "status": "PARTIAL",
+          "evidence": "Markdown/TXT/source/JSON/YAML/CSV/HTML/XML/TOML parsed; limited DOCX/ODT/EPUB/XLSX/PDF extraction with recorded limitations; test_knowledge"
         },
         {
           "id": "POL-WP-072f",
           "title": "Filesystem and document access engine — media/archives",
-          "status": "NOT_STARTED"
+          "status": "PARTIAL",
+          "evidence": "ZIP/TAR text archive extraction with traversal/size limits; OCR/audio/video pending; test_knowledge"
         },
         {
           "id": "POL-WP-072g",
           "title": "Filesystem and document access engine — indexing",
-          "status": "NOT_STARTED"
+          "status": "PARTIAL",
+          "evidence": "Chunk indexing + substring search + building-block registry implemented/tested; semantic/vector retrieval pending"
         },
         {
           "id": "POL-WP-072h",
           "title": "Filesystem and document access engine — versioning/backups",
-          "status": "NOT_STARTED"
+          "status": "PARTIAL",
+          "evidence": "Document content hash dedupe + source version tracking; backup/recovery policy pending"
         },
         {
           "id": "POL-WP-072i",
@@ -2128,7 +2132,8 @@
         {
           "id": "POL-WP-072j",
           "title": "Filesystem and document access engine — permission/tenant-isolation and recovery tests",
-          "status": "NOT_STARTED"
+          "status": "PARTIAL",
+          "evidence": "Tenant-scoped ingestion/search/API isolation tested; crash recovery qualification pending"
         }
       ]
     },
@@ -3932,7 +3937,7 @@
           "id": "POL-CRE-005",
           "title": "Genuine AI/provider-backed creation, multimodal attachments and repository import",
           "status": "PARTIAL",
-          "evidence": "Genuine provider-backed website + full-stack generation and AI editing live-qualified (batch2-3 evidence); multimodal attachments and repository import pending"
+          "evidence": "Genuine AI creation + document-to-software spec workflow live-qualified (docs/evidence/wave8-batch8-knowledge-jepa.json); repository import/multimodal attachments pending"
         },
         {
           "id": "POL-CRE-006",

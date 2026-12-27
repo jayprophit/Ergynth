@@ -1,0 +1,181 @@
+{
+  "schema": "ergynth.wave8.batch8.knowledge-jepa/1",
+  "credential_value_recorded": false,
+  "spend_gbp": 0,
+  "knowledge": {
+    "spec_document": "kd_cb8622be2f87c676",
+    "spec_sha256": "sha256:9fc9c61a2561518071c1f38e0bb7dbbef2e8d7e91837105405147dd79e647b34",
+    "spec_blocks": 14,
+    "spec_chunks": 1,
+    "requirements_extracted": [
+      {
+        "id": "kb_37ae0c064456e6f3",
+        "name": "Added unittest file `test_summarise.py` must pass alongside existing baseline tests.",
+        "source_location": "line 15",
+        "provenance": "explicit-source",
+        "verification_state": "unverified"
+      },
+      {
+        "id": "kb_803a33a5337db8bd",
+        "name": "REQ-3: The function must preserve all existing behaviour of `generate_fullstack_files`.",
+        "source_location": "line 9",
+        "provenance": "explicit-source",
+        "verification_state": "unverified"
+      },
+      {
+        "id": "kb_bbf6fcacd984d72a",
+        "name": "REQ-1: The system must add a top-level function `summarise_files(files)` to `fullstack_templates.py` returning `{'count': int, 'total_bytes'",
+        "source_location": "line 7",
+        "provenance": "explicit-source",
+        "verification_state": "unverified"
+      }
+    ],
+    "acceptance_criteria": [
+      {
+        "id": "kb_2ff617d2d0378c21",
+        "description": "Acceptance test 3 verifies unsorted input keys return sorted path output.",
+        "source_location": "line 14"
+      },
+      {
+        "id": "kb_30266f542ee90d46",
+        "description": "Acceptance test 2 verifies multiple files including non-ASCII text return accurate count and UTF-8 byte total.",
+        "source_location": "line 13"
+      },
+      {
+        "id": "kb_2972e63f5c67adb3",
+        "description": "Acceptance test 1 verifies empty input returns `{'count': 0, 'total_bytes': 0, 'paths': []}`.",
+        "source_location": "line 12"
+      },
+      {
+        "id": "kb_985b83eb8f18a0fb",
+        "description": "Acceptance Criteria",
+        "source_location": "line 11"
+      }
+    ],
+    "graph_sync": {
+      "project_id": "cp_968fa64471924e8b",
+      "blocks_linked": 14,
+      "tasks_added": 3
+    },
+    "research_document": "kd_15ce043f8a7724a9",
+    "research_blocks": 20,
+    "research_limitations": [],
+    "research_note": "external research claims remain unverified; preserved as research building blocks, not implementation facts"
+  },
+  "document_to_software": {
+    "ok": true,
+    "workspace_project": "cp_1a77aac54fbdc398",
+    "requirement_ids": [
+      "kb_37ae0c064456e6f3",
+      "kb_803a33a5337db8bd",
+      "kb_bbf6fcacd984d72a"
+    ],
+    "changed_paths": [
+      "fullstack_templates.py",
+      "test_summarise.py"
+    ],
+    "tests_after": {
+      "tests_run": 4,
+      "failures": 0,
+      "errors": 0,
+      "passed": true,
+      "output_sha256": "sha256:e6ec182765cd965f2837d8eeaef5a64af48a104f245cd1a0b7281559194c57c1",
+      "execution_environment": "temporary-directory-in-process"
+    },
+    "verification": {
+      "verified": true,
+      "summary": "Implementation satisfies the specification. The diff adds a top-level `summarise_files(files)` to fullstack_templates.py returning {'count': len(files), 'total_bytes': UTF-8 byte sum, 'paths': sorted(files)} without altering `generate_fullstack_files` (diff shows only the insertion above it, REQ-3 preserved). test_summarise.py covers all three acceptance tests: empty input, multiple files with non-ASCII/emoji text for count and UTF-8 byte total, and unsorted keys producing sorted paths. Test evidence: 4 tests run, 0 failures, 0 errors (3 new + 1 baseline); baseline runs 1 test with 0 failures. Changed paths are limited to the target file and the new test file; no protected files modified.",
+      "provider": "opencode_go",
+      "model": "glm-5.3-flash",
+      "independence_level": "distinct-model-shared-provider",
+      "shared_provider": true,
+      "independence_claimed": false,
+      "artifacts_digest": "sha256:c743a263dd35da397070b42c44f24f2daec65e478f79a48e0fbd5fdca645bb4f",
+      "review_state": "verified_with_artifacts"
+    },
+    "rollback": {
+      "performed": true,
+      "restored_from": 1,
+      "new_version": 4,
+      "verified": true,
+      "baseline_digest": "sha256:428e367885fe8cb889655bbd0340f4534093557d7261148104c6e0214c21abd4",
+      "final_digest": "sha256:428e367885fe8cb889655bbd0340f4534093557d7261148104c6e0214c21abd4",
+      "history_versions": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "production_repository_modified": false,
+    "diffs": {
+      "fullstack_templates.py": {
+        "before": "sha256:e59354e13647949fea3b03a8dc5bff91dd91bf660a5316488e7f7bb1a0f8d32b",
+        "after": "sha256:3b8937ee9705bb040d952f1ce05ef4fe6a70018395b55785d3689eee07a203e3",
+        "diff_preview": "--- v1/fullstack_templates.py\n+++ v3/fullstack_templates.py\n@@ -1,6 +1,15 @@\n \"\"\"Deterministic full-stack reference application templates (stdlib backend + SQLite + auth).\"\"\"\n from __future__ import annotations\n import html, json\n+\n+\n+def summarise_files(files: dict) -> dict:\n+    \"\"\"Return file count, UTF-8 byte total, and sorted paths.\"\"\"\n+    return {\n+        'count': len(files),\n+        'total_bytes': sum(len(content.encode('utf-8')) for content in files.values()),\n+        'paths': sorted(files),\n+    }\n \n \n def generate_fullstack_files(name: str, idea: str) -> dict:\n"
+      },
+      "test_summarise.py": {
+        "before": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "after": "sha256:a54563a6285acf971b3b990ced643184547d3e16c3808cfe94f9cbc8a1f89868",
+        "diff_preview": "--- v1/test_summarise.py\n+++ v3/test_summarise.py\n@@ -0,0 +1,27 @@\n+import unittest\n+\n+from fullstack_templates import summarise_files\n+\n+\n+class SummariseFilesTests(unittest.TestCase):\n+    def test_empty_input(self):\n+        self.assertEqual(\n+            summarise_files({}),\n+            {'count': 0, 'total_bytes': 0, 'paths': []},\n+        )\n+\n+    def test_count_and_utf8_byte_total(self):\n+        files = {'readme.txt': 'hello', 'emoji.txt': 'caf\u00e9 \ud83c\udf0d'}\n+        expected_bytes = len('hello'.encode('utf-8')) + len('caf\u00e9 \ud83c\udf0d'.encode('utf-8'))\n+        self.assertEqual(summarise_files(files)['count'], 2)\n+        self.assertEqual(summarise_files(files)['total_bytes'], expected_bytes)\n+\n+    def test_paths_are_sorted(self):\n+        self.assertEqual(\n+            summarise_files({'z.txt': '', 'a.txt': '', 'm.txt': ''})['paths'],\n+            ['a.txt', 'm.txt', 'z.txt'],\n+        )\n+\n+\n+if __name__ == '__main__':\n+    unittest.main()\n"
+      }
+    },
+    "planning_team_status": "completed",
+    "tool_loop_completed": true,
+    "prediction": {
+      "prediction_id": "wmp_74140c413a8c0500",
+      "risk": 0.875,
+      "recommended": "test_first",
+      "authoritative": false
+    },
+    "prediction_evaluated": {
+      "error": 0.6667,
+      "actual": {
+        "passed": true,
+        "changed_paths": [
+          "fullstack_templates.py",
+          "test_summarise.py"
+        ],
+        "tokens_used": 41542
+      }
+    },
+    "trace": [
+      "source_document:kd_cb8622be2f87c676",
+      "requirements:kb_37ae0c064456e6f3,kb_803a33a5337db8bd,kb_bbf6fcacd984d72a",
+      "graph_project:cp_968fa64471924e8b",
+      "workspace_project:cp_1a77aac54fbdc398",
+      "changed_files:fullstack_templates.py,test_summarise.py",
+      "tests_passed:True",
+      "verification:True"
+    ]
+  },
+  "jepa_prototype": {
+    "architecture": "compact latent-predictor prototype (JEPA-inspired; not full I-JEPA/V-JEPA)",
+    "canonical_home": "Genesis (neural world-model engine); Ergynth standalone prototype for predictive engineering",
+    "model_version": "ergynth.jepa.proto/0.1",
+    "training_examples": 450,
+    "eval_examples": 120,
+    "latent_prediction_mse": 0.000272,
+    "action_agnostic_baseline_mse": 0.015203,
+    "improvement_ratio_over_baseline": 55.853,
+    "representation_variance": 0.146213,
+    "collapse_detected": false,
+    "anti_collapse_monitor": {
+      "threshold": 0.01,
+      "passed": true,
+      "strategy": "variance monitor (no SIGReg/PolarReg claim)"
+    },
+    "checkpoint_roundtrip_ok": true,
+    "ensemble_uncertainty_mse": 4.8e-05,
+    "cpu_pure_python": true,
+    "external_model_weights": false,
+    "limits": [
+      "synthetic 3D state transitions only",
+      "linear/tiny MLP latent predictor; not a foundation world model",
+      "does not establish causal reasoning or general intelligence",
+      "Genesis neural engine not yet connected"
+    ],
+    "deterministic": true
+  },
+  "ok": true
+}

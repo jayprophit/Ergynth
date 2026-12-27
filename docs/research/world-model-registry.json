@@ -1,0 +1,43 @@
+{
+  "schema": "ergynth.world_model.registry/1",
+  "updated": "2026-12-27",
+  "canonical_neural_home": "Genesis (not yet integrated)",
+  "standalone_ergynth": {
+    "module": "server/jepa.py",
+    "status": "research-prototype-tested",
+    "architecture": "compact latent-predictor (JEPA-inspired; not full I-JEPA/V-JEPA)",
+    "metrics": {
+      "latent_prediction_mse": 0.000272,
+      "action_agnostic_baseline_mse": 0.015203,
+      "improvement_ratio": 55.853,
+      "representation_variance": 0.146213,
+      "collapse_detected": false,
+      "checkpoint_roundtrip_ok": true,
+      "ensemble_uncertainty_mse": 4.8e-05
+    },
+    "limits": [
+      "synthetic 3D state transitions only",
+      "pure Python tiny MLP; not foundation model",
+      "no causal/general-intelligence claim",
+      "Genesis neural engine not connected"
+    ]
+  },
+  "predictive_engineering": {
+    "module": "server/predictive.py",
+    "migration": "022_jepa_predictive_engineering.sql",
+    "status": "implemented-tested",
+    "advisory_only": true,
+    "grants_permissions": false,
+    "evidence": "docs/evidence/wave8-batch8-knowledge-jepa.json"
+  },
+  "research_inputs": {
+    "document": "docs/research/jepa-predictive-intelligence.md",
+    "verification": "external bibliographic/experimental claims unverified in-repo",
+    "registered_as_building_blocks": true
+  },
+  "planned_ecosystem_interfaces": [
+    "Genesis world-model adapter (future)",
+    "prediction/actual evidence exchange",
+    "model-version negotiation"
+  ]
+}
