@@ -89,16 +89,14 @@ def _resolve_account(conn, tenant_id: str, ref: str):
     return row["id"], row["currency"]
 
 
-def post_entry(conn, tenant_id: str, memo: str, lines: list[dict], idempotency_key: str | None = None,
-               currency: str = "USD") -> dict:
-    """Post a balanced journal entry (idempotent when a key is given — POL-F094)."""
+def _prepare_entry(conn, tenant_id: str, memo: str, lines, idempotency_key, currency):
     cur = _currency(currency)
     if idempotency_key:
         key = str(idempotency_key)[:200]
         row = conn.execute("SELECT id FROM journal_entries WHERE tenant_id = ? AND idempotency_key = ?",
                            (tenant_id, key)).fetchone()
         if row is not None:
-            return {"id": row["id"], "duplicate": True}
+            return None, {"id": row["id"], "duplicate": True}
     if not isinstance(lines, list) or len(lines) < 2:
         raise LedgerError("a journal entry needs at least two lines")
     if len(lines) > 200:
@@ -120,19 +118,63 @@ def post_entry(conn, tenant_id: str, memo: str, lines: list[dict], idempotency_k
         resolved.append((aid, debit, credit))
     if total_debit != total_credit:
         raise LedgerError("entry is not balanced: debits %d != credits %d" % (total_debit, total_credit))
+    return (cur, resolved, total_debit), None
+
+
+def _insert_entry_in_tx(conn, tenant_id: str, memo: str, lines, idempotency_key, currency) -> dict:
+    """Insert a validated balanced entry inside the caller's write transaction."""
+    prepared, duplicate = _prepare_entry(conn, tenant_id, memo, lines, idempotency_key, currency)
+    if duplicate is not None:
+        return duplicate
+    cur, resolved, total_debit = prepared
     entry_id = "je_" + secrets.token_hex(8)
+    conn.execute("INSERT INTO journal_entries (id, tenant_id, memo, created_at, idempotency_key, currency) VALUES (?, ?, ?, ?, ?, ?)",
+                 (entry_id, tenant_id, str(memo or "")[:300], _now(), (str(idempotency_key)[:200] if idempotency_key else None), cur))
+    for aid, debit, credit in resolved:
+        conn.execute("INSERT INTO journal_lines (entry_id, account_id, debit_cents, credit_cents) VALUES (?, ?, ?, ?)",
+                     (entry_id, aid, debit, credit))
+    return {"id": entry_id, "memo": str(memo or "")[:300], "total_cents": total_debit, "lines": len(resolved)}
+
+
+def post_entry(conn, tenant_id: str, memo: str, lines: list[dict], idempotency_key: str | None = None,
+               currency: str = "USD") -> dict:
+    """Post a balanced journal entry (idempotent when a key is given — POL-F094)."""
     try:
         conn.execute("BEGIN IMMEDIATE")
-        conn.execute("INSERT INTO journal_entries (id, tenant_id, memo, created_at, idempotency_key, currency) VALUES (?, ?, ?, ?, ?, ?)",
-                     (entry_id, tenant_id, str(memo or "")[:300], _now(), (str(idempotency_key)[:200] if idempotency_key else None), cur))
-        for aid, debit, credit in resolved:
-            conn.execute("INSERT INTO journal_lines (entry_id, account_id, debit_cents, credit_cents) VALUES (?, ?, ?, ?)",
-                         (entry_id, aid, debit, credit))
+        out = _insert_entry_in_tx(conn, tenant_id, memo, lines, idempotency_key, currency)
         conn.commit()
+        return out
     except Exception:
         conn.rollback()
         raise
-    return {"id": entry_id, "memo": str(memo or "")[:300], "total_cents": total_debit, "lines": len(resolved)}
+
+
+FINANCE_JOURNAL_ACTION = "finance.journal.post"
+
+
+def post_approved_entry(conn, tenant_id: str, approval_id: str, requester: str, executor: str,
+                        payload: dict, idempotency_key: str) -> dict:
+    """Post a journal entry under a single-use approval bound to the exact
+    payload. Consumption, the ledger write and the execution intent commit in
+    one transaction (fails closed: a rejected entry leaves the approval usable)."""
+    from . import approvals
+    if not isinstance(payload, dict):
+        raise LedgerError("approved journal payload must be an object")
+    memo = payload.get("memo", "")
+    lines = payload.get("lines")
+    currency = payload.get("currency", "USD")
+    conn.execute("BEGIN IMMEDIATE")
+    try:
+        def _do(c, _provider_key):
+            return _insert_entry_in_tx(c, tenant_id, memo, lines, _provider_key, currency)
+        out = approvals.execute_in_tx(
+            conn, tenant_id, approval_id, FINANCE_JOURNAL_ACTION, payload, requester, executor,
+            idempotency_key, _do)
+        conn.commit()
+        return out
+    except Exception:
+        conn.rollback()
+        raise
 
 
 def trial_balance(conn, tenant_id: str) -> dict:
