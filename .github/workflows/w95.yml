@@ -8,9 +8,13 @@ jobs:
   apply:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: stage95/repo-containment
+      - name: fetch verified revision
+        run: |
+          set -euxo pipefail
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch -q --depth=1 origin "${GITHUB_SHA}"
+          git checkout -q --detach FETCH_HEAD
       - name: fetch and apply
         run: |
           curl -fsSL -o /tmp/stage95.tar.gz https://files.catbox.moe/r8bo7s.gz
