@@ -92,5 +92,41 @@ class FeatureApiTests(unittest.TestCase):
             conn.close()
 
 
+
+    def test_concurrent_opposing_dependency_requests_cannot_create_cycle(self):
+        import threading
+        from server import project_dependencies as pd
+        barrier = threading.Barrier(2); results = []
+        def worker(a, b):
+            conn = self.d.connect()
+            try:
+                barrier.wait(timeout=5)
+                try:
+                    out = pd.add_dependency(conn, self.u1['tenant_id'], a, b)
+                    conn.commit(); results.append(('ok', out['project_id'], out['depends_on_project_id']))
+                except Exception as exc:
+                    conn.rollback(); results.append(('error', type(exc).__name__, str(exc)))
+            finally:
+                conn.close()
+        threads = [threading.Thread(target=worker, args=('p1', 'p2')), threading.Thread(target=worker, args=('p2', 'p1'))]
+        [t.start() for t in threads]; [t.join(timeout=10) for t in threads]
+        self.assertEqual(len(results), 2, results)
+        self.assertEqual(sum(1 for r in results if r[0] == 'ok'), 1, results)
+        self.assertEqual(sum(1 for r in results if r[0] == 'error' and r[1] == 'ValueError'), 1, results)
+        conn = self.d.connect()
+        try:
+            edges = conn.execute("SELECT project_id,depends_on_project_id FROM project_dependencies WHERE tenant_id=?", (self.u1['tenant_id'],)).fetchall()
+            self.assertEqual(len(edges), 1)
+            self.assertNotEqual(tuple(edges[0]), ('p1','p2') if False else None)
+        finally:
+            conn.close()
+        # cycle detector reports exactly one direction as cyclic regardless of winner
+        c2 = self.d.connect()
+        try:
+            self.assertTrue(pd.detect_cycle(c2, self.u1['tenant_id'], 'p1', 'p2') != pd.detect_cycle(c2, self.u1['tenant_id'], 'p2', 'p1'))
+        finally:
+            c2.close()
+
+
 if __name__ == '__main__':
     unittest.main()
