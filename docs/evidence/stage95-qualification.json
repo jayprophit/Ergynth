@@ -1,0 +1,987 @@
+{
+ "commit": "7187f4a3a37e0ddabdf9659958dfbbe1f775b2d5283c51ddee6946817dcd1357",
+ "containment": {
+  "available": true,
+  "backend": "linux-namespace",
+  "enforced_if_available": [
+   "PID, IPC, UTS, mount, user and network namespaces",
+   "resource limits",
+   "minimal environment"
+  ],
+  "filesystem_boundary": "read-only runtime and workspace, private tmpfs",
+  "network_isolation": "private Linux network namespace",
+  "note": "Linux namespace mode requires unshare, bubblewrap and system Python. No fallback.",
+  "os_containment": true,
+  "reason_unavailable": null
+ },
+ "evidence_meta": {
+  "dependencies": "bubblewrap via apt on ephemeral runner; pinned Genesis 76b4d350 checkout verified via git rev-parse + source digest",
+  "qualification_job_id": 161246680884,
+  "qualification_run_id": 52146319177,
+  "runner_prerequisite": "disposable GitHub-hosted ubuntu runner: sysctl kernel.apparmor_restrict_unprivileged_userns=0 and kernel.unprivileged_userns_clone=1; not production host advice",
+  "superseded_failed_runs": {
+   "52145017548": "hybrid selection list validation",
+   "52145153459": "adapter kind/selection compatibility during remediation",
+   "52145479920": "tuple-key distribution JSON serialization (S95-F001)",
+   "52146157813": "import server path in isolated unittest runner"
+  },
+  "workflow": ".github/workflows/stage95-qualification.yml"
+ },
+ "expenditure_gbp": 0,
+ "generated_at": "2026-12-27T17:38:19Z",
+ "genesis_commit_claimed": "76b4d3506f7190d86a1a5515358cb2b95a4cd3ba",
+ "genesis_v3": {
+  "checkpoint": {
+   "assumptions": [],
+   "bytes": 3773,
+   "cost": null,
+   "kind": "genesis_hybrid_v3",
+   "limitations": [],
+   "name": "genesis_hybrid_v3",
+   "ok": true,
+   "path": "/tmp/tmpe9cuo670/jepa_v3_stage95.json",
+   "schema": "genesis.world-model.predictor-checkpoint/v1",
+   "selection": [
+    {
+     "assumptions": [
+      "next state equals current observed state"
+     ],
+     "computational_cost": 0.1,
+     "fit_seconds": 1.430511474609375e-06,
+     "limitations": [
+      "cannot represent action effects"
+     ],
+     "name": "persistence",
+     "validation": {
+      "accuracy": 0.1,
+      "correct": 12,
+      "mean_manhattan_error": 0.9,
+      "total": 120
+     }
+    },
+    {
+     "assumptions": [
+      "observations expose grid coordinates",
+      "most frequent training displacement applies per action",
+      "known grid boundaries clamp movement"
+     ],
+     "computational_cost": 1.0,
+     "fit_seconds": 0.00016736984252929688,
+     "limitations": [
+      "domain-specific to grid coordinate observations",
+      "deterministic displacement only"
+     ],
+     "name": "movement_rule",
+     "validation": {
+      "accuracy": 1.0,
+      "correct": 120,
+      "mean_manhattan_error": 0.0,
+      "total": 120
+     }
+    },
+    {
+     "assumptions": [
+      "linear action-conditioned observation dynamics",
+      "nearest training observation codebook"
+     ],
+     "computational_cost": 2.0,
+     "fit_seconds": 0.17129039764404297,
+     "limitations": [
+      "single linear layer",
+      "codebook decoding"
+     ],
+     "name": "linear_observation",
+     "validation": {
+      "accuracy": 0.2916666666666667,
+      "correct": 35,
+      "mean_manhattan_error": 1.025,
+      "total": 120
+     }
+    },
+    {
+     "assumptions": [
+      "latent EMA target encoder codebook decoding"
+     ],
+     "computational_cost": 5.0,
+     "fit_seconds": 0.2659921646118164,
+     "limitations": [
+      "low observable accuracy on held-out grid transitions; not universal"
+     ],
+     "name": "jepa_v1",
+     "validation": {
+      "accuracy": 0.6666666666666666,
+      "correct": 80,
+      "mean_manhattan_error": 0.375,
+      "total": 120
+     }
+    }
+   ],
+   "sha256": "sha256:9026b31dc07a6da517f185fcefbc478f27e763b8a4d6ce609ca1c8de7315ab25",
+   "version": "v3"
+  },
+  "inference": {
+   "adapter_version": "ergynth.genesis-adapter/v2",
+   "advisory_only": true,
+   "distribution_schema": "ergynth.genesis-distribution/v1",
+   "evaluation": {
+    "accuracy": 1.0,
+    "correct": 20,
+    "evaluated": 20,
+    "persistence_accuracy": 0.3
+   },
+   "independence": {
+    "independent_model_verified": false,
+    "note": "Adapter delegates to canonical Genesis code; not an independent model verification."
+   },
+   "integrity": {
+    "assumptions": [],
+    "bytes": 3773,
+    "cost": null,
+    "kind": "genesis_hybrid_v3",
+    "limitations": [],
+    "name": "genesis_hybrid_v3",
+    "ok": true,
+    "path": "/tmp/tmpe9cuo670/jepa_v3_stage95.json",
+    "schema": "genesis.world-model.predictor-checkpoint/v1",
+    "selection": [
+     {
+      "assumptions": [
+       "next state equals current observed state"
+      ],
+      "computational_cost": 0.1,
+      "fit_seconds": 1.430511474609375e-06,
+      "limitations": [
+       "cannot represent action effects"
+      ],
+      "name": "persistence",
+      "validation": {
+       "accuracy": 0.1,
+       "correct": 12,
+       "mean_manhattan_error": 0.9,
+       "total": 120
+      }
+     },
+     {
+      "assumptions": [
+       "observations expose grid coordinates",
+       "most frequent training displacement applies per action",
+       "known grid boundaries clamp movement"
+      ],
+      "computational_cost": 1.0,
+      "fit_seconds": 0.00016736984252929688,
+      "limitations": [
+       "domain-specific to grid coordinate observations",
+       "deterministic displacement only"
+      ],
+      "name": "movement_rule",
+      "validation": {
+       "accuracy": 1.0,
+       "correct": 120,
+       "mean_manhattan_error": 0.0,
+       "total": 120
+      }
+     },
+     {
+      "assumptions": [
+       "linear action-conditioned observation dynamics",
+       "nearest training observation codebook"
+      ],
+      "computational_cost": 2.0,
+      "fit_seconds": 0.17129039764404297,
+      "limitations": [
+       "single linear layer",
+       "codebook decoding"
+      ],
+      "name": "linear_observation",
+      "validation": {
+       "accuracy": 0.2916666666666667,
+       "correct": 35,
+       "mean_manhattan_error": 1.025,
+       "total": 120
+      }
+     },
+     {
+      "assumptions": [
+       "latent EMA target encoder codebook decoding"
+      ],
+      "computational_cost": 5.0,
+      "fit_seconds": 0.2659921646118164,
+      "limitations": [
+       "low observable accuracy on held-out grid transitions; not universal"
+      ],
+      "name": "jepa_v1",
+      "validation": {
+       "accuracy": 0.6666666666666666,
+       "correct": 80,
+       "mean_manhattan_error": 0.375,
+       "total": 120
+      }
+     }
+    ],
+    "sha256": "sha256:9026b31dc07a6da517f185fcefbc478f27e763b8a4d6ce609ca1c8de7315ab25",
+    "version": "v3"
+   },
+   "predictions": [
+    {
+     "actual": [
+      0,
+      2
+     ],
+     "correct": true,
+     "distribution": {
+      "schema": "ergynth.genesis-distribution/v1",
+      "states": [
+       {
+        "probability": 1.0,
+        "state": [
+         0,
+         2
+        ]
+       }
+      ],
+      "sum_probability": 1.0
+     },
+     "inference_ms": 0.0105,
+     "persistence_baseline": [
+      0,
+      2
+     ],
+     "persistence_correct": true,
+     "prediction": [
+      0,
+      2
+     ],
+     "uncertainty": {
+      "confidence": 1.0,
+      "method": "deterministic_contract_default"
+     }
+    },
+    {
+     "actual": [
+      0,
+      1
+     ],
+     "correct": true,
+     "distribution": {
+      "schema": "ergynth.genesis-distribution/v1",
+      "states": [
+       {
+        "probability": 1.0,
+        "state": [
+         0,
+         1
+        ]
+       }
+      ],
+      "sum_probability": 1.0
+     },
+     "inference_ms": 0.0043,
+     "persistence_baseline": [
+      1,
+      1
+     ],
+     "persistence_correct": false,
+     "prediction": [
+      0,
+      1
+     ],
+     "uncertainty": {
+      "confidence": 1.0,
+      "method": "deterministic_contract_default"
+     }
+    },
+    {
+     "actual": [
+      1,
+      3
+     ],
+     "correct": true,
+     "distribution": {
+      "schema": "ergynth.genesis-distribution/v1",
+      "states": [
+       {
+        "probability": 1.0,
+        "state": [
+         1,
+         3
+        ]
+       }
+      ],
+      "sum_probability": 1.0
+     },
+     "inference_ms": 0.0032,
+     "persistence_baseline": [
+      1,
+      2
+     ],
+     "persistence_correct": false,
+     "prediction": [
+      1,
+      3
+     ],
+     "uncertainty": {
+      "confidence": 1.0,
+      "method": "deterministic_contract_default"
+     }
+    },
+    {
+     "actual": [
+      0,
+      2
+     ],
+     "correct": true,
+     "distribution": {
+      "schema": "ergynth.genesis-distribution/v1",
+      "states": [
+       {
+        "probability": 1.0,
+        "state": [
+         0,
+         2
+        ]
+       }
+      ],
+      "sum_probability": 1.0
+     },
+     "inference_ms": 0.0025,
+     "persistence_baseline": [
+      1,
+      2
+     ],
+     "persistence_correct": false,
+     "prediction": [
+      0,
+      2
+     ],
+     "uncertainty": {
+      "confidence": 1.0,
+      "method": "deterministic_contract_default"
+     }
+    },
+    {
+     "actual": [
+      1,
+      0
+     ],
+     "correct": true,
+     "distribution": {
+      "schema": "ergynth.genesis-distribution/v1",
+      "states": [
+       {
+        "probability": 1.0,
+        "state": [
+         1,
+         0
+        ]
+       }
+      ],
+      "sum_probability": 1.0
+     },
+     "inference_ms": 0.0028,
+     "persistence_baseline": [
+      2,
+      0
+     ],
+     "persistence_correct": false,
+     "prediction": [
+      1,
+      0
+     ],
+     "uncertainty": {
+      "confidence": 1.0,
+      "method": "deterministic_contract_default"
+     }
+    },
+    {
+     "actual": [
+      3,
+      1
+     ],
+     "correct": true,
+     "distribution": {
+      "schema": "ergynth.genesis-distribution/v1",
+      "states": [
+       {
+        "probability": 1.0,
+        "state": [
+         3,
+         1
+        ]
+       }
+      ],
+      "sum_probability": 1.0
+     },
+     "inference_ms": 0.0025,
+     "persistence_baseline": [
+      2,
+      1
+     ],
+     "persistence_correct": false,
+     "prediction": [
+      3,
+      1
+     ],
+     "uncertainty": {
+      "confidence": 1.0,
+      "method": "deterministic_contract_default"
+     }
+    },
+    {
+     "actual": [
+      2,
+      3
+     ],
+     "correct": true,
+     "distribution": {
+      "schema": "ergynth.genesis-distribution/v1",
+      "states": [
+       {
+        "probability": 1.0,
+        "state": [
+         2,
+         3
+        ]
+       }
+      ],
+      "sum_probability": 1.0
+     },
+     "inference_ms": 0.0027,
+     "persistence_baseline": [
+      2,
+      4
+     ],
+     "persistence_correct": false,
+     "prediction": [
+      2,
+      3
+     ],
+     "uncertainty": {
+      "confidence": 1.0,
+      "method": "deterministic_contract_default"
+     }
+    },
+    {
+     "actual": [
+      4,
+      0
+     ],
+     "correct": true,
+     "distribution": {
+      "schema": "ergynth.genesis-distribution/v1",
+      "states": [
+       {
+        "probability": 1.0,
+        "state": [
+         4,
+         0
+        ]
+       }
+      ],
+      "sum_probability": 1.0
+     },
+     "inference_ms": 0.0023,
+     "persistence_baseline": [
+      3,
+      0
+     ],
+     "persistence_correct": false,
+     "prediction": [
+      4,
+      0
+     ],
+     "uncertainty": {
+      "confidence": 1.0,
+      "method": "deterministic_contract_default"
+     }
+    },
+    {
+     "actual": [
+      3,
+      0
+     ],
+     "correct": true,
+     "distribution": {
+      "schema": "ergynth.genesis-distribution/v1",
+      "states": [
+       {
+        "probability": 1.0,
+        "state": [
+         3,
+         0
+        ]
+       }
+      ],
+      "sum_probability": 1.0
+     },
+     "inference_ms": 0.0022,
+     "persistence_baseline": [
+      3,
+      0
+     ],
+     "persistence_correct": true,
+     "prediction": [
+      3,
+      0
+     ],
+     "uncertainty": {
+      "confidence": 1.0,
+      "method": "deterministic_contract_default"
+     }
+    },
+    {
+     "actual": [
+      2,
+      0
+     ],
+     "correct": true,
+     "distribution": {
+      "schema": "ergynth.genesis-distribution/v1",
+      "states": [
+       {
+        "probability": 1.0,
+        "state": [
+         2,
+         0
+        ]
+       }
+      ],
+      "sum_probability": 1.0
+     },
+     "inference_ms": 0.0024,
+     "persistence_baseline": [
+      3,
+      0
+     ],
+     "persistence_correct": false,
+     "prediction": [
+      2,
+      0
+     ],
+     "uncertainty": {
+      "confidence": 1.0,
+      "method": "deterministic_contract_default"
+     }
+    },
+    {
+     "actual": [
+      4,
+      1
+     ],
+     "correct": true,
+     "distribution": {
+      "schema": "ergynth.genesis-distribution/v1",
+      "states": [
+       {
+        "probability": 1.0,
+        "state": [
+         4,
+         1
+        ]
+       }
+      ],
+      "sum_probability": 1.0
+     },
+     "inference_ms": 0.0022,
+     "persistence_baseline": [
+      3,
+      1
+     ],
+     "persistence_correct": false,
+     "prediction": [
+      4,
+      1
+     ],
+     "uncertainty": {
+      "confidence": 1.0,
+      "method": "deterministic_contract_default"
+     }
+    },
+    {
+     "actual": [
+      3,
+      4
+     ],
+     "correct": true,
+     "distribution": {
+      "schema": "ergynth.genesis-distribution/v1",
+      "states": [
+       {
+        "probability": 1.0,
+        "state": [
+         3,
+         4
+        ]
+       }
+      ],
+      "sum_probability": 1.0
+     },
+     "inference_ms": 0.0057,
+     "persistence_baseline": [
+      3,
+      3
+     ],
+     "persistence_correct": false,
+     "prediction": [
+      3,
+      4
+     ],
+     "uncertainty": {
+      "confidence": 1.0,
+      "method": "deterministic_contract_default"
+     }
+    },
+    {
+     "actual": [
+      3,
+      4
+     ],
+     "correct": true,
+     "distribution": {
+      "schema": "ergynth.genesis-distribution/v1",
+      "states": [
+       {
+        "probability": 1.0,
+        "state": [
+         3,
+         4
+        ]
+       }
+      ],
+      "sum_probability": 1.0
+     },
+     "inference_ms": 0.0025,
+     "persistence_baseline": [
+      3,
+      4
+     ],
+     "persistence_correct": true,
+     "prediction": [
+      3,
+      4
+     ],
+     "uncertainty": {
+      "confidence": 1.0,
+      "method": "deterministic_contract_default"
+     }
+    },
+    {
+     "actual": [
+      4,
+      4
+     ],
+     "correct": true,
+     "distribution": {
+      "schema": "ergynth.genesis-distribution/v1",
+      "states": [
+       {
+        "probability": 1.0,
+        "state": [
+         4,
+         4
+        ]
+       }
+      ],
+      "sum_probability": 1.0
+     },
+     "inference_ms": 0.0022,
+     "persistence_baseline": [
+      3,
+      4
+     ],
+     "persistence_correct": false,
+     "prediction": [
+      4,
+      4
+     ],
+     "uncertainty": {
+      "confidence": 1.0,
+      "method": "deterministic_contract_default"
+     }
+    },
+    {
+     "actual": [
+      3,
+      3
+     ],
+     "correct": true,
+     "distribution": {
+      "schema": "ergynth.genesis-distribution/v1",
+      "states": [
+       {
+        "probability": 1.0,
+        "state": [
+         3,
+         3
+        ]
+       }
+      ],
+      "sum_probability": 1.0
+     },
+     "inference_ms": 0.0021,
+     "persistence_baseline": [
+      3,
+      4
+     ],
+     "persistence_correct": false,
+     "prediction": [
+      3,
+      3
+     ],
+     "uncertainty": {
+      "confidence": 1.0,
+      "method": "deterministic_contract_default"
+     }
+    },
+    {
+     "actual": [
+      4,
+      0
+     ],
+     "correct": true,
+     "distribution": {
+      "schema": "ergynth.genesis-distribution/v1",
+      "states": [
+       {
+        "probability": 1.0,
+        "state": [
+         4,
+         0
+        ]
+       }
+      ],
+      "sum_probability": 1.0
+     },
+     "inference_ms": 0.0027,
+     "persistence_baseline": [
+      4,
+      0
+     ],
+     "persistence_correct": true,
+     "prediction": [
+      4,
+      0
+     ],
+     "uncertainty": {
+      "confidence": 1.0,
+      "method": "deterministic_contract_default"
+     }
+    },
+    {
+     "actual": [
+      4,
+      1
+     ],
+     "correct": true,
+     "distribution": {
+      "schema": "ergynth.genesis-distribution/v1",
+      "states": [
+       {
+        "probability": 1.0,
+        "state": [
+         4,
+         1
+        ]
+       }
+      ],
+      "sum_probability": 1.0
+     },
+     "inference_ms": 0.0023,
+     "persistence_baseline": [
+      4,
+      1
+     ],
+     "persistence_correct": true,
+     "prediction": [
+      4,
+      1
+     ],
+     "uncertainty": {
+      "confidence": 1.0,
+      "method": "deterministic_contract_default"
+     }
+    },
+    {
+     "actual": [
+      4,
+      4
+     ],
+     "correct": true,
+     "distribution": {
+      "schema": "ergynth.genesis-distribution/v1",
+      "states": [
+       {
+        "probability": 1.0,
+        "state": [
+         4,
+         4
+        ]
+       }
+      ],
+      "sum_probability": 1.0
+     },
+     "inference_ms": 0.0021,
+     "persistence_baseline": [
+      4,
+      3
+     ],
+     "persistence_correct": false,
+     "prediction": [
+      4,
+      4
+     ],
+     "uncertainty": {
+      "confidence": 1.0,
+      "method": "deterministic_contract_default"
+     }
+    },
+    {
+     "actual": [
+      4,
+      2
+     ],
+     "correct": true,
+     "distribution": {
+      "schema": "ergynth.genesis-distribution/v1",
+      "states": [
+       {
+        "probability": 1.0,
+        "state": [
+         4,
+         2
+        ]
+       }
+      ],
+      "sum_probability": 1.0
+     },
+     "inference_ms": 0.0021,
+     "persistence_baseline": [
+      4,
+      3
+     ],
+     "persistence_correct": false,
+     "prediction": [
+      4,
+      2
+     ],
+     "uncertainty": {
+      "confidence": 1.0,
+      "method": "deterministic_contract_default"
+     }
+    },
+    {
+     "actual": [
+      4,
+      4
+     ],
+     "correct": true,
+     "distribution": {
+      "schema": "ergynth.genesis-distribution/v1",
+      "states": [
+       {
+        "probability": 1.0,
+        "state": [
+         4,
+         4
+        ]
+       }
+      ],
+      "sum_probability": 1.0
+     },
+     "inference_ms": 0.0022,
+     "persistence_baseline": [
+      4,
+      4
+     ],
+     "persistence_correct": true,
+     "prediction": [
+      4,
+      4
+     ],
+     "uncertainty": {
+      "confidence": 1.0,
+      "method": "deterministic_contract_default"
+     }
+    }
+   ],
+   "provenance": {
+    "claimed_commit": "76b4d3506f7190d86a1a5515358cb2b95a4cd3ba",
+    "commit_verification": "git rev-parse HEAD",
+    "source_digest": "sha256:73a54a6597f1b4c18e2feb4aac1f737ecbef0691784724d3143d78b1dbd712fe",
+    "source_digest_matches_qualified": true,
+    "source_files": {
+     "world_model/jepa.py": "sha256:1e1060b8cfb00a6382124c89ca06837865d2052a3fb53324a83a7d7dc6ce4b21",
+     "world_model/jepa_v2.py": "sha256:0d2b90471d2114b1d82c483abcf008b22ff035fbb5cec3a3e4b426d875263073",
+     "world_model/jepa_v3.py": "sha256:ebd310b4b9bcddc2d925c7ea6f9852da9b3131de10ce7d00f54ea5653ab38984",
+     "world_model/observable.py": "sha256:6a49ef69eb8a0cbb895134e25d261cc9cc53e7d6fb920461d815e64cd214b1fc"
+    },
+    "verified_commit": "76b4d3506f7190d86a1a5515358cb2b95a4cd3ba"
+   },
+   "resource": {
+    "elapsed_ms": 0.338,
+    "max_samples": 1000,
+    "samples": 20,
+    "truncated": false
+   }
+  },
+  "upstream_revision": {
+   "claimed_commit": "76b4d3506f7190d86a1a5515358cb2b95a4cd3ba",
+   "commit_verification": "git rev-parse HEAD",
+   "source_digest": "sha256:73a54a6597f1b4c18e2feb4aac1f737ecbef0691784724d3143d78b1dbd712fe",
+   "source_digest_matches_qualified": true,
+   "source_files": {
+    "world_model/jepa.py": "sha256:1e1060b8cfb00a6382124c89ca06837865d2052a3fb53324a83a7d7dc6ce4b21",
+    "world_model/jepa_v2.py": "sha256:0d2b90471d2114b1d82c483abcf008b22ff035fbb5cec3a3e4b426d875263073",
+    "world_model/jepa_v3.py": "sha256:ebd310b4b9bcddc2d925c7ea6f9852da9b3131de10ce7d00f54ea5653ab38984",
+    "world_model/observable.py": "sha256:6a49ef69eb8a0cbb895134e25d261cc9cc53e7d6fb920461d815e64cd214b1fc"
+   },
+   "verified_commit": "76b4d3506f7190d86a1a5515358cb2b95a4cd3ba"
+  }
+ },
+ "qualified": true,
+ "repository_execution": {
+  "available": true,
+  "backend": "linux-namespace",
+  "evidence": {
+   "stderr_sha256": "sha256:e6ec182765cd965f2837d8eeaef5a64af48a104f245cd1a0b7281559194c57c1",
+   "stdout_sha256": "sha256:5dfdfae6bd5979bd5573e107254b34cef108206dfa9fc91cff0b30159e59dc9e",
+   "timed_out": false,
+   "workspace_cleaned": true
+  },
+  "execution": {
+   "available": true,
+   "backend": "linux-namespace",
+   "duration_ms": 64,
+   "exit_code": 0,
+   "filesystem_boundary": "read-only runtime and workspace, private tmpfs",
+   "network_isolation": "private Linux network namespace",
+   "os_containment": true,
+   "ran": true,
+   "resource_limits": {
+    "cpu_seconds": 10,
+    "max_output_bytes": 200000,
+    "memory_mb": 256,
+    "wall_timeout_seconds": 30.0
+   },
+   "stderr": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.000s\n\nOK\n",
+   "stderr_sha256": "sha256:e6ec182765cd965f2837d8eeaef5a64af48a104f245cd1a0b7281559194c57c1",
+   "stdout": "TESTS_RUN 4 FAILURES 0 ERRORS 0\n",
+   "stdout_sha256": "sha256:5dfdfae6bd5979bd5573e107254b34cef108206dfa9fc91cff0b30159e59dc9e",
+   "timed_out": false,
+   "workspace_cleaned": true
+  },
+  "os_containment": true,
+  "passed": true,
+  "ran": true,
+  "reason": null,
+  "snapshot": {
+   "commit_sha": "7187f4a3a37e0ddabdf9659958dfbbe1f775b2d5283c51ddee6946817dcd1357",
+   "file_count": 4,
+   "repository_id": "repo_36d89b7a7ee4436b",
+   "snapshot_sha256": "sha256:38d2d35cc551dc274ee492e40ec3b67fa0b8e455ec404cd601a7a9c08d469966",
+   "test_files": [
+    "server/tests/test_summarise.py"
+   ]
+  }
+ },
+ "stage": 95
+}

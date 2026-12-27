@@ -11,7 +11,7 @@
     "note": "Batch 5 implementation in PR #20 after PR #19; 311 tests, schema v20, all PR #19 checks green"
   },
   "schema_version": 23,
-  "backend_tests": 342,
+  "backend_tests": 347,
   "requirements_registry": {
     "total": 630,
     "original_preserved": 590,
@@ -104,12 +104,12 @@
     "Seven-project build profiles, visual editor, Mission Control repo/knowledge UI, native tool calling, distributed deployment and full acceptance remain incomplete."
   ],
   "next_work_packages": [
-    "Stage 95: run namespace qualification workflow for imported-repository tests and pinned Genesis 76b4d350 inference; record evidence and commit SHA; verify main CI.",
-    "Stage 96: reconcile Genesis upstream regression / cross-project V3 benchmark adapter with provenance and multiple seeds.",
-    "Stage 97: executable seven-project build profiles and integration qualification.",
-    "Stage 98: provider-native function calling with parallel tools, receipts and capability enforcement.",
+    "Merge Stage 95 PR after all checks green and verify post-merge main CI including stage95-qualification workflow_dispatch/push; confirm evidence commit.",
+    "Stage 96: restore/reconcile executable-checkpoint capability in canonical Genesis current main against verified source and tests; broaden V3 predictive qualification across seeds/actions/observable evaluation and adapter provenance.",
+    "Stage 97: executable seven-project build profiles and cross-project integration qualification.",
+    "Stage 98: provider-native function calling and multi-provider engineering teams.",
     "Stage 99: Mission Control repository/knowledge/evidence dashboards.",
-    "Stage 100: visual creation engine; Stage 101: distributed Hive Mind; Stage 102+: full requirements acceptance audit."
+    "Stage 100: Universal Creation visual editor; Stage 101: distributed Hive Mind; Stage 102+: full requirements acceptance audit."
   ],
   "authorisation_controls": [
     "\u00a30 extra spend",
@@ -117,7 +117,7 @@
     "no repo rename",
     "preserve permanent IDs/history/evidence"
   ],
-  "backend_tests_note": "342 local after Stage 95 tests (4 skipped on iPad: contained subprocess + HTTP worker); Linux CI executes skipped tests; full namespace qualification via .github/workflows/stage95-qualification.yml",
+  "backend_tests_note": "347 local after Stage 95 remediation tests (5 skipped on iPad: contained subprocess, isolated Genesis worker, HTTP worker); Linux CI executes skipped tests. Live namespace qualification run 52146319177 succeeded.",
   "security_findings": [
     "FIXED: API allowed body-level approver/requester/delegator identity spoofing (could bypass separation of duties); now bound to authenticated principal with 403 identity_mismatch",
     "FIXED: expired approval decision raised and rolled back expiry transition; now persists expired status",
@@ -463,33 +463,53 @@
     "os_containment": "Linux namespace backend implemented and qualified on GitHub Actions run 52140605232 (4/4 negative isolation tests). Default restricted-subprocess is explicitly NOT OS containment; iOS fails closed; namespace requires host prerequisites. Stage 95 wires fail-closed OS containment into imported repository test execution.",
     "schema": "v23 (migrations 001-023; latest 023_repository_intelligence.sql); supersedes stale v22 text.",
     "requirements": "Ergynth registry is 630 requirements (590 original + 40 separately tracked Wave 5-8). This is separate from the ecosystem 620-requirement programme and must not be conflated.",
-    "genesis_upstream_regression": "Genesis main at 6349bfa54c311d4b7f91e8db1a8cff8ed7b2b7b6 does not contain the PR #5 executable-checkpoint code merged at 76b4d350; Ergynth adapter pins/qualifies 76b4d350 and explicitly rejects legacy provenance-only checkpoints. Must not silently claim latest main is executable."
+    "genesis_upstream_regression": "Verified via raw source at 76b4d350 (executable CHECKPOINT_SCHEMA present) and 6349bfa5 (absent). Current Genesis main must not be claimed executable; restore/reconcile in canonical Genesis with compatible current improvements in Stage 96."
   },
   "stage95": {
-    "status": "IMPLEMENTED_LOCAL_QUALIFICATION_PENDING",
-    "files": [
-      "server/repo_execution.py",
-      "server/containment.py",
-      "server/genesis_predictive.py",
-      "server/api.py",
-      "server/tests/test_stage95.py",
-      "scripts/stage95_qualify.py",
-      ".github/workflows/stage95-qualification.yml"
-    ],
-    "repository_execution_containment": {
-      "fail_closed_os_required": true,
-      "snapshot_integrity": "commit pin + per-file sha256/size + total limits",
-      "api": "POST /api/v1/repositories/{id}/contained-tests",
-      "fallback": "none; restricted-subprocess rejected"
+    "status": "LIVE_QUALIFIED_BRANCH_READY_FOR_PR",
+    "branch": "stage95/repo-containment",
+    "qualification": {
+      "run_id": 52146319177,
+      "job_id": 161246680884,
+      "workflow": ".github/workflows/stage95-qualification.yml",
+      "head_commit": "7187f4a3a37e0ddabdf9659958dfbbe1f775b2d5283c51ddee6946817dcd1357",
+      "result": "SUCCESS",
+      "evidence": "docs/evidence/stage95-qualification.json"
     },
-    "genesis_adapter": {
-      "version": "ergynth.genesis-adapter/v1",
-      "schema": "genesis.world-model.predictor-checkpoint/v1",
-      "pinned_qualified_revision": "76b4d3506f7190d86a1a5515358cb2b95a4cd3ba",
-      "live_inference": "pending workflow run",
-      "advisory_only": true
+    "repository_execution": {
+      "passed": true,
+      "tests": "4/4",
+      "backend": "linux-namespace",
+      "os_containment": true,
+      "snapshot": "pinned commit + per-file sha256/size + total limits",
+      "no_fallback": "restricted-subprocess rejected for imported code"
     },
-    "tests_added": 8,
+    "genesis_v3": {
+      "provenance_verified": true,
+      "verified_commit": "76b4d3506f7190d86a1a5515358cb2b95a4cd3ba",
+      "commit_verification": "git rev-parse HEAD",
+      "source_digest": "sha256:73a54a6597f1b4c18e2feb4aac1f737ecbef0691784724d3143d78b1dbd712fe",
+      "evaluated": 20,
+      "correct": 20,
+      "accuracy": 1.0,
+      "persistence_accuracy": 0.3,
+      "distribution_schema": "ergynth.genesis-distribution/v1",
+      "isolated_worker": true,
+      "advisory_only": true,
+      "independent_model_verified": false
+    },
+    "remediations": {
+      "S95-F001": "normalized tuple-keyed distributions to versioned deterministic JSON-safe schema with finite/probability validation",
+      "S95-F002": "corrected kernel.unprivileged_userns_clone=1 and verified sysctl + unshare prerequisite on disposable runner",
+      "S95-F003": "removed temporary archive-based write workflows w95e.yml/w95f.yml; changes now made via authenticated GitHub Git Data commits",
+      "S95-F004": "claimed vs verified commit separated; git rev-parse HEAD + source digest checked against qualified digest",
+      "S95-F005": "fresh isolated worker process for default inference; module cache cleared for explicit diagnostics only",
+      "S95-F006": "checkpoint bytes read once and passed to worker; worker stages mode-0600 immutable copy",
+      "S95-F007": "open with O_NOFOLLOW, fstat regular-file and size bounds before/during bounded read",
+      "S95-F008": "hybrid selection validated against non-hybrid candidate names, validation metrics and selected-kind match",
+      "S95-F009": "batches over max_samples=1000 rejected; obs/action/next_state validation and action-domain check; no silent truncation"
+    },
+    "tests_added": 13,
     "spend_gbp": 0
   }
 }

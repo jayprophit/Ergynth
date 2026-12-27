@@ -2,7 +2,7 @@ name: stage95-qualification
 on:
   workflow_dispatch:
   push:
-    branches: [main, stage95/repo-containment]
+    branches: [main]
 permissions:
   contents: read
 jobs:
