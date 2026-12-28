@@ -7,7 +7,7 @@ from . import ai_collaboration as collab, collaboration_controller as ctrl, atte
 REQUIRED_SUBJECT = ("repository", "tenant_id", "cycle_id", "work_item_id", "candidate_commit", "git_tree",
     "source_manifest_digest", "test_suite_digest", "acceptance_criteria_digest", "original_execution_id",
     "evidence_manifest_digest", "independent_execution_id", "verification_policy_revision",
-    "verifier_id", "issuer_id", "outcome", "issued_at", "nonce", "tests", "security")
+    "verifier_id", "issuer_id", "outcome", "issued_at", "expires_at", "nonce", "tests", "security")
 
 
 def _strict_json(raw):
@@ -37,11 +37,28 @@ def accept_with_keyless_attestation(conn, tenant_id, cycle_id, *, subject_path, 
     for k in ("tests", "security"):
         items = subject.get(k)
         if not isinstance(items, list) or not items: raise va.VerificationError("mandatory " + k + " results missing")
+        seen = set()
         for item in items:
-            if not isinstance(item, dict) or item.get("status") not in ("passed", "pass", True) or not item.get("id"):
-                raise va.VerificationError("mandatory " + k + " outcome not passed")
+            if not isinstance(item, dict) or item.get("status") not in ("passed", "pass", True) or not isinstance(item.get("id"), str) or not item.get("id").strip():
+                raise va.VerificationError("mandatory " + k + " outcome not passed or malformed")
+            if item["id"] in seen: raise va.VerificationError("duplicate mandatory result id: " + item["id"])
+            seen.add(item["id"])
     if subject["repository"] != policy.get("repository"):
         raise va.VerificationError("subject repository mismatch")
+    if not isinstance(policy.get("policy_revision"), str) or subject.get("verification_policy_revision") != policy["policy_revision"]:
+        raise va.VerificationError("protected policy revision mismatch")
+    import datetime as _dt
+    def _ts(v):
+        try:
+            d = _dt.datetime.fromisoformat(str(v).replace("Z", "+00:00"));
+            if d.tzinfo is None: raise ValueError()
+            return d.astimezone(_dt.timezone.utc)
+        except Exception: raise va.VerificationError("invalid subject timestamp")
+    now_dt = _dt.datetime.now(_dt.timezone.utc)
+    issued = _ts(subject["issued_at"]); expires = _ts(subject["expires_at"])
+    if issued > now_dt + _dt.timedelta(seconds=300): raise va.VerificationError("receipt future-dated")
+    if expires <= issued or (expires - issued).total_seconds() > 86400: raise va.VerificationError("receipt lifetime invalid")
+    if now_dt > expires + _dt.timedelta(seconds=300): raise va.VerificationError("receipt expired")
     for k in ("verifier_id", "issuer_id"):
         if not isinstance(policy.get(k), str) or not policy.get(k):
             raise va.VerificationError("policy missing " + k)
@@ -57,7 +74,7 @@ def accept_with_keyless_attestation(conn, tenant_id, cycle_id, *, subject_path, 
     if not set(required_security) <= got_sec: raise va.VerificationError("mandatory security checks missing from independent result")
     subject_digest = "sha256:" + hashlib.sha256(raw).hexdigest()
     pol = dict(policy); pol["subject_digest"] = subject_digest
-    # Verify an immutable private snapshot of the exact bytes parsed above (TOCTOU protection).
+    # Verify a private 0600 snapshot of the exact bytes parsed above (reduces TOCTOU but is NOT immutable against same-identity processes; rely on execution isolation for production).
     import tempfile, shutil
     tmpdir = tempfile.mkdtemp(prefix="keyless_subject_")
     try:
@@ -94,6 +111,8 @@ def accept_with_keyless_attestation(conn, tenant_id, cycle_id, *, subject_path, 
         outcome = conn.execute("SELECT * FROM collaboration_review_outcomes WHERE tenant_id=? AND cycle_id=? ORDER BY created_at DESC,rowid DESC LIMIT 1", (tenant_id, cycle_id)).fetchone()
         if outcome is None or outcome["outcome"] != "ACCEPTED" or not outcome["provider_id"] or not outcome["model_id"]:
             raise va.VerificationError("genuine ACCEPTED review required")
+        if not outcome["reviewer_id"] or outcome["reviewer_id"] == binding.get("producer_id"):
+            raise va.VerificationError("reviewer independence from producer required")
         if conn.execute("SELECT COUNT(*) FROM collaboration_work_items WHERE tenant_id=? AND cycle_id=? AND status!='completed'", (tenant_id, cycle_id)).fetchone()[0]:
             raise va.VerificationError("unfinished work items remain")
         if conn.execute("SELECT COUNT(*) FROM collaboration_work_items WHERE tenant_id=? AND cycle_id=? AND status='completed'", (tenant_id, cycle_id)).fetchone()[0] < 1:
@@ -123,8 +142,8 @@ def accept_with_keyless_attestation(conn, tenant_id, cycle_id, *, subject_path, 
         raise
 
 
-POLICY_KEYS = ("repository", "signer_workflow", "signer_revision", "allowed_issuers", "verifier_id", "issuer_id",
-               "required_tests", "required_security", "policy_revision")
+POLICY_KEYS = ("repository", "signer_workflow", "signer_revision", "allowed_issuers", "allowed_runner_environments", "verifier_id", "issuer_id",
+               "required_tests", "required_security", "policy_revision", "gh_path", "gh_sha256", "expected_predicate_type", "expected_run_invocation_uri")
 
 
 def load_protected_policy(env=None):

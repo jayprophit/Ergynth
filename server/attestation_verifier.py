@@ -167,8 +167,8 @@ def verify_attestation(subject_path, *, policy, runner=subprocess.run, gh_path=N
         parsed = _strict_json(out)
     except Exception:
         raise AttestationError("gh output is not valid JSON or contains duplicate keys")
-    if not isinstance(parsed, list) or not parsed:
-        raise AttestationError("gh returned no verification results")
+    if not isinstance(parsed, list) or len(parsed) != 1:
+        raise AttestationError("gh must return exactly one unambiguous verification result")
     verified = []
     expected_san_prefix = "https://github.com/" + signer + "@"
     expected_repo_uri = "https://github.com/" + repo
