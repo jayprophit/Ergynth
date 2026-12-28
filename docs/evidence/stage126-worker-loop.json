@@ -1,0 +1,35 @@
+{
+ "credential_value_recorded": false,
+ "generated_at": "2026-12-28T04:57:37Z",
+ "implemented": [
+  "worker token authentication and heartbeat",
+  "discover eligible queued work filtered by tenant, cycle status and capability allowlist",
+  "dispatch through durable controller with budget reservation and fenced lease",
+  "isolated temporary workspace per execution",
+  "bounded handler execution with actual in-process tests/artifacts/evidence digest",
+  "fencing revalidation and authenticated evidence submission",
+  "lease release and requeue on handler failure",
+  "stale/revoked worker rejection through hardening layer",
+  "emergency stop blocks further worker execution"
+ ],
+ "module": "server/collaboration_worker.py",
+ "next": [
+  "Connect live reviewer INSUFFICIENT_EVIDENCE corrective work to worker loop and re-review",
+  "Execute three genuine collaboration cycles with real OpenCode Go calls",
+  "Connect remote worker runtime + confirmed cancellation",
+  "Then autonomous publication/CI repair"
+ ],
+ "not_qualified": [
+  "remote worker runtime process cancellation",
+  "three live collaboration cycles",
+  "live review-driven corrective execution/re-review",
+  "autonomous publication/CI repair",
+  "background persistent operation"
+ ],
+ "schema": "ergynth.stage126.worker-loop/1",
+ "spend_gbp": 0,
+ "status": "EXECUTABLE_WORKER_LOOP_IMPLEMENTED_TESTS_PASSED_NOT_LIVE_REMOTE_QUALIFIED",
+ "tests": {
+  "stage126": "3/3 passed"
+ }
+}
