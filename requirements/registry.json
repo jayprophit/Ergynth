@@ -311,8 +311,8 @@
         {
           "id": "POL-WP-010f",
           "title": "Multi-model catalogue + router (openai, anthropic, gemini, deepseek, xai, mistral, openrouter, groq, huggingface, ollama, llamacpp, bitnet, genesis)",
-          "status": "IMPLEMENTED",
-          "evidence": "providers.CATALOG/build_provider; router.route modes genesis|third_party|hybrid|hive|auto|fallback|free_first|byok|offline|consensus; run_chain fallback; tests"
+          "status": "TESTED",
+          "evidence": "multi-model catalogue/router + Stage106 live team used three distinct zero-spend OpenCode Go models (gpt-5.6-luna, glm-5.3-flash, deepseek-v4.1-flash-fast)"
         },
         {
           "id": "POL-WP-010g",
@@ -1550,14 +1550,14 @@
         {
           "id": "POL-WP-052c",
           "title": "Agent manager: create/assign/monitor/terminate agent runs with tenant scoping",
-          "status": "IMPLEMENTED",
-          "evidence": "server/agents.py: register_agent, list_agents (tenant-scoped, unique name), assign checks agent capability, agent_for_step, history; worker records assigned agent on step execution; migration 008; tests"
+          "status": "TESTED",
+          "evidence": "Stage106 engineering teams persist agent identity/worker IDs, leases/heartbeats, task state and real native-tool execution; live team 5/5 tasks done"
         },
         {
           "id": "POL-WP-052d",
           "title": "Multi-agent coordinator: dependency-aware scheduling and specialist role assignment",
-          "status": "IMPLEMENTED",
-          "evidence": "agents.coordinator_assign + planner decompose + hive capability task assignment; tests test_agent_manager_batch, test_planner, test_hive_mind"
+          "status": "TESTED",
+          "evidence": "Stage106 dependency-aware native engineering team scheduler: parallel thread workers, deadlock/cycle checks, dependency failure blocking, max concurrency; live peak_overlap=2"
         },
         {
           "id": "POL-WP-052e",
@@ -1569,7 +1569,7 @@
           "id": "POL-WP-052f",
           "title": "Memory engine: short-term, long-term, semantic and organisational memory with tenant isolation",
           "status": "PARTIAL",
-          "evidence": "hive_memory persistent tenant/hive-scoped memory with dedupe, confidence, recall, lessons/decisions; semantic/embedding retrieval and org memory taxonomy not implemented; test_hive_mind"
+          "evidence": "team_agent_memory private/team memory + team_agent_messages added migration 028 and live persisted; broader semantic memory engine still partial"
         },
         {
           "id": "POL-WP-052g",
@@ -1640,7 +1640,7 @@
           "id": "POL-WP-054a",
           "title": "Security, sandboxing and permissions: RBAC/capabilities, approval gates, emergency stop, encrypted secrets, tool sandbox, audit evidence",
           "status": "PARTIAL",
-          "evidence": "capability tool boundary, approval gates/bindings, budget enforcement, audit events/notifications, worker token hashing, Hive HMAC key rotation, tenant isolation tests; encrypted secret storage/MFA and full emergency stop not implemented"
+          "evidence": "Stage106 agent task leases, capability grants, native receipt verification and bound loops integrated; full RBAC/emergency stop/encrypted secrets remain partial"
         }
       ]
     },

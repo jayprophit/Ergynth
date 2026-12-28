@@ -709,6 +709,33 @@ class Api:
                     return 200, {"data": {"runs": team_mod.list_runs(conn, user["tenant_id"]),
                                           "capabilities": team_mod.model_capabilities(conn, user["tenant_id"]),
                                           "roles": sorted(team_mod.ROLES)}}
+                if route == "/hive/teams/native" and method == "POST":
+                    if user["role"] not in WRITE_ROLES:
+                        return err(403, "forbidden", "Your role cannot run native engineering teams")
+                    from . import engineering_teams as eng_mod, ai_tools as a_tools
+                    pid = str(data.get("project_id") or "")
+                    if not pid:
+                        return err(422, "invalid_project", "project_id is required for native engineering teams")
+                    conn_factory = None
+                    if self.db is not None and getattr(self.db, "path", ":memory:") != ":memory:":
+                        conn_factory = self.db.connect
+                    try:
+                        out = eng_mod.run_native_engineering_team(
+                            conn, user["tenant_id"], data.get("goal"), project_id=pid,
+                            registry_factory=lambda c: a_tools.build_project_registry(c, user["tenant_id"], pid, slim=False),
+                            connection_factory=conn_factory,
+                            orchestrator_model=data.get("orchestrator_model"),
+                            specialist_models=data.get("specialist_models") or {},
+                            verifier_model=data.get("verifier_model"),
+                            parallel=bool(data.get("parallel", True)),
+                            max_tasks=data.get("max_tasks", 6),
+                            max_concurrency=data.get("max_concurrency", 3),
+                            max_steps=data.get("max_steps", 5),
+                            max_tokens=data.get("max_tokens", 800),
+                            timeout=min(float(data.get("timeout", 90.0)), 300.0))
+                    except (eng_mod.EngineeringTeamError, ValueError) as exc:
+                        return err(422, "team_error", str(exc)[:300])
+                    return 201, {"data": out}
                 if route == "/hive/teams/run" and method == "POST":
                     if user["role"] not in WRITE_ROLES:
                         return err(403, "forbidden", "Your role cannot run AI teams")
