@@ -887,6 +887,13 @@ class Api:
                 limit = min(int(query.get("limit", ["50"])[0] or 50), 200)
                 rows = conn.execute("SELECT id,project_id,provider_kind,model,connection_id,native_protocol,tool_choice,status,completed,simulated,steps,tool_calls,usage_json,evidence_digest,error,started_at,finished_at FROM native_tool_runs WHERE tenant_id=? ORDER BY started_at DESC LIMIT ?", (user["tenant_id"], limit)).fetchall()
                 return 200, {"data": [dict(r) for r in rows]}
+            if route == "/requirements/next" and method == "GET":
+                from . import requirements_scheduler as sched
+                try:
+                    limit = min(int(query.get("limit", ["10"])[0] or 10), 50)
+                    return 200, {"data": sched.select_candidates(conn, user["tenant_id"], limit=limit, persist=False)}
+                except (ValueError, sched.SchedulerError) as exc:
+                    return err(422, "scheduler_error", str(exc)[:300])
             if route == "/ecosystem/project-profiles" and method == "GET":
                 from . import project_profiles as pp_mod
                 return 200, {"data": pp_mod.manifest(), "validation": pp_mod.validate_manifest()}

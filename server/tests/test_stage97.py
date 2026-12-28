@@ -12,9 +12,12 @@ class TestProjectProfiles(unittest.TestCase):
         self.assertEqual(m["ownership"]["Aetherius-OS"], ["IDE-Workspace", "Poietek", "Universal-Bridge"])
         self.assertEqual(m["ownership"]["Genesis"], ["Genesis-Model"])
         hive = pp.get_profile("hive_mind")
-        self.assertEqual(hive["status"], "blocked_repository_not_found"); self.assertIsNone(hive["repository"])
-        with self.assertRaises(pp.ProfileError):
-            pp.plan("hive_mind", "test")
+        self.assertEqual(hive["repository"], "jayprophit/hive-mind-rea-template")
+        self.assertEqual(hive["status"], "profile_ready"); self.assertEqual(hive["license"], "AGPL-3.0-or-later")
+        self.assertTrue(any("test_federation.py" in f for f in hive["required_files"]))
+        hplan = pp.plan("hive_mind", "test")
+        self.assertTrue(hplan["commands"] and hplan["fail_closed"] and not hplan["shell"])
+        self.assertEqual(pp.profile_for_repository("jayprophit/hive-mind-rea-template")["id"], "hive_mind")
         self.assertEqual(pp.profile_for_repository("jayprophit/Genesis")["id"], "genesis")
 
     def test_plans_are_argv_only_and_toolchain_preflighted(self):

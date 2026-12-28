@@ -1,0 +1,82 @@
+{
+ "generated_at": "2026-12-28T01:22:54Z",
+ "hive_profile": {
+  "commands": {
+   "build": [
+    "python3 -m compileall -q scripts",
+    "python3 -m compileall -q federation"
+   ],
+   "integration": [
+    "python3 federation/qualify_engineering_bridge.py"
+   ],
+   "test": [
+    "python3 -m unittest discover -s federation/tests -p test_*.py -v"
+   ]
+  },
+  "license": "AGPL-3.0-or-later",
+  "observed_revision": "082d6d8c7466a57b61008259e843dc39291b9249",
+  "repository": "jayprophit/hive-mind-rea-template",
+  "stale_readme_absorption_note": "README still says absorbed into retired Genesis-Model; profile notes as stale documentation pending reconciliation; no claim README was updated",
+  "status": "profile_ready",
+  "workflows_observed": [
+   "hive-engineering-bridge 52199675819 success (reported)",
+   "verify-repo 52199675754 success (reported)"
+  ]
+ },
+ "migrations": [
+  "029_requirements_scheduler_selfdev.sql"
+ ],
+ "requirements_scheduler": {
+  "api": "GET /api/v1/requirements/next",
+  "current_weighted_pct": 31.4,
+  "functions": [
+   "inventory",
+   "validate_dependency_graph",
+   "select_candidates",
+   "record_attempt",
+   "completion_report"
+  ],
+  "module": "server/requirements_scheduler.py",
+  "scope_preserved": 630,
+  "tested": [
+   "P0/priority+readiness+unlocked scoring",
+   "deferral penalty/escalation",
+   "unknown requirement rejection",
+   "graph cycle validation",
+   "scheduling never changes registry completion"
+  ]
+ },
+ "schema_version": 29,
+ "self_development_foundations": {
+  "capabilities": [
+   "immutable snapshot manifest with bounded file/byte limits and symlink rejection",
+   "copy snapshot integrity check",
+   "protected governance/evidence path denial",
+   "credential-pattern rejection",
+   "changeset digest verification",
+   "workspace rollback to exact base",
+   "trusted publication adapter with expected-head conflict refusal, failing-test refusal and green-checks-only merge"
+  ],
+  "module": "server/self_development.py",
+  "not_yet_done": [
+   "genuine AI-generated self-development change against actual Ergynth source",
+   "live branch/PR publication engine qualification",
+   "CI failure repair loop",
+   "independent cross-provider verification",
+   "project dependency enforcement/equipment allocation live AI implementation"
+  ]
+ },
+ "spend_gbp": 0,
+ "stage": 107,
+ "tests": {
+  "new": 6,
+  "result": "OK",
+  "skipped_ipad": 5,
+  "total_local": 403
+ },
+ "work_packages": [
+  "107A Hive profile reconciliation",
+  "108 requirements completion scheduler",
+  "107C/D/E self-development safety and publication foundations"
+ ]
+}
