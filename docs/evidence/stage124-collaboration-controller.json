@@ -1,0 +1,43 @@
+{
+ "credential_value_recorded": false,
+ "generated_at": "2026-12-28T04:39:33Z",
+ "implemented": [
+  "validated durable cycle state transitions (planned->running->review/executing/paused/failed/etc)",
+  "transactional outbox with idempotency, dispatch, acknowledge/retry/dead-letter",
+  "controller start emits authenticated checkpoint and outbox event",
+  "dispatch_work selects queued work item, atomically reserves budget, acquires fenced worker lease, emits outbox event",
+  "record_worker_completion enforces valid lease/token/fencing before recording evidence and review-requested outbox",
+  "structured reviewer outcome contract with explicit outcomes and validation of untrusted review JSON",
+  "blocked outcomes pause cycle instead of claiming acceptance",
+  "acceptance path keeps acceptance_status unverified (no self-acceptance inflation)",
+  "recover expires stale leases and restores authenticated checkpoint state",
+  "fencing/reassignment recovery tested"
+ ],
+ "migration": "server/migrations/039_collaboration_controller.sql",
+ "module": "server/collaboration_controller.py",
+ "next": [
+  "Connect controller to production API routes and worker runtime",
+  "Live reviewer provider adapter with structured outcomes/failover/circuit breaker",
+  "Implement executable worker loop using controller dispatch/complete",
+  "Run three genuine collaboration cycles including interruption recovery",
+  "Verify Stage124A and new commit CI"
+ ],
+ "not_yet_qualified": [
+  "live AI reviewer provider calls",
+  "automatic controller loop/worker execution runtime integration",
+  "three genuine collaboration cycles",
+  "confirmed remote process/provider cancellation",
+  "native publication through controller",
+  "scheduled background operation",
+  "Mission Control UI",
+  "budget token/compute dimensions"
+ ],
+ "schema": "ergynth.stage124.collaboration-controller/1",
+ "schema_version": 39,
+ "spend_gbp": 0,
+ "status": "DURABLE_CONTROLLER_FOUNDATION_TESTS_PASSED_NOT_LIVE_QUALIFIED",
+ "tests": {
+  "combined_collaboration_and_migration": "35/35 passed",
+  "controller": "4/4 passed"
+ }
+}
