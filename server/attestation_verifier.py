@@ -1,0 +1,120 @@
+"""Production adapter for keyless GitHub artifact attestation verification (Stage 146).
+
+Delegates cryptography to the established GitHub CLI `gh attestation verify`.
+No shell interpolation; bounded arguments/time/output; validates protected policy fields.
+"""
+from __future__ import annotations
+import hashlib, json, os, subprocess
+from pathlib import Path
+
+MAX_SUBJECT = 16 * 1024 * 1024
+MAX_OUTPUT = 4 * 1024 * 1024
+
+
+class AttestationError(RuntimeError):
+    pass
+
+
+class AttestationUnavailable(AttestationError):
+    pass
+
+
+def _run_gh(argv, *, runner, timeout=60, env=None):
+    try:
+        proc = runner(argv, capture_output=True, text=True, timeout=timeout, env=env)
+    except FileNotFoundError:
+        raise AttestationUnavailable("gh executable unavailable")
+    except subprocess.TimeoutExpired:
+        raise AttestationError("gh attestation verification timed out")
+    except Exception as exc:
+        raise AttestationError("gh execution failed: " + type(exc).__name__)
+    out = proc.stdout or ""
+    if len(out.encode("utf-8")) > MAX_OUTPUT:
+        raise AttestationError("gh output exceeds bound")
+    if proc.returncode != 0:
+        raise AttestationError("gh attestation verify failed with exit " + str(proc.returncode))
+    return out
+
+
+def verify_attestation(subject_path, *, policy, runner=subprocess.run, gh_path="gh", env=None):
+    """Verify subject bytes with gh CLI and enforce protected policy fields.
+
+    policy must come from protected server configuration:
+      repository, signer_workflow (owner/repo/.github/workflows/file.yml),
+      signer_revision, allowed_issuers, subject_digest, expected_attestation_predicate optional.
+    """
+    if not isinstance(policy, dict):
+        raise AttestationError("protected policy required")
+    for k in ("repository", "signer_workflow", "signer_revision", "subject_digest"):
+        if not isinstance(policy.get(k), str) or not policy.get(k).strip():
+            raise AttestationError("policy missing " + k)
+    issuers = policy.get("allowed_issuers")
+    if not isinstance(issuers, list) or not issuers or any(not isinstance(x, str) or not x for x in issuers):
+        raise AttestationError("policy allowed_issuers required")
+    p = Path(subject_path)
+    if p.is_symlink() or not p.is_file():
+        raise AttestationError("subject file missing or unsafe")
+    data = p.read_bytes()
+    if len(data) > MAX_SUBJECT:
+        raise AttestationError("subject exceeds size bound")
+    actual_digest = "sha256:" + hashlib.sha256(data).hexdigest()
+    if actual_digest != policy["subject_digest"]:
+        raise AttestationError("subject digest mismatch")
+    repo = policy["repository"]
+    signer = policy["signer_workflow"]
+    if not signer.startswith(repo + "/"):
+        raise AttestationError("signer workflow not in repository")
+    argv = [gh_path, "attestation", "verify", str(p), "--repo", repo,
+            "--signer-workflow", signer, "--format", "json"]
+    clean_env = {"PATH": (env or os.environ).get("PATH", "/usr/bin:/bin"),
+                 "GH_TOKEN": (env or os.environ).get("GH_TOKEN", ""),
+                 "HOME": (env or os.environ).get("HOME", "/tmp")}
+    if not clean_env["GH_TOKEN"]:
+        raise AttestationUnavailable("GH_TOKEN unavailable")
+    out = _run_gh(argv, runner=runner, timeout=60, env=clean_env)
+    try:
+        parsed = json.loads(out)
+    except Exception:
+        raise AttestationError("gh output is not valid JSON")
+    if not isinstance(parsed, list) or not parsed:
+        raise AttestationError("gh returned no verification results")
+    verified = []
+    expected_san_prefix = "https://github.com/" + signer + "@"
+    expected_repo_uri = "https://github.com/" + repo
+    for entry in parsed:
+        if not isinstance(entry, dict):
+            raise AttestationError("invalid verification entry")
+        vr = entry.get("verificationResult")
+        if not isinstance(vr, dict) or vr.get("mediaType") != "application/vnd.dev.sigstore.verificationresult+json;version=0.1":
+            raise AttestationError("unexpected verification result media type")
+        timestamps = vr.get("verifiedTimestamps")
+        if not isinstance(timestamps, list) or not timestamps:
+            raise AttestationError("missing verified timestamps / transparency evidence")
+        cert = (((vr.get("signature") or {}).get("certificate")) if isinstance(vr.get("signature"), dict) else None)
+        if not isinstance(cert, dict):
+            raise AttestationError("missing signing certificate")
+        san = cert.get("subjectAlternativeName")
+        if not isinstance(san, str) or not san.startswith(expected_san_prefix):
+            raise AttestationError("signer workflow identity mismatch")
+        if cert.get("issuer") not in issuers:
+            raise AttestationError("untrusted OIDC issuer")
+        if cert.get("githubWorkflowSHA") != policy["signer_revision"]:
+            raise AttestationError("signer workflow revision mismatch")
+        if cert.get("sourceRepositoryURI") != expected_repo_uri or cert.get("githubWorkflowRepository") != repo:
+            raise AttestationError("repository identity mismatch")
+        if cert.get("runnerEnvironment") not in ("github-hosted", "self-hosted"):
+            raise AttestationError("unexpected runner environment")
+        verified.append({
+            "subject_digest": actual_digest,
+            "signer_workflow_uri": san,
+            "signer_revision": cert.get("githubWorkflowSHA"),
+            "issuer": cert.get("issuer"),
+            "certificate_issuer": cert.get("certificateIssuer"),
+            "run_invocation_uri": cert.get("runInvocationURI"),
+            "runner_environment": cert.get("runnerEnvironment"),
+            "verified_timestamps": len(timestamps),
+            "verification_result_media_type": vr.get("mediaType"),
+        })
+    return {"verified": True, "repository": repo, "subject_digest": actual_digest,
+            "signer_workflow": signer, "signer_revision": policy["signer_revision"],
+            "policy_verified": True, "entries": verified}

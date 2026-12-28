@@ -1,0 +1,29 @@
+{
+ "credential_value_recorded": false,
+ "generated_at": "2026-12-28T07:20:11Z",
+ "implemented": [
+  "delegates cryptography to gh attestation verify, no custom primitives",
+  "fixed argv array no shell interpolation; bounded timeout/output/subject",
+  "restricted clean environment with GH_TOKEN credential reference only",
+  "enforces protected repository/signer workflow/immutable signer revision/issuer/subject digest",
+  "parses structured verification JSON: signature certificate SAN, issuer, workflowSHA, repository URI, runner environment, verified timestamps, media type",
+  "fail-closed on missing token/tool/empty/wrong policy"
+ ],
+ "module": "server/attestation_verifier.py",
+ "next": [
+  "Add Linux workflow test/execution importing adapter against real gh attestation output",
+  "Extend accept-receipt to verify/accept keyless attestation result with protected policy config",
+  "Run full worker->review->independent verify/attest->acceptance cycle"
+ ],
+ "not_yet": [
+  "real gh subprocess execution on this iPad (gh unavailable); CI/linux runner needed",
+  "integration into verification_authority accept-receipt keyless format",
+  "complete candidate bindings/independent test reproduction/security checks",
+  "S144/S145 remaining workflow hardening and immutable action pinning",
+  "qualified collaboration cycles remain 0/3"
+ ],
+ "schema": "ergynth.stage146.attestation-adapter/1",
+ "spend_gbp": 0,
+ "status": "PRODUCTION_ATTESTATION_ADAPTER_IMPLEMENTED_UNIT_TESTED_REAL_GH_SUBPROCESS_ON_IPAD_UNAVAILABLE",
+ "tests": "2/2 unit tests passed with deterministic fake gh output"
+}
