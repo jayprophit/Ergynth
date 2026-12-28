@@ -7,7 +7,8 @@ and complete. It reuses collaboration_hardening/controller rather than creating
 another task authority.
 """
 from __future__ import annotations
-import hashlib, json, os, secrets, shutil, tempfile, time
+import hashlib, json, os, secrets, shutil, sqlite3, tempfile, threading, time
+from pathlib import Path
 from . import ai_collaboration as collab, collaboration_hardening as hard, collaboration_controller as ctrl
 
 
@@ -17,7 +18,8 @@ class WorkerError(RuntimeError):
 
 class CollaborationWorker:
     def __init__(self, conn, tenant_id, worker_id, worker_token, capabilities, handlers, *,
-                 workspace_root=None, lease_seconds=60, budget_amount=0):
+                 workspace_root=None, evidence_root=None, lease_seconds=60, budget_amount=0,
+                 heartbeat_interval=10.0, max_attempts=3):
         self.conn = conn; self.tenant_id = tenant_id; self.worker_id = worker_id
         self.worker_token = worker_token
         self.capabilities = list(capabilities)
@@ -28,6 +30,15 @@ class CollaborationWorker:
                 raise WorkerError("missing handler for capability: " + str(cap))
         self.handlers = handlers; self.workspace_root = workspace_root
         self.lease_seconds = lease_seconds; self.budget_amount = budget_amount
+        self.heartbeat_interval = max(0.05, float(heartbeat_interval))
+        self.max_attempts = max(1, min(int(max_attempts), 10))
+        row = conn.execute("PRAGMA database_list").fetchone()
+        db_path = row[2] if row and len(row) > 2 else ""
+        self._db_path = db_path
+        if evidence_root is None:
+            evidence_root = os.path.join(os.path.dirname(os.path.abspath(db_path)) if db_path else tempfile.gettempdir(), "collaboration_evidence")
+        self.evidence_root = os.path.abspath(evidence_root)
+        os.makedirs(self.evidence_root, exist_ok=True)
         hard.authenticate_worker(conn, tenant_id, worker_id, worker_token)
 
     @classmethod
@@ -63,45 +74,91 @@ class CollaborationWorker:
         if not dispatch.get("dispatched"):
             return {"executed": False, "reason": dispatch.get("reason")}
         lease = dispatch["lease"]; lease_id = lease["lease_id"]; token = lease["lease_token"]; fence = lease["fencing_token"]
+        reservation = dispatch.get("budget_reservation")
         workspace = tempfile.mkdtemp(prefix="collab_worker_", dir=self.workspace_root)
+        stop_hb = threading.Event(); hb_error = []
+        def heartbeat_loop():
+            while not stop_hb.wait(self.heartbeat_interval):
+                hb_conn = None
+                try:
+                    hb_conn = sqlite3.connect(self._db_path, timeout=15.0) if self._db_path else self.conn
+                    hb_conn.row_factory = sqlite3.Row
+                    hard.worker_heartbeat(hb_conn, self.tenant_id, self.worker_id, self.worker_token)
+                    hard.renew_lease(hb_conn, self.tenant_id, lease_id, token, fence, self.worker_id, lease_seconds=self.lease_seconds)
+                except Exception as exc:
+                    hb_error.append(type(exc).__name__ + ": " + str(exc)[:120]); return
+                finally:
+                    if hb_conn is not None and hb_conn is not self.conn:
+                        try: hb_conn.close()
+                        except Exception: pass
+        hb_thread = threading.Thread(target=heartbeat_loop, daemon=True)
         try:
-            # Ensure authority is still current immediately before side effects.
             hard.validate_lease(self.conn, self.tenant_id, lease_id, token, fence, worker_id=self.worker_id)
             task = {"work_item_id": work["id"], "cycle_id": cycle, "capability": work["capability"],
                     "instruction": work["instruction"],
                     "requirement_ids": json.loads(work["requirement_ids_json"] or "[]"),
                     "worker_id": self.worker_id, "fencing_token": fence}
-            handler = self.handlers[work["capability"]]
-            result = handler(task, workspace)
+            hb_thread.start()
+            result = self.handlers[work["capability"]](task, workspace)
+            stop_hb.set(); hb_thread.join(timeout=2)
+            if hb_error:
+                raise WorkerError("lease/worker heartbeat lost: " + hb_error[0])
             if not isinstance(result, dict):
                 raise WorkerError("handler must return an object")
-            digest = result.get("evidence_digest") or ""
             reference = result.get("evidence_reference") or ""
-            if not isinstance(digest, str) or not digest.startswith("sha256:") or len(digest) != 71:
-                raise WorkerError("handler must return sha256 evidence_digest")
             if not isinstance(reference, str) or not reference.strip() or ".." in reference or reference.startswith("/"):
                 raise WorkerError("handler must return safe evidence_reference")
-            if not os.path.isabs(reference):
-                evidence_path = os.path.join(workspace, reference)
-                if not os.path.isfile(evidence_path):
-                    raise WorkerError("handler evidence file missing in workspace")
-            # Revalidate fencing and submit authenticated completion.
-            hard.worker_heartbeat(self.conn, self.tenant_id, self.worker_id, self.worker_token)
+            evidence_path = os.path.join(workspace, reference)
+            if os.path.islink(evidence_path) or not os.path.isfile(evidence_path):
+                raise WorkerError("handler evidence file missing or unsafe")
+            ws_real = os.path.realpath(workspace)
+            ev_real = os.path.realpath(evidence_path)
+            if not ev_real.startswith(ws_real + os.sep):
+                raise WorkerError("evidence path escapes workspace")
+            data = Path(ev_real).read_bytes()
+            digest = "sha256:" + hashlib.sha256(data).hexdigest()
+            reported = result.get("evidence_digest")
+            if reported is not None and reported != digest:
+                raise WorkerError("reported evidence digest does not match artifact bytes")
+            # Persist evidence outside the temporary workspace before cleanup.
+            persisted_rel = os.path.join("collaboration_evidence", self.tenant_id, cycle, work["id"], secrets.token_hex(8) + "_" + os.path.basename(reference))
+            dest = os.path.join(os.path.dirname(self.evidence_root), persisted_rel)
+            if not os.path.abspath(dest).startswith(os.path.dirname(self.evidence_root) + os.sep):
+                raise WorkerError("persistent evidence path unsafe")
+            os.makedirs(os.path.dirname(dest), exist_ok=True)
+            Path(dest).write_bytes(data)
+            if hashlib.sha256(Path(dest).read_bytes()).hexdigest() != digest.split(":", 1)[1]:
+                raise WorkerError("persisted evidence verification failed")
+            hard.validate_lease(self.conn, self.tenant_id, lease_id, token, fence, worker_id=self.worker_id)
+            if reservation:
+                hard.settle_budget_for_lease(self.conn, self.tenant_id, reservation["id"], lease_id, token, fence, self.worker_id, status="settled")
             completed = ctrl.record_worker_completion(self.conn, self.tenant_id, lease_id, token, fence,
-                                                      self.worker_id, digest, reference)
+                                                      self.worker_id, digest, persisted_rel)
             return {"executed": True, "status": "completed", "cycle_id": cycle, "work_item_id": work["id"],
                     "lease_id": lease_id, "fencing_token": fence, "evidence_digest": digest,
-                    "evidence_reference": reference, "handler_output": result.get("output", {}),
+                    "evidence_reference": persisted_rel, "handler_output": result.get("output", {}),
                     "completion": completed}
         except Exception as exc:
-            # Never claim completion; release the lease back to the queue if still active.
+            stop_hb.set()
+            if hb_thread.is_alive(): hb_thread.join(timeout=2)
+            if reservation:
+                try: hard.settle_budget(self.conn, self.tenant_id, reservation["id"], status="released")
+                except Exception: pass
             try:
-                hard.release_lease(self.conn, self.tenant_id, lease_id, token, status="released")
+                attempts = self.conn.execute("SELECT COUNT(*) FROM collaboration_leases WHERE tenant_id=? AND work_item_id=?", (self.tenant_id, work["id"])).fetchone()[0]
+                if attempts >= self.max_attempts:
+                    self.conn.execute("UPDATE collaboration_work_items SET status='blocked', updated_at=? WHERE tenant_id=? AND id=?",
+                                      (time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), self.tenant_id, work["id"]))
+                    hard.release_lease(self.conn, self.tenant_id, lease_id, token, status="revoked")
+                    self.conn.commit()
+                else:
+                    hard.release_lease(self.conn, self.tenant_id, lease_id, token, status="released")
             except Exception:
                 pass
             return {"executed": False, "status": "failed", "cycle_id": cycle, "work_item_id": work["id"],
                     "lease_id": lease_id, "fencing_token": fence, "error": type(exc).__name__ + ": " + str(exc)[:300]}
         finally:
+            stop_hb.set()
             shutil.rmtree(workspace, ignore_errors=True)
 
     def run(self, *, cycle_id=None, max_work_items=5, stop_flag=None):

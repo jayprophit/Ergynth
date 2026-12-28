@@ -1,0 +1,33 @@
+{
+ "credential_value_recorded": false,
+ "generated_at": "2026-12-28T05:03:32Z",
+ "implemented": [
+  "evidence digest recomputed from actual artifact bytes; reported mismatches rejected",
+  "evidence persisted outside temporary workspace before cleanup with re-verified persisted digest",
+  "continuous heartbeat and lease renewal thread with separate DB connection during handler execution",
+  "budget reservation release on failure and settlement before completion",
+  "bounded failure retries: work item becomes blocked after max attempts",
+  "capability-filtered work selection",
+  "persistent evidence tenant/cycle/work-item path"
+ ],
+ "next": [
+  "Implement automatic review-request outbox consumer calling live_reviewer and controller outcome",
+  "Run live corrective cycle with worker + OpenCode Go reviewer",
+  "Execute three collaboration cycles",
+  "Connect native publication and CI repair"
+ ],
+ "not_yet": [
+  "automatic outbox review dispatch/claim loop wired to live reviewer",
+  "confirmed remote process-tree cancellation",
+  "three live collaboration cycles",
+  "Stage125 corrective work executed/re-reviewed",
+  "autonomous publication/CI repair"
+ ],
+ "schema": "ergynth.stage127.worker-safeguards/1",
+ "spend_gbp": 0,
+ "status": "SAFEGUARDS_IMPLEMENTED_TESTS_PASSED_LIVE_LOOP_NOT_QUALIFIED",
+ "tests": {
+  "safeguards": "2/2 passed",
+  "worker_loop": "3/3 passed"
+ }
+}
