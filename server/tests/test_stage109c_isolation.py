@@ -238,7 +238,7 @@ class IsolationTests(unittest.TestCase):
     def test_aggregate_input_limit_enforced(self):
         self._require_exec()
         import unittest.mock as mock
-        with mock.patch.object(ec, "MAX_SANDBOX_FILES", 1):
+        with mock.patch.object(ec, "MAX_SANDBOX_FILES", 0):
             out = ec.dispatch("engineering.test_execute",
                               {"argv": ["python3", "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"]},
                               root=str(self.root))

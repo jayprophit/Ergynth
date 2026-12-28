@@ -359,6 +359,9 @@ def _copy_selected(src, dst, stats):
     if os.path.islink(src):
         stats["symlinks_skipped"] += 1
         return True
+    if os.path.basename(os.path.normpath(src)) in SKIP_DIRS:
+        stats["excluded_dirs"] += 1
+        return True
     if _is_credential_name(os.path.basename(src)):
         stats["excluded_credentials"] += 1
         return True
