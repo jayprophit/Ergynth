@@ -1,0 +1,104 @@
+{
+ "artifact_manifest": {
+  "artifacts": {
+   "credential-scan.json": {
+    "bytes": 331,
+    "digest": "sha256:5d50313389e87ab03c231d07a9363cc356fb9738bb13f1db4792b0456dbd3682"
+   },
+   "environment.json": {
+    "bytes": 224,
+    "digest": "sha256:a95667245663a2c5bd3f1caa336f38f18c4bf67a0bb8abdc0a3e0b9a92acabfd"
+   },
+   "independent-verification.json": {
+    "bytes": 92,
+    "digest": "sha256:ffec25408fbdd21492a7c8e8febc8c5ee54faa57b8d877b0a4e7e358c39ba6f4"
+   },
+   "manifest.json": {
+    "bytes": 100775,
+    "digest": "sha256:f65b015d7ef6a7ecf54300f68e4d0dc105a4d4acabafe6b8e414985b6465c2f4"
+   },
+   "source-provenance.json": {
+    "bytes": 345,
+    "digest": "sha256:80101ee7264f487032c5e5ecfd2ea1cafaaabf520cfd94b1181736f2cdab2e40"
+   },
+   "test-output.log": {
+    "bytes": 2235,
+    "digest": "sha256:c9f3f421ed8182bace78268a22dced24122db337750141662b93a57216bb7e54"
+   },
+   "test-results.json": {
+    "bytes": 397,
+    "digest": "sha256:c557af0a155286ba3e5e93f7e14cd04be04ac2c7b106da75898e57718ff6cb5c"
+   }
+  },
+  "generated_at": "2026-12-28T05:38:20Z"
+ },
+ "commit": "f5d6c40cbe2eacb347b3abeb55e0b07550178f1a33e8ee4404acb661e73e0626",
+ "credential_scan": {
+  "executed_at": "2026-12-28T05:38:20Z",
+  "exit_code": 0,
+  "findings": [],
+  "findings_count": 0,
+  "note": "pattern scanner does not detect every possible secret",
+  "ruleset": "(api[_-]?key|secret|token|password)\\s*[:=]\\s*[A-Za-z0-9_\\-]{12,}",
+  "scanner": "stage132-regex",
+  "scope": [
+   "test-output.log"
+  ],
+  "version": "1"
+ },
+ "credential_value_recorded": false,
+ "execution_receipt": {
+  "artifact_manifest_digest": "sha256:e8c5fb61f4014abc9d3e302c662f2703f67da44450bbb644015c48b1a0a72e51",
+  "candidate_revision": "f5d6c40cbe2eacb347b3abeb55e0b07550178f1a33e8ee4404acb661e73e0626",
+  "commit": "f5d6c40cbe2eacb347b3abeb55e0b07550178f1a33e8ee4404acb661e73e0626",
+  "exit_status": 0,
+  "finished_at": "2026-12-28T05:38:20Z",
+  "repository": "jayprophit/Ergynth",
+  "run_attempt": "1",
+  "run_id": "52233100161",
+  "runner": "GitHub Actions 1000015746",
+  "schema": "ergynth.execution-receipt/v1",
+  "started_at": "2026-12-28T05:38:18Z",
+  "test_digest": "sha256:c557af0a155286ba3e5e93f7e14cd04be04ac2c7b106da75898e57718ff6cb5c",
+  "workflow": "stage132-trusted-evidence"
+ },
+ "generated_at": "2026-12-28T05:39:08Z",
+ "next": [
+  "Build separate independent verification workflow/job with trusted signing key/attestation and candidate/evidence binding",
+  "Connect authenticated receipt to controller acceptance gate",
+  "Run live worker->remote evidence->automatic review->independent verification cycle"
+ ],
+ "not_yet": [
+  "signed independent verification receipt from separate authority",
+  "controller acceptance transition from authenticated receipt",
+  "adaptive correction different operations",
+  "three genuine collaboration cycles",
+  "publication/CI repair"
+ ],
+ "repository": "jayprophit/Ergynth",
+ "runner": "GitHub Actions 1000015746",
+ "schema": "ergynth.stage132.remote-runner-qualification/1",
+ "source_provenance": {
+  "commit": "f5d6c40cbe2eacb347b3abeb55e0b07550178f1a33e8ee4404acb661e73e0626",
+  "repository": "jayprophit/Ergynth",
+  "runner": "GitHub Actions 1000015746",
+  "workflow_ref": "jayprophit/Ergynth/.github/workflows/stage132-trusted-evidence.yml@refs/heads/main",
+  "workflow_run": "52233100161",
+  "workspace": "/home/runner/work/Ergynth/Ergynth"
+ },
+ "spend_gbp": 0,
+ "status": "REMOTE_CLEAN_RUNNER_EXECUTED_SUCCESSFULLY_INDEPENDENT_VERIFIER_AND_CONTROLLER_ACCEPTANCE_NOT_YET_QUALIFIED",
+ "test_results": {
+  "command": "python3 -m unittest server.tests.test_stage127_worker_safeguards server.tests.test_stage128_review_consumer server.tests.test_stage124_worker_lifecycle server.tests.test_stage124_controller",
+  "exit_code": 0,
+  "finished_at": "2026-12-28T05:38:20Z",
+  "passed": true,
+  "started_at": "2026-12-28T05:38:18Z",
+  "status_lines": [
+   "Ran 12 tests in 1.117s",
+   "OK"
+  ],
+  "tests_run": 12
+ },
+ "workflow_run": 52233100161
+}
