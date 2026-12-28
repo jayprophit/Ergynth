@@ -152,7 +152,14 @@ def verify_attestation(subject_path, *, policy, runner=subprocess.run, gh_path=N
     exe_dir = tempfile.mkdtemp(prefix="erg_gh_"); exe_snapshot = os.path.join(exe_dir, "gh")
     try:
         try:
-            shutil.copyfile(gh_path, exe_snapshot); os.chmod(exe_snapshot, 0o700)
+            with open(gh_path, "rb") as source, open(exe_snapshot, "xb") as target:
+                copied = 0
+                for chunk in iter(lambda: source.read(65536), b""):
+                    copied += len(chunk)
+                    if copied > MAX_EXECUTABLE:
+                        raise AttestationError("executable snapshot exceeds size bound")
+                    target.write(chunk)
+            os.chmod(exe_snapshot, 0o700)
             if _sha256_file(exe_snapshot) != policy["gh_sha256"].lower():
                 raise AttestationError("executable snapshot digest mismatch")
         except Exception:
