@@ -1,3 +1,4 @@
+from pathlib import Path
 import base64, hashlib, json, os, tempfile, unittest
 from server import attestation_verifier as av
 
@@ -28,7 +29,7 @@ def entry(**over):
 
 class AttestationAdapterTests(unittest.TestCase):
     def setUp(self):
-        self.td = tempfile.TemporaryDirectory(); self.ghbin = os.path.join(self.td.name, "gh"); open(self.ghbin,"w").write("#!/bin/sh\n"); os.chmod(self.ghbin,0o700); self.gh_sha = hashlib.sha256(b"#!/bin/sh\n").hexdigest(); self.path = os.path.join(self.td.name, "verification-result.json")
+        self.td = tempfile.TemporaryDirectory(); self.ghbin = os.path.join(self.td.name, "gh"); Path(self.ghbin).write_text("#!/bin/sh\n"); os.chmod(self.ghbin,0o700); self.gh_sha = hashlib.sha256(b"#!/bin/sh\n").hexdigest(); self.path = os.path.join(self.td.name, "verification-result.json")
         self.data = b'{"ok":true}'
         with open(self.path, "wb") as f: f.write(self.data)
         self.digest = "sha256:" + hashlib.sha256(self.data).hexdigest()
@@ -49,7 +50,11 @@ class AttestationAdapterTests(unittest.TestCase):
         argv = runner.calls[0]
         self.assertNotEqual(argv[0], self.ghbin)
         self.assertTrue(os.path.isabs(argv[0]))
-        self.assertEqual(argv[1:4], ["attestation", "verify", self.path])
+        self.assertEqual(argv[1:3], ["attestation", "verify"])
+        self.assertNotEqual(argv[3], self.path)
+        self.assertFalse(os.path.exists(argv[3]))
+        self.assertEqual(argv[4:], ["--repo", self.policy["repository"], "--signer-workflow",
+                                     self.policy["signer_workflow"], "--format", "json"])
         self.assertFalse(os.path.exists(argv[0]))
         self.assertNotIn("shell=True", str(runner.calls))
 

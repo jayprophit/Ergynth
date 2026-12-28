@@ -4,7 +4,8 @@ Delegates cryptography to the established GitHub CLI `gh attestation verify`.
 No shell interpolation; bounded arguments/time/output; validates protected policy fields.
 """
 from __future__ import annotations
-import base64, hashlib, json, os, stat, subprocess, selectors, signal, time, tempfile, shutil
+import base64, hashlib, json, os, stat, subprocess, selectors, signal, time, io, contextlib
+from . import attestation_guard as guard
 from pathlib import Path
 
 MAX_SUBJECT = 16 * 1024 * 1024
@@ -30,20 +31,10 @@ def _strict_json(text):
     return json.loads(text, object_pairs_hook=_no_dupes)
 
 
-def _sha256_file(path):
-    h = hashlib.sha256(); size = 0
-    with open(path, "rb") as fh:
-        for chunk in iter(lambda: fh.read(65536), b""):
-            size += len(chunk)
-            if size > MAX_EXECUTABLE: raise AttestationError("executable exceeds size bound")
-            h.update(chunk)
-    return h.hexdigest()
-
-
-def _run_production(argv, timeout, env):
+def _run_production(argv, timeout, env, fds=()):
     if os.name != "posix":
         raise AttestationUnavailable("bounded subprocess execution unavailable")
-    proc = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+    proc = subprocess.Popen(guard.guarded(argv), pass_fds=fds, cwd="/", stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                             stdin=subprocess.DEVNULL, env=env, start_new_session=True)
     deadline = time.monotonic() + timeout
     output = bytearray()
@@ -72,7 +63,8 @@ def _run_production(argv, timeout, env):
             return output.decode("utf-8", errors="strict")
     finally:
         try:
-            os.killpg(proc.pid, signal.SIGKILL)
+            if proc.returncode is None:
+                os.killpg(proc.pid, signal.SIGKILL)
         except ProcessLookupError:
             pass
         proc.stdout.close()
@@ -80,10 +72,10 @@ def _run_production(argv, timeout, env):
         proc.wait(timeout=5)
 
 
-def _run_gh(argv, *, runner, timeout=60, env=None):
+def _run_gh(argv, *, runner, timeout=60, env=None, fds=()):
     if runner is subprocess.run:
         try:
-            return _run_production(argv, timeout, env)
+            return _run_production(argv, timeout, env, fds)
         except AttestationError:
             raise
         except Exception as exc:
@@ -109,7 +101,7 @@ def verify_attestation(subject_path, *, policy, runner=subprocess.run, gh_path=N
 
     policy must come from protected server configuration:
       repository, signer_workflow (owner/repo/.github/workflows/file.yml),
-      signer_revision, allowed_issuers, subject_digest, expected_attestation_predicate optional.
+      signer_revision, allowed_issuers, subject_digest, expected_predicate_type and expected_run_invocation_uri required.
     """
     if not isinstance(policy, dict):
         raise AttestationError("protected policy required")
@@ -122,13 +114,10 @@ def verify_attestation(subject_path, *, policy, runner=subprocess.run, gh_path=N
     runners = policy.get("allowed_runner_environments")
     if not isinstance(runners, list) or not runners or any(not isinstance(x, str) or not x for x in runners):
         raise AttestationError("policy allowed_runner_environments required")
-    p = Path(subject_path)
-    if p.is_symlink() or not p.is_file():
-        raise AttestationError("subject file missing or unsafe")
-    if p.stat().st_size > MAX_SUBJECT:
-        raise AttestationError("subject exceeds size bound")
-    with open(p, "rb") as fh:
-        data = fh.read(MAX_SUBJECT + 1)
+    try:
+        data = subject_path if isinstance(subject_path, bytes) else guard.read_subject(subject_path, MAX_SUBJECT)
+    except (ValueError, OSError, AttributeError) as exc:
+        raise AttestationError("unsafe subject") from exc
     if len(data) > MAX_SUBJECT:
         raise AttestationError("subject exceeds size bound")
     actual_digest = "sha256:" + hashlib.sha256(data).hexdigest()
@@ -141,35 +130,22 @@ def verify_attestation(subject_path, *, policy, runner=subprocess.run, gh_path=N
     gh_path = gh_path or policy["gh_path"]
     if not isinstance(gh_path, str) or not os.path.isabs(gh_path) or not os.path.isfile(gh_path) or os.path.islink(gh_path) or not (os.stat(gh_path).st_mode & 0o111):
         raise AttestationError("trusted gh executable unavailable or not absolute")
-    actual_sha = _sha256_file(gh_path)
-    if not isinstance(policy.get("gh_sha256"), str) or actual_sha != policy["gh_sha256"].lower():
-        raise AttestationError("trusted gh executable digest mismatch")
-    clean_env = {"PATH": (env or os.environ).get("PATH", "/usr/bin:/bin"),
-                 "GH_TOKEN": (env or os.environ).get("GH_TOKEN", ""),
-                 "HOME": (env or os.environ).get("HOME", "/tmp")}
-    if not clean_env["GH_TOKEN"]:
+    token = (os.environ if env is None else env).get("GH_TOKEN")
+    if not token:
         raise AttestationUnavailable("GH_TOKEN unavailable")
-    exe_dir = tempfile.mkdtemp(prefix="erg_gh_"); exe_snapshot = os.path.join(exe_dir, "gh")
+    clean_env = {"PATH": "/usr/bin:/bin", "GH_TOKEN": token, "HOME": "/nonexistent",
+                 "GH_PROMPT_DISABLED": "1", "GH_NO_UPDATE_NOTIFIER": "1"}
     try:
-        try:
-            with open(gh_path, "rb") as source, open(exe_snapshot, "xb") as target:
-                copied = 0
-                for chunk in iter(lambda: source.read(65536), b""):
-                    copied += len(chunk)
-                    if copied > MAX_EXECUTABLE:
-                        raise AttestationError("executable snapshot exceeds size bound")
-                    target.write(chunk)
-            os.chmod(exe_snapshot, 0o700)
-            if _sha256_file(exe_snapshot) != policy["gh_sha256"].lower():
-                raise AttestationError("executable snapshot digest mismatch")
-        except Exception:
-            shutil.rmtree(exe_dir, ignore_errors=True); raise
-        gh_path = exe_snapshot
-        argv = [gh_path, "attestation", "verify", str(p), "--repo", repo,
-                "--signer-workflow", signer, "--format", "json"]
-        out = _run_gh(argv, runner=runner, timeout=60, env=clean_env)
-    finally:
-        shutil.rmtree(exe_dir, ignore_errors=True)
+        with contextlib.ExitStack() as stack:
+            source = stack.enter_context(guard.regular(gh_path, MAX_EXECUTABLE, executable=True))
+            exe = stack.enter_context(guard.sealed(source, MAX_EXECUTABLE,
+                                      policy["gh_sha256"].lower(), executable=True))
+            sub = stack.enter_context(guard.sealed(io.BytesIO(data), MAX_SUBJECT, actual_digest[7:]))
+            argv = [f"/proc/self/fd/{exe}", "attestation", "verify", f"/proc/self/fd/{sub}",
+                    "--repo", repo, "--signer-workflow", signer, "--format", "json"]
+            out = _run_gh(argv, runner=runner, timeout=60, env=clean_env, fds=(exe, sub))
+    except (OSError, AttributeError, ImportError, ValueError) as exc:
+        raise AttestationError("sealed verification unavailable or digest mismatch") from exc
     try:
         parsed = _strict_json(out)
     except Exception:
