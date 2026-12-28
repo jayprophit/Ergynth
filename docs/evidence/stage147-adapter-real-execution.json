@@ -1,0 +1,45 @@
+{
+ "confirmed": "genuine gh attestation verify structured output matches Stage146 adapter expected structure; actual subprocess on Linux works with protected policy fields",
+ "credential_value_recorded": false,
+ "generated_at": "2026-12-28T07:27:38Z",
+ "next": [
+  "Load policy from protected server configuration, enforce predicate/run URI/runner/executable; integrate keyless verification into accept-receipt",
+  "Add independent mandatory test reproduction and candidate bindings",
+  "Execute complete first attested collaboration cycle"
+ ],
+ "not_yet": [
+  "S146-F001 predicate validation",
+  "S146-F002 immutable subject snapshot/TOCTOU",
+  "S146-F003/F004 streaming bounds pre-allocation",
+  "S146-F005 expected independent run URI match",
+  "S146-F006 trusted runner policy config",
+  "S146-F007 fixed trusted gh executable path/provenance",
+  "S146-F008 duplicate JSON key rejection",
+  "S146-F009 process-tree cancellation",
+  "S146-F011 production policy loaded from protected server config",
+  "controller acceptance integration/keyless receipt, independent test reproduction, first qualified cycle, publication/CI repair, business platform"
+ ],
+ "result": {
+  "issuer": "https://token.actions.githubusercontent.com",
+  "media_type": "application/vnd.dev.sigstore.verificationresult+json;version=0.1",
+  "policy_verified": true,
+  "run_invocation_uri": "https://github.com/jayprophit/Ergynth/actions/runs/52244422401/attempts/1",
+  "runner_environment": "github-hosted",
+  "signer_workflow_uri": "https://github.com/jayprophit/Ergynth/.github/workflows/stage143-keyless-verifier.yml@refs/heads/main",
+  "subject_digest": "sha256:e1d15df09fb54b563e2c5312b484bbc876fc15098e11be2257a9eff24d5038e9",
+  "verified": true,
+  "verified_timestamps": 1
+ },
+ "run": {
+  "attested_run": "52244422401",
+  "commit": "62c8e413123721fc3622b66d104cae1abbfabd25a84fca58aa42301f816081f1",
+  "conclusion": "success",
+  "id": 52247583091,
+  "job": "run-adapter",
+  "signer_revision": "226a30cfdf6cf3304a7f34cc375ef00925f1940d17d265eb31c16da0f1cabe9b",
+  "workflow": "stage147-adapter-real"
+ },
+ "schema": "ergynth.stage147.adapter-real-execution/1",
+ "spend_gbp": 0,
+ "status": "PRODUCTION_ADAPTER_EXECUTED_AGAINST_GENUINE_GH_ATTESTATION_OUTPUT_SUCCESSFULLY_POLICY_VERIFIED_PRODUCTION_INTEGRATION_PENDING"
+}
