@@ -1,0 +1,45 @@
+name: stage143-keyless-verifier
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  id-token: write
+  attestations: write
+jobs:
+  verify-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download original trusted evidence artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          mkdir -p evidence-in
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/artifacts/18024658146/zip" -o evidence.zip
+          unzip -q evidence.zip -d evidence-in
+      - name: Independently validate artifact manifest digests
+        run: python3 scripts/stage143_verify_evidence.py evidence-in verification-result.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verification-result
+          path: verification-result.json
+  attest-verification:
+    needs: verify-evidence
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      attestations: write
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: verification-result
+          path: signed
+      - name: Keyless GitHub OIDC artifact attestation (no candidate code in signing job)
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: signed/verification-result.json
