@@ -1,0 +1,15 @@
+{
+ "schema": "ergynth.engineering-evidence/v1",
+ "stage": 106,
+ "scope": "migration 027 native tool tables tenant export/erasure/backup/restore/cascade/integrity qualification",
+ "status": "IMPLEMENTED_PENDING_CI",
+ "files_sha256": {
+  "ergynth_stage106/server/tests/test_stage106_native_lifecycle.py": "afb0bffc7a19761614215ff7e672836908c90da950f9a5ef56ba36f40e7e7e15"
+ },
+ "not_claimed": [
+  "CI pending at evidence creation",
+  "No browser/provider live run in this change",
+  "No Agent-Bridge/Hive Mind live qualification yet"
+ ],
+ "generated_at": "2026-12-28T00:52:16Z"
+}
