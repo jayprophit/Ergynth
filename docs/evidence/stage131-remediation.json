@@ -1,0 +1,28 @@
+{
+ "credential_value_recorded": false,
+ "fixes": {
+  "S130-F001": "candidate_revision now sourced from structured evidence candidate_revision/git_sha or explicit unbound work id; never evidence_digest; source_digest separate provenance",
+  "S130-F002": "handler runs actual ai_tools.SECRET_RE scan over test output/instruction/requirements recording scanner/ruleset/scope/timestamp/exit/findings redacted",
+  "S130-F003": "handler classifies instruction into evidence/provenance/credential_scan/tests/independent_verification plan; execution_authority recorded",
+  "S130-F004": "qualification script reads optional external ERGYNTH_INDEPENDENT_RECEIPT and only passes with distinct verifier receipt; absent receipt reason recorded, no hardcoded boolean",
+  "S130-F005": "--mode demonstration|qualification; qualification exits success only if qualified_cycle true; exit_semantics recorded",
+  "S130-F006": "original path components rejected for traversal/symlink before realpath; O_NOFOLLOW safe open used"
+ },
+ "generated_at": "2026-12-28T05:35:07Z",
+ "next": [
+  "Add GitHub Actions clean-runner evidence workflow with immutable SHA, source manifest, raw logs, test results, credential scan and upload artifact",
+  "Connect independent verification runner receipt",
+  "Run live re-review with substantive clean-runner package",
+  "Qualify three cycles and connect publication/CI repair"
+ ],
+ "not_yet": [
+  "trusted clean remote runner workflow and artifact attestation not implemented/run",
+  "independent verifier receipt not produced",
+  "adaptive handler does not yet run different test sets per instruction (still bounded same regression suite with changed evidence plan)",
+  "review convergence/three cycles/publication/CI repair outstanding"
+ ],
+ "schema": "ergynth.stage131.remediation/1",
+ "spend_gbp": 0,
+ "status": "DEFECTS_FIXED_LOCAL_TESTS_PASSED_REMOTE_RUNNER_NOT_YET_QUALIFIED",
+ "tests": "4/4 stage127/128 regression tests passed"
+}

@@ -163,11 +163,27 @@ def _verify_persisted_evidence(conn, tenant_id, cycle_id, event):
     if not isinstance(ref, str) or not ref or ref.startswith("/") or ".." in ref:
         raise ReviewerError("evidence reference unsafe")
     base = _persisted_base(conn)
-    full = os.path.realpath(os.path.join(base, ref))
-    if not full.startswith(base + os.sep) or os.path.islink(full) or not os.path.isfile(full):
+    raw = os.path.join(base, ref)
+    # Reject symlinks/traversal in every original path component before resolution.
+    cur = base
+    for part in ref.split("/"):
+        if part in ("", ".", ".."):
+            raise ReviewerError("evidence path traversal rejected")
+        cur = os.path.join(cur, part)
+        if os.path.islink(cur):
+            raise ReviewerError("evidence symlink rejected")
+    full = os.path.realpath(raw)
+    if not full.startswith(base + os.sep) or not os.path.isfile(full):
         raise ReviewerError("persisted evidence missing or outside base")
-    with open(full, "rb") as fh:
-        data = fh.read()
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+    fd = os.open(full, flags)
+    try:
+        with os.fdopen(fd, "rb") as fh:
+            data = fh.read()
+    except Exception:
+        try: os.close(fd)
+        except Exception: pass
+        raise
     digest = "sha256:" + hashlib.sha256(data).hexdigest()
     if digest != row["digest"]:
         raise ReviewerError("persisted evidence digest mismatch")
@@ -221,8 +237,11 @@ def process_review_outbox(conn, tenant_id, cycle_id, reviewer, *, max_events=3, 
                 source_digest = "sha256:" + __import__("hashlib").sha256(json.dumps(source_binding, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
             else:
                 source_digest = "unavailable:no_source_binding"
+            candidate_revision = structured.get("candidate_revision") or structured.get("git_sha") or ("unbound:" + work_id)
             provenance = {"source_digest": source_digest, "source_binding": source_binding,
-                          "candidate_revision": work["evidence_digest"] or "unpublished",
+                          "source_revision": structured.get("source_revision"),
+                          "candidate_revision": candidate_revision,
+                          "work_evidence_digest": work["evidence_digest"] or "",
                           "evidence_artifact_digest": evidence["digest"],
                           "evidence_content_digest": evidence["content_digest"], "evidence_bytes": evidence["bytes"],
                           "evidence_truncated": evidence["truncated"],
@@ -238,7 +257,7 @@ def process_review_outbox(conn, tenant_id, cycle_id, reviewer, *, max_events=3, 
                              "work_instruction": work["instruction"],
                              "provenance": provenance}
             result = reviewer.review(conn, tenant_id, cycle_id=cycle_id, task_id=work_id,
-                candidate_revision=work["evidence_digest"] or "unpublished", source_digest=source_digest,
+                candidate_revision=candidate_revision, source_digest=source_digest,
                 requirements=[cyc["objective"]], acceptance_criteria="Evidence-bound verified result; no credentials; bounded changes only",
                 test_evidence=test_evidence, evidence_refs=[evidence["reference"]])
             review = result["review"]; outcome = review["outcome"]

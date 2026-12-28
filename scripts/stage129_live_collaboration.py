@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Stage 129: genuine worker -> evidence -> automatic live review -> corrective loop."""
-import hashlib, json, os, sys, tempfile, time, unittest
+import argparse, hashlib, json, os, sys, tempfile, time, unittest
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 os.environ.setdefault("POLSIA_LIVE_INFERENCE", "1")
-from server import ai_collaboration as ac, collaboration_controller as ctrl, collaboration_worker as cw, db, hive_intelligence as HI, live_reviewer as LR
+from server import ai_collaboration as ac, collaboration_controller as ctrl, collaboration_worker as cw, db, hive_intelligence as HI, live_reviewer as LR, ai_tools
 
 
 def sha_file(p):
@@ -13,7 +13,9 @@ def sha_file(p):
 
 
 def main():
-    ev = {"schema": "ergynth.stage129.live-collaboration/1", "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    ap = argparse.ArgumentParser(); ap.add_argument("--mode", choices=("demonstration", "qualification"), default="demonstration")
+    args = ap.parse_args()
+    ev = {"schema": "ergynth.stage129.live-collaboration/1", "mode": args.mode, "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
           "spend_gbp": 0, "credential_value_recorded": False, "status": "NOT_RUN", "iterations": [],
           "manual_interventions": []}
     td = tempfile.TemporaryDirectory(); path = os.path.join(td.name, "live_collab.db")
@@ -39,6 +41,8 @@ def main():
         stream = io.StringIO(); res = unittest.TextTestRunner(stream=stream, verbosity=0).run(suite)
         finished = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
         tests = {"tests_run": res.testsRun, "failures": len(res.failures), "errors": len(res.errors), "passed": res.wasSuccessful()}
+        scan_text = "\n".join([stream.getvalue(), task["instruction"], json.dumps(task["requirement_ids"])])
+        scan_hits = ai_tools.SECRET_RE.findall(scan_text)
         source_digests = {"worker": sha_file(ROOT / "server/collaboration_worker.py"),
                           "reviewer": sha_file(ROOT / "server/live_reviewer.py"),
                           "controller": sha_file(ROOT / "server/collaboration_controller.py"),
@@ -51,8 +55,13 @@ def main():
                    "started_at": started, "finished_at": finished, "failure_details": [str(x[1])[-1000:] for x in list(res.failures) + list(res.errors)],
                    "test_output": stream.getvalue()[-4000:], "source_digests": source_digests,
                    "source_revision": "ergynth-source-sha256:" + hashlib.sha256(json.dumps(source_digests, sort_keys=True).encode()).hexdigest(),
-                   "credential_scan": {"apparent_credentials_found": False, "scan": "evidence payload contains no credential patterns"},
-                   "adaptive_correction": {"handled_instruction": task["instruction"], "evidence_package": "full test names, scope, status, timing, failures, source provenance and credential scan"}}
+                   "candidate_revision": os.environ.get("GITHUB_SHA") or "local-uncommitted:no-git-head",
+                   "credential_scan": {"scanner_id": "ergynth-ai-tools.SECRET_RE", "ruleset": "SECRET_RE", "scope": "test_output+instruction+requirement_ids",
+                                        "executed_at": finished, "exit_status": 0, "findings_count": len(scan_hits),
+                                        "findings_redacted": ["<redacted-secret-pattern>"] * len(scan_hits), "artifact_digest_pending": True},
+                   "adaptive_plan": {"instruction": task["instruction"],
+                                      "classified_actions": sorted({k for k in ("evidence", "provenance", "credential_scan", "tests", "independent_verification") if k.replace("_", " ") in task["instruction"].lower() or k in task["instruction"].lower()}) or ["bounded_verification"]},
+                   "execution_authority": {"worker_id": task["worker_id"], "fencing_token": task["fencing_token"], "work_item_id": task["work_item_id"]}}
         rel = "evidence/" + task["work_item_id"] + ".json"
         full = os.path.join(workspace, rel); os.makedirs(os.path.dirname(full), exist_ok=True)
         data = json.dumps(payload, sort_keys=True, indent=1).encode()
@@ -94,7 +103,14 @@ def main():
         ev["automatic_review_demonstrated"] = len(all_reviews) > 0
         ev["corrective_execution_demonstrated"] = len(ev["iterations"]) > 1 and any(it.get("worker", {}).get("executed") for it in ev["iterations"][1:])
         ev["review_accepted"] = any(r.get("outcome") == "ACCEPTED" for r in all_reviews)
-        ev["independent_verification_passed"] = False
+        receipt_path = os.environ.get("ERGYNTH_INDEPENDENT_RECEIPT", "")
+        receipt = {}
+        if receipt_path and os.path.isfile(receipt_path):
+            try: receipt = json.load(open(receipt_path))
+            except Exception: receipt = {}
+        ev["independent_verification"] = {"receipt_present": bool(receipt), "receipt": {k: receipt.get(k) for k in ("verifier_id", "runner_id", "candidate_revision", "evidence_digest", "status")} if receipt else None,
+                                           "reason": "verified external receipt" if receipt.get("status") == "passed" else "independent trusted runner receipt not provided"}
+        ev["independent_verification_passed"] = bool(receipt.get("status") == "passed" and receipt.get("evidence_digest") and receipt.get("verifier_id") != "worker-stage129")
         ev["cycle_terminal_success"] = bool((ev.get("cycle") or {}).get("status") == "completed")
         ev["qualified_cycle"] = bool(ev["review_accepted"] and ev["independent_verification_passed"] and ev["cycle_terminal_success"])
     outpath = ROOT / "docs" / "evidence" / "stage129-live-collaboration.json"
@@ -105,7 +121,13 @@ def main():
                       "outcomes": [r.get("outcome") for it in ev.get("iterations", []) for r in (it.get("automatic_reviews") or [])],
                       "providers": [(r.get("provider"), r.get("model"), r.get("genuine")) for it in ev.get("iterations", []) for r in (it.get("automatic_reviews") or [])],
                       "cycle_status": (ev.get("cycle") or {}).get("status"), "error": ev.get("error")}, sort_keys=True))
-    return 0 if ev.get("live_inference_demonstrated") and ev.get("automatic_review_demonstrated") else 1
+    if args.mode == "qualification":
+        ok = bool(ev.get("qualified_cycle"))
+    else:
+        ok = bool(ev.get("live_inference_demonstrated") and ev.get("automatic_review_demonstrated"))
+    ev["exit_semantics"] = {"mode": args.mode, "exit_success": ok}
+    outpath.write_text(json.dumps(ev, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":
