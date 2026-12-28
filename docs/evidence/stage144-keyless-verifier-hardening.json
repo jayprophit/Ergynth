@@ -1,0 +1,41 @@
+{
+ "credential_value_recorded": false,
+ "fixes": {
+  "S143-F001": "empty manifest rejected; mandatory artifact names required",
+  "S143-F002": "workflow-level permissions empty; signing permissions only attest job; verify job contents/actions read only",
+  "S143-F003 partial": "workflow passes GH_TOKEN to verifier; verifier checks original run head_sha/workflow path against GitHub API",
+  "S143-F004": "workflow_dispatch input evidence_artifact_id replaces hardcoded ID in workflow",
+  "S143-F005": "safe zip extraction rejects traversal, symlinks, duplicates, size limit; digest recomputed; containment checked"
+ },
+ "generated_at": "2026-12-28T07:03:48Z",
+ "next": [
+  "Implement controller attestation bundle verification and bind subject digest to active candidate/cycle",
+  "Extend verifier to reproduce tests and include full acceptance bindings",
+  "Connect production acceptance API to keyless attestation",
+  "Run first genuinely qualified cycle"
+ ],
+ "not_yet": [
+  "actual controller-side Sigstore/GitHub attestation cryptographic verification",
+  "independent test reproduction and mandatory criteria/security checks",
+  "S143-F008 complete tenant/cycle/work-item candidate bindings",
+  "S143-F009 protected workflow modification controls/trusted revision registry",
+  "submit real attested result via acceptance API; 3 qualified cycles; publication/CI repair; business platform"
+ ],
+ "schema": "ergynth.stage144.keyless-verifier-hardening/1",
+ "spend_gbp": 0,
+ "status": "HARDENED_KEYLESS_VERIFIER_EXECUTED_AND_ATTESTED_CONTROLLER_TRUST_VERIFICATION_STILL_PENDING",
+ "workflow_run": {
+  "commit": "226a30cfdf6cf3304a7f34cc375ef00925f1940d17d265eb31c16da0f1cabe9b",
+  "id": 52244422401,
+  "jobs": [
+   {
+    "conclusion": "success",
+    "name": "verify-evidence"
+   },
+   {
+    "conclusion": "success",
+    "name": "attest-verification"
+   }
+  ]
+ }
+}
