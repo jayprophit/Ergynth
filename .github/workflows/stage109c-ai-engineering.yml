@@ -1,0 +1,33 @@
+name: stage109c-ai-engineering
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/stage109c_live_qualify.py
+      - .github/workflows/stage109c-ai-engineering.yml
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Materialize Ergynth snapshot
+        run: |
+          set -eu
+          curl -fsSL -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/tarball/${{ github.sha }}" -o repo.tar.gz
+          tar -xzf repo.tar.gz --strip-components=1
+          rm -f repo.tar.gz
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Genuine AI-directed bounded engineering task (OpenCode Go)
+        env:
+          OPENCODE_GO_API_KEY: ${{ secrets.OPENCODE_GO_API_KEY }}
+        run: python3 scripts/stage109c_live_qualify.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage109c-ai-engineering-evidence
+          path: docs/evidence/stage109c-ai-engineering.json
