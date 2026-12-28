@@ -1,0 +1,53 @@
+name: stage147-adapter-real
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  attestations: read
+jobs:
+  run-adapter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Materialize exact repository snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/tarball/${{ github.sha }}" -o repo.tar.gz
+          tar -xzf repo.tar.gz --strip-components=1
+          rm -f repo.tar.gz
+      - name: Download genuine attested verification artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          mkdir -p subject
+          gh run download 52244422401 --repo "$GITHUB_REPOSITORY" -n verification-result -D subject
+          test -f subject/verification-result.json
+      - name: Execute Python attestation adapter against genuine gh output
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          python3 - <<'PY'
+          import json, os, sys
+          sys.path.insert(0, os.getcwd())
+          from server.attestation_verifier import verify_attestation
+          policy = {
+            "repository": "jayprophit/Ergynth",
+            "signer_workflow": "jayprophit/Ergynth/.github/workflows/stage143-keyless-verifier.yml",
+            "signer_revision": "226a30cfdf6cf3304a7f34cc375ef00925f1940d17d265eb31c16da0f1cabe9b",
+            "allowed_issuers": ["https://token.actions.githubusercontent.com"],
+            "subject_digest": "sha256:e1d15df09fb54b563e2c5312b484bbc876fc15098e11be2257a9eff24d5038e9",
+          }
+          result = verify_attestation("subject/verification-result.json", policy=policy, env=os.environ)
+          open("adapter-real-result.json", "w").write(json.dumps(result, indent=1, sort_keys=True) + "\n")
+          print(json.dumps(result, sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: adapter-real-result
+          path: adapter-real-result.json
