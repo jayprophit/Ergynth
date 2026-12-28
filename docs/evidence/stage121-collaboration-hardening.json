@@ -1,0 +1,50 @@
+{
+ "capabilities": [
+  "HMAC-authenticated checkpoints with key file separate from DB (0600)",
+  "effective emergency stop cancels queued messages/work items and revokes active leases",
+  "durable work leases with duplicate lease rejection and token-confirmed release",
+  "atomic budget reservations with idempotency, over-budget denial and release refund",
+  "strict reviewer capability allowlist and unsafe command/instruction rejection",
+  "evidence reference traversal/secret validation",
+  "cross-tenant checkpoint/reservation guards",
+  "independent reviewer workflow observation recorded (8/8 GitHub workflows on eca26fb4 from Kai)"
+ ],
+ "credential_value_recorded": false,
+ "generated_at": "2026-12-28T04:10:52Z",
+ "independent_observation": {
+  "commit": "eca26fb466cefd51406a81762b154806dfa621774521e5a8985f64dd4a9e906a",
+  "reviewer": "chatgpt/Kai",
+  "run_ids": [
+   52220642184,
+   52220642210,
+   52220642267,
+   52220642224,
+   52220642172,
+   52220642232,
+   52220642252,
+   52220642268
+  ],
+  "workflows_successful": 8
+ },
+ "migration": "server/migrations/037_collaboration_hardening.sql",
+ "module": "server/collaboration_hardening.py",
+ "next": [
+  "Integrate hardening functions into live dispatch/review paths and API routes",
+  "Live reviewer provider adapter qualification (OpenCode Go/OpenRouter)",
+  "Autonomous collaboration controller with leases and budget reservations",
+  "Three consecutive genuine cycles",
+  "Mission Control AI Operations UI",
+  "Investigate 12 skipped tests"
+ ],
+ "not_claimed": [
+  "live three-cycle qualification",
+  "provider integrations live-tested",
+  "Mission Control UI",
+  "full adversarial external audit",
+  "automatic controller"
+ ],
+ "schema": "ergynth.stage121.collaboration-hardening/1",
+ "spend_gbp": 0,
+ "status": "IMPLEMENTED_TARGETED_TESTS_PASSED_NOT_LIVE_QUALIFIED",
+ "tests": "5/5 targeted Stage121 tests; 9/9 Stage120 tests; migration tests passed"
+}
