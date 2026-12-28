@@ -1,0 +1,36 @@
+name: stage114-live-publication
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/stage114_live_publication.py
+      - .github/workflows/stage114-live-publication.yml
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+  checks: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Materialize Ergynth snapshot
+        run: |
+          set -eu
+          curl -fsSL -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/tarball/${{ github.sha }}" -o repo.tar.gz
+          tar -xzf repo.tar.gz --strip-components=1
+          rm -f repo.tar.gz
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Live native GitHub publication qualification
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/stage114_live_publication.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage114-live-publication-evidence
+          path: docs/evidence/stage114-live-publication.json

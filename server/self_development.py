@@ -302,7 +302,12 @@ def validate_test_evidence(expected_tests, repository: str, base_commit: str, ch
     return errors
 
 
-def _remote_tree_expected(base_manifest: dict, staged: dict, changeset: dict) -> dict:
+def _git_blob_sha(data: bytes) -> str:
+    """Git SHA-256 object id for a blob (GitHub SHA-256 repositories report these)."""
+    return "sha256:" + hashlib.sha256(b"blob " + str(len(data)).encode("ascii") + b"\0" + data).hexdigest()
+
+
+def _remote_tree_expected(base_manifest: dict, staged: dict, changeset: dict, workspace_root: str | None = None) -> dict:
     tree = {}
     for path, meta in base_manifest.get("files", {}).items():
         tree[path] = {"sha256": meta["sha256"], "bytes": meta.get("bytes"), "mode": meta.get("mode", "100644")}
@@ -314,6 +319,16 @@ def _remote_tree_expected(base_manifest: dict, staged: dict, changeset: dict) ->
             data = staged[path]
             tree[path] = {"sha256": _sha_bytes(data), "bytes": len(data),
                           "mode": ch.get("new_mode", "100644")}
+    if workspace_root is not None:
+        for path, meta in tree.items():
+            if path in staged and staged[path] is not None:
+                data = staged[path]
+            else:
+                raw = Path(workspace_root) / path
+                if raw.is_symlink() or not raw.is_file():
+                    raise PublicationError("expected tree file unavailable: " + path)
+                data = raw.read_bytes()
+            meta["git_sha256"] = _git_blob_sha(data)
     return tree
 
 
@@ -324,11 +339,32 @@ def _normalise_remote_tree(remote: dict) -> dict:
     for p, meta in remote.items():
         if not isinstance(p, str) or not isinstance(meta, dict):
             raise PublicationError("remote tree manifest entry invalid")
+        parts = p.split("/")
+        if any(part in IGNORED_DIRS for part in parts[:-1]) or Path(p).suffix in IGNORED_EXT:
+            continue
         sha = meta.get("sha256", meta.get("sha"))
         if isinstance(sha, str) and not sha.startswith("sha256:"):
             sha = "sha256:" + sha
-        out[p] = {"sha256": sha, "bytes": meta.get("bytes"), "mode": meta.get("mode", "100644")}
+        entry = {"sha256": sha, "bytes": meta.get("bytes"), "mode": meta.get("mode", "100644")}
+        if isinstance(meta.get("digest_format"), str):
+            entry["digest_format"] = meta["digest_format"]
+        out[p] = entry
     return out
+
+
+def _remote_tree_matches(remote: dict, expected: dict) -> bool:
+    if set(remote) != set(expected):
+        return False
+    for p, want in expected.items():
+        got = remote[p]
+        if got.get("bytes") != want.get("bytes") or got.get("mode", "100644") != want.get("mode", "100644"):
+            return False
+        if got.get("digest_format") == "git_blob_sha256":
+            if got.get("sha256") != want.get("git_sha256"):
+                return False
+        elif got.get("sha256") != want.get("sha256"):
+            return False
+    return True
 
 
 def publish_changeset(adapter, *, repository: str, base_commit: str, branch: str, manifest: dict,
@@ -353,7 +389,7 @@ def publish_changeset(adapter, *, repository: str, base_commit: str, branch: str
     if adapter.get_head(repository) != base_commit:
         raise PublicationError("expected-head mismatch; concurrent work would be overwritten")
     staged = stage_changeset_content(manifest, workspace_root, changeset)
-    expected_tree = _remote_tree_expected(manifest, staged, changeset)
+    expected_tree = _remote_tree_expected(manifest, staged, changeset, workspace_root)
     if not adapter.create_branch(repository, branch, base_commit):
         raise PublicationError("branch creation failed")
     committed = adapter.commit_files(repository, branch, staged, title)
@@ -363,7 +399,7 @@ def publish_changeset(adapter, *, repository: str, base_commit: str, branch: str
     if adapter.get_branch_head(repository, branch) != commit_sha:
         raise PublicationError("remote branch head does not match published commit")
     remote_tree = _normalise_remote_tree(adapter.get_remote_tree_manifest(repository, commit_sha))
-    if remote_tree != expected_tree:
+    if not _remote_tree_matches(remote_tree, expected_tree):
         raise PublicationError("remote tree does not match approved base plus staged changeset")
     pr = adapter.open_pull_request(repository, branch, target_branch, title, body)
     pr_full = adapter.get_pull_request(repository, pr["number"])

@@ -185,7 +185,8 @@ class GitHubClient:
             sha = item.get("sha")
             if not isinstance(path, str) or not isinstance(sha, str):
                 raise GitHubError("remote tree entry invalid")
-            out[path] = {"sha": sha, "bytes": item.get("size"), "mode": item.get("mode", "100644")}
+            out[path] = {"sha": sha, "digest_format": "git_blob_sha256",
+                         "bytes": item.get("size"), "mode": item.get("mode", "100644")}
         return out
 
     def open_pull_request(self, repository, head, base, title, body):

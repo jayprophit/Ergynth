@@ -2,6 +2,10 @@ import hashlib, json, os, tempfile, time, unittest
 from server import github_publication as gp, self_development as sd
 
 
+def git_sha(data):
+    return hashlib.sha256(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
+
+
 class FakeGitHub:
     def __init__(self):
         self.calls = []; self.repos = {"jayprophit/Ergynth": {"full_name": "jayprophit/Ergynth"}}
@@ -15,7 +19,7 @@ class FakeGitHub:
     def _seed(self, branch, files, commit=None):
         flat = {}
         for path, (mode, data) in files.items():
-            b = hashlib.sha256(data).hexdigest(); self.blobs[b] = (data, len(data))
+            b = git_sha(data); self.blobs[b] = (data, len(data))
             flat[path] = {"mode": mode, "sha": b, "size": len(data)}
         t = self._tree(flat); c = commit or self._id("commit"); self.commits[c] = {"tree": t, "files": flat}
         self.refs["jayprophit/Ergynth:refs/heads/" + branch] = c; return c
@@ -48,7 +52,7 @@ class FakeGitHub:
             entries = [{"path": path, "mode": m["mode"], "type": "blob", "sha": m["sha"], "size": m["size"]} for path, m in sorted(flat.items())]
             return ok({"sha": t, "tree": entries, "truncated": False})
         if method == "POST" and p == "/repos/" + repo + "/git/blobs":
-            data = __import__("base64").b64decode(body["content"]); b = hashlib.sha256(data).hexdigest(); self.blobs[b] = (data, len(data)); return ok({"sha": b}, 201)
+            data = __import__("base64").b64decode(body["content"]); b = git_sha(data); self.blobs[b] = (data, len(data)); return ok({"sha": b}, 201)
         if method == "POST" and p == "/repos/" + repo + "/git/trees":
             flat = dict(self.trees.get(body.get("base_tree"), {}))
             for it in body["tree"]:
@@ -119,7 +123,7 @@ class GitHubPublicationTests(unittest.TestCase):
         self.assertEqual(self.adapter.get_branch_head(self.repo, "b1"), res["sha"])
         manifest = self.adapter.get_remote_tree_manifest(self.repo, res["sha"])
         self.assertEqual(list(manifest), ["new.txt"])
-        self.assertEqual(manifest["new.txt"]["sha"], hashlib.sha256(b"hello\n").hexdigest())
+        self.assertEqual(manifest["new.txt"]["sha"], git_sha(b"hello\n"))
 
     def test_checks_and_required_checks_classification(self):
         self.assertEqual(self.adapter.get_required_checks(self.repo, "main"), ["backend tests"])
