@@ -386,17 +386,35 @@ class Api:
                                 out = ctrl.dispatch_outbox(conn, user["tenant_id"], cid, limit=int(data.get("limit", 10))); return 200, {"data": out}
                             if action == "outbox-ack":
                                 out = ctrl.acknowledge_outbox(conn, user["tenant_id"], self._s(data, "outbox_id", 300), status=str(data.get("status", "acknowledged")), retry_seconds=int(data.get("retry_seconds", 0))); return 200, {"data": out}
-                            if action == "accept-attestation":
+                            if action in ("request-verification", "accept-attestation"):
                                 import os as _os
                                 from . import keyless_acceptance as ka
                                 if user["role"] not in WRITE_ROLES: return err(403, "forbidden", "Your role cannot accept verification")
+                                # Protected policy fields can only come from protected server configuration.
+                                protected_overrides = set(ka.POLICY_KEYS) | {"policy", "expected", "subject_digest", "subject_bytes"}
+                                if action == "accept-attestation":
+                                    protected_overrides |= {"expected_independent_execution_id", "expected_run_invocation_uri"}
+                                if isinstance(data, dict) and any(k in data for k in protected_overrides):
+                                    return err(422, "validation_error", "protected verification fields cannot be overridden by caller")
+                                if action == "request-verification":
+                                    try:
+                                        out = ka.request_independent_verification(conn, user["tenant_id"], cid,
+                                            expected_independent_execution_id=self._s(data, "expected_independent_execution_id", 200),
+                                            expected_run_invocation_uri=self._s(data, "expected_run_invocation_uri", 500),
+                                            actor=user["user_id"])
+                                        conn.commit(); return 201, {"data": out}
+                                    except LookupError as exc:
+                                        conn.rollback(); return err(404, "not_found", str(exc))
+                                    except (va.VerificationError, ValueError, TypeError) as exc:
+                                        conn.rollback(); return err(422, "validation_error", str(exc)[:300])
                                 root = _os.environ.get("ERGYNTH_EVIDENCE_ROOT", "")
                                 if not root: return err(503, "verification_unconfigured", "evidence root not configured")
                                 subject_path = self._s(data, "subject_path", 1000)
-                                if (set(data) != {"subject_path"} or _os.path.isabs(subject_path)
-                                        or ".." in subject_path.split("/") or not _os.path.isabs(root)):
-                                    return err(422, "validation_error", "relative evidence path required")
-                                resolved = _os.path.join(root, subject_path)
+                                root_abs = _os.path.realpath(root)
+                                resolved = _os.path.realpath(_os.path.join(root_abs, subject_path))
+                                if not resolved.startswith(root_abs + _os.sep): return err(422, "validation_error", "subject path outside evidence root")
+                                if _os.path.islink(resolved) or not _os.path.isfile(resolved): return err(422, "validation_error", "subject path unsafe")
+                                if resolved in (_os.path.realpath(_os.path.join(root_abs, "policy.json")),): return err(422, "validation_error", "subject path is a protected policy file")
                                 try:
                                     policy = ka.load_protected_policy(_os.environ)
                                     out = ka.accept_with_keyless_attestation(conn, user["tenant_id"], cid, subject_path=resolved, policy=policy, env=_os.environ, actor=user["user_id"])
@@ -407,8 +425,6 @@ class Api:
                                     conn.rollback(); return err(422, "validation_error", str(exc)[:300])
                             if action == "accept-receipt":
                                 import os as _os
-                                if _os.environ.get("ERGYNTH_KEYLESS_POLICY_JSON") or _os.environ.get("ERGYNTH_KEYLESS_POLICY_FILE"):
-                                    return err(403, "keyless_required", "Keyless verification required")
                                 from . import verification_authority as va
                                 if user["role"] not in WRITE_ROLES: return err(403, "forbidden", "Your role cannot accept verification")
                                 secret = _os.environ.get("ERGYNTH_VERIFIER_KEY", "")
