@@ -98,7 +98,14 @@ def _migration_files() -> list[tuple[int, Path]]:
         except ValueError:
             continue
         out.append((num, p))
-    return sorted(out)
+    out.sort()
+    seen = {}
+    for num, path in out:
+        if num in seen:
+            raise MigrationError(
+                "duplicate migration version %04d: %s and %s" % (num, seen[num].name, path.name))
+        seen[num] = path
+    return out
 
 
 def _ensure_migrations_table(conn: sqlite3.Connection) -> None:
