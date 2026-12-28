@@ -3,7 +3,11 @@ on:
   workflow_dispatch:
     inputs:
       evidence_artifact_id:
-        description: Original evidence artifact ID
+        description: Original Stage 132 evidence artifact ID
+        required: true
+        type: string
+      binding:
+        description: Controller JSON with tenant_id, cycle_id, work_item_id and independent_execution_id
         required: true
         type: string
 permissions: {}
@@ -15,30 +19,53 @@ jobs:
       contents: read
       actions: read
     steps:
-      - name: Materialize immutable verifier script
+      - name: Resolve immutable verifier and original workflow attempt
         env:
           GH_TOKEN: ${{ github.token }}
+          TRUSTED_REVISION: ${{ vars.ERGYNTH_TRUSTED_VERIFIER_SHA }}
+          ARTIFACT: ${{ inputs.evidence_artifact_id }}
         run: |
-          set -eu
-          mkdir -p scripts
-          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
-            "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/scripts/stage143_verify_evidence.py" \
-            -o scripts/stage143_verify_evidence.py
-      - name: Download original trusted evidence artifact
+          set -euo pipefail
+          [[ "$GITHUB_REF" == refs/heads/main ]]
+          [[ "$GITHUB_REF_PROTECTED" == true || "$GITHUB_SHA" == "$TRUSTED_REVISION" ]]
+          [[ "$ARTIFACT" =~ ^[1-9][0-9]*$ ]]
+          api="repos/$GITHUB_REPOSITORY/actions"
+          gh api "$api/artifacts/$ARTIFACT" > metadata.json
+          jq -e '.name=="stage132-trusted-evidence" and .expired==false and .size_in_bytes<=20971520' metadata.json
+          run=$(jq -r '.workflow_run.id' metadata.json)
+          [[ "$run" =~ ^[1-9][0-9]*$ && "$run" != "$GITHUB_RUN_ID" ]]
+          gh api "$api/runs/$run" > original.json
+          jq -e --arg repo "$GITHUB_REPOSITORY" '.conclusion=="success" and .path==".github/workflows/stage132-trusted-evidence.yml" and .head_repository.full_name==$repo' original.json
+          commit=$(jq -r .head_sha original.json)
+          branch=$(jq -r .head_branch original.json)
+          attempt=$(jq -r .run_attempt original.json)
+          [[ "$commit" =~ ^[0-9a-f]{64}$ && "$attempt" =~ ^[1-9][0-9]*$ ]]
+          git check-ref-format "refs/heads/$branch"
+          gh api "$api/artifacts/$ARTIFACT/zip" > evidence.zip
+          test "sha256:$(sha256sum evidence.zip | cut -d' ' -f1)" = "$(jq -r .digest metadata.json)"
+          git init -q --object-format=sha256 source
+          git -C source remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git -C source fetch --depth=100 origin refs/heads/main "refs/heads/$branch"
+          git -C source cat-file -e "$GITHUB_SHA^{commit}"
+          git -C source cat-file -e "$commit^{commit}"
+          git -C source worktree add --detach ../trusted "$GITHUB_SHA"
+          git -C source worktree add --detach ../candidate "$commit"
+          test "$(git -C candidate rev-parse HEAD)" = "$commit"
+          test "$(git -C trusted rev-parse HEAD)" = "$GITHUB_SHA"
+          tree=$(git -C candidate rev-parse HEAD^{tree})
+          python3 -I trusted/scripts/stage143_verify_evidence.py evidence.zip checked.json
+          jq -e --arg run "$run" --arg attempt "$attempt" '.run_id==$run and .run_attempt==$attempt' evidence-in/execution-receipt.json
+          printf 'CANDIDATE=%s\nTREE=%s\nORIGINAL_RUN=%s\nORIGINAL_ATTEMPT=%s\n' "$commit" "$tree" "$run" "$attempt" >> "$GITHUB_ENV"
+      - name: Reproduce mandatory suite without credentials in read-only container
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -eu
-          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/${{ github.repository }}/actions/artifacts/${{ inputs.evidence_artifact_id }}/zip" -o evidence.zip
-      - name: Independently validate artifact manifest digests and provenance
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/stage143_verify_evidence.py evidence.zip verification-result.json
+          BINDING: ${{ inputs.binding }}
+          PYTHON_IMAGE: ${{ vars.ERGYNTH_VERIFIER_PYTHON_IMAGE }}
+        run: python3 -I trusted/scripts/reproduce_candidate.py
       - uses: actions/upload-artifact@v4
         with:
-          name: verification-result
+          name: verification-result-${{ github.run_attempt }}
           path: verification-result.json
+          if-no-files-found: error
   attest-verification:
     needs: verify-evidence
     runs-on: ubuntu-latest
@@ -49,7 +76,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: verification-result
+          name: verification-result-${{ github.run_attempt }}
           path: signed
       - name: Keyless GitHub OIDC artifact attestation (no candidate code in signing job)
         uses: actions/attest-build-provenance@v2
