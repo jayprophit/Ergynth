@@ -1,0 +1,81 @@
+{
+ "capital_engine": {
+  "acceptance_example": {
+   "allocations_minor": {
+    "business_expansion": 700000,
+    "long_term_investment": 400000,
+    "owner_distribution": 200000,
+    "research_development": 200000,
+    "reserves": 300000,
+    "trading": 200000
+   },
+   "available_surplus_minor": 2000000,
+   "expenses_minor": 6000000,
+   "fees_minor": 2000,
+   "gross_gain_minor": 20000,
+   "loss_distribution_as_profit": false,
+   "net_minor": 18000,
+   "principal_preserved": true,
+   "protected_reserves_minor": 1000000,
+   "reinvest_minor": {
+    "additional_reserves": 3600,
+    "business_reinvestment": 9000,
+    "retained_investment": 5400
+   },
+   "revenue_minor": 10000000,
+   "tax_minor": 1000000,
+   "trade_principal_minor": 200000,
+   "trial_balance_zero": true
+  },
+  "api_routes": [
+   "GET /api/v1/capital/summary",
+   "GET /api/v1/capital/policy",
+   "POST /api/v1/capital/policy",
+   "POST /api/v1/capital/earnings",
+   "POST /api/v1/capital/trade",
+   "GET /api/v1/capital/trades"
+  ],
+  "features": [
+   "double-entry integer minor-unit ledger",
+   "business/individual separate scopes",
+   "percentage basis point policy validation",
+   "idempotent earnings and trade events",
+   "atomic transactions and concurrent writes",
+   "negative asset prevention",
+   "trade simulation with fees/losses/zero gain",
+   "reinvestment distribution only from positive realized net gains",
+   "financial summary balance sheet/profit-loss/trial balance",
+   "tenant isolation"
+  ],
+  "module": "server/capital.py",
+  "real_money_execution": "disabled",
+  "simulated_only": true,
+  "tests": {
+   "new": 6,
+   "skipped_ipad": 5,
+   "total_local": 422
+  }
+ },
+ "expansion_inventory": {
+  "capabilities": 109,
+  "families": 12,
+  "locked_registry_630_preserved": true,
+  "note": "separate from 630 Ergynth and 620 ecosystem registries; no score inflation",
+  "path": "requirements/expansions/owner-capabilities-v1.json",
+  "schema": "ergynth.owner-capability-expansion/v1"
+ },
+ "generated_at": "2026-12-28T02:23:02Z",
+ "migrations": [
+  "031_capital_management.sql"
+ ],
+ "not_yet_done": [
+  "Genuine live AI-generated Ergynth source self-development and real GitHub publication",
+  "Live Hive Mind profile execution",
+  "CI repair loop",
+  "Mission Control capital UI",
+  "real provider/market/bank connectors all remain simulated or disabled"
+ ],
+ "schema": "ergynth.stage108.capital-and-expansion/1",
+ "schema_version": 31,
+ "spend_gbp": 0
+}

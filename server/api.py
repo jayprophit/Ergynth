@@ -241,7 +241,7 @@ class Api:
                     and not route.startswith("/hive") and not route.startswith("/ecosystem") and not route.startswith("/requirements")
                     and not route.startswith("/equipment") and not route.startswith("/dependencies")
                     and not route.startswith("/creation")
-                    and not route.startswith("/providers") and not route.startswith("/knowledge") and not route.startswith("/repositories") and not route.startswith("/execution") and not route.startswith("/native-tools")):
+                    and not route.startswith("/providers") and not route.startswith("/knowledge") and not route.startswith("/repositories") and not route.startswith("/execution") and not route.startswith("/native-tools") and not route.startswith("/capital")):
                 return err(404, "not_found", "Unknown route")
 
             if not token:
@@ -887,6 +887,63 @@ class Api:
                 limit = min(int(query.get("limit", ["50"])[0] or 50), 200)
                 rows = conn.execute("SELECT id,project_id,provider_kind,model,connection_id,native_protocol,tool_choice,status,completed,simulated,steps,tool_calls,usage_json,evidence_digest,error,started_at,finished_at FROM native_tool_runs WHERE tenant_id=? ORDER BY started_at DESC LIMIT ?", (user["tenant_id"], limit)).fetchall()
                 return 200, {"data": [dict(r) for r in rows]}
+            if route == "/capital" or route.startswith("/capital/"):
+                from . import capital as cap_mod
+                if route == "/capital/summary" and method == "GET":
+                    scope = query.get("scope", ["business"])[0]
+                    try:
+                        return 200, {"data": cap_mod.summary(conn, user["tenant_id"], scope)}
+                    except cap_mod.CapitalError as exc:
+                        return err(422, "capital_error", str(exc)[:300])
+                if route == "/capital/trades" and method == "GET":
+                    scope = query.get("scope", ["business"])[0]
+                    try:
+                        return 200, {"data": {"trades": cap_mod.list_trades(conn, user["tenant_id"], scope)}}
+                    except cap_mod.CapitalError as exc:
+                        return err(422, "capital_error", str(exc)[:300])
+                if route == "/capital/policy" and method == "GET":
+                    scope = query.get("scope", ["business"])[0]
+                    try:
+                        return 200, {"data": cap_mod.get_policy(conn, user["tenant_id"], scope)}
+                    except cap_mod.CapitalError as exc:
+                        return err(404 if "no capital policy" in str(exc) else 422, "capital_error", str(exc)[:300])
+                if route == "/capital/policy" and method == "POST":
+                    if user["role"] not in WRITE_ROLES:
+                        return err(403, "forbidden", "Your role cannot configure capital policy")
+                    try:
+                        out = cap_mod.set_policy(conn, user["tenant_id"], data.get("scope", "business"),
+                                                 allocation=data.get("allocation"), reinvestment=data.get("reinvestment"),
+                                                 currency=data.get("currency", "GBP"), enabled=data.get("enabled", True))
+                    except cap_mod.CapitalError as exc:
+                        return err(422, "capital_error", str(exc)[:300])
+                    return 200, {"data": out}
+                if route == "/capital/earnings" and method == "POST":
+                    if user["role"] not in WRITE_ROLES:
+                        return err(403, "forbidden", "Your role cannot record simulated capital earnings")
+                    try:
+                        out = cap_mod.record_earnings(conn, user["tenant_id"], data.get("scope", "business"),
+                                                      revenue_minor=data.get("revenue_minor"),
+                                                      expenses_minor=data.get("expenses_minor", 0),
+                                                      tax_minor=data.get("tax_minor", 0),
+                                                      protected_reserves_minor=data.get("protected_reserves_minor", 0),
+                                                      protected_operating_minor=data.get("protected_operating_minor", 0),
+                                                      idempotency_key=data.get("idempotency_key"), memo=str(data.get("memo", "")))
+                    except cap_mod.CapitalError as exc:
+                        return err(422, "capital_error", str(exc)[:300])
+                    return 201, {"data": out}
+                if route == "/capital/trade" and method == "POST":
+                    if user["role"] not in WRITE_ROLES:
+                        return err(403, "forbidden", "Your role cannot simulate capital trades")
+                    try:
+                        out = cap_mod.simulate_trade(conn, user["tenant_id"], data.get("scope", "business"),
+                                                     asset=data.get("asset"), principal_minor=data.get("principal_minor"),
+                                                     gross_gain_minor=data.get("gross_gain_minor"),
+                                                     fees_minor=data.get("fees_minor", 0),
+                                                     idempotency_key=data.get("idempotency_key"), memo=str(data.get("memo", "")))
+                    except cap_mod.CapitalError as exc:
+                        return err(422, "capital_error", str(exc)[:300])
+                    return 201, {"data": out}
+                return err(404, "not_found", "Unknown capital route")
             if route == "/requirements/next" and method == "GET":
                 from . import requirements_scheduler as sched
                 try:
