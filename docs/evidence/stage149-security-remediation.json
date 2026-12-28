@@ -1,0 +1,24 @@
+{
+ "credential_value_recorded": false,
+ "fixes": [
+  "verify immutable 0600 snapshot of exact parsed subject bytes (TOCTOU mitigation)",
+  "require protected policy verifier_id/issuer_id and match subject identity; receipt stores policy authority identities",
+  "require mandatory required_tests/required_security inventory all passed in subject"
+ ],
+ "generated_at": "2026-12-28T07:45:41Z",
+ "next": [
+  "Add protected policy loader + accept-attestation API route",
+  "Extend independent verifier to reproduce mandatory tests and issue full subject",
+  "Run first genuine attested collaboration cycle"
+ ],
+ "remaining": [
+  "adapter F001 predicate, F003/F004 streaming bounds, F005 run URI, F006 runner policy, F007 executable provenance, F008 duplicate keys, F009 process-tree cancellation, F011 policy loader",
+  "protected policy loader and /accept-attestation API route",
+  "independent test reproduction and full candidate-bound subject",
+  "real attested end-to-end cycle 0/3; publication/CI repair/business platform"
+ ],
+ "schema": "ergynth.stage149.security-remediation/1",
+ "spend_gbp": 0,
+ "status": "KEYLESS_ACCEPTANCE_TOCTOU_SNAPSHOT_AND_POLICY_IDENTITY_TESTS_PASSED_API_AND_REAL_CYCLE_PENDING",
+ "tests": "1/1 keyless acceptance test passed"
+}

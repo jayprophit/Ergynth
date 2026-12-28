@@ -40,10 +40,31 @@ def accept_with_keyless_attestation(conn, tenant_id, cycle_id, *, subject_path, 
                 raise va.VerificationError("mandatory " + k + " outcome not passed")
     if subject["repository"] != policy.get("repository"):
         raise va.VerificationError("subject repository mismatch")
+    for k in ("verifier_id", "issuer_id"):
+        if not isinstance(policy.get(k), str) or not policy.get(k):
+            raise va.VerificationError("policy missing " + k)
+    if subject.get("verifier_id") != policy["verifier_id"] or subject.get("issuer_id") != policy["issuer_id"]:
+        raise va.VerificationError("subject verifier/issuer identity mismatch")
+    required_tests = policy.get("required_tests")
+    required_security = policy.get("required_security")
+    if not isinstance(required_tests, list) or not required_tests or not isinstance(required_security, list) or not required_security:
+        raise va.VerificationError("policy mandatory test/security inventory required")
+    got_tests = {x.get("id") for x in subject["tests"] if isinstance(x, dict) and x.get("status") in ("passed", "pass", True)}
+    got_sec = {x.get("id") for x in subject["security"] if isinstance(x, dict) and x.get("status") in ("passed", "pass", True)}
+    if not set(required_tests) <= got_tests: raise va.VerificationError("mandatory tests missing from independent result")
+    if not set(required_security) <= got_sec: raise va.VerificationError("mandatory security checks missing from independent result")
     subject_digest = "sha256:" + hashlib.sha256(raw).hexdigest()
     pol = dict(policy); pol["subject_digest"] = subject_digest
-    # Delegate cryptography to established gh CLI adapter with protected policy.
-    verified = av.verify_attestation(str(p), policy=pol, runner=runner, env=env or os.environ)
+    # Verify an immutable private snapshot of the exact bytes parsed above (TOCTOU protection).
+    import tempfile, shutil
+    tmpdir = tempfile.mkdtemp(prefix="keyless_subject_")
+    try:
+        snap = os.path.join(tmpdir, "subject.json")
+        fd = os.open(snap, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "wb") as fh: fh.write(raw)
+        verified = av.verify_attestation(snap, policy=pol, runner=runner, env=env or os.environ)
+    finally:
+        shutil.rmtree(tmpdir, ignore_errors=True)
     if not (verified.get("verified") and verified.get("policy_verified") and verified.get("subject_digest") == subject_digest):
         raise va.VerificationError("attestation verification failed")
     if conn.in_transaction: raise va.VerificationError("acceptance requires clean transaction boundary")
@@ -73,7 +94,7 @@ def accept_with_keyless_attestation(conn, tenant_id, cycle_id, *, subject_path, 
         receipt_id = "keyless_" + secrets.token_hex(12)
         try:
             conn.execute("INSERT INTO collaboration_verification_receipts (receipt_id,tenant_id,cycle_id,work_item_id,verifier_id,issuer_id,outcome,receipt_json,payload_digest,signature,issued_at,expires_at,accepted_at,nonce) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                (receipt_id, tenant_id, cycle_id, subject["work_item_id"], subject["verifier_id"], subject["issuer_id"],
+                (receipt_id, tenant_id, cycle_id, subject["work_item_id"], policy["verifier_id"], policy["issuer_id"],
                  "passed", json.dumps({"subject": subject, "verification": verified}, sort_keys=True), subject_digest,
                  "github-keyless-attestation", subject["issued_at"], subject.get("expires_at", ""), now, subject["nonce"]))
             cur = conn.execute("UPDATE collaboration_cycles SET status='completed', current_stage='completed', acceptance_status='independently_verified', updated_at=? WHERE tenant_id=? AND id=? AND acceptance_status!='independently_verified' AND status NOT IN ('emergency_stopped','rejected','failed','paused')", (now, tenant_id, cycle_id))
