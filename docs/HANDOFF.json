@@ -904,6 +904,12 @@
     ],
     "local_tests": 407,
     "skipped_ipad": 5,
-    "score_preserved": 31.4
+    "score_preserved": 31.4,
+    "followup_findings": "F010-F013 fixed in stage107c-publication-safety.json"
+  },
+  "stage107c_safety": {
+    "status": "IMPLEMENTED_BRANCH_PENDING",
+    "evidence": "docs/evidence/stage107c-publication-safety.json",
+    "tests": 407
   }
 }

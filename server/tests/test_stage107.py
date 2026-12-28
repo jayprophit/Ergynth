@@ -135,99 +135,148 @@ class TestSelfDevelopmentSafety(unittest.TestCase):
         with open(os.path.join(self.ws, "feature.py"), "w") as f: f.write(content)
         return sd.compute_changes(self.manifest, self.ws)
 
-    def test_snapshot_streaming_large_file_protected_secret_rollback(self):
-        # >2 MiB binary-safe asset must be supported with streaming hashing.
+    def _ev(self, ch, **kw):
+        payload = dict(repository="jayprophit/Ergynth", base_commit="base1", changeset=ch,
+                       environment="linux-ci", commands=["pytest"], exit_codes=[0], tests_run=1)
+        payload.update(kw)
+        return sd.build_test_evidence(**payload)
+
+    def test_snapshot_streaming_large_file_protected_secret_rollback_and_env_allowlist(self):
         big = os.path.join(self.base, "asset.bin")
         with open(big, "wb") as f: f.write(b"\x00\xffAB" * 700000)  # 2.8 MB
         m = sd.snapshot_manifest(self.base)
         self.assertIn("asset.bin", m["files"]); self.assertEqual(m["files"]["asset.bin"]["bytes"], 2800000)
-        self.assertIn("total_bytes", m)
+        self.assertIn("mode", m["files"]["feature.py"])
         sd.copy_snapshot(self.base, self.ws, m)
         with open(os.path.join(self.ws, "feature.py"), "w") as f: f.write("def value():\n    return 3\n")
-        ch = sd.compute_changes(m, self.ws)
-        self.assertEqual(ch["changed_paths"], ["feature.py"])
+        ch = sd.compute_changes(m, self.ws); self.assertEqual(ch["changed_paths"], ["feature.py"])
         with open(os.path.join(self.ws, "server", "auth.py"), "w") as f: f.write("SECRET = 0\n")
         with self.assertRaises(sd.SelfDevelopmentError): sd.compute_changes(m, self.ws)
         with open(os.path.join(self.ws, "server", "auth.py"), "w") as f: f.write("SECRET = 1\n")
         with open(os.path.join(self.ws, "feature.py"), "w") as f: f.write("TOKEN = ghp_" + "A" * 24 + "\n")
         with self.assertRaises(sd.SelfDevelopmentError): sd.compute_changes(m, self.ws)
-        rb = sd.rollback_workspace(self.base, self.ws)
-        self.assertTrue(rb["ok"])
+        self.assertTrue(sd.rollback_workspace(self.base, self.ws)["ok"])
+        # Untrusted runtime_env cannot override PATH or inject loader/preload variables.
+        for bad in ({"PATH": "/tmp/evil"}, {"LD_PRELOAD": "x.so"}, {"OPENCODE_GO_API_KEY": "x"}, {"PYTHONPATH": "/tmp"}):
+            with self.assertRaises(pp.ProfileError): pp.build_minimal_env(bad)
+        self.assertEqual(pp.build_minimal_env({"AGENT_BRIDGE_DIR": "/tmp/ab"})["AGENT_BRIDGE_DIR"], "/tmp/ab")
 
-    def test_missing_mismatched_stale_failing_test_evidence_rejected(self):
+    def test_receipt_runner_freshness_and_superseded_evidence_rejected(self):
         ch = self._workspace_change()
-        self.assertIsNotNone(sd.publish_changeset)
-        ev = sd.build_test_evidence(repository="jayprophit/Ergynth", base_commit="base1", changeset=ch,
-                                    environment="linux-ci", commands=["python3 -m unittest"], exit_codes=[0], tests_run=3)
-        self.assertEqual(sd.validate_test_evidence([ev], "jayprophit/Ergynth", "base1", ch), [])
-        for bad in (None, [], [dict(ev, tests_run=0)], [dict(ev, changeset_digest="sha256:bad")],
-                    [dict(ev, tested_tree_digest="sha256:other")], [dict(ev, repository="other/repo")],
-                    [dict(ev, failures=1)], [dict(ev, exit_codes=[1])], [dict(ev, started_at="not-a-time")]):
-            self.assertTrue(sd.validate_test_evidence(bad, "jayprophit/Ergynth", "base1", ch))
+        ev = self._ev(ch)
+        args = dict(trusted_runner_ids=["ergynth-trusted-runner"])
+        self.assertEqual(sd.validate_test_evidence([ev], "jayprophit/Ergynth", "base1", ch, **args), [])
+        bad_cases = [
+            dict(ev, receipt="sha256:" + "0" * 64),                # F010 digest-shaped but wrong
+            dict(ev, runner_id="model-supplied-runner"),          # untrusted runner
+            dict(ev, tests_run=0), dict(ev, changeset_digest="sha256:bad"),
+            dict(ev, tested_tree_digest="sha256:other"), dict(ev, repository="other/repo"),
+            dict(ev, failures=1), dict(ev, exit_codes=[1]), dict(ev, started_at="not-a-time"),
+            dict(ev, started_at="2026-01-01T00:00:00Z", finished_at="2026-01-01T00:00:01Z"), # expired
+            dict(ev, started_at="2099-01-01T00:00:00Z", finished_at="2099-01-01T00:00:01Z"), # future
+        ]
+        for bad in bad_cases:
+            self.assertTrue(sd.validate_test_evidence([bad], "jayprophit/Ergynth", "base1", ch, **args), bad)
+        # missing trusted runner allowlist fails closed; superseded attempt rejected
+        self.assertTrue(sd.validate_test_evidence([ev], "jayprophit/Ergynth", "base1", ch))
+        self.assertEqual(sd.validate_test_evidence([ev], "jayprophit/Ergynth", "base1", ch,
+                                                    trusted_runner_ids=["ergynth-trusted-runner"],
+                                                    current_attempt_id="attempt-1", now=sd.datetime.now(sd.timezone.utc)), [])
+        self.assertTrue(sd.validate_test_evidence([ev], "jayprophit/Ergynth", "base1", ch,
+                                                   trusted_runner_ids=["ergynth-trusted-runner"],
+                                                   current_attempt_id="attempt-2", now=sd.datetime.now(sd.timezone.utc)))
 
-    def _adapter(self, head="base1", check_state="success", required=None, pr_head="sha_pr"):
+    def _adapter(self, *, head="base1", check_state="success", required=None, pr_head=None,
+                 bad_remote_tree=False, bad_pr_base=False, missing_head_sha=False, target_head="base1",
+                 check_issuer=None, checks_override=None):
+        outer = self
         class A:
-            def __init__(self): self.committed = None; self.merged = False
+            def __init__(self):
+                self.committed = None; self.merged = False; self.commit_sha = "sha_new"; self.branch = None; self.files = {}
             def verify_repository(self, repo, base): return True
-            def get_head(self, repo): return head
-            def create_branch(self, repo, branch, base): return True
-            def commit_files(self, repo, branch, files, title): self.committed = files; return "sha_new"
-            def open_pull_request(self, repo, branch, title, body): return {"number": 7, "sha": "sha_pr"}
+            def get_head(self, repo, branch="main"): return head
+            def create_branch(self, repo, branch, base): self.branch = branch; return True
+            def commit_files(self, repo, branch, files, title): self.files = self.committed = files; return self.commit_sha
+            def get_branch_head(self, repo, branch): return self.commit_sha
+            def get_remote_tree_manifest(self, repo, sha):
+                tree = {p: dict(v) for p, v in outer.manifest["files"].items()}
+                for p, data in self.files.items():
+                    if data is None: tree.pop(p, None)
+                    else: tree[p] = {"sha256": sd._sha_bytes(data), "bytes": len(data), "mode": "100644"}
+                if bad_remote_tree and tree: tree[sorted(tree)[0]] = dict(tree[sorted(tree)[0]], sha256="sha256:" + "0"*64)
+                return tree
+            def open_pull_request(self, repo, branch, target, title, body):
+                return {"number": 7, "sha": self.commit_sha}
+            def get_pull_request(self, repo, n):
+                base_sha = "wrongbase" if bad_pr_base else "base1"
+                return {"number": 7, "head": {"ref": self.branch, "sha": self.commit_sha},
+                        "base": {"ref": "main", "sha": base_sha}}
             def get_checks(self, repo, sha):
-                return {"checks": [{"name": "ci", "conclusion": check_state, "head_sha": sha},
-                                   {"name": "docs", "conclusion": "skipped", "head_sha": sha}], "pending": []}
-            def get_pr_head(self, repo, n): return pr_head
+                if checks_override is not None: return checks_override
+                chk = {"name": "ci", "conclusion": check_state, "head_sha": sha, "repository": repo}
+                if check_issuer: chk["issuer"] = check_issuer
+                if missing_head_sha: chk.pop("head_sha")
+                return {"repository": repo, "head_sha": sha,
+                        "checks": [chk, {"name": "docs", "conclusion": "skipped", "head_sha": sha, "repository": repo}],
+                        "pending": []}
+            def get_pr_head(self, repo, n): return pr_head if pr_head is not None else self.commit_sha
             def get_required_checks(self, repo, branch): return required if required is not None else ["ci"]
             def merge_pull_request(self, repo, n, sha): self.merged = True; return {"merged": True, "sha": "merge_sha"}
         return A()
 
-    def test_publication_stages_exact_bytes_requires_evidence_and_heads(self):
-        ch = self._workspace_change("def value():\n    return 7\n")
-        ev = sd.build_test_evidence(repository="jayprophit/Ergynth", base_commit="base1", changeset=ch,
-                                    environment="linux-ci", commands=["pytest"], exit_codes=[0], tests_run=1)
-        a = self._adapter()
-        pub = sd.publish_changeset(a, repository="jayprophit/Ergynth", base_commit="base1", branch="dev/x",
-                                   manifest=self.manifest, workspace_root=self.ws, changeset=ch, title="x", body="y",
-                                   expected_tests=[ev])
+    def _publish(self, adapter, ch, ev, **kw):
+        return sd.publish_changeset(adapter, repository="jayprophit/Ergynth", base_commit="base1", branch="dev/x",
+                                    manifest=self.manifest, workspace_root=self.ws, changeset=ch, title="x", body="y",
+                                    expected_tests=[ev], trusted_runner_ids=["ergynth-trusted-runner"],
+                                    target_branch="main", **kw)
+
+    def test_publication_stages_exact_bytes_checks_remote_integrity_and_heads(self):
+        ch = self._workspace_change("def value():\n    return 7\n"); ev = self._ev(ch)
+        a = self._adapter(); pub = self._publish(a, ch, ev)
         self.assertEqual(a.committed["feature.py"], b"def value():\n    return 7\n")
         self.assertEqual(pub["published_blob_digests"]["feature.py"], sd._sha_bytes(b"def value():\n    return 7\n"))
-        # mutate workspace after changeset verified -> exact staged race rejection
+        self.assertEqual(pub["pull_request"]["sha"], "sha_new")
+        # mutate workspace after verification -> rejected
         with open(os.path.join(self.ws, "feature.py"), "w") as f: f.write("def value():\n    return 999\n")
         with self.assertRaises((sd.SelfDevelopmentError, sd.PublicationError)):
-            sd.publish_changeset(self._adapter(), repository="jayprophit/Ergynth", base_commit="base1", branch="dev/x",
-                                 manifest=self.manifest, workspace_root=self.ws, changeset=ch, title="x", body="y",
-                                 expected_tests=[ev])
-        # restore for head/tests tests
+            self._publish(self._adapter(), ch, ev)
         with open(os.path.join(self.ws, "feature.py"), "w") as f: f.write("def value():\n    return 7\n")
-        for adapter, tests in ((self._adapter(head="other"), [ev]), (self._adapter(), None), (self._adapter(), [])):
+        for adapter, tests in ((self._adapter(head="other"), [ev]), (self._adapter(), None), (self._adapter(), []),
+                               (self._adapter(bad_remote_tree=True), [ev]), (self._adapter(bad_pr_base=True), [ev]),
+                               (self._adapter(head="changed"), [ev]),
+                               (self._adapter(pr_head="other"), [ev])):
             with self.assertRaises(sd.PublicationError):
                 sd.publish_changeset(adapter, repository="jayprophit/Ergynth", base_commit="base1", branch="dev/x",
                                      manifest=self.manifest, workspace_root=self.ws, changeset=ch, title="x", body="y",
-                                     expected_tests=tests)
+                                     expected_tests=tests, trusted_runner_ids=["ergynth-trusted-runner"])
 
-    def test_merge_requires_explicit_required_checks_success_and_head(self):
-        ch = self._workspace_change()
-        ev = sd.build_test_evidence(repository="jayprophit/Ergynth", base_commit="base1", changeset=ch,
-                                    environment="linux-ci", commands=["pytest"], exit_codes=[0], tests_run=1)
-        a = self._adapter(); pub = sd.publish_changeset(a, repository="jayprophit/Ergynth", base_commit="base1",
-                                                         branch="dev/x", manifest=self.manifest, workspace_root=self.ws,
-                                                         changeset=ch, title="x", body="y", expected_tests=[ev])
-        pr = pub["pull_request"]
-        ok = sd.merge_if_green(a, "jayprophit/Ergynth", pr); self.assertTrue(ok["merged"])
-        # Required skipped check fails; explicit policy only for optional docs is fine.
-        skip = self._adapter(check_state="skipped")
-        self.assertFalse(sd.merge_if_green(skip, "jayprophit/Ergynth", pr)["merged"])
-        # Neutral/skipped behavior only allowed with explicit authoritative policy.
-        neutral = self._adapter(check_state="neutral")
-        self.assertFalse(sd.merge_if_green(neutral, "jayprophit/Ergynth", pr)["merged"])
+    def test_merge_requires_required_checks_identity_issuer_and_current_heads(self):
+        ch = self._workspace_change(); ev = self._ev(ch)
+        a = self._adapter(); pub = self._publish(a, ch, ev); pr = pub["pull_request"]
+        self.assertTrue(sd.merge_if_green(a, "jayprophit/Ergynth", pr)["merged"])
+        self.assertFalse(sd.merge_if_green(self._adapter(check_state="skipped"), "jayprophit/Ergynth", pr)["merged"])
+        self.assertFalse(sd.merge_if_green(self._adapter(check_state="neutral"), "jayprophit/Ergynth", pr)["merged"])
         self.assertTrue(sd.merge_if_green(self._adapter(check_state="skipped"), "jayprophit/Ergynth", pr,
                                           policy={"allowed_non_success": {"ci": ["skipped"]}})["merged"])
-        # Missing required checks specification fails closed.
+        # Missing head_sha on required check fails (F012), as do stale PR head and moved target branch.
+        self.assertFalse(sd.merge_if_green(self._adapter(missing_head_sha=True), "jayprophit/Ergynth", pr)["merged"])
+        self.assertFalse(sd.merge_if_green(self._adapter(pr_head="other"), "jayprophit/Ergynth", pr)["merged"])
+        self.assertFalse(sd.merge_if_green(self._adapter(head="newmain"), "jayprophit/Ergynth", pr)["merged"])
+        # Trusted issuer policy enforced when specified/required.
+        self.assertTrue(sd.merge_if_green(self._adapter(check_issuer="github-actions"), "jayprophit/Ergynth", pr,
+                                          policy={"require_issuer": True, "trusted_issuers": ["github-actions"]})["merged"])
+        self.assertFalse(sd.merge_if_green(self._adapter(check_issuer="unknown"), "jayprophit/Ergynth", pr,
+                                           policy={"require_issuer": True, "trusted_issuers": ["github-actions"]})["merged"])
+        self.assertFalse(sd.merge_if_green(self._adapter(check_issuer=None), "jayprophit/Ergynth", pr,
+                                           policy={"require_issuer": True, "trusted_issuers": ["github-actions"]})["merged"])
+        # Duplicate same-name jobs: one failed run must prevent merge.
+        dup = {"repository": "jayprophit/Ergynth", "head_sha": pr["sha"], "pending": [],
+               "checks": [{"name": "ci", "conclusion": "success", "head_sha": pr["sha"]},
+                          {"name": "ci", "conclusion": "failure", "head_sha": pr["sha"]}]}
+        self.assertFalse(sd.merge_if_green(self._adapter(checks_override=dup), "jayprophit/Ergynth", pr)["merged"])
+        # Missing required-check discovery fails closed.
         nd = self._adapter(); nd.get_required_checks = None
         self.assertFalse(sd.merge_if_green(nd, "jayprophit/Ergynth", pr)["merged"])
-        # PR head changed before merge is refused.
-        self.assertFalse(sd.merge_if_green(self._adapter(pr_head="changed"), "jayprophit/Ergynth", pr)["merged"])
-
 
 if __name__ == "__main__":
     unittest.main()
