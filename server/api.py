@@ -258,6 +258,7 @@ class Api:
             if route == "/ai-collaboration" or route.startswith("/ai-collaboration/"):
                 from . import ai_collaboration as collab
                 from . import collaboration_hardening as hard
+                from . import collaboration_controller as ctrl
                 from urllib.parse import parse_qs, unquote
                 query = parse_qs(qs)
                 if route == "/ai-collaboration/protocols" and method == "GET":
@@ -311,9 +312,12 @@ class Api:
                     except LookupError as exc: return err(404, "not_found", str(exc))
                 if len(parts) == 2:
                     cid, action = parts
-                    if method == "GET" and action in ("messages", "events"):
+                    if method == "GET" and action in ("messages", "events", "outbox"):
                         try:
-                            return 200, {"data": collab.list_messages(conn, user["tenant_id"], cid) if action == "messages" else collab.events(conn, user["tenant_id"], cid)}
+                            if action == "messages": data_out = collab.list_messages(conn, user["tenant_id"], cid)
+                            elif action == "events": data_out = collab.events(conn, user["tenant_id"], cid)
+                            else: data_out = ctrl.pending_outbox(conn, user["tenant_id"], cid)
+                            return 200, {"data": data_out}
                         except LookupError as exc: return err(404, "not_found", str(exc))
                     if method == "POST":
                         if user["role"] not in WRITE_ROLES: return err(403, "forbidden", "Your role cannot modify collaboration cycles")
@@ -363,6 +367,23 @@ class Api:
                             if action == "leases-expire":
                                 out = hard.expire_leases(conn, user["tenant_id"], cid)
                                 return 200, {"data": out}
+                            if action == "controller-start":
+                                out = ctrl.start(conn, user["tenant_id"], cid); return 200, {"data": out}
+                            if action == "dispatch":
+                                out = ctrl.dispatch_work(conn, user["tenant_id"], cid, self._s(data, "worker_id", 300), lease_seconds=int(data.get("lease_seconds", 60)), budget_amount=int(data.get("budget_amount", 0)))
+                                return 200, {"data": out}
+                            if action == "complete":
+                                out = ctrl.record_worker_completion(conn, user["tenant_id"], self._s(data, "lease_id", 300), self._s(data, "lease_token", 300), int(data.get("fencing_token", 0)), self._s(data, "worker_id", 300), str(data.get("evidence_digest", "")), self._s(data, "evidence_reference", 1000))
+                                return 200, {"data": out}
+                            if action == "outcome":
+                                out = ctrl.record_review_outcome(conn, user["tenant_id"], cid, outcome=self._s(data, "outcome", 80), payload=data.get("payload") or {}, parent_message_id=str(data.get("parent_message_id", "")), provider_id=str(data.get("provider_id", "")), model_id=str(data.get("model_id", "")), reviewer_id=str(data.get("reviewer_id", "")))
+                                return 201, {"data": out}
+                            if action == "controller-recover":
+                                out = ctrl.recover(conn, user["tenant_id"], cid); return 200, {"data": out}
+                            if action == "outbox-dispatch":
+                                out = ctrl.dispatch_outbox(conn, user["tenant_id"], cid, limit=int(data.get("limit", 10))); return 200, {"data": out}
+                            if action == "outbox-ack":
+                                out = ctrl.acknowledge_outbox(conn, user["tenant_id"], self._s(data, "outbox_id", 300), status=str(data.get("status", "acknowledged")), retry_seconds=int(data.get("retry_seconds", 0))); return 200, {"data": out}
                             if action == "pause":
                                 out = collab.pause_cycle(conn, user["tenant_id"], cid, actor=user["user_id"]); conn.commit(); return 200, {"data": out}
                             if action == "resume":
@@ -373,7 +394,7 @@ class Api:
                             return err(404, "not_found", "Unknown collaboration action")
                         except LookupError as exc:
                             conn.rollback(); return err(404, "not_found", str(exc))
-                        except (collab.CollaborationError, hard.HardeningError) as exc:
+                        except (collab.CollaborationError, hard.HardeningError, ctrl.ControllerError) as exc:
                             conn.rollback(); return err(422, "validation_error", str(exc))
                         except (ValueError, TypeError) as exc:
                             conn.rollback(); return err(422, "validation_error", str(exc))

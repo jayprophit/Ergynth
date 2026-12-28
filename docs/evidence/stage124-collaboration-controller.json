@@ -1,6 +1,6 @@
 {
  "credential_value_recorded": false,
- "generated_at": "2026-12-28T04:39:33Z",
+ "generated_at": "2026-12-28T04:49:57Z",
  "implemented": [
   "validated durable cycle state transitions (planned->running->review/executing/paused/failed/etc)",
   "transactional outbox with idempotency, dispatch, acknowledge/retry/dead-letter",
@@ -32,6 +32,20 @@
   "Mission Control UI",
   "budget token/compute dimensions"
  ],
+ "production_api_integration": {
+  "routes": [
+   "controller-start",
+   "dispatch",
+   "complete",
+   "outcome",
+   "controller-recover",
+   "outbox (GET)",
+   "outbox-dispatch",
+   "outbox-ack"
+  ],
+  "status": "wired and API-tested; live worker runtime execution loop not yet qualified",
+  "test": "1/1 API integration test passed; 16/16 targeted combined passed"
+ },
  "schema": "ergynth.stage124.collaboration-controller/1",
  "schema_version": 39,
  "spend_gbp": 0,
