@@ -1,0 +1,30 @@
+{
+ "credential_value_recorded": false,
+ "generated_at": "2026-12-28T07:32:59Z",
+ "implemented": [
+  "delegates cryptographic verification to gh adapter before write transaction",
+  "strict JSON duplicate-key rejection",
+  "requires complete subject bindings and passed mandatory tests/security outcomes",
+  "checks persisted active candidate binding, completed work, persisted evidence digest, genuine ACCEPTED reviewer result",
+  "inserts keyless receipt row and atomically transitions cycle to completed/independently_verified with audit event",
+  "rejects duplicate acceptance/replay; rollback on errors"
+ ],
+ "module": "server/keyless_acceptance.py",
+ "next": [
+  "Add /accept-attestation API route loading subject path under protected evidence root and policy from protected server config",
+  "Extend verifier subject to full candidate bindings/independent test reproduction and issue/attest it",
+  "Execute first complete attested collaboration cycle"
+ ],
+ "not_yet": [
+  "API route for accept-attestation not added",
+  "protected server policy loader not wired",
+  "independent test reproduction still not in verifier",
+  "S146-F001..F009/F011 security hardening",
+  "real end-to-end worker/live reviewer/independent attestation/controller acceptance cycle (still 0/3)",
+  "publication/CI repair/business platform"
+ ],
+ "schema": "ergynth.stage148.keyless-acceptance/1",
+ "spend_gbp": 0,
+ "status": "KEYLESS_ATTESTED_ACCEPTANCE_MODULE_IMPLEMENTED_UNIT_TESTED_NOT_YET_API_LIVE_CYCLE",
+ "tests": "1/1 unit test passed with fake gh runner; actual adapter real execution separately success run 52247583091"
+}
