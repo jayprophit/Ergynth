@@ -1,0 +1,61 @@
+name: stage145-verify-attestation
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: Attested verifier run ID
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+  attestations: read
+jobs:
+  verify-attestation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Download attested verification result
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+        run: |
+          set -eu
+          case "$SOURCE_RUN_ID" in
+            *[!0-9]*|'') echo "invalid run id"; exit 1;;
+          esac
+          mkdir -p subject
+          gh run download "$SOURCE_RUN_ID" --repo "$GITHUB_REPOSITORY" -n verification-result -D subject
+          test -f subject/verification-result.json
+      - name: Cryptographically verify GitHub artifact attestation with gh CLI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          gh attestation verify subject/verification-result.json \
+            --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/stage143-keyless-verifier.yml" \
+            --format json > attestation-verification.json
+      - name: Record metadata and hashes
+        env:
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, time
+          data=open('attestation-verification.json','rb').read()
+          subject=open('subject/verification-result.json','rb').read()
+          out={"schema":"ergynth.attestation-verification/v1","verified_at":time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime()),
+               "verifier":"gh attestation verify (GitHub CLI)","repository":os.environ.get("GITHUB_REPOSITORY"),
+               "source_run_id":os.environ.get("SOURCE_RUN_ID"),
+               "subject_sha256":"sha256:"+hashlib.sha256(subject).hexdigest(),
+               "gh_output_sha256":"sha256:"+hashlib.sha256(data).hexdigest(),
+               "gh_output_entries":len(json.loads(data)) if data.strip() else 0}
+          open('attestation-verification-receipt.json','w').write(json.dumps(out,indent=1,sort_keys=True))
+          print(json.dumps(out,sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: attestation-verification
+          path: |
+            attestation-verification.json
+            attestation-verification-receipt.json
