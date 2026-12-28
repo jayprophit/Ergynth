@@ -1,4 +1,4 @@
--- 031: tenant-scoped double-entry finance ledger, allocation policies and simulated trading (Stage 109).
+-- 032: tenant-scoped double-entry finance ledger, allocation policies and simulated trading (Stage 109).
 CREATE TABLE IF NOT EXISTS fin_accounts (
   id TEXT PRIMARY KEY,
   tenant_id TEXT NOT NULL,

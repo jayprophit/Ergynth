@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import json, secrets, time
 
+from . import finance_consolidation as _finance_consolidation
+
 SCOPES = ("business", "individual")
 ALLOCATION_BUCKETS = ("business_expansion", "long_term_investment", "trading", "reserves",
                       "research_development", "owner_distribution", "retained_cash", "debt_reduction",
@@ -87,6 +89,7 @@ def _ensure_account(conn, tenant_id, scope, name, currency="GBP"):
 
 
 def _post_journal(conn, tenant_id, scope, entries, *, reference, idempotency_key, memo="", currency="GBP", allow_zero=False):
+    _finance_consolidation.assert_legacy_writable(conn, tenant_id)
     if not isinstance(entries, list) or not entries:
         raise CapitalError("journal entries required")
     if sum(int(e["amount_minor"]) for e in entries) != 0:
@@ -120,6 +123,7 @@ def _audit(conn, tenant_id, scope, event, detail, idempotency_key=None):
 
 
 def set_policy(conn, tenant_id, scope, *, allocation: dict, reinvestment: dict, currency: str = "GBP", enabled: bool = True) -> dict:
+    _finance_consolidation.assert_legacy_writable(conn, tenant_id)
     _check_scope(scope)
     if not isinstance(currency, str) or not currency or len(currency) > 8:
         raise CapitalError("invalid currency")
