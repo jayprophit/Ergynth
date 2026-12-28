@@ -1,0 +1,33 @@
+{
+ "credential_value_recorded": false,
+ "generated_at": "2026-12-28T06:18:36Z",
+ "next": [
+  "Establish independently controlled verifier workflow with protected asymmetric signing and issue real receipt",
+  "Submit real receipt through production API using protected config",
+  "Then qualify first live collaboration cycle and remaining workstreams"
+ ],
+ "not_yet": [
+  "real receipt from separately controlled independent verifier workflow",
+  "asymmetric signing authority/public key registry",
+  "exact review request/candidate provenance and mandatory structured test/security gates",
+  "actual Lighthouse diagnosis/retry qualification (Stages 138/139 quality passed; likely variability but not independently diagnosed)",
+  "three qualified live collaboration cycles",
+  "publication/CI repair/persistent self-building"
+ ],
+ "schema": "ergynth.stage140.acceptance-api-tests/1",
+ "spend_gbp": 0,
+ "status": "PRODUCTION_ACCEPTANCE_API_INTEGRATION_TESTS_PASSED_LOCAL_HMAC_RECEIPT_NOT_INDEPENDENTLY_ISSUED",
+ "tests": {
+  "cases": [
+   "missing protected config -> 503",
+   "persisted binding resolved with expected=None inside transaction",
+   "caller-supplied expected/secret overrides ignored",
+   "successful terminal acceptance completed + independently_verified",
+   "duplicate receipt -> 422",
+   "invalid session -> 401",
+   "forged signature -> 422",
+   "cross-tenant -> 404"
+  ],
+  "stage140": "2/2 passed"
+ }
+}
