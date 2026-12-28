@@ -1,4 +1,4 @@
-import hashlib, json, os, tempfile, unittest
+import base64, hashlib, json, os, tempfile, unittest
 from server import attestation_verifier as av
 
 
@@ -21,13 +21,14 @@ def entry(**over):
         "certificateIssuer": "CN=sigstore-intermediate,O=sigstore.dev", "runInvocationURI": "https://github.com/jayprophit/Ergynth/actions/runs/52244422401/attempts/1",
         "runnerEnvironment": "github-hosted"}
     cert.update(over.pop("cert", {}))
-    return {"attestation": {}, "verificationResult": {"mediaType": "application/vnd.dev.sigstore.verificationresult+json;version=0.1",
+    payload = base64.b64encode(json.dumps({"predicateType": "https://slsa.dev/provenance/v1"}).encode()).decode()
+    return {"attestation": {"bundle": {"dsseEnvelope": {"payload": payload}}}, "verificationResult": {"mediaType": "application/vnd.dev.sigstore.verificationresult+json;version=0.1",
             "signature": {"certificate": cert}, "verifiedTimestamps": [{"type": "Tlog"}]}}
 
 
 class AttestationAdapterTests(unittest.TestCase):
     def setUp(self):
-        self.td = tempfile.TemporaryDirectory(); self.path = os.path.join(self.td.name, "verification-result.json")
+        self.td = tempfile.TemporaryDirectory(); self.ghbin = os.path.join(self.td.name, "gh"); open(self.ghbin,"w").write("#!/bin/sh\n"); os.chmod(self.ghbin,0o700); self.path = os.path.join(self.td.name, "verification-result.json")
         self.data = b'{"ok":true}'
         with open(self.path, "wb") as f: f.write(self.data)
         self.digest = "sha256:" + hashlib.sha256(self.data).hexdigest()
@@ -40,15 +41,17 @@ class AttestationAdapterTests(unittest.TestCase):
         self.td.cleanup()
 
     def test_valid_attestation_policy_and_fixed_argv(self):
+        self.policy.update(gh_path=self.ghbin, expected_predicate_type="https://slsa.dev/provenance/v1")
         runner = FakeRunner([entry()])
         out = av.verify_attestation(self.path, policy=self.policy, runner=runner, env={"PATH": "/bin", "GH_TOKEN": "x", "HOME": "/tmp"})
         self.assertTrue(out["verified"]); self.assertTrue(out["policy_verified"])
         self.assertEqual(out["entries"][0]["signer_revision"], self.policy["signer_revision"])
         argv = runner.calls[0]
-        self.assertEqual(argv[:4], ["gh", "attestation", "verify", self.path])
+        self.assertEqual(argv[:4], [self.ghbin, "attestation", "verify", self.path])
         self.assertNotIn("shell=True", str(runner.calls))
 
     def test_rejects_wrong_revision_issuer_repo_workflow_subject_and_empty(self):
+        self.policy.update(gh_path=self.ghbin, expected_predicate_type="https://slsa.dev/provenance/v1")
         cases = [entry(cert={"githubWorkflowSHA": "0" * 40}), entry(cert={"issuer": "https://evil"}),
                  entry(cert={"githubWorkflowRepository": "other/repo", "sourceRepositoryURI": "https://github.com/other/repo"}),
                  entry(cert={"subjectAlternativeName": "https://github.com/jayprophit/Ergynth/.github/workflows/evil.yml@refs/heads/main"}),

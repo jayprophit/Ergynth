@@ -4,7 +4,7 @@ Delegates cryptography to the established GitHub CLI `gh attestation verify`.
 No shell interpolation; bounded arguments/time/output; validates protected policy fields.
 """
 from __future__ import annotations
-import hashlib, json, os, subprocess
+import base64, hashlib, json, os, stat, subprocess
 from pathlib import Path
 
 MAX_SUBJECT = 16 * 1024 * 1024
@@ -36,7 +36,7 @@ def _run_gh(argv, *, runner, timeout=60, env=None):
     return out
 
 
-def verify_attestation(subject_path, *, policy, runner=subprocess.run, gh_path="gh", env=None):
+def verify_attestation(subject_path, *, policy, runner=subprocess.run, gh_path=None, env=None):
     """Verify subject bytes with gh CLI and enforce protected policy fields.
 
     policy must come from protected server configuration:
@@ -45,7 +45,7 @@ def verify_attestation(subject_path, *, policy, runner=subprocess.run, gh_path="
     """
     if not isinstance(policy, dict):
         raise AttestationError("protected policy required")
-    for k in ("repository", "signer_workflow", "signer_revision", "subject_digest"):
+    for k in ("repository", "signer_workflow", "signer_revision", "subject_digest", "gh_path", "expected_predicate_type"):
         if not isinstance(policy.get(k), str) or not policy.get(k).strip():
             raise AttestationError("policy missing " + k)
     issuers = policy.get("allowed_issuers")
@@ -67,6 +67,9 @@ def verify_attestation(subject_path, *, policy, runner=subprocess.run, gh_path="
     signer = policy["signer_workflow"]
     if not signer.startswith(repo + "/"):
         raise AttestationError("signer workflow not in repository")
+    gh_path = gh_path or policy["gh_path"]
+    if not isinstance(gh_path, str) or not os.path.isabs(gh_path) or not os.path.isfile(gh_path) or os.path.islink(gh_path) or not (os.stat(gh_path).st_mode & 0o111):
+        raise AttestationError("trusted gh executable unavailable or not absolute")
     argv = [gh_path, "attestation", "verify", str(p), "--repo", repo,
             "--signer-workflow", signer, "--format", "json"]
     clean_env = {"PATH": (env or os.environ).get("PATH", "/usr/bin:/bin"),
@@ -96,6 +99,16 @@ def verify_attestation(subject_path, *, policy, runner=subprocess.run, gh_path="
         vr = entry.get("verificationResult")
         if not isinstance(vr, dict) or vr.get("mediaType") != "application/vnd.dev.sigstore.verificationresult+json;version=0.1":
             raise AttestationError("unexpected verification result media type")
+        att = entry.get("attestation")
+        try:
+            payload_b64 = att["bundle"]["dsseEnvelope"]["payload"]
+            statement = json.loads(base64.b64decode(payload_b64))
+            if statement.get("predicateType") != policy["expected_predicate_type"]:
+                raise AttestationError("attestation predicate type mismatch")
+        except AttestationError:
+            raise
+        except Exception:
+            raise AttestationError("attestation predicate unavailable or malformed")
         timestamps = vr.get("verifiedTimestamps")
         if not isinstance(timestamps, list) or not timestamps:
             raise AttestationError("missing verified timestamps / transparency evidence")
