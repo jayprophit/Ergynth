@@ -1,0 +1,26 @@
+{
+ "credential_value_recorded": false,
+ "generated_at": "2026-12-28T07:48:42Z",
+ "implemented": [
+  "load_protected_policy from ERGYNTH_KEYLESS_POLICY_JSON or protected file; required repository/signer/revision/issuers/verifier/issuer/mandatory test/security/policy revision",
+  "API POST /ai-collaboration/cycles/<id>/accept-attestation requires owner/admin, configured evidence root, subject path containment, protected policy and gh adapter; calls keyless acceptance",
+  "returns 503 unconfigured, 403 role, 422 invalid"
+ ],
+ "next": [
+  "Add API tests for accept-attestation protected config/path/role",
+  "Harden adapter findings and certificate claim derivation",
+  "Extend verifier to reproduce mandatory tests and full candidate-bound subject then execute first live cycle"
+ ],
+ "remaining": [
+  "Stage149A S146-F001/003/004/005/006/007/008/009/011 adapter/findings",
+  "subject snapshot isolation threat model (0600 temp only)",
+  "certificate-derived verifier/issuer claims still partially subject/policy asserted",
+  "independent mandatory test reproduction workflow full subject",
+  "API tests and real attested cycle 0/3",
+  "publication/CI repair/business platform"
+ ],
+ "schema": "ergynth.stage150.protected-policy-api/1",
+ "spend_gbp": 0,
+ "status": "PROTECTED_POLICY_LOADER_AND_ACCEPT_ATTESTATION_API_IMPLEMENTED_UNIT_TESTED_NOT_LIVE_QUALIFIED",
+ "tests": "1/1 keyless acceptance module test passed; no API integration test yet"
+}

@@ -259,6 +259,8 @@ class Api:
                 from . import ai_collaboration as collab
                 from . import collaboration_hardening as hard
                 from . import collaboration_controller as ctrl
+                from . import verification_authority as va
+                from . import attestation_verifier as av
                 from urllib.parse import parse_qs, unquote
                 query = parse_qs(qs)
                 if route == "/ai-collaboration/protocols" and method == "GET":
@@ -384,6 +386,24 @@ class Api:
                                 out = ctrl.dispatch_outbox(conn, user["tenant_id"], cid, limit=int(data.get("limit", 10))); return 200, {"data": out}
                             if action == "outbox-ack":
                                 out = ctrl.acknowledge_outbox(conn, user["tenant_id"], self._s(data, "outbox_id", 300), status=str(data.get("status", "acknowledged")), retry_seconds=int(data.get("retry_seconds", 0))); return 200, {"data": out}
+                            if action == "accept-attestation":
+                                import os as _os
+                                from . import keyless_acceptance as ka
+                                if user["role"] not in WRITE_ROLES: return err(403, "forbidden", "Your role cannot accept verification")
+                                root = _os.environ.get("ERGYNTH_EVIDENCE_ROOT", "")
+                                if not root: return err(503, "verification_unconfigured", "evidence root not configured")
+                                subject_path = self._s(data, "subject_path", 1000)
+                                root_abs = _os.path.realpath(root)
+                                resolved = _os.path.realpath(_os.path.join(root_abs, subject_path))
+                                if not resolved.startswith(root_abs + _os.sep): return err(422, "validation_error", "subject path outside evidence root")
+                                try:
+                                    policy = ka.load_protected_policy(_os.environ)
+                                    out = ka.accept_with_keyless_attestation(conn, user["tenant_id"], cid, subject_path=resolved, policy=policy, env=_os.environ, actor=user["user_id"])
+                                    return 200, {"data": out}
+                                except LookupError as exc:
+                                    conn.rollback(); return err(404, "not_found", str(exc))
+                                except (va.VerificationError, av.AttestationError, ValueError, TypeError) as exc:
+                                    conn.rollback(); return err(422, "validation_error", str(exc)[:300])
                             if action == "accept-receipt":
                                 import os as _os
                                 from . import verification_authority as va

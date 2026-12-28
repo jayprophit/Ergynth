@@ -111,3 +111,26 @@ def accept_with_keyless_attestation(conn, tenant_id, cycle_id, *, subject_path, 
         try: conn.rollback()
         except Exception: pass
         raise
+
+
+POLICY_KEYS = ("repository", "signer_workflow", "signer_revision", "allowed_issuers", "verifier_id", "issuer_id",
+               "required_tests", "required_security", "policy_revision")
+
+
+def load_protected_policy(env=None):
+    env = os.environ if env is None else env
+    raw = env.get("ERGYNTH_KEYLESS_POLICY_JSON", "")
+    path = env.get("ERGYNTH_KEYLESS_POLICY_FILE", "")
+    if not raw and path:
+        try: raw = Path(path).read_text(encoding="utf-8")
+        except Exception: raise va.VerificationError("protected trust policy file unavailable")
+    if not raw:
+        raise va.VerificationError("protected trust policy unavailable")
+    try: policy = _strict_json(raw)
+    except Exception: raise va.VerificationError("protected trust policy invalid")
+    if not isinstance(policy, dict): raise va.VerificationError("protected trust policy must be object")
+    for k in POLICY_KEYS:
+        if k not in policy or policy[k] in (None, "", []): raise va.VerificationError("protected policy missing " + k)
+    if not isinstance(policy["allowed_issuers"], list) or not isinstance(policy["required_tests"], list) or not isinstance(policy["required_security"], list):
+        raise va.VerificationError("protected policy list fields invalid")
+    return policy
