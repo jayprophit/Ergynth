@@ -47,7 +47,10 @@ class AttestationAdapterTests(unittest.TestCase):
         self.assertTrue(out["verified"]); self.assertTrue(out["policy_verified"])
         self.assertEqual(out["entries"][0]["signer_revision"], self.policy["signer_revision"])
         argv = runner.calls[0]
-        self.assertEqual(argv[:4], [self.ghbin, "attestation", "verify", self.path])
+        self.assertNotEqual(argv[0], self.ghbin)
+        self.assertTrue(os.path.isabs(argv[0]))
+        self.assertEqual(argv[1:4], ["attestation", "verify", self.path])
+        self.assertFalse(os.path.exists(argv[0]))
         self.assertNotIn("shell=True", str(runner.calls))
 
     def test_rejects_wrong_revision_issuer_repo_workflow_subject_and_empty(self):
