@@ -25,7 +25,9 @@ def accept_with_keyless_attestation(conn, tenant_id, cycle_id, *, subject_path, 
     # External cryptographic verification happens before opening the write transaction.
     p = Path(subject_path)
     if p.is_symlink() or not p.is_file(): raise va.VerificationError("subject missing or unsafe")
-    raw = p.read_bytes()
+    if p.stat().st_size > 16 * 1024 * 1024: raise va.VerificationError("subject too large")
+    with open(p, "rb") as fh:
+        raw = fh.read(16 * 1024 * 1024 + 1)
     if len(raw) > 16 * 1024 * 1024: raise va.VerificationError("subject too large")
     subject = _strict_json(raw)
     if not isinstance(subject, dict): raise va.VerificationError("subject must be object")

@@ -19,6 +19,26 @@ class AttestationUnavailable(AttestationError):
     pass
 
 
+def _strict_json(text):
+    def _no_dupes(pairs):
+        d = {}
+        for k, v in pairs:
+            if k in d: raise ValueError("duplicate JSON key: " + str(k))
+            d[k] = v
+        return d
+    return json.loads(text, object_pairs_hook=_no_dupes)
+
+
+def _sha256_file(path):
+    h = hashlib.sha256(); size = 0
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(65536), b""):
+            size += len(chunk)
+            if size > 16 * 1024 * 1024: raise AttestationError("executable exceeds size bound")
+            h.update(chunk)
+    return h.hexdigest()
+
+
 def _run_gh(argv, *, runner, timeout=60, env=None):
     try:
         proc = runner(argv, capture_output=True, text=True, timeout=timeout, env=env)
@@ -57,7 +77,10 @@ def verify_attestation(subject_path, *, policy, runner=subprocess.run, gh_path=N
     p = Path(subject_path)
     if p.is_symlink() or not p.is_file():
         raise AttestationError("subject file missing or unsafe")
-    data = p.read_bytes()
+    if p.stat().st_size > MAX_SUBJECT:
+        raise AttestationError("subject exceeds size bound")
+    with open(p, "rb") as fh:
+        data = fh.read(MAX_SUBJECT + 1)
     if len(data) > MAX_SUBJECT:
         raise AttestationError("subject exceeds size bound")
     actual_digest = "sha256:" + hashlib.sha256(data).hexdigest()
@@ -70,8 +93,7 @@ def verify_attestation(subject_path, *, policy, runner=subprocess.run, gh_path=N
     gh_path = gh_path or policy["gh_path"]
     if not isinstance(gh_path, str) or not os.path.isabs(gh_path) or not os.path.isfile(gh_path) or os.path.islink(gh_path) or not (os.stat(gh_path).st_mode & 0o111):
         raise AttestationError("trusted gh executable unavailable or not absolute")
-    with open(gh_path, "rb") as fh:
-        actual_sha = hashlib.sha256(fh.read()).hexdigest()
+    actual_sha = _sha256_file(gh_path)
     if not isinstance(policy.get("gh_sha256"), str) or actual_sha != policy["gh_sha256"].lower():
         raise AttestationError("trusted gh executable digest mismatch")
     argv = [gh_path, "attestation", "verify", str(p), "--repo", repo,
@@ -82,14 +104,8 @@ def verify_attestation(subject_path, *, policy, runner=subprocess.run, gh_path=N
     if not clean_env["GH_TOKEN"]:
         raise AttestationUnavailable("GH_TOKEN unavailable")
     out = _run_gh(argv, runner=runner, timeout=60, env=clean_env)
-    def _no_dupes(pairs):
-        d = {}
-        for k, v in pairs:
-            if k in d: raise ValueError("duplicate JSON key: " + str(k))
-            d[k] = v
-        return d
     try:
-        parsed = json.loads(out, object_pairs_hook=_no_dupes)
+        parsed = _strict_json(out)
     except Exception:
         raise AttestationError("gh output is not valid JSON or contains duplicate keys")
     if not isinstance(parsed, list) or not parsed:
@@ -106,7 +122,7 @@ def verify_attestation(subject_path, *, policy, runner=subprocess.run, gh_path=N
         att = entry.get("attestation")
         try:
             payload_b64 = att["bundle"]["dsseEnvelope"]["payload"]
-            statement = json.loads(base64.b64decode(payload_b64))
+            statement = _strict_json(base64.b64decode(payload_b64).decode("utf-8"))
             if statement.get("predicateType") != policy["expected_predicate_type"]:
                 raise AttestationError("attestation predicate type mismatch")
         except AttestationError:
