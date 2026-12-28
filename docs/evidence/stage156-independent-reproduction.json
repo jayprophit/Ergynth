@@ -1,0 +1,47 @@
+{
+ "attestation": {
+  "action": "actions/attest-build-provenance@v2",
+  "identity": "GitHub OIDC / Sigstore keyless",
+  "run_id": 52334081837,
+  "subject": "independent-subject.json"
+ },
+ "commit": "9d651c40724a1f0b110c69e42a2544a6fc8a6ba960e3ad72f320f0ab01b64359",
+ "generated_at": "2026-12-28T16:13:40Z",
+ "honest_limits": [
+  "Stage156 workflow inputs used placeholder cycle t1/c1/w1; no persisted production cycle/controller acceptance occurred",
+  "Production acceptance remains 0/1 because accept-attestation through live authoritative controller has not executed",
+  "Assertion-level Stage151 preservation matrix still incomplete",
+  "18 tests are genuine reproduction of selected mandatory suites, not full 560-test suite; full inventory mapping pending"
+ ],
+ "independent_execution": {
+  "candidate_commit": "9d651c40724a1f0b110c69e42a2544a6fc8a6ba960e3ad72f320f0ab01b64359",
+  "container": "docker --network none --read-only --memory 2g --pids-limit 256, no GitHub token/credentials in container",
+  "evidence_manifest_digest": "sha256:b2d1c18a2a51bd780bcb0a5fd5975482fbdca2f4d993c1eb9fdb25c824045322",
+  "git_tree": "aa26746c99fb8a8bcdaedf62770d70889b4f1b9052609a4122085cdd049dea23",
+  "independent_execution_id": "independent-52334081837-1",
+  "result": "OK",
+  "subject_sha256": "sha256:4d74508ed9ae7264d1b7b733f9ae97fe03267f6c30ae7bb32bf7f670cb4eefb4",
+  "test_suite_digest": "sha256:84307bb21113b12043cf693e2eecb66aef2f1ab3bb6b5972280a6412015740f5",
+  "tests_run": 18
+ },
+ "next": [
+  "Register independent execution/binding in authoritative persisted cycle and submit this real attestation via production acceptance path",
+  "Run negative acceptance tests and verify atomic terminal state/replay rejection",
+  "Complete Stage151 assertion-to-method matrix"
+ ],
+ "remediation": {
+  "F155-001": "temporary gh executable handle now context-managed in test_stage148_keyless_acceptance.py"
+ },
+ "schema": "ergynth.stage156.independent-reproduction/1",
+ "spend_gbp": 0,
+ "status": "INDEPENDENT_REPRODUCTION_AND_KEYLESS_ATTESTATION_SUCCESS_PRODUCTION_ACCEPTANCE_PENDING",
+ "tree": "aa26746c99fb8a8bcdaedf62770d70889b4f1b9052609a4122085cdd049dea23",
+ "workflow": {
+  "file": ".github/workflows/stage156-independent-verifier.yml",
+  "jobs": {
+   "independent-reproduction": "success",
+   "keyless-attestation": "success"
+  },
+  "run_id": 52334081837
+ }
+}
