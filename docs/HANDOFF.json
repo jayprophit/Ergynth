@@ -100,11 +100,10 @@
     "Native provider function calling live-qualified on OpenCode Go gpt-5.6-luna; other provider transports and independent verification remain outstanding. PostgreSQL remains scaffold; production DB qualified on SQLite."
   ],
   "next_work_packages": [
-    "Verify Stage113 post-merge CI on 84a2928a; if red repair autonomously.",
-    "Stage114 bounded autonomous CI diagnosis/repair loop (fetch job logs, classify, minimal isolated patch, retest, republish, bounded retries, audit receipts).",
-    "Live-qualify native GitHub publication adapter in trusted worker with env credential reference; then cross-provider independent verifier and automatic requirement reconciliation against locked 630 registry.",
-    "P2/P3 self-management and trusted execution; P4 Hive Mind/Agent-Bridge live qualification.",
-    "Begin universal-business gap analysis against latest master directive: authoritative enterprise systems/industries inventory, permanent expansion IDs, no duplicated modules, no score inflation. Parallel finance per P11."
+    "Stage 114C bounded autonomous CI diagnosis/repair engine with genuine controlled failure on isolated branch (never break main; no test weakening).",
+    "Cross-provider independent verifier and automatic requirement reconciliation against locked 630 registry.",
+    "Two fully autonomous end-to-end cycles with durable self-management/scheduler and live Hive/Agent-Bridge.",
+    "Universal business core/industry gap analysis and permanent expansion IDs; financial workstreams in parallel."
   ],
   "authorisation_controls": [
     "\u00a30 extra spend",
@@ -957,15 +956,19 @@
     "merge_commit": "47a5960571642b35b403c7f74ce83b210b907ed00c5846e272886a4fe5e35fdc"
   },
   "stage113_native_publication": {
-    "status": "IMPLEMENTED_CONTRACT_TESTED_NOT_LIVE_QUALIFIED",
+    "status": "IMPLEMENTED_AND_LIVE_QUALIFIED_PR47",
     "module": "server/github_publication.py",
     "evidence": "docs/evidence/stage113-github-publication.json",
     "tests": "7/7 fake-transport contract tests",
     "commit": "84a2928ab3d9ccbe699f209de4db2d5109899ad7a2e8c384d52edd74530cb8db",
     "branch": "stage113/native-github-publication",
-    "merge_note": "Committed directly to main by trusted github_commit after PR creation tooling failed: github_pr_open/gh_pr token lacked PR permission (403) and built-in github_api body serialization returned 422 for pulls; branch 7640f67e retains identical tree. CI pending verification."
+    "merge_note": "Committed directly to main by trusted github_commit after PR creation tooling failed: github_pr_open/gh_pr token lacked PR permission (403) and built-in github_api body serialization returned 422 for pulls; branch 7640f67e retains identical tree. CI pending verification.",
+    "live_evidence": "docs/evidence/stage114-live-publication.json",
+    "live_pr": 47,
+    "live_merge_commit": "8a4c3c64de07c4fa694fe40a5fe7c7542b55b5716d8b60bf4349534fb598f9db",
+    "live_branch": "stage114/live-publication-52217032497"
   },
-  "main_commit_observed": "84a2928ab3d9ccbe699f209de4db2d5109899ad7a2e8c384d52edd74530cb8db",
+  "main_commit_observed": "8a4c3c64de07c4fa694fe40a5fe7c7542b55b5716d8b60bf4349534fb598f9db",
   "master_directive_2026_12": {
     "scope": "Universal autonomous solo-business operating platform; self-building engine first, then universal business core, industry registry/module factory, enterprise systems, cloud/virtual infrastructure, physical engineering/manufacturing, science, finance, multi-business, Mission Control, federation.",
     "preserved_locked_ergynth_requirements": 630,
@@ -973,5 +976,35 @@
     "preserved_expansion_inventory": "requirements/expansions/owner-capabilities-v1.json v1.1 (36 families / 205 capabilities)",
     "status": "acknowledged; gap analysis and permanent expansion registry update not yet performed; no completion inflation"
   },
-  "updated_at": "2026-12-28T03:17:23Z"
+  "updated_at": "2026-12-28T03:36:25Z",
+  "stage114_live_publication": {
+    "status": "LIVE_QUALIFIED_PR47_MERGED_POSTMERGE_GREEN",
+    "evidence": "docs/evidence/stage114-live-publication.json",
+    "workflow": "stage114-live-publication",
+    "run_id": 52217032497,
+    "pr": 47,
+    "merge_commit": "8a4c3c64de07c4fa694fe40a5fe7c7542b55b5716d8b60bf4349534fb598f9db",
+    "tests_run": 15,
+    "remote_tree_verified": true,
+    "required_checks": [
+      "app (vitest + vite build)",
+      "bridge (python unittest)",
+      "licence gate (LIC-009)",
+      "backend (server) + requirements registry"
+    ],
+    "policy_note": "explicit CI job contract because branch protection absent; adapter required-check discovery fail-closed (404/403) and was not claimed",
+    "github_actions_pr_permission": "can_approve_pull_request_reviews enabled true via repo workflow permissions; default workflow permissions remain read",
+    "github_api_transport_note": "built-in github_api body string was double-encoded for object endpoints; used trusted session extension stage114_gh with parsed JSON object and secret reference, never revealing credential",
+    "post_merge_qualified": true
+  },
+  "qualification_levels": {
+    "L1": "achieved",
+    "L2": "achieved_2_genuine_ai_source_modifications",
+    "L3": "achieved_native_publication_live_qualified_PR47",
+    "L4": "outstanding",
+    "L5": "outstanding",
+    "L6": "not_qualified",
+    "L7": "not_qualified"
+  },
+  "autonomous_end_to_end_cycles": "0/2 fully autonomous (Stage114 live publication was Pi-orchestrated trusted workflow, not full autonomous cycle)"
 }

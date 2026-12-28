@@ -1,0 +1,203 @@
+{
+ "base_commit": "14b4020773550ebe2446aa564430b4663e88d85cc1d57687e373a6a92e8d3e58",
+ "branch_checks": {
+  "checks": [
+   {
+    "conclusion": "success",
+    "head_sha": "b552d42710146d964ed9c8e11e565b745822e3d7f2ca58101df1677add38d2e3",
+    "issuer": "github-actions",
+    "name": "app (vitest + vite build)",
+    "status": "completed"
+   },
+   {
+    "conclusion": "success",
+    "head_sha": "b552d42710146d964ed9c8e11e565b745822e3d7f2ca58101df1677add38d2e3",
+    "issuer": "github-actions",
+    "name": "licence gate (LIC-009)",
+    "status": "completed"
+   },
+   {
+    "conclusion": "success",
+    "head_sha": "b552d42710146d964ed9c8e11e565b745822e3d7f2ca58101df1677add38d2e3",
+    "issuer": "github-actions",
+    "name": "bridge (python unittest)",
+    "status": "completed"
+   },
+   {
+    "conclusion": "success",
+    "head_sha": "b552d42710146d964ed9c8e11e565b745822e3d7f2ca58101df1677add38d2e3",
+    "issuer": "github-actions",
+    "name": "backend (server) + requirements registry",
+    "status": "completed"
+   },
+   {
+    "conclusion": "success",
+    "head_sha": "b552d42710146d964ed9c8e11e565b745822e3d7f2ca58101df1677add38d2e3",
+    "issuer": "gitguardian",
+    "name": "GitGuardian Security Checks",
+    "status": "completed"
+   }
+  ],
+  "head_sha": "b552d42710146d964ed9c8e11e565b745822e3d7f2ca58101df1677add38d2e3",
+  "pending": false,
+  "repository": "jayprophit/Ergynth"
+ },
+ "changeset": {
+  "digest": "sha256:51ddb94c90892c47e91fac31c08a5236feaf4b75c56253104a9feb7765f3a671",
+  "paths": [
+   "docs/stage114-live-publication-note.md"
+  ]
+ },
+ "credential_value_recorded": false,
+ "generated_at": "2026-12-28T03:28:03Z",
+ "merge": {
+  "checks": {
+   "checks": [
+    {
+     "conclusion": "success",
+     "head_sha": "b552d42710146d964ed9c8e11e565b745822e3d7f2ca58101df1677add38d2e3",
+     "id": 161474109567,
+     "issuer": "github-actions",
+     "name": "app (vitest + vite build)",
+     "repository": "jayprophit/Ergynth",
+     "source": "check_run",
+     "status": "completed"
+    },
+    {
+     "conclusion": "success",
+     "head_sha": "b552d42710146d964ed9c8e11e565b745822e3d7f2ca58101df1677add38d2e3",
+     "id": 161474109563,
+     "issuer": "github-actions",
+     "name": "licence gate (LIC-009)",
+     "repository": "jayprophit/Ergynth",
+     "source": "check_run",
+     "status": "completed"
+    },
+    {
+     "conclusion": "success",
+     "head_sha": "b552d42710146d964ed9c8e11e565b745822e3d7f2ca58101df1677add38d2e3",
+     "id": 161474109532,
+     "issuer": "github-actions",
+     "name": "bridge (python unittest)",
+     "repository": "jayprophit/Ergynth",
+     "source": "check_run",
+     "status": "completed"
+    },
+    {
+     "conclusion": "success",
+     "head_sha": "b552d42710146d964ed9c8e11e565b745822e3d7f2ca58101df1677add38d2e3",
+     "id": 161474109142,
+     "issuer": "github-actions",
+     "name": "backend (server) + requirements registry",
+     "repository": "jayprophit/Ergynth",
+     "source": "check_run",
+     "status": "completed"
+    },
+    {
+     "conclusion": "success",
+     "head_sha": "b552d42710146d964ed9c8e11e565b745822e3d7f2ca58101df1677add38d2e3",
+     "id": 161474105579,
+     "issuer": "gitguardian",
+     "name": "GitGuardian Security Checks",
+     "repository": "jayprophit/Ergynth",
+     "source": "check_run",
+     "status": "completed"
+    }
+   ],
+   "head_sha": "b552d42710146d964ed9c8e11e565b745822e3d7f2ca58101df1677add38d2e3",
+   "pending": false,
+   "repository": "jayprophit/Ergynth",
+   "schema": "ergynth.checks/v1",
+   "total_count": 5
+  },
+  "merge_commit": "8a4c3c64de07c4fa694fe40a5fe7c7542b55b5716d8b60bf4349534fb598f9db",
+  "merged": true,
+  "required_checks": [
+   "app (vitest + vite build)",
+   "bridge (python unittest)",
+   "licence gate (LIC-009)",
+   "backend (server) + requirements registry"
+  ]
+ },
+ "merge_commit": "8a4c3c64de07c4fa694fe40a5fe7c7542b55b5716d8b60bf4349534fb598f9db",
+ "negative_after_branch": {
+  "duplicate_branch_create_rejected": true
+ },
+ "negative_before": {
+  "stale_base_rejected": true,
+  "wrong_repository_rejected": true
+ },
+ "not_claimed": [
+  "autonomous AI source generation in this run",
+  "branch-protection required-check discovery"
+ ],
+ "post_merge_checks": {
+  "checks": [
+   {
+    "conclusion": "success",
+    "head_sha": "8a4c3c64de07c4fa694fe40a5fe7c7542b55b5716d8b60bf4349534fb598f9db",
+    "issuer": "github-actions",
+    "name": "backend (server) + requirements registry",
+    "status": "completed"
+   },
+   {
+    "conclusion": "success",
+    "head_sha": "8a4c3c64de07c4fa694fe40a5fe7c7542b55b5716d8b60bf4349534fb598f9db",
+    "issuer": "github-actions",
+    "name": "app (vitest + vite build)",
+    "status": "completed"
+   },
+   {
+    "conclusion": "success",
+    "head_sha": "8a4c3c64de07c4fa694fe40a5fe7c7542b55b5716d8b60bf4349534fb598f9db",
+    "issuer": "github-actions",
+    "name": "licence gate (LIC-009)",
+    "status": "completed"
+   },
+   {
+    "conclusion": "success",
+    "head_sha": "8a4c3c64de07c4fa694fe40a5fe7c7542b55b5716d8b60bf4349534fb598f9db",
+    "issuer": "github-actions",
+    "name": "bridge (python unittest)",
+    "status": "completed"
+   }
+  ],
+  "head_sha": "8a4c3c64de07c4fa694fe40a5fe7c7542b55b5716d8b60bf4349534fb598f9db",
+  "pending": false,
+  "repository": "jayprophit/Ergynth"
+ },
+ "publication": {
+  "branch": "stage114/live-publication-52217032497",
+  "commit": "b552d42710146d964ed9c8e11e565b745822e3d7f2ca58101df1677add38d2e3",
+  "pr": 47,
+  "published_paths": [
+   "docs/stage114-live-publication-note.md"
+  ],
+  "remote_tree_digest": "sha256:580e5e389ac3582125fe17635fd4a5210dd06713c0223a532b30c2bc3859add6",
+  "status": "pr_opened_checks_pending"
+ },
+ "qualified": true,
+ "repository": "jayprophit/Ergynth",
+ "required_check_discovery": {
+  "available": false,
+  "error": "GitHub API HTTP 403: Resource not accessible by integration"
+ },
+ "required_check_policy": "explicit CI job contract; repository has no branch protection configured (verified fail-closed 404)",
+ "required_checks": [
+  "app (vitest + vite build)",
+  "bridge (python unittest)",
+  "licence gate (LIC-009)",
+  "backend (server) + requirements registry"
+ ],
+ "run_id": "52217032497",
+ "runner_id": "github-actions-trusted-runner",
+ "schema": "ergynth.stage114.live-publication/1",
+ "spend_gbp": 0,
+ "test_run": {
+  "command": "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3 -m unittest server.tests.test_stage113_github_publication server.tests.test_equipment_allocation_live",
+  "exit_code": 0,
+  "stderr_tail": "...............\n----------------------------------------------------------------------\nRan 15 tests in 0.265s\n\nOK\n",
+  "stdout_tail": "",
+  "tests_run": 15
+ }
+}
