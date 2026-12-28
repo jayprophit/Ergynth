@@ -57,14 +57,20 @@ def enqueue_outbox(conn, tenant_id, cycle_id, event_type, payload, idempotency_k
     d = dict(conn.execute("SELECT * FROM collaboration_outbox WHERE id=?", (oid,)).fetchone()); d["duplicate"] = False; return d
 
 
-def dispatch_outbox(conn, tenant_id, cycle_id, *, limit=10):
+def dispatch_outbox(conn, tenant_id, cycle_id, *, limit=10, event_type=None):
     _cycle(conn, tenant_id, cycle_id)
     now = _now()
-    rows = conn.execute("SELECT * FROM collaboration_outbox WHERE tenant_id=? AND cycle_id=? AND status='pending' AND available_at<=? ORDER BY created_at,id LIMIT ?",
-                        (tenant_id, cycle_id, now, max(1, min(int(limit), 100)))).fetchall()
+    if event_type:
+        rows = conn.execute("SELECT * FROM collaboration_outbox WHERE tenant_id=? AND cycle_id=? AND status='pending' AND event_type=? AND available_at<=? ORDER BY created_at,id LIMIT ?",
+                            (tenant_id, cycle_id, event_type, now, max(1, min(int(limit), 100)))).fetchall()
+    else:
+        rows = conn.execute("SELECT * FROM collaboration_outbox WHERE tenant_id=? AND cycle_id=? AND status='pending' AND available_at<=? ORDER BY created_at,id LIMIT ?",
+                            (tenant_id, cycle_id, now, max(1, min(int(limit), 100)))).fetchall()
     out = []
     for r in rows:
-        conn.execute("UPDATE collaboration_outbox SET status='dispatched', attempts=attempts+1, updated_at=? WHERE id=? AND status='pending'", (now, r["id"]))
+        cur = conn.execute("UPDATE collaboration_outbox SET status='dispatched', attempts=attempts+1, updated_at=? WHERE id=? AND status='pending'", (now, r["id"]))
+        if cur.rowcount != 1:
+            continue
         d = dict(r); d["status"] = "dispatched"; d["attempts"] = int(d["attempts"]) + 1; d["payload"] = json.loads(d["payload_json"]); out.append(d)
     if out:
         collab._event(conn, tenant_id, cycle_id, "outbox_dispatched", {"count": len(out), "ids": [x["id"] for x in out]})

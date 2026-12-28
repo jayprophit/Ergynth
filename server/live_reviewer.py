@@ -141,3 +141,81 @@ def apply_review(conn, tenant_id, cycle_id, result, *, parent_message_id=""):
     return ctrl.record_review_outcome(conn, tenant_id, cycle_id, outcome=outcome, payload=payload,
         parent_message_id=parent_message_id, provider_id=result.get("provider", ""),
         model_id=result.get("model", ""), reviewer_id="live-reviewer")
+
+
+def _persisted_base(conn):
+    import os
+    row = conn.execute("PRAGMA database_list").fetchone()
+    path = row[2] if row and len(row) > 2 else ""
+    return os.path.dirname(os.path.abspath(path)) if path else os.getcwd()
+
+
+def _verify_persisted_evidence(conn, tenant_id, cycle_id, event):
+    import hashlib, os
+    payload = event.get("payload") or {}
+    ev_id = payload.get("evidence_id")
+    if not ev_id:
+        raise ReviewerError("review event missing evidence_id")
+    row = conn.execute("SELECT * FROM collaboration_evidence WHERE tenant_id=? AND cycle_id=? AND id=?", (tenant_id, cycle_id, ev_id)).fetchone()
+    if row is None:
+        raise ReviewerError("evidence record missing")
+    ref = row["reference"]
+    if not isinstance(ref, str) or not ref or ref.startswith("/") or ".." in ref:
+        raise ReviewerError("evidence reference unsafe")
+    base = _persisted_base(conn)
+    full = os.path.realpath(os.path.join(base, ref))
+    if not full.startswith(base + os.sep) or os.path.islink(full) or not os.path.isfile(full):
+        raise ReviewerError("persisted evidence missing or outside base")
+    data = open(full, "rb").read()
+    digest = "sha256:" + hashlib.sha256(data).hexdigest()
+    if digest != row["digest"]:
+        raise ReviewerError("persisted evidence digest mismatch")
+    return {"evidence_id": ev_id, "reference": ref, "digest": digest, "bytes": len(data)}
+
+
+def process_review_outbox(conn, tenant_id, cycle_id, reviewer, *, max_events=3, max_retries=3):
+    """Automatically claim review_requested outbox events, verify evidence, call live reviewer and record outcomes."""
+    results = []
+    events = ctrl.dispatch_outbox(conn, tenant_id, cycle_id, limit=max_events, event_type="review_requested")
+    for ev in events:
+        review_id = "outbox_" + ev["id"]
+        existing = conn.execute("SELECT * FROM collaboration_review_outcomes WHERE tenant_id=? AND id=?", (tenant_id, review_id)).fetchone()
+        if existing:
+            ctrl.acknowledge_outbox(conn, tenant_id, ev["id"], status="acknowledged")
+            results.append({"event_id": ev["id"], "duplicate": True, "review_id": review_id}); continue
+        if int(ev.get("attempts", 0)) > int(max_retries):
+            ctrl.acknowledge_outbox(conn, tenant_id, ev["id"], status="dead")
+            results.append({"event_id": ev["id"], "dead": True, "reason": "retry_limit"}); continue
+        try:
+            evidence = _verify_persisted_evidence(conn, tenant_id, cycle_id, ev)
+        except Exception as exc:
+            ctrl.acknowledge_outbox(conn, tenant_id, ev["id"], status="dead")
+            collab._event(conn, tenant_id, cycle_id, "review_evidence_rejected", {"event_id": ev["id"], "error": str(exc)[:200]})
+            conn.commit()
+            results.append({"event_id": ev["id"], "dead": True, "reason": "evidence_invalid", "error": str(exc)[:200]}); continue
+        cyc = collab.get_cycle(conn, tenant_id, cycle_id)
+        work_id = (ev.get("payload") or {}).get("work_item_id", "")
+        work = conn.execute("SELECT * FROM collaboration_work_items WHERE tenant_id=? AND cycle_id=? AND id=?", (tenant_id, cycle_id, work_id)).fetchone()
+        if work is None:
+            ctrl.acknowledge_outbox(conn, tenant_id, ev["id"], status="dead")
+            results.append({"event_id": ev["id"], "dead": True, "reason": "work_item_missing"}); continue
+        try:
+            result = reviewer.review(conn, tenant_id, cycle_id=cycle_id, task_id=work_id,
+                candidate_revision=work["evidence_digest"] or "unpublished", source_digest=evidence["digest"],
+                requirements=[cyc["objective"]], acceptance_criteria="Evidence-bound verified result; no credentials; bounded changes only",
+                test_evidence={"evidence_id": evidence["evidence_id"], "digest": evidence["digest"], "bytes": evidence["bytes"],
+                               "work_instruction": work["instruction"]},
+                evidence_refs=[evidence["reference"]])
+            review = result["review"]; outcome = review["outcome"]
+            payload = {"content": review.get("content")} if review.get("content") else {"summary": review.get("summary", "")}
+            applied = ctrl.record_review_outcome(conn, tenant_id, cycle_id, outcome=outcome, payload=payload,
+                provider_id=result.get("provider", ""), model_id=result.get("model", ""), reviewer_id="live-reviewer", review_id=review_id)
+            ctrl.acknowledge_outbox(conn, tenant_id, ev["id"], status="acknowledged")
+            results.append({"event_id": ev["id"], "review_id": review_id, "outcome": outcome,
+                            "provider": result.get("provider"), "model": result.get("model"), "genuine": result.get("genuine_inference"),
+                            "applied": applied})
+        except Exception as exc:
+            attempts = int(ev.get("attempts", 0))
+            ctrl.acknowledge_outbox(conn, tenant_id, ev["id"], status="dead" if attempts >= max_retries else "pending", retry_seconds=30)
+            results.append({"event_id": ev["id"], "error": type(exc).__name__ + ": " + str(exc)[:250], "retry_scheduled": attempts < max_retries})
+    return results

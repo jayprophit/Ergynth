@@ -1,0 +1,34 @@
+{
+ "credential_value_recorded": false,
+ "generated_at": "2026-12-28T05:09:42Z",
+ "implemented": [
+  "atomic outbox event claim with status-conditional update",
+  "event-type-specific outbox dispatch",
+  "automatic review_requested consumer",
+  "persisted evidence re-read and digest re-verification before reviewer call",
+  "invalid/tampered evidence dead-letters event without fabricating reviewer outcome",
+  "duplicate review outcome prevention via deterministic review_id",
+  "automatic invocation of reviewer adapter and structured outcome recording through controller",
+  "corrective work creation on CHANGES_REQUIRED",
+  "bounded retry scheduling and dead-letter on repeated failure",
+  "secret/credential not included in review payload"
+ ],
+ "next": [
+  "Run live worker->automatic review loop with OpenCode Go; execute corrective work and re-review",
+  "Three genuine collaboration cycles including interruption/recovery",
+  "Then publication/CI repair"
+ ],
+ "not_yet_live": [
+  "genuine OpenCode Go automatic review consumer run against worker evidence",
+  "Stage125 corrective work executed and re-reviewed",
+  "three genuine collaboration cycles",
+  "remote cancellation/isolation",
+  "native publication/CI repair"
+ ],
+ "schema": "ergynth.stage128.review-consumer/1",
+ "spend_gbp": 0,
+ "status": "AUTOMATIC_REVIEW_CONSUMER_IMPLEMENTED_TESTS_PASSED_LIVE_CORRECTIVE_RUN_PENDING",
+ "tests": {
+  "stage128": "2/2 passed (worker completion auto review + tampered evidence rejection)"
+ }
+}
