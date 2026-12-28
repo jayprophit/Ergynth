@@ -11,7 +11,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - name: Materialize immutable verifier script
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          mkdir -p scripts
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
+            "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/scripts/stage143_verify_evidence.py" \
+            -o scripts/stage143_verify_evidence.py
       - name: Download original trusted evidence artifact
         env:
           GH_TOKEN: ${{ github.token }}
