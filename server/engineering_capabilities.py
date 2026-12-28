@@ -1,0 +1,475 @@
+"""Stage 109B: bounded Ergynth engineering capabilities over an isolated workspace root.
+
+These are deterministic, permission-scoped engineering operations that an AI team or
+federated orchestrator can invoke through the Ergynth capability service
+(tools/ergynth_capability_server.py). Genuine AI model inference stays in
+``server.engineering_teams.run_native_engineering_team``; this module provides the
+bounded tool surface around a repository root:
+
+    engineering.discover       list files + sizes + digests (bounded)
+    engineering.source_read    read one file (size capped, digest)
+    engineering.test_discover  locate test files
+    engineering.plan           deterministic engineering plan scaffold
+    engineering.work_package   validate and digest a structured work package
+    engineering.implement      apply bounded edits inside allowed paths only
+    engineering.test_execute   run a restricted unittest argv (no shell)
+    engineering.verify         verify a written checkpoint digest
+    engineering.checkpoint     write a digest-bound checkpoint under the root
+
+Every capability returns a structured envelope with an evidence digest binding
+capability, task identity, payload and result. All filesystem access is confined to
+the injected root and, for writes, to the work package's allowed path prefixes.
+Path traversal, absolute paths, symlink escapes and writes to .git are refused.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+SCHEMA = "ergynth.engineering-capability/v1"
+CHECKPOINT_DIR = ".aetherius/checkpoints"
+MAX_INPUT_BYTES = 400_000
+MAX_FILE_BYTES = 250_000
+MAX_DISCOVER_FILES = 500
+SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", ".aetherius", ".pytest_cache"}
+TEST_FILE_PATTERNS = (re.compile(r"^test_.*\.py$"), re.compile(r"^.*_test\.py$"), re.compile(r"^.*\.test\.(js|ts|tsx)$"))
+
+CAPABILITIES = {
+    "engineering.discover": {"permission": "repo.read", "writes": False},
+    "engineering.source_read": {"permission": "repo.read", "writes": False},
+    "engineering.test_discover": {"permission": "repo.read", "writes": False},
+    "engineering.plan": {"permission": "engineering.plan", "writes": False},
+    "engineering.work_package": {"permission": "engineering.plan", "writes": False},
+    "engineering.implement": {"permission": "repo.write", "writes": True},
+    "engineering.test_execute": {"permission": "test.execute", "writes": False},
+    "engineering.verify": {"permission": "repo.read", "writes": False},
+    "engineering.checkpoint": {"permission": "checkpoint.write", "writes": True},
+}
+
+
+class CapabilityError(ValueError):
+    def __init__(self, message, code="capability_error"):
+        super().__init__(message)
+        self.code = code
+
+
+def _canon(obj):
+    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+
+
+def _sha_bytes(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def _now():
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def describe():
+    return {"schema": SCHEMA, "capabilities": [
+        {"name": name, **meta} for name, meta in sorted(CAPABILITIES.items())]}
+
+
+def _root(root):
+    if not root:
+        raise CapabilityError("workspace root required", "invalid_root")
+    path = Path(root).resolve()
+    if not path.is_dir():
+        raise CapabilityError("workspace root is not a directory", "invalid_root")
+    return path
+
+
+def _rel_path(root, rel):
+    if not isinstance(rel, str) or not rel or "\x00" in rel or "\\" in rel:
+        raise CapabilityError("invalid path", "invalid_path")
+    candidate_path = Path(rel)
+    if candidate_path.is_absolute() or ".." in candidate_path.parts:
+        raise CapabilityError("path escapes workspace", "path_escape")
+    candidate = (root / candidate_path).resolve()
+    if candidate != root and root not in candidate.parents:
+        raise CapabilityError("path escapes workspace", "path_escape")
+    return candidate
+
+
+def _within_allowed(rel_parts, allowed_paths):
+    if not allowed_paths:
+        return False
+    normalised = rel_parts.as_posix()
+    for prefix in allowed_paths:
+        if not isinstance(prefix, str) or not prefix:
+            continue
+        p = prefix.rstrip("/")
+        if normalised == p or normalised.startswith(p + "/"):
+            return True
+    return False
+
+
+def _walk(root, max_files=MAX_DISCOVER_FILES):
+    out = []
+    truncated = False
+    for path in sorted(root.rglob("*")):
+        if path.is_dir():
+            continue
+        if any(part in SKIP_DIRS for part in path.relative_to(root).parts):
+            continue
+        if len(out) >= max_files:
+            truncated = True
+            break
+        out.append(path)
+    return out, truncated
+
+
+def _file_entry(root, path):
+    rel = path.relative_to(root).as_posix()
+    data = path.read_bytes() if path.is_file() and not path.is_symlink() else b""
+    digest = _sha_bytes(data) if len(data) <= MAX_FILE_BYTES else None
+    return {"path": rel, "bytes": len(data), "sha256": digest}
+
+
+def _discover(root, payload):
+    _check_input(payload)
+    max_files = int((payload or {}).get("max_files", 200))
+    if max_files < 1 or max_files > MAX_DISCOVER_FILES:
+        raise CapabilityError("max_files out of range", "invalid_request")
+    files, truncated = _walk(root, max_files)
+    entries = [_file_entry(root, p) for p in files]
+    tree_digest = "sha256:" + _sha_bytes(_canon([[e["path"], e["bytes"], e["sha256"]] for e in entries]))
+    return {"files": entries, "count": len(entries), "truncated": truncated, "tree_digest": tree_digest}
+
+
+def _source_read(root, payload):
+    _check_input(payload)
+    payload = payload or {}
+    path = _rel_path(root, payload.get("path"))
+    if not path.is_file() or path.is_symlink():
+        raise CapabilityError("file not found", "not_found")
+    limit = int(payload.get("max_bytes", 200_000))
+    if limit < 1 or limit > MAX_FILE_BYTES:
+        raise CapabilityError("max_bytes out of range", "invalid_request")
+    data = path.read_bytes()
+    truncated = len(data) > limit
+    data = data[:limit]
+    if b"\x00" in data:
+        raise CapabilityError("binary file refused", "binary_file")
+    text = data.decode("utf-8", "replace")
+    return {"path": path.relative_to(root).as_posix(), "content": text, "bytes": len(data),
+            "sha256": _sha_bytes(data), "truncated": truncated}
+
+
+def _test_discover(root, payload):
+    _check_input(payload)
+    files, truncated = _walk(root)
+    tests = []
+    for path in files:
+        rel = path.relative_to(root)
+        if any(p.search(path.name) for p in TEST_FILE_PATTERNS):
+            tests.append(rel.as_posix())
+    return {"tests": tests, "count": len(tests), "truncated": truncated,
+            "tests_digest": "sha256:" + _sha_bytes(_canon(tests))}
+
+
+def _plan(root, payload):
+    _check_input(payload)
+    payload = payload or {}
+    goal = payload.get("goal")
+    criteria = payload.get("acceptance_criteria")
+    if not isinstance(goal, str) or not (10 <= len(goal) <= 2000):
+        raise CapabilityError("goal must be 10..2000 characters", "invalid_request")
+    if not isinstance(criteria, list) or not criteria or any(not isinstance(c, str) or not c for c in criteria):
+        raise CapabilityError("acceptance_criteria must be a non-empty list of strings", "invalid_request")
+    steps = [
+        {"idx": 0, "role": "requirements_analyst", "action": "inspect repository and restate acceptance criteria", "depends_on": []},
+        {"idx": 1, "role": "backend_engineer", "action": "implement the bounded change inside allowed paths", "depends_on": [0]},
+        {"idx": 2, "role": "test_engineer", "action": "execute the relevant tests and report observed results", "depends_on": [1]},
+        {"idx": 3, "role": "independent_reviewer", "action": "review the actual diff and evidence against criteria", "depends_on": [2]},
+    ]
+    plan = {"goal": goal, "acceptance_criteria": list(criteria), "steps": steps,
+            "note": "deterministic planning scaffold; model execution occurs via run_native_engineering_team"}
+    return {"plan": plan, "plan_digest": "sha256:" + _sha_bytes(_canon(plan))}
+
+
+_COMMIT_RE = re.compile(r"^[0-9a-f]{7,64}$")
+
+
+def _work_package(root, payload):
+    _check_input(payload)
+    payload = payload or {}
+    required = ("task_id", "requirement_id", "goal", "repository", "allowed_paths",
+                "acceptance_criteria", "capabilities")
+    for key in required:
+        if key not in payload:
+            raise CapabilityError("work package missing " + key, "invalid_request")
+    if not isinstance(payload["task_id"], str) or not payload["task_id"]:
+        raise CapabilityError("task_id required", "invalid_request")
+    if not isinstance(payload["requirement_id"], str) or not payload["requirement_id"]:
+        raise CapabilityError("requirement_id required", "invalid_request")
+    if not isinstance(payload["goal"], str) or len(payload["goal"]) < 10 or len(payload["goal"]) > 4000:
+        raise CapabilityError("goal must be 10..4000 characters", "invalid_request")
+    base_commit = str(payload.get("base_commit") or "")
+    if base_commit and not _COMMIT_RE.match(base_commit):
+        raise CapabilityError("base_commit must be a hex commit id", "invalid_request")
+    allowed = payload["allowed_paths"]
+    if not isinstance(allowed, list) or not allowed or any(not isinstance(p, str) or not p or p.startswith("/") or ".." in p for p in allowed):
+        raise CapabilityError("allowed_paths must be safe relative prefixes", "invalid_request")
+    capabilities = payload["capabilities"]
+    if not isinstance(capabilities, list) or not capabilities or any(c not in CAPABILITIES for c in capabilities):
+        raise CapabilityError("capabilities must be a subset of the registered capabilities", "invalid_request")
+    criteria = payload["acceptance_criteria"]
+    if not isinstance(criteria, list) or not criteria or any(not isinstance(c, str) or not c for c in criteria):
+        raise CapabilityError("acceptance_criteria must be a non-empty list of strings", "invalid_request")
+    budget = payload.get("budget") or {}
+    max_steps = budget.get("max_steps", 10)
+    if isinstance(max_steps, bool) or not isinstance(max_steps, int) or not (1 <= max_steps <= 50):
+        raise CapabilityError("budget.max_steps must be 1..50", "invalid_request")
+    deadline = payload.get("deadline_seconds", 600)
+    if isinstance(deadline, bool) or not isinstance(deadline, int) or not (1 <= deadline <= 3600):
+        raise CapabilityError("deadline_seconds must be 1..3600", "invalid_request")
+    normalised = {"task_id": payload["task_id"], "requirement_id": payload["requirement_id"],
+                  "goal": payload["goal"], "repository": str(payload["repository"]),
+                  "base_commit": base_commit, "allowed_paths": sorted(set(allowed)),
+                  "acceptance_criteria": list(criteria), "capabilities": sorted(set(capabilities)),
+                  "budget": {"max_steps": max_steps}, "deadline_seconds": deadline,
+                  "source_runtime": "Ergynth", "protocol_version": "ergynth.engineering-capability/v1"}
+    digest = "sha256:" + _sha_bytes(_canon(normalised))
+    return {"work_package": normalised, "work_package_id": "wp_" + digest.split(":")[1][:16],
+            "work_package_digest": digest}
+
+
+def _implement(root, payload):
+    _check_input(payload)
+    payload = payload or {}
+    edits = payload.get("edits")
+    if not isinstance(edits, list) or not edits or len(edits) > 50:
+        raise CapabilityError("edits must be a non-empty list (max 50)", "invalid_request")
+    allowed = payload.get("allowed_paths")
+    if not isinstance(allowed, list) or not allowed:
+        raise CapabilityError("allowed_paths required for writes", "permission_denied")
+    staged = {}
+    changed = []
+    for edit in edits:
+        if not isinstance(edit, dict):
+            raise CapabilityError("edit must be an object", "invalid_request")
+        rel = edit.get("path")
+        path = _rel_path(root, rel)
+        rel_norm = path.relative_to(root).as_posix()
+        if not _within_allowed(Path(rel_norm), allowed):
+            raise CapabilityError("path outside allowed_paths: " + rel_norm, "permission_denied")
+        if ".git" in Path(rel_norm).parts:
+            raise CapabilityError("refusing to modify .git", "permission_denied")
+        if path.is_symlink() or (path.exists() and not path.is_file()):
+            raise CapabilityError("target is not a regular file", "invalid_path")
+        original = path.read_text(encoding="utf-8") if path.exists() else ""
+        if "content" in edit:
+            if not isinstance(edit["content"], str) or len(edit["content"]) > MAX_FILE_BYTES:
+                raise CapabilityError("content must be text <= 250000 bytes", "invalid_request")
+            updated = edit["content"]
+        else:
+            find = edit.get("find")
+            replace = edit.get("replace")
+            if not isinstance(find, str) or not find or not isinstance(replace, str):
+                raise CapabilityError("edit requires content or find/replace strings", "invalid_request")
+            occurrences = original.count(find)
+            if occurrences == 0:
+                raise CapabilityError("find string not present in " + rel_norm, "edit_not_applicable")
+            expected = int(edit.get("expected_occurrences", 1))
+            if occurrences != expected:
+                raise CapabilityError("find string occurs %d times (expected %d) in %s" % (occurrences, expected, rel_norm),
+                                      "edit_not_applicable")
+            updated = original.replace(find, replace)
+        if "\x00" in updated:
+            raise CapabilityError("refusing to write binary content", "invalid_request")
+        if rel_norm in staged and staged[rel_norm]["content"] != updated:
+            raise CapabilityError("conflicting staged edit for " + rel_norm, "conflict")
+        staged[rel_norm] = {"path": path, "content": updated,
+                            "before_sha256": _sha_bytes(original.encode("utf-8")),
+                            "after_sha256": _sha_bytes(updated.encode("utf-8")),
+                            "existed": path.exists()}
+    for rel_norm, item in sorted(staged.items()):
+        item["path"].parent.mkdir(parents=True, exist_ok=True)
+        item["path"].write_text(item["content"], encoding="utf-8")
+        changed.append({"path": rel_norm, "existed": item["existed"],
+                        "before_sha256": item["before_sha256"], "after_sha256": item["after_sha256"]})
+    diff_material = [[c["path"], c["before_sha256"], c["after_sha256"]] for c in changed]
+    return {"changed": changed, "diff_digest": "sha256:" + _sha_bytes(_canon(diff_material)),
+            "files_changed": len(changed)}
+
+
+_UNITTEST_TARGET = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_./-]{0,200}$")
+
+
+def _validate_test_argv(argv):
+    if not isinstance(argv, list) or not argv or any(not isinstance(a, str) for a in argv):
+        raise CapabilityError("argv must be a list of strings", "invalid_request")
+    if argv[0] not in ("python3", "python"):
+        raise CapabilityError("only python executables are allowed", "permission_denied")
+    if len(argv) < 4 or argv[1:3] != ["-m", "unittest"]:
+        raise CapabilityError("only 'python -m unittest' invocations are allowed", "permission_denied")
+    rest = argv[3:]
+    cleaned = ["-m", "unittest"]
+    i = 0
+    while i < len(rest):
+        token = rest[i]
+        if token == "-v":
+            cleaned.append(token); i += 1; continue
+        if token == "discover":
+            cleaned.append(token); i += 1
+            while i < len(rest):
+                flag = rest[i]
+                if flag in ("-s", "-p", "-t") and i + 1 < len(rest):
+                    value = rest[i + 1]
+                    pattern_ok = bool(re.match(r"^[A-Za-z0-9_*?.\-]{1,100}$", value))
+                    if not (pattern_ok if flag == "-p" else _UNITTEST_TARGET.match(value)):
+                        raise CapabilityError("unsafe discover argument", "permission_denied")
+                    cleaned.extend([flag, value]); i += 2
+                else:
+                    raise CapabilityError("unsupported discover argument", "permission_denied")
+            break
+        if not _UNITTEST_TARGET.match(token) or ".." in token:
+            raise CapabilityError("unsafe unittest target", "permission_denied")
+        cleaned.append(token); i += 1
+    return cleaned
+
+
+def _test_execute(root, payload, limits):
+    _check_input(payload)
+    payload = payload or {}
+    argv = _validate_test_argv(payload.get("argv"))
+    timeout = int(payload.get("timeout_seconds", (limits or {}).get("timeout_seconds", 120)))
+    if timeout < 1 or timeout > 300:
+        raise CapabilityError("timeout_seconds must be 1..300", "invalid_request")
+    python = shutil.which("python3") or shutil.which("python") or sys.executable
+    if not python:
+        raise CapabilityError("python interpreter not available", "execution_unavailable")
+    env = {"PATH": "/usr/bin:/bin:/usr/local/bin", "PYTHONDONTWRITEBYTECODE": "1",
+           "HOME": str(root), "LANG": "C.UTF-8"}
+    started = time.time()
+    try:
+        proc = subprocess.run([python] + argv, cwd=str(root), env=env,
+                              capture_output=True, text=True, timeout=timeout)
+    except FileNotFoundError:
+        raise CapabilityError("interpreter not found", "execution_unavailable")
+    except subprocess.TimeoutExpired as exc:
+        return {"status": "timeout", "exit_code": None, "verified": False,
+                "stdout_tail": (exc.stdout or "")[-2000:] if isinstance(exc.stdout, str) else "",
+                "stderr_tail": (exc.stderr or "")[-2000:] if isinstance(exc.stderr, str) else "",
+                "duration_ms": int((time.time() - started) * 1000), "executed": False,
+                "argv_sha256": _sha_bytes(_canon(argv))}
+    except OSError as exc:
+        # e.g. platforms that do not permit child processes (iOS): report, do not crash
+        return {"status": "execution_unavailable", "exit_code": None, "verified": False,
+                "error_code": "processes_unsupported" if getattr(exc, "errno", None) == 45 else "os_error",
+                "error_message": type(exc).__name__, "stdout_tail": "", "stderr_tail": "",
+                "duration_ms": int((time.time() - started) * 1000), "executed": False,
+                "argv_sha256": _sha_bytes(_canon(argv))}
+    out = proc.stdout or ""
+    err = proc.stderr or ""
+    passed = proc.returncode == 0
+    return {"status": "passed" if passed else "failed", "exit_code": proc.returncode,
+            "verified": passed, "stdout_tail": out[-2000:], "stderr_tail": err[-2000:],
+            "duration_ms": int((time.time() - started) * 1000), "executed": True,
+            "argv_sha256": _sha_bytes(_canon(argv))}
+
+
+def _checkpoint_id(task_id):
+    safe = re.sub(r"[^A-Za-z0-9_.-]", "_", str(task_id or "task"))[:80] or "task"
+    return "cp_" + safe + "_" + time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
+
+
+def _checkpoint(root, payload, identity):
+    _check_input(payload)
+    payload = payload or {}
+    task_id = payload.get("task_id") or identity.get("task_id")
+    if not isinstance(task_id, str) or not task_id:
+        raise CapabilityError("task_id required", "invalid_request")
+    note = str(payload.get("note") or "")[:2000]
+    files = payload.get("files") or []
+    if not isinstance(files, list):
+        raise CapabilityError("files must be a list", "invalid_request")
+    digests = {}
+    for rel in files[:200]:
+        path = _rel_path(root, rel)
+        if path.is_file() and not path.is_symlink():
+            digests[path.relative_to(root).as_posix()] = _sha_bytes(path.read_bytes())
+    cp_id = _checkpoint_id(task_id)
+    body = {"schema": "ergynth.engineering-checkpoint/v1", "checkpoint_id": cp_id,
+            "task_id": task_id, "agent_id": identity.get("agent_id", ""), "note": note,
+            "file_digests": digests, "created_at": _now()}
+    body["digest"] = "sha256:" + _sha_bytes(_canon(body))
+    directory = root / CHECKPOINT_DIR
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / (cp_id + ".json")).write_text(json.dumps(body, sort_keys=True, indent=1), encoding="utf-8")
+    return {"checkpoint": body}
+
+
+def _verify(root, payload):
+    _check_input(payload)
+    payload = payload or {}
+    cp_id = payload.get("checkpoint_id")
+    if not isinstance(cp_id, str) or not re.match(r"^cp_[A-Za-z0-9_.-]+$", cp_id):
+        raise CapabilityError("checkpoint_id required", "invalid_request")
+    path = _rel_path(root, CHECKPOINT_DIR + "/" + cp_id + ".json")
+    if not path.is_file():
+        raise CapabilityError("checkpoint not found", "not_found")
+    body = json.loads(path.read_text(encoding="utf-8"))
+    claimed = body.get("digest")
+    recomputed = "sha256:" + _sha_bytes(_canon({k: v for k, v in body.items() if k != "digest"}))
+    return {"checkpoint_id": cp_id, "digest_valid": claimed == recomputed,
+            "checkpoint": body, "valid": claimed == recomputed}
+
+
+def _check_input(payload):
+    if payload is not None and len(_canon(payload)) > MAX_INPUT_BYTES:
+        raise CapabilityError("payload too large", "payload_too_large")
+
+
+_HANDLERS = {
+    "engineering.discover": _discover,
+    "engineering.source_read": _source_read,
+    "engineering.test_discover": _test_discover,
+    "engineering.plan": _plan,
+    "engineering.work_package": _work_package,
+    "engineering.implement": _implement,
+    "engineering.test_execute": _test_execute,
+    "engineering.verify": _verify,
+    "engineering.checkpoint": _checkpoint,
+}
+
+
+def dispatch(capability, payload, *, root, task_id="", agent_id="", limits=None):
+    """Execute one bounded capability. Returns a structured envelope."""
+    payload = payload if isinstance(payload, dict) else {}
+    if capability not in CAPABILITIES:
+        return {"ok": False, "capability": str(capability), "error": {
+            "code": "capability_unavailable", "message": "unknown capability: " + str(capability)[:80]}}
+    payload_sha = _sha_bytes(_canon(payload))
+    try:
+        workspace = _root(root)
+        handler = _HANDLERS[capability]
+        if capability == "engineering.test_execute":
+            result = handler(workspace, payload, limits)
+        elif capability == "engineering.checkpoint":
+            result = handler(workspace, payload, {"task_id": task_id, "agent_id": agent_id})
+        else:
+            result = handler(workspace, payload)
+    except CapabilityError as exc:
+        return {"ok": False, "capability": capability, "task_id": task_id, "agent_id": agent_id,
+                "error": {"code": exc.code, "message": str(exc)[:500]},
+                "evidence": {"schema": SCHEMA, "payload_sha256": payload_sha}}
+    except (OSError, ValueError) as exc:
+        return {"ok": False, "capability": capability, "task_id": task_id, "agent_id": agent_id,
+                "error": {"code": "io_error", "message": type(exc).__name__ + ": " + str(exc)[:300]},
+                "evidence": {"schema": SCHEMA, "payload_sha256": payload_sha}}
+    result_sha = _sha_bytes(_canon(result))
+    evidence = {"schema": SCHEMA, "capability": capability, "task_id": task_id, "agent_id": agent_id,
+                "payload_sha256": payload_sha, "result_sha256": result_sha,
+                "permission": CAPABILITIES[capability]["permission"],
+                "writes": CAPABILITIES[capability]["writes"], "recorded_at": _now()}
+    evidence["evidence_digest"] = "sha256:" + _sha_bytes(_canon(evidence))
+    return {"ok": True, "capability": capability, "task_id": task_id, "agent_id": agent_id,
+            "result": result, "evidence": evidence, "evidence_digest": evidence["evidence_digest"]}
