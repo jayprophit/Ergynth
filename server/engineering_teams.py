@@ -8,8 +8,30 @@ and overlaps are recorded honestly.
 """
 from __future__ import annotations
 
-import concurrent.futures, hashlib, json, secrets, threading, time
+import concurrent.futures, hashlib, json, re, secrets, threading, time
 from . import ai_runtime, ai_teams, native_tools, tools
+
+# Stage 108: credential-shaped content must never be persisted into team messages,
+# private/shared team memory or derived evidence. Patterns are deliberately narrow
+# (well-known credential prefixes and authorization headers) to avoid mangling prose.
+_SENSITIVE_PATTERNS = (
+    re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
+    re.compile(r"(?i)\bbearer\s+[A-Za-z0-9._~+/=-]{8,}"),
+    re.compile(r"\bsk-[A-Za-z0-9_-]{8,}"),
+    re.compile(r"\b(?:ghp|gho|ghu|ghs|ghr|github_pat)_[A-Za-z0-9_]{10,}"),
+    re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
+)
+
+
+def redact_sensitive(text):
+    """Replace credential-shaped substrings with [REDACTED]; returns (text, count)."""
+    if not isinstance(text, str):
+        return text, 0
+    count = 0
+    for pattern in _SENSITIVE_PATTERNS:
+        text, n = pattern.subn("[REDACTED]", text)
+        count += n
+    return text, count
 
 EXTRA_ROLES = {
     "main_orchestrator": "Decompose objectives, select the minimum suitable team, coordinate and summarise.",
@@ -143,15 +165,18 @@ def _persist_task_state(conn, task_id: str, *, status: str, error: str = "", res
 
 def _write_memory(conn, run_id: str, tenant_id: str, role: str, scope: str, key: str, value):
     val = json.dumps(value, sort_keys=True)
+    safe_val, _ = redact_sensitive(val)
     conn.execute("INSERT INTO team_agent_memory (id,run_id,tenant_id,agent_role,scope,mem_key,value_json,digest,created_at) VALUES (?,?,?,?,?,?,?,?,?)",
-                 ("tam_" + secrets.token_hex(8), run_id, tenant_id, role, scope, key, val, _digest(value), ai_teams._now()))
+                 ("tam_" + secrets.token_hex(8), run_id, tenant_id, role, scope, key, safe_val, _digest(safe_val), ai_teams._now()))
     conn.commit()
 
 
 def _record_message(conn, run_id: str, tenant_id: str, from_role: str, to_role: str, kind: str, content: str):
+    safe_content, _ = redact_sensitive(str(content))
+    safe_content = safe_content[:4000]
     conn.execute("INSERT INTO team_agent_messages (id,run_id,tenant_id,from_role,to_role,kind,content,digest,created_at) VALUES (?,?,?,?,?,?,?,?,?)",
                  ("tmsg_" + secrets.token_hex(8), run_id, tenant_id, from_role, to_role or "", kind,
-                  content[:4000], _digest(content), ai_teams._now()))
+                  safe_content, _digest(safe_content), ai_teams._now()))
     conn.commit()
 
 
