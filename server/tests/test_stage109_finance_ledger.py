@@ -37,7 +37,7 @@ class FinanceLedgerTests(unittest.TestCase):
         for t in ("fin_accounts", "fin_journal_entries", "fin_postings", "fin_allocation_policies",
                   "fin_positions", "fin_sim_trades", "fin_reinvestments"):
             self.assertIn(t, names)
-        self.assertGreaterEqual(self.d.expected_version(), 31)
+        self.assertGreaterEqual(self.d.expected_version(), 32)
 
     def test_double_entry_balance_and_idempotency(self):
         res = self._fund(50000)
