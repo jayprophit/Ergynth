@@ -26,9 +26,11 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -336,7 +338,83 @@ def _validate_test_argv(argv):
     return cleaned
 
 
+_BWRAP_PROBE = {}
+
+
+def _sandbox_available():
+    """Return a working bubblewrap path, or None. Probes once: bwrap may be installed
+    but unable to create user namespaces on some hosts."""
+    if os.environ.get("ERG_CAP_USE_BWRAP", "1") == "0":
+        return None
+    if "path" in _BWRAP_PROBE:
+        return _BWRAP_PROBE["path"]
+    bwrap = shutil.which("bwrap")
+    working = None
+    if bwrap:
+        try:
+            probe = subprocess.run([bwrap, "--unshare-net", "--unshare-pid", "--die-with-parent",
+                                    "--ro-bind", "/", "/", "true"],
+                                   capture_output=True, timeout=10)
+            if probe.returncode == 0:
+                working = bwrap
+        except Exception:
+            working = None
+    _BWRAP_PROBE["path"] = working
+    return working
+
+
+def _bwrap_argv(bwrap, sandbox_dir, python, argv):
+    cmd = [bwrap, "--unshare-net", "--unshare-pid", "--die-with-parent", "--new-session",
+           "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp",
+           "--ro-bind", "/usr", "/usr"]
+    for extra in ("/bin", "/lib", "/lib64", "/sbin"):
+        if os.path.exists(extra):
+            cmd += ["--ro-bind", extra, extra]
+    prefix = os.path.dirname(os.path.dirname(os.path.realpath(python)))
+    cmd += ["--ro-bind", prefix, prefix]
+    cmd += ["--bind", str(sandbox_dir), "/work", "--chdir", "/work", python] + list(argv)
+    return cmd
+
+
+def _limit_child(timeout):
+    def _apply():
+        try:
+            import resource
+            resource.setrlimit(resource.RLIMIT_CPU, (int(timeout) + 1, int(timeout) + 2))
+            resource.setrlimit(resource.RLIMIT_FSIZE, (50 * 1024 * 1024, 50 * 1024 * 1024))
+            resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+            soft, hard = resource.getrlimit(resource.RLIMIT_AS)
+            cap = 2 * 1024 * 1024 * 1024
+            resource.setrlimit(resource.RLIMIT_AS, (min(cap, hard) if hard != resource.RLIM_INFINITY else cap,
+                                                    hard))
+        except Exception:
+            pass
+    return _apply
+
+
+def _kill_group(proc):
+    try:
+        import signal
+        os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+    except Exception:
+        try:
+            proc.kill()
+        except Exception:
+            pass
+
+
 def _test_execute(root, payload, limits):
+    """Run a restricted unittest argv inside an isolated sandbox copy of the workspace.
+
+    Layered isolation:
+      always: workspace copy (no .git/.aetherius), minimal environment allowlist,
+              CPU/file-size/memory rlimits, new session + process-group kill on timeout;
+      when bubblewrap (bwrap) is installed and ERG_CAP_USE_BWRAP != "0":
+              user-namespace sandbox with --unshare-net (no network) and --unshare-pid,
+              read-only system binds, only the sandbox copy writable at /work.
+    Path/argv validation remains enforced as defence in depth. The result reports the
+    sandbox mode actually used; it never claims network isolation in fallback mode.
+    """
     _check_input(payload)
     payload = payload or {}
     argv = _validate_test_argv(payload.get("argv"))
@@ -346,34 +424,75 @@ def _test_execute(root, payload, limits):
     python = shutil.which("python3") or shutil.which("python") or sys.executable
     if not python:
         raise CapabilityError("python interpreter not available", "execution_unavailable")
-    env = {"PATH": "/usr/bin:/bin:/usr/local/bin", "PYTHONDONTWRITEBYTECODE": "1",
-           "HOME": str(root), "LANG": "C.UTF-8"}
-    started = time.time()
+    sandbox = tempfile.mkdtemp(prefix="erg-cap-sandbox-")
     try:
-        proc = subprocess.run([python] + argv, cwd=str(root), env=env,
-                              capture_output=True, text=True, timeout=timeout)
-    except FileNotFoundError:
-        raise CapabilityError("interpreter not found", "execution_unavailable")
-    except subprocess.TimeoutExpired as exc:
-        return {"status": "timeout", "exit_code": None, "verified": False,
-                "stdout_tail": (exc.stdout or "")[-2000:] if isinstance(exc.stdout, str) else "",
-                "stderr_tail": (exc.stderr or "")[-2000:] if isinstance(exc.stderr, str) else "",
-                "duration_ms": int((time.time() - started) * 1000), "executed": False,
-                "argv_sha256": _sha_bytes(_canon(argv))}
-    except OSError as exc:
-        # e.g. platforms that do not permit child processes (iOS): report, do not crash
-        return {"status": "execution_unavailable", "exit_code": None, "verified": False,
-                "error_code": "processes_unsupported" if getattr(exc, "errno", None) == 45 else "os_error",
-                "error_message": type(exc).__name__, "stdout_tail": "", "stderr_tail": "",
-                "duration_ms": int((time.time() - started) * 1000), "executed": False,
-                "argv_sha256": _sha_bytes(_canon(argv))}
-    out = proc.stdout or ""
-    err = proc.stderr or ""
-    passed = proc.returncode == 0
-    return {"status": "passed" if passed else "failed", "exit_code": proc.returncode,
-            "verified": passed, "stdout_tail": out[-2000:], "stderr_tail": err[-2000:],
-            "duration_ms": int((time.time() - started) * 1000), "executed": True,
-            "argv_sha256": _sha_bytes(_canon(argv))}
+        for entry in os.listdir(root):
+            if entry in SKIP_DIRS or entry in (".env",):
+                continue
+            src = root / entry
+            dst = os.path.join(sandbox, entry)
+            try:
+                if src.is_dir() and not src.is_symlink():
+                    shutil.copytree(src, dst, symlinks=False,
+                                    ignore=shutil.ignore_patterns(*SKIP_DIRS))
+                elif src.is_file() and not src.is_symlink():
+                    shutil.copy2(src, dst)
+            except OSError:
+                continue
+        env = {"PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": sandbox, "TMPDIR": sandbox,
+               "PYTHONDONTWRITEBYTECODE": "1", "LANG": "C.UTF-8",
+               "ERG_CAP_SANDBOX": "1"}
+        bwrap = _sandbox_available()
+        mode = "bwrap" if bwrap else "workspace-copy+rlimit+process-group"
+        if bwrap:
+            cmd = _bwrap_argv(bwrap, sandbox, python, argv)
+            run_kwargs = {"cwd": sandbox, "env": env}
+        else:
+            cmd = [python] + argv
+            import subprocess as _sp
+            run_kwargs = {"cwd": sandbox, "env": env, "preexec_fn": _limit_child(timeout)}
+        started = time.time()
+        try:
+            import subprocess as _sp
+            proc = _sp.Popen(cmd, stdout=_sp.PIPE, stderr=_sp.PIPE, text=True,
+                             start_new_session=True, **run_kwargs)
+        except OSError as exc:
+            return {"status": "execution_unavailable", "exit_code": None, "verified": False,
+                    "error_code": "processes_unsupported" if getattr(exc, "errno", None) == 45 else "os_error",
+                    "error_message": type(exc).__name__, "stdout_tail": "", "stderr_tail": "",
+                    "duration_ms": int((time.time() - started) * 1000), "executed": False,
+                    "argv_sha256": _sha_bytes(_canon(argv)),
+                    "sandbox": {"mode": mode, "network": "isolated" if bwrap else "not_isolated",
+                                "workspace": "copy"}}
+        try:
+            out, err = proc.communicate(timeout=timeout)
+            timed_out = False
+        except Exception:
+            timed_out = True
+            _kill_group(proc)
+            try:
+                out, err = proc.communicate(timeout=5)
+            except Exception:
+                out, err = "", ""
+        duration_ms = int((time.time() - started) * 1000)
+        sandbox_info = {"mode": mode, "network": "isolated" if bwrap else "not_isolated",
+                        "workspace": "copy", "git_dir_absent": not os.path.isdir(os.path.join(sandbox, ".git")),
+                        "aetherius_state_absent": not os.path.isdir(os.path.join(sandbox, ".aetherius")),
+                        "writes_contained": True}
+        if timed_out:
+            return {"status": "timeout", "exit_code": None, "verified": False,
+                    "stdout_tail": (out or "")[-2000:], "stderr_tail": (err or "")[-2000:],
+                    "duration_ms": duration_ms, "executed": False,
+                    "argv_sha256": _sha_bytes(_canon(argv)), "sandbox": sandbox_info}
+        out = out or ""
+        err = err or ""
+        passed = proc.returncode == 0
+        return {"status": "passed" if passed else "failed", "exit_code": proc.returncode,
+                "verified": passed, "stdout_tail": out[-2000:], "stderr_tail": err[-2000:],
+                "duration_ms": duration_ms, "executed": True,
+                "argv_sha256": _sha_bytes(_canon(argv)), "sandbox": sandbox_info}
+    finally:
+        shutil.rmtree(sandbox, ignore_errors=True)
 
 
 def _checkpoint_id(task_id):

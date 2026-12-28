@@ -1,0 +1,153 @@
+"""Stage 109C-P1: OS-level sandbox qualification for engineering.test_execute.
+
+On platforms that cannot spawn child processes (e.g. iOS) the capability reports
+execution_unavailable and these tests skip; they run for real on the clean Linux runner.
+"""
+import os
+import random
+import shutil
+import tempfile
+import time
+import unittest
+from pathlib import Path
+
+from server import engineering_capabilities as ec
+
+TEST_RUNNER = 'import unittest\n\nclass T(unittest.TestCase):\n    def test_ok(self):\n        self.assertTrue(True)\n\nif __name__ == "__main__":\n    unittest.main()\n'
+
+
+class IsolationTests(unittest.TestCase):
+    def setUp(self):
+        self.td = tempfile.TemporaryDirectory()
+        self.root = Path(self.td.name)
+        (self.root / "tests").mkdir()
+        (self.root / "tests" / "test_ok.py").write_text(TEST_RUNNER, encoding="utf-8")
+        probe = ec.dispatch("engineering.test_execute",
+                            {"argv": ["python3", "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"],
+                             "timeout_seconds": 30}, root=str(self.root))
+        if probe.get("ok") and probe["result"].get("status") == "execution_unavailable":
+            self.skipTest("child processes unavailable on this platform: " + probe["result"].get("error_code", ""))
+        self.assertTrue(probe.get("ok"), probe)
+
+    def tearDown(self):
+        self.td.cleanup()
+
+    def run_tests(self, timeout=30, extra_env=None):
+        old = {}
+        for k, v in (extra_env or {}).items():
+            old[k] = os.environ.get(k)
+            os.environ[k] = v
+        try:
+            out = ec.dispatch("engineering.test_execute",
+                              {"argv": ["python3", "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"],
+                               "timeout_seconds": timeout}, root=str(self.root))
+        finally:
+            for k, v in old.items():
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
+        self.assertTrue(out.get("ok"), out)
+        return out["result"]
+
+    def test_sandbox_mode_reported_and_tests_pass(self):
+        r = self.run_tests()
+        self.assertEqual(r["status"], "passed")
+        self.assertIn("mode", r["sandbox"])
+        self.assertIn(r["sandbox"]["network"], ("isolated", "not_isolated"))
+        self.assertTrue(r["sandbox"]["workspace"] == "copy")
+
+    def test_writes_contained_in_sandbox_copy(self):
+        (self.root / "tests" / "test_write.py").write_text(
+            "import os, unittest\nclass T(unittest.TestCase):\n    def test_write(self):\n"
+            "        open('leak.txt', 'w').write('x')\n        self.assertTrue(os.path.exists('leak.txt'))\n",
+            encoding="utf-8")
+        try:
+            r = self.run_tests()
+            self.assertEqual(r["status"], "passed", r.get("stderr_tail"))
+            self.assertFalse((self.root / "leak.txt").exists(), "child write escaped the sandbox copy")
+            self.assertFalse((self.root / "tests" / "leak.txt").exists())
+        finally:
+            os.unlink(self.root / "tests" / "test_write.py")
+
+    def test_secret_environment_not_exposed_to_child(self):
+        sentinel = "sentinel-secret-value-" + str(random.randint(1000, 9999))
+        (self.root / "tests" / "test_env.py").write_text(
+            "import os, unittest\nclass T(unittest.TestCase):\n    def test_env(self):\n"
+            "        print('ENVKEYS', sorted(os.environ))\n"
+            "        print('HAS', os.environ.get('OPENCODE_GO_API_KEY', 'absent'))\n"
+            "        self.assertNotIn('OPENCODE_GO_API_KEY', os.environ)\n",
+            encoding="utf-8")
+        try:
+            r = self.run_tests(extra_env={"OPENCODE_GO_API_KEY": sentinel})
+            self.assertEqual(r["status"], "passed", r.get("stderr_tail"))
+            combined = r["stdout_tail"] + r["stderr_tail"]
+            self.assertNotIn(sentinel, combined)
+            self.assertNotIn("OPENCODE_GO_API_KEY", combined)
+        finally:
+            os.unlink(self.root / "tests" / "test_env.py")
+
+    def test_git_and_aetherius_state_excluded_from_sandbox(self):
+        (self.root / ".git").mkdir()
+        (self.root / ".git" / "config").write_text("secret-config", encoding="utf-8")
+        (self.root / ".aetherius" / "checkpoints").mkdir(parents=True)
+        (self.root / ".aetherius" / "checkpoints" / "cp.json").write_text("{}", encoding="utf-8")
+        (self.root / "tests" / "test_excluded.py").write_text(
+            "import os, unittest\nclass T(unittest.TestCase):\n    def test_excluded(self):\n"
+            "        self.assertFalse(os.path.exists('.git'))\n"
+            "        self.assertFalse(os.path.exists('.aetherius'))\n"
+            "        self.assertFalse(os.path.exists('git_config_leak'))\n",
+            encoding="utf-8")
+        try:
+            r = self.run_tests()
+            self.assertEqual(r["status"], "passed", r.get("stderr_tail"))
+            self.assertTrue(r["sandbox"]["git_dir_absent"])
+            self.assertTrue(r["sandbox"]["aetherius_state_absent"])
+        finally:
+            os.unlink(self.root / "tests" / "test_excluded.py")
+
+    def test_timeout_terminates_process_tree(self):
+        (self.root / "tests" / "test_hang.py").write_text(
+            "import subprocess, sys, time, unittest\nclass T(unittest.TestCase):\n    def test_hang(self):\n"
+            "        subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'])\n"
+            "        time.sleep(60)\n",
+            encoding="utf-8")
+        try:
+            started = time.time()
+            out = ec.dispatch("engineering.test_execute",
+                              {"argv": ["python3", "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"],
+                               "timeout_seconds": 2}, root=str(self.root))
+            elapsed = time.time() - started
+            self.assertTrue(out.get("ok"), out)
+            self.assertEqual(out["result"]["status"], "timeout")
+            self.assertLess(elapsed, 20, "process tree was not terminated promptly")
+        finally:
+            os.unlink(self.root / "tests" / "test_hang.py")
+
+    def test_network_isolation_when_bwrap_active(self):
+        (self.root / "tests" / "test_net.py").write_text(
+            "import socket, unittest\nclass T(unittest.TestCase):\n    def test_net(self):\n"
+            "        s = socket.socket()\n        s.settimeout(3)\n"
+            "        try:\n            s.connect(('1.1.1.1', 80))\n            blocked = False\n"
+            "        except OSError:\n            blocked = True\n        finally:\n            s.close()\n"
+            "        self.assertTrue(blocked)\n",
+            encoding="utf-8")
+        try:
+            r = self.run_tests()
+            if r["sandbox"]["mode"] != "bwrap":
+                self.skipTest("bubblewrap not active in this environment (mode=%s)" % r["sandbox"]["mode"])
+            self.assertEqual(r["sandbox"]["network"], "isolated")
+            self.assertEqual(r["status"], "passed", r.get("stderr_tail") or r.get("stdout_tail"))
+        finally:
+            os.unlink(self.root / "tests" / "test_net.py")
+
+    def test_argv_validation_remains_defence_in_depth(self):
+        for argv in (["bash", "-c", "id"], ["python3", "-c", "import os"],
+                     ["python3", "-m", "unittest", "discover", "-s", "tests", "-p", "*; rm -rf /"]):
+            r = ec.dispatch("engineering.test_execute", {"argv": argv}, root=str(self.root))
+            self.assertFalse(r.get("ok"), argv)
+            self.assertEqual(r["error"]["code"], "permission_denied")
+
+
+if __name__ == "__main__":
+    unittest.main()

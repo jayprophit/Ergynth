@@ -36,6 +36,14 @@ jobs:
 
 CHECK_SCRIPT = """#!/usr/bin/env python3
 import json
+
+
+def _write_evidence(ev):
+    os.makedirs(os.path.join(ROOT, "docs", "evidence"), exist_ok=True)
+    with open(os.path.join(ROOT, "docs", "evidence", "stage109c-ai-engineering.json"), "w") as fh:
+        json.dump(ev, fh, indent=2, sort_keys=True)
+        fh.write("\n")
+
 def main():
     print(json.dumps({"ok": True, "count": 34, "duplicates": []}))
     return 0
@@ -68,7 +76,12 @@ def main():
           "review_assurance": "L3_same_family (same provider OpenCode Go; not independent verification)"}
     needed = "OPENROUTER_API_KEY" if os.environ.get("STAGE109C_PROVIDER", "opencode_go").lower() == "openrouter" else "OPENCODE_GO_API_KEY"
     if not os.environ.get(needed):
-        print(json.dumps({"ok": False, "error": needed + " not present in environment"}))
+        ev["status"] = "BLOCKED_CREDENTIAL"
+        ev["blocker"] = {"code": "BLOCKED_CREDENTIAL", "missing_env": needed,
+                         "detail": "provider credential not present in this execution environment; no value recorded",
+                         "remediation": "configure repository/environment secret or run in an environment holding the authorised credential"}
+        _write_evidence(ev)
+        print(json.dumps(ev["blocker"], sort_keys=True))
         return 2
     td = tempfile.TemporaryDirectory()
     path = os.path.join(td.name, "stage109c.db")
@@ -176,10 +189,7 @@ def main():
             td.cleanup()
         except Exception:
             pass
-    os.makedirs(os.path.join(ROOT, "docs", "evidence"), exist_ok=True)
-    with open(os.path.join(ROOT, "docs", "evidence", "stage109c-ai-engineering.json"), "w") as fh:
-        json.dump(ev, fh, indent=2, sort_keys=True)
-        fh.write("\n")
+    _write_evidence(ev)
     print(json.dumps({"qualified": ev.get("qualified"), "error": ev.get("error"),
                       "changed_paths": ev.get("changed_paths"),
                       "baseline_test": ev.get("baseline_test"), "post_team_test": ev.get("post_team_test"),
