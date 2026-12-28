@@ -10,8 +10,8 @@
     "head_commit": "d5e625cb0532d2d06622b76f185fc41b142fa2ecd5945368ded88fd5d0338575",
     "note": "Batch 5 implementation in PR #20 after PR #19; 311 tests, schema v20, all PR #19 checks green"
   },
-  "schema_version": 28,
-  "backend_tests": 397,
+  "schema_version": 29,
+  "backend_tests": 403,
   "requirements_registry": {
     "total": 630,
     "original_preserved": 590,
@@ -100,8 +100,8 @@
     "Native provider function calling live-qualified on OpenCode Go gpt-5.6-luna; other provider transports and independent verification remain outstanding. PostgreSQL remains scaffold; production DB qualified on SQLite."
   ],
   "next_work_packages": [
-    "Commit/merge Stage106, verify post-merge CI; record evidence.",
-    "Stage 107 controlled self-development with real Ergynth source feature and qualified publication; complete Stage105 remaining provider qualifications and Stage106 process/multi-host separation; Stage 108 blocker engine; Stage 109 Mission Control; Stage 110 visual creation; Stage 111 external tools; Stage 112 seven-project incl hive-mind-rea-template investigation; Stage 113 federation; Stage 114+ acceptance."
+    "Commit/merge Stage107/108 foundation PR, verify CI; run Hive profile qualification in actual Hive checkout/CI; reconcile Hive README ownership documentation via qualified PR.",
+    "Stage 107C-E live self-development on actual Ergynth source snapshot and controlled publication; Stage 109 cross-repo capabilities; Stage 110 Mission Control; remaining Stage112/113/114 work."
   ],
   "authorisation_controls": [
     "\u00a30 extra spend",
@@ -109,7 +109,7 @@
     "no repo rename",
     "preserve permanent IDs/history/evidence"
   ],
-  "backend_tests_note": "397 local tests, 5 iPad skips; Stage106 live multi-agent team and Stage105 live native tools qualified via authorised local Pi secret references",
+  "backend_tests_note": "403 local tests, 5 iPad skips; Linux CI executes skipped tests",
   "security_findings": [
     "FIXED: API allowed body-level approver/requester/delegator identity spoofing (could bypass separation of duties); now bound to authenticated principal with 403 identity_mismatch",
     "FIXED: expired approval decision raised and rolled back expiry transition; now persists expired status",
@@ -871,5 +871,20 @@
       "Consequential approved execution and multi-provider live fallback not live-qualified"
     ],
     "spend_gbp": 0
+  },
+  "stage107": {
+    "status": "A_PROFILE_AND_108_SCHEDULER_AND_107_FOUNDATIONS_IMPLEMENTED_BRANCH_READY",
+    "evidence": "docs/evidence/stage107-hive-profile-scheduler-selfdev.json",
+    "hive_profile_fixed": true,
+    "requirements_scheduler": true,
+    "self_dev_foundations": true,
+    "live_self_development_qualified": false,
+    "honest_gaps": [
+      "genuine AI-generated self-development change against actual Ergynth source",
+      "live branch/PR publication engine qualification",
+      "CI failure repair loop",
+      "independent cross-provider verification",
+      "project dependency enforcement/equipment allocation live AI implementation"
+    ]
   }
 }
