@@ -1,6 +1,6 @@
 {
   "schema": "ergynth.owner-capability-expansion/v1",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "created_at": "2026-12-28",
   "source_reference": "Owner requirement expansion: Analyse de site web + autonomous capital management addendum (28 December 2026)",
   "relationship_to_locked_registries": {
@@ -87,6 +87,150 @@
       "title": "Autonomous Capital Management",
       "canonical_project": "Ergynth",
       "child_count": 15
+    },
+    {
+      "id": "EXP-FIN-AI",
+      "title": "Financial capability FIN-AI",
+      "canonical_project": "Ergynth",
+      "child_count": 3
+    },
+    {
+      "id": "EXP-FIN-INV",
+      "title": "Financial capability FIN-INV",
+      "canonical_project": "Ergynth",
+      "child_count": 3
+    },
+    {
+      "id": "EXP-FIN-TRD",
+      "title": "Financial capability FIN-TRD",
+      "canonical_project": "Ergynth",
+      "child_count": 3
+    },
+    {
+      "id": "EXP-FIN-HFT",
+      "title": "Financial capability FIN-HFT",
+      "canonical_project": "Ergynth",
+      "child_count": 3
+    },
+    {
+      "id": "EXP-FIN-FLASH",
+      "title": "Financial capability FIN-FLASH",
+      "canonical_project": "Ergynth",
+      "child_count": 3
+    },
+    {
+      "id": "EXP-FIN-SCALP",
+      "title": "Financial capability FIN-SCALP",
+      "canonical_project": "Ergynth",
+      "child_count": 3
+    },
+    {
+      "id": "EXP-FIN-ARB",
+      "title": "Financial capability FIN-ARB",
+      "canonical_project": "Ergynth",
+      "child_count": 3
+    },
+    {
+      "id": "EXP-FIN-XEX",
+      "title": "Financial capability FIN-XEX",
+      "canonical_project": "Ergynth",
+      "child_count": 3
+    },
+    {
+      "id": "EXP-FIN-DEX",
+      "title": "Financial capability FIN-DEX",
+      "canonical_project": "Ergynth",
+      "child_count": 3
+    },
+    {
+      "id": "EXP-FIN-FX",
+      "title": "Financial capability FIN-FX",
+      "canonical_project": "Ergynth",
+      "child_count": 3
+    },
+    {
+      "id": "EXP-FIN-QUANT",
+      "title": "Financial capability FIN-QUANT",
+      "canonical_project": "Ergynth",
+      "child_count": 3
+    },
+    {
+      "id": "EXP-FIN-PORT",
+      "title": "Financial capability FIN-PORT",
+      "canonical_project": "Ergynth",
+      "child_count": 3
+    },
+    {
+      "id": "EXP-FIN-RISK",
+      "title": "Financial capability FIN-RISK",
+      "canonical_project": "Ergynth",
+      "child_count": 3
+    },
+    {
+      "id": "EXP-FIN-CAP",
+      "title": "Financial capability FIN-CAP",
+      "canonical_project": "Ergynth",
+      "child_count": 3
+    },
+    {
+      "id": "EXP-FIN-ACC",
+      "title": "Financial capability FIN-ACC",
+      "canonical_project": "Ergynth",
+      "child_count": 3
+    },
+    {
+      "id": "EXP-FIN-TRE",
+      "title": "Financial capability FIN-TRE",
+      "canonical_project": "Ergynth",
+      "child_count": 3
+    },
+    {
+      "id": "EXP-FIN-REINV",
+      "title": "Financial capability FIN-REINV",
+      "canonical_project": "Ergynth",
+      "child_count": 3
+    },
+    {
+      "id": "EXP-FIN-DATA",
+      "title": "Financial capability FIN-DATA",
+      "canonical_project": "Ergynth",
+      "child_count": 3
+    },
+    {
+      "id": "EXP-FIN-SIM",
+      "title": "Financial capability FIN-SIM",
+      "canonical_project": "Ergynth",
+      "child_count": 3
+    },
+    {
+      "id": "EXP-FIN-BACK",
+      "title": "Financial capability FIN-BACK",
+      "canonical_project": "Ergynth",
+      "child_count": 3
+    },
+    {
+      "id": "EXP-FIN-EXEC",
+      "title": "Financial capability FIN-EXEC",
+      "canonical_project": "Ergynth",
+      "child_count": 3
+    },
+    {
+      "id": "EXP-FIN-HIVE",
+      "title": "Financial capability FIN-HIVE",
+      "canonical_project": "Ergynth",
+      "child_count": 3
+    },
+    {
+      "id": "EXP-FIN-MON",
+      "title": "Financial capability FIN-MON",
+      "canonical_project": "Ergynth",
+      "child_count": 3
+    },
+    {
+      "id": "EXP-FIN-GOV",
+      "title": "Financial capability FIN-GOV",
+      "canonical_project": "Ergynth",
+      "child_count": 3
     }
   ],
   "capabilities": [
@@ -4560,10 +4704,4235 @@
         "audit evidence",
         "no credential exposure"
       ]
+    },
+    {
+      "id": "EXP-FIN-AI",
+      "parent": null,
+      "title": "Financial capability FIN-AI",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "Permanent financial expansion FIN-AI",
+      "canonical_project": "Genesis",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "partial capital/trading simulation exists; full capability not implemented",
+      "missing_functionality": [
+        "predictive trading models",
+        "adaptive strategy learning and ensemble selection",
+        "autonomous financial analysis with uncertainty"
+      ],
+      "dependencies": [
+        "authorised providers/market data",
+        "risk engine",
+        "audit accounting"
+      ],
+      "decision": "build/adapt behind versioned interfaces; simulation default",
+      "third_party_licence": "verify before reuse",
+      "acceptance_criteria": "Qualified tests, risk controls, evidence and no real-money execution without authorisation",
+      "tests": [
+        "unit",
+        "integration",
+        "simulation",
+        "risk",
+        "tenant isolation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit",
+        "no credential/private-key exposure to models"
+      ]
+    },
+    {
+      "id": "EXP-FIN-AI-001",
+      "parent": "EXP-FIN-AI",
+      "title": "predictive trading models",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "predictive trading models",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "predictive trading models"
+      ],
+      "dependencies": [
+        "EXP-FIN-AI"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-AI-002",
+      "parent": "EXP-FIN-AI",
+      "title": "adaptive strategy learning and ensemble selection",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "adaptive strategy learning and ensemble selection",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "adaptive strategy learning and ensemble selection"
+      ],
+      "dependencies": [
+        "EXP-FIN-AI"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-AI-003",
+      "parent": "EXP-FIN-AI",
+      "title": "autonomous financial analysis with uncertainty",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "autonomous financial analysis with uncertainty",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "autonomous financial analysis with uncertainty"
+      ],
+      "dependencies": [
+        "EXP-FIN-AI"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-INV",
+      "parent": null,
+      "title": "Financial capability FIN-INV",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "Permanent financial expansion FIN-INV",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "partial capital/trading simulation exists; full capability not implemented",
+      "missing_functionality": [
+        "long-term investing",
+        "portfolio construction and asset allocation",
+        "opportunity discovery and wealth planning"
+      ],
+      "dependencies": [
+        "authorised providers/market data",
+        "risk engine",
+        "audit accounting"
+      ],
+      "decision": "build/adapt behind versioned interfaces; simulation default",
+      "third_party_licence": "verify before reuse",
+      "acceptance_criteria": "Qualified tests, risk controls, evidence and no real-money execution without authorisation",
+      "tests": [
+        "unit",
+        "integration",
+        "simulation",
+        "risk",
+        "tenant isolation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit",
+        "no credential/private-key exposure to models"
+      ]
+    },
+    {
+      "id": "EXP-FIN-INV-001",
+      "parent": "EXP-FIN-INV",
+      "title": "long-term investing",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "long-term investing",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "long-term investing"
+      ],
+      "dependencies": [
+        "EXP-FIN-INV"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-INV-002",
+      "parent": "EXP-FIN-INV",
+      "title": "portfolio construction and asset allocation",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "portfolio construction and asset allocation",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "portfolio construction and asset allocation"
+      ],
+      "dependencies": [
+        "EXP-FIN-INV"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-INV-003",
+      "parent": "EXP-FIN-INV",
+      "title": "opportunity discovery and wealth planning",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "opportunity discovery and wealth planning",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "opportunity discovery and wealth planning"
+      ],
+      "dependencies": [
+        "EXP-FIN-INV"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-TRD",
+      "parent": null,
+      "title": "Financial capability FIN-TRD",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "Permanent financial expansion FIN-TRD",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "partial capital/trading simulation exists; full capability not implemented",
+      "missing_functionality": [
+        "multi-strategy trading engine",
+        "entry/exit rules and concurrent strategy isolation",
+        "buy sell hold wait reduce rebalance suspend lifecycle"
+      ],
+      "dependencies": [
+        "authorised providers/market data",
+        "risk engine",
+        "audit accounting"
+      ],
+      "decision": "build/adapt behind versioned interfaces; simulation default",
+      "third_party_licence": "verify before reuse",
+      "acceptance_criteria": "Qualified tests, risk controls, evidence and no real-money execution without authorisation",
+      "tests": [
+        "unit",
+        "integration",
+        "simulation",
+        "risk",
+        "tenant isolation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit",
+        "no credential/private-key exposure to models"
+      ]
+    },
+    {
+      "id": "EXP-FIN-TRD-001",
+      "parent": "EXP-FIN-TRD",
+      "title": "multi-strategy trading engine",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "multi-strategy trading engine",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "multi-strategy trading engine"
+      ],
+      "dependencies": [
+        "EXP-FIN-TRD"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-TRD-002",
+      "parent": "EXP-FIN-TRD",
+      "title": "entry/exit rules and concurrent strategy isolation",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "entry/exit rules and concurrent strategy isolation",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "entry/exit rules and concurrent strategy isolation"
+      ],
+      "dependencies": [
+        "EXP-FIN-TRD"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-TRD-003",
+      "parent": "EXP-FIN-TRD",
+      "title": "buy sell hold wait reduce rebalance suspend lifecycle",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "buy sell hold wait reduce rebalance suspend lifecycle",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "buy sell hold wait reduce rebalance suspend lifecycle"
+      ],
+      "dependencies": [
+        "EXP-FIN-TRD"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-HFT",
+      "parent": null,
+      "title": "Financial capability FIN-HFT",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "Permanent financial expansion FIN-HFT",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "partial capital/trading simulation exists; full capability not implemented",
+      "missing_functionality": [
+        "deterministic tick processing research",
+        "latency/throughput benchmarks",
+        "ordered events and dropped-event accounting"
+      ],
+      "dependencies": [
+        "authorised providers/market data",
+        "risk engine",
+        "audit accounting"
+      ],
+      "decision": "build/adapt behind versioned interfaces; simulation default",
+      "third_party_licence": "verify before reuse",
+      "acceptance_criteria": "Qualified tests, risk controls, evidence and no real-money execution without authorisation",
+      "tests": [
+        "unit",
+        "integration",
+        "simulation",
+        "risk",
+        "tenant isolation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit",
+        "no credential/private-key exposure to models"
+      ]
+    },
+    {
+      "id": "EXP-FIN-HFT-001",
+      "parent": "EXP-FIN-HFT",
+      "title": "deterministic tick processing research",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "deterministic tick processing research",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "deterministic tick processing research"
+      ],
+      "dependencies": [
+        "EXP-FIN-HFT"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-HFT-002",
+      "parent": "EXP-FIN-HFT",
+      "title": "latency/throughput benchmarks",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "latency/throughput benchmarks",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "latency/throughput benchmarks"
+      ],
+      "dependencies": [
+        "EXP-FIN-HFT"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-HFT-003",
+      "parent": "EXP-FIN-HFT",
+      "title": "ordered events and dropped-event accounting",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "ordered events and dropped-event accounting",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "ordered events and dropped-event accounting"
+      ],
+      "dependencies": [
+        "EXP-FIN-HFT"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-FLASH",
+      "parent": null,
+      "title": "Financial capability FIN-FLASH",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "Permanent financial expansion FIN-FLASH",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "partial capital/trading simulation exists; full capability not implemented",
+      "missing_functionality": [
+        "low-latency opportunity detection",
+        "deterministic replay and latency measurement",
+        "no LLM in latency-critical execution path"
+      ],
+      "dependencies": [
+        "authorised providers/market data",
+        "risk engine",
+        "audit accounting"
+      ],
+      "decision": "build/adapt behind versioned interfaces; simulation default",
+      "third_party_licence": "verify before reuse",
+      "acceptance_criteria": "Qualified tests, risk controls, evidence and no real-money execution without authorisation",
+      "tests": [
+        "unit",
+        "integration",
+        "simulation",
+        "risk",
+        "tenant isolation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit",
+        "no credential/private-key exposure to models"
+      ]
+    },
+    {
+      "id": "EXP-FIN-FLASH-001",
+      "parent": "EXP-FIN-FLASH",
+      "title": "low-latency opportunity detection",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "low-latency opportunity detection",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "low-latency opportunity detection"
+      ],
+      "dependencies": [
+        "EXP-FIN-FLASH"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-FLASH-002",
+      "parent": "EXP-FIN-FLASH",
+      "title": "deterministic replay and latency measurement",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "deterministic replay and latency measurement",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "deterministic replay and latency measurement"
+      ],
+      "dependencies": [
+        "EXP-FIN-FLASH"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-FLASH-003",
+      "parent": "EXP-FIN-FLASH",
+      "title": "no LLM in latency-critical execution path",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "no LLM in latency-critical execution path",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "no LLM in latency-critical execution path"
+      ],
+      "dependencies": [
+        "EXP-FIN-FLASH"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-SCALP",
+      "parent": null,
+      "title": "Financial capability FIN-SCALP",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "Permanent financial expansion FIN-SCALP",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "partial capital/trading simulation exists; full capability not implemented",
+      "missing_functionality": [
+        "micro-move research",
+        "spread/momentum simulation",
+        "fee/slippage-aware profitability checks"
+      ],
+      "dependencies": [
+        "authorised providers/market data",
+        "risk engine",
+        "audit accounting"
+      ],
+      "decision": "build/adapt behind versioned interfaces; simulation default",
+      "third_party_licence": "verify before reuse",
+      "acceptance_criteria": "Qualified tests, risk controls, evidence and no real-money execution without authorisation",
+      "tests": [
+        "unit",
+        "integration",
+        "simulation",
+        "risk",
+        "tenant isolation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit",
+        "no credential/private-key exposure to models"
+      ]
+    },
+    {
+      "id": "EXP-FIN-SCALP-001",
+      "parent": "EXP-FIN-SCALP",
+      "title": "micro-move research",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "micro-move research",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "micro-move research"
+      ],
+      "dependencies": [
+        "EXP-FIN-SCALP"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-SCALP-002",
+      "parent": "EXP-FIN-SCALP",
+      "title": "spread/momentum simulation",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "spread/momentum simulation",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "spread/momentum simulation"
+      ],
+      "dependencies": [
+        "EXP-FIN-SCALP"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-SCALP-003",
+      "parent": "EXP-FIN-SCALP",
+      "title": "fee/slippage-aware profitability checks",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "fee/slippage-aware profitability checks",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "fee/slippage-aware profitability checks"
+      ],
+      "dependencies": [
+        "EXP-FIN-SCALP"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-ARB",
+      "parent": null,
+      "title": "Financial capability FIN-ARB",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "Permanent financial expansion FIN-ARB",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "partial capital/trading simulation exists; full capability not implemented",
+      "missing_functionality": [
+        "cross-exchange arbitrage",
+        "triangular and statistical arbitrage research",
+        "net-after-fees profitability and partial-fill modelling"
+      ],
+      "dependencies": [
+        "authorised providers/market data",
+        "risk engine",
+        "audit accounting"
+      ],
+      "decision": "build/adapt behind versioned interfaces; simulation default",
+      "third_party_licence": "verify before reuse",
+      "acceptance_criteria": "Qualified tests, risk controls, evidence and no real-money execution without authorisation",
+      "tests": [
+        "unit",
+        "integration",
+        "simulation",
+        "risk",
+        "tenant isolation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit",
+        "no credential/private-key exposure to models"
+      ]
+    },
+    {
+      "id": "EXP-FIN-ARB-001",
+      "parent": "EXP-FIN-ARB",
+      "title": "cross-exchange arbitrage",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "cross-exchange arbitrage",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "cross-exchange arbitrage"
+      ],
+      "dependencies": [
+        "EXP-FIN-ARB"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-ARB-002",
+      "parent": "EXP-FIN-ARB",
+      "title": "triangular and statistical arbitrage research",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "triangular and statistical arbitrage research",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "triangular and statistical arbitrage research"
+      ],
+      "dependencies": [
+        "EXP-FIN-ARB"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-ARB-003",
+      "parent": "EXP-FIN-ARB",
+      "title": "net-after-fees profitability and partial-fill modelling",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "net-after-fees profitability and partial-fill modelling",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "net-after-fees profitability and partial-fill modelling"
+      ],
+      "dependencies": [
+        "EXP-FIN-ARB"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-XEX",
+      "parent": null,
+      "title": "Financial capability FIN-XEX",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "Permanent financial expansion FIN-XEX",
+      "canonical_project": "Agent-Bridge",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "partial capital/trading simulation exists; full capability not implemented",
+      "missing_functionality": [
+        "unified multi-venue instrument model",
+        "fee/withdrawal/depth/settlement comparison",
+        "simulated multi-exchange order routing"
+      ],
+      "dependencies": [
+        "authorised providers/market data",
+        "risk engine",
+        "audit accounting"
+      ],
+      "decision": "build/adapt behind versioned interfaces; simulation default",
+      "third_party_licence": "verify before reuse",
+      "acceptance_criteria": "Qualified tests, risk controls, evidence and no real-money execution without authorisation",
+      "tests": [
+        "unit",
+        "integration",
+        "simulation",
+        "risk",
+        "tenant isolation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit",
+        "no credential/private-key exposure to models"
+      ]
+    },
+    {
+      "id": "EXP-FIN-XEX-001",
+      "parent": "EXP-FIN-XEX",
+      "title": "unified multi-venue instrument model",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "unified multi-venue instrument model",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "unified multi-venue instrument model"
+      ],
+      "dependencies": [
+        "EXP-FIN-XEX"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-XEX-002",
+      "parent": "EXP-FIN-XEX",
+      "title": "fee/withdrawal/depth/settlement comparison",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "fee/withdrawal/depth/settlement comparison",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "fee/withdrawal/depth/settlement comparison"
+      ],
+      "dependencies": [
+        "EXP-FIN-XEX"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-XEX-003",
+      "parent": "EXP-FIN-XEX",
+      "title": "simulated multi-exchange order routing",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "simulated multi-exchange order routing",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "simulated multi-exchange order routing"
+      ],
+      "dependencies": [
+        "EXP-FIN-XEX"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-DEX",
+      "parent": null,
+      "title": "Financial capability FIN-DEX",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "Permanent financial expansion FIN-DEX",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "partial capital/trading simulation exists; full capability not implemented",
+      "missing_functionality": [
+        "DEX quote and liquidity analysis",
+        "slippage/fee estimation",
+        "simulated settlement only; no private keys to models"
+      ],
+      "dependencies": [
+        "authorised providers/market data",
+        "risk engine",
+        "audit accounting"
+      ],
+      "decision": "build/adapt behind versioned interfaces; simulation default",
+      "third_party_licence": "verify before reuse",
+      "acceptance_criteria": "Qualified tests, risk controls, evidence and no real-money execution without authorisation",
+      "tests": [
+        "unit",
+        "integration",
+        "simulation",
+        "risk",
+        "tenant isolation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit",
+        "no credential/private-key exposure to models"
+      ]
+    },
+    {
+      "id": "EXP-FIN-DEX-001",
+      "parent": "EXP-FIN-DEX",
+      "title": "DEX quote and liquidity analysis",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "DEX quote and liquidity analysis",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "DEX quote and liquidity analysis"
+      ],
+      "dependencies": [
+        "EXP-FIN-DEX"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-DEX-002",
+      "parent": "EXP-FIN-DEX",
+      "title": "slippage/fee estimation",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "slippage/fee estimation",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "slippage/fee estimation"
+      ],
+      "dependencies": [
+        "EXP-FIN-DEX"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-DEX-003",
+      "parent": "EXP-FIN-DEX",
+      "title": "simulated settlement only; no private keys to models",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "simulated settlement only; no private keys to models",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "simulated settlement only; no private keys to models"
+      ],
+      "dependencies": [
+        "EXP-FIN-DEX"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-FX",
+      "parent": null,
+      "title": "Financial capability FIN-FX",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "Permanent financial expansion FIN-FX",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "partial capital/trading simulation exists; full capability not implemented",
+      "missing_functionality": [
+        "currency pair normalisation",
+        "FX quote and spread accounting",
+        "multi-currency settlement records"
+      ],
+      "dependencies": [
+        "authorised providers/market data",
+        "risk engine",
+        "audit accounting"
+      ],
+      "decision": "build/adapt behind versioned interfaces; simulation default",
+      "third_party_licence": "verify before reuse",
+      "acceptance_criteria": "Qualified tests, risk controls, evidence and no real-money execution without authorisation",
+      "tests": [
+        "unit",
+        "integration",
+        "simulation",
+        "risk",
+        "tenant isolation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit",
+        "no credential/private-key exposure to models"
+      ]
+    },
+    {
+      "id": "EXP-FIN-FX-001",
+      "parent": "EXP-FIN-FX",
+      "title": "currency pair normalisation",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "currency pair normalisation",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "currency pair normalisation"
+      ],
+      "dependencies": [
+        "EXP-FIN-FX"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-FX-002",
+      "parent": "EXP-FIN-FX",
+      "title": "FX quote and spread accounting",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "FX quote and spread accounting",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "FX quote and spread accounting"
+      ],
+      "dependencies": [
+        "EXP-FIN-FX"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-FX-003",
+      "parent": "EXP-FIN-FX",
+      "title": "multi-currency settlement records",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "multi-currency settlement records",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "multi-currency settlement records"
+      ],
+      "dependencies": [
+        "EXP-FIN-FX"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-QUANT",
+      "parent": null,
+      "title": "Financial capability FIN-QUANT",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "Permanent financial expansion FIN-QUANT",
+      "canonical_project": "Genesis",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "partial capital/trading simulation exists; full capability not implemented",
+      "missing_functionality": [
+        "statistical model registry",
+        "backtest/forward evaluation",
+        "benchmark and anti-overfit metrics"
+      ],
+      "dependencies": [
+        "authorised providers/market data",
+        "risk engine",
+        "audit accounting"
+      ],
+      "decision": "build/adapt behind versioned interfaces; simulation default",
+      "third_party_licence": "verify before reuse",
+      "acceptance_criteria": "Qualified tests, risk controls, evidence and no real-money execution without authorisation",
+      "tests": [
+        "unit",
+        "integration",
+        "simulation",
+        "risk",
+        "tenant isolation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit",
+        "no credential/private-key exposure to models"
+      ]
+    },
+    {
+      "id": "EXP-FIN-QUANT-001",
+      "parent": "EXP-FIN-QUANT",
+      "title": "statistical model registry",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "statistical model registry",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "statistical model registry"
+      ],
+      "dependencies": [
+        "EXP-FIN-QUANT"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-QUANT-002",
+      "parent": "EXP-FIN-QUANT",
+      "title": "backtest/forward evaluation",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "backtest/forward evaluation",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "backtest/forward evaluation"
+      ],
+      "dependencies": [
+        "EXP-FIN-QUANT"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-QUANT-003",
+      "parent": "EXP-FIN-QUANT",
+      "title": "benchmark and anti-overfit metrics",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "benchmark and anti-overfit metrics",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "benchmark and anti-overfit metrics"
+      ],
+      "dependencies": [
+        "EXP-FIN-QUANT"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-PORT",
+      "parent": null,
+      "title": "Financial capability FIN-PORT",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "Permanent financial expansion FIN-PORT",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "partial capital/trading simulation exists; full capability not implemented",
+      "missing_functionality": [
+        "holdings and cash accounting",
+        "allocation and rebalancing",
+        "performance and drawdown reporting"
+      ],
+      "dependencies": [
+        "authorised providers/market data",
+        "risk engine",
+        "audit accounting"
+      ],
+      "decision": "build/adapt behind versioned interfaces; simulation default",
+      "third_party_licence": "verify before reuse",
+      "acceptance_criteria": "Qualified tests, risk controls, evidence and no real-money execution without authorisation",
+      "tests": [
+        "unit",
+        "integration",
+        "simulation",
+        "risk",
+        "tenant isolation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit",
+        "no credential/private-key exposure to models"
+      ]
+    },
+    {
+      "id": "EXP-FIN-PORT-001",
+      "parent": "EXP-FIN-PORT",
+      "title": "holdings and cash accounting",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "holdings and cash accounting",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "holdings and cash accounting"
+      ],
+      "dependencies": [
+        "EXP-FIN-PORT"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-PORT-002",
+      "parent": "EXP-FIN-PORT",
+      "title": "allocation and rebalancing",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "allocation and rebalancing",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "allocation and rebalancing"
+      ],
+      "dependencies": [
+        "EXP-FIN-PORT"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-PORT-003",
+      "parent": "EXP-FIN-PORT",
+      "title": "performance and drawdown reporting",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "performance and drawdown reporting",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "performance and drawdown reporting"
+      ],
+      "dependencies": [
+        "EXP-FIN-PORT"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-RISK",
+      "parent": null,
+      "title": "Financial capability FIN-RISK",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "Permanent financial expansion FIN-RISK",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "partial capital/trading simulation exists; full capability not implemented",
+      "missing_functionality": [
+        "exposure/order/loss limits",
+        "emergency suspension",
+        "independent pre-trade risk enforcement"
+      ],
+      "dependencies": [
+        "authorised providers/market data",
+        "risk engine",
+        "audit accounting"
+      ],
+      "decision": "build/adapt behind versioned interfaces; simulation default",
+      "third_party_licence": "verify before reuse",
+      "acceptance_criteria": "Qualified tests, risk controls, evidence and no real-money execution without authorisation",
+      "tests": [
+        "unit",
+        "integration",
+        "simulation",
+        "risk",
+        "tenant isolation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit",
+        "no credential/private-key exposure to models"
+      ]
+    },
+    {
+      "id": "EXP-FIN-RISK-001",
+      "parent": "EXP-FIN-RISK",
+      "title": "exposure/order/loss limits",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "exposure/order/loss limits",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "exposure/order/loss limits"
+      ],
+      "dependencies": [
+        "EXP-FIN-RISK"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-RISK-002",
+      "parent": "EXP-FIN-RISK",
+      "title": "emergency suspension",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "emergency suspension",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "emergency suspension"
+      ],
+      "dependencies": [
+        "EXP-FIN-RISK"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-RISK-003",
+      "parent": "EXP-FIN-RISK",
+      "title": "independent pre-trade risk enforcement",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "independent pre-trade risk enforcement",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "independent pre-trade risk enforcement"
+      ],
+      "dependencies": [
+        "EXP-FIN-RISK"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-CAP",
+      "parent": null,
+      "title": "Financial capability FIN-CAP",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "Permanent financial expansion FIN-CAP",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "partial capital/trading simulation exists; full capability not implemented",
+      "missing_functionality": [
+        "percentage/fixed/recurring capital policies",
+        "surplus calculation and protected reserves",
+        "double-entry allocation and reinvestment"
+      ],
+      "dependencies": [
+        "authorised providers/market data",
+        "risk engine",
+        "audit accounting"
+      ],
+      "decision": "build/adapt behind versioned interfaces; simulation default",
+      "third_party_licence": "verify before reuse",
+      "acceptance_criteria": "Qualified tests, risk controls, evidence and no real-money execution without authorisation",
+      "tests": [
+        "unit",
+        "integration",
+        "simulation",
+        "risk",
+        "tenant isolation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit",
+        "no credential/private-key exposure to models"
+      ]
+    },
+    {
+      "id": "EXP-FIN-CAP-001",
+      "parent": "EXP-FIN-CAP",
+      "title": "percentage/fixed/recurring capital policies",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "percentage/fixed/recurring capital policies",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "percentage/fixed/recurring capital policies"
+      ],
+      "dependencies": [
+        "EXP-FIN-CAP"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-CAP-002",
+      "parent": "EXP-FIN-CAP",
+      "title": "surplus calculation and protected reserves",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "surplus calculation and protected reserves",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "surplus calculation and protected reserves"
+      ],
+      "dependencies": [
+        "EXP-FIN-CAP"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-CAP-003",
+      "parent": "EXP-FIN-CAP",
+      "title": "double-entry allocation and reinvestment",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "double-entry allocation and reinvestment",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "double-entry allocation and reinvestment"
+      ],
+      "dependencies": [
+        "EXP-FIN-CAP"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-ACC",
+      "parent": null,
+      "title": "Financial capability FIN-ACC",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "Permanent financial expansion FIN-ACC",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "partial capital/trading simulation exists; full capability not implemented",
+      "missing_functionality": [
+        "exact minor-unit accounting",
+        "multi-currency ledgers and trial balance",
+        "idempotent reconciliation and audit"
+      ],
+      "dependencies": [
+        "authorised providers/market data",
+        "risk engine",
+        "audit accounting"
+      ],
+      "decision": "build/adapt behind versioned interfaces; simulation default",
+      "third_party_licence": "verify before reuse",
+      "acceptance_criteria": "Qualified tests, risk controls, evidence and no real-money execution without authorisation",
+      "tests": [
+        "unit",
+        "integration",
+        "simulation",
+        "risk",
+        "tenant isolation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit",
+        "no credential/private-key exposure to models"
+      ]
+    },
+    {
+      "id": "EXP-FIN-ACC-001",
+      "parent": "EXP-FIN-ACC",
+      "title": "exact minor-unit accounting",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "exact minor-unit accounting",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "exact minor-unit accounting"
+      ],
+      "dependencies": [
+        "EXP-FIN-ACC"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-ACC-002",
+      "parent": "EXP-FIN-ACC",
+      "title": "multi-currency ledgers and trial balance",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "multi-currency ledgers and trial balance",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "multi-currency ledgers and trial balance"
+      ],
+      "dependencies": [
+        "EXP-FIN-ACC"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-ACC-003",
+      "parent": "EXP-FIN-ACC",
+      "title": "idempotent reconciliation and audit",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "idempotent reconciliation and audit",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "idempotent reconciliation and audit"
+      ],
+      "dependencies": [
+        "EXP-FIN-ACC"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-TRE",
+      "parent": null,
+      "title": "Financial capability FIN-TRE",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "Permanent financial expansion FIN-TRE",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "partial capital/trading simulation exists; full capability not implemented",
+      "missing_functionality": [
+        "cash and liquidity buckets",
+        "protected operating/tax/payroll reserves",
+        "withdrawal permissions disabled in simulation"
+      ],
+      "dependencies": [
+        "authorised providers/market data",
+        "risk engine",
+        "audit accounting"
+      ],
+      "decision": "build/adapt behind versioned interfaces; simulation default",
+      "third_party_licence": "verify before reuse",
+      "acceptance_criteria": "Qualified tests, risk controls, evidence and no real-money execution without authorisation",
+      "tests": [
+        "unit",
+        "integration",
+        "simulation",
+        "risk",
+        "tenant isolation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit",
+        "no credential/private-key exposure to models"
+      ]
+    },
+    {
+      "id": "EXP-FIN-TRE-001",
+      "parent": "EXP-FIN-TRE",
+      "title": "cash and liquidity buckets",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "cash and liquidity buckets",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "cash and liquidity buckets"
+      ],
+      "dependencies": [
+        "EXP-FIN-TRE"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-TRE-002",
+      "parent": "EXP-FIN-TRE",
+      "title": "protected operating/tax/payroll reserves",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "protected operating/tax/payroll reserves",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "protected operating/tax/payroll reserves"
+      ],
+      "dependencies": [
+        "EXP-FIN-TRE"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-TRE-003",
+      "parent": "EXP-FIN-TRE",
+      "title": "withdrawal permissions disabled in simulation",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "withdrawal permissions disabled in simulation",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "withdrawal permissions disabled in simulation"
+      ],
+      "dependencies": [
+        "EXP-FIN-TRE"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-REINV",
+      "parent": null,
+      "title": "Financial capability FIN-REINV",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "Permanent financial expansion FIN-REINV",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "partial capital/trading simulation exists; full capability not implemented",
+      "missing_functionality": [
+        "realised-net-gain distribution",
+        "business reinvestment comparison",
+        "losses never distributed as profits"
+      ],
+      "dependencies": [
+        "authorised providers/market data",
+        "risk engine",
+        "audit accounting"
+      ],
+      "decision": "build/adapt behind versioned interfaces; simulation default",
+      "third_party_licence": "verify before reuse",
+      "acceptance_criteria": "Qualified tests, risk controls, evidence and no real-money execution without authorisation",
+      "tests": [
+        "unit",
+        "integration",
+        "simulation",
+        "risk",
+        "tenant isolation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit",
+        "no credential/private-key exposure to models"
+      ]
+    },
+    {
+      "id": "EXP-FIN-REINV-001",
+      "parent": "EXP-FIN-REINV",
+      "title": "realised-net-gain distribution",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "realised-net-gain distribution",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "realised-net-gain distribution"
+      ],
+      "dependencies": [
+        "EXP-FIN-REINV"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-REINV-002",
+      "parent": "EXP-FIN-REINV",
+      "title": "business reinvestment comparison",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "business reinvestment comparison",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "business reinvestment comparison"
+      ],
+      "dependencies": [
+        "EXP-FIN-REINV"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-REINV-003",
+      "parent": "EXP-FIN-REINV",
+      "title": "losses never distributed as profits",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "losses never distributed as profits",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "losses never distributed as profits"
+      ],
+      "dependencies": [
+        "EXP-FIN-REINV"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-DATA",
+      "parent": null,
+      "title": "Financial capability FIN-DATA",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "Permanent financial expansion FIN-DATA",
+      "canonical_project": "Agent-Bridge",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "partial capital/trading simulation exists; full capability not implemented",
+      "missing_functionality": [
+        "licensed/synthetic OHLCV and quote ingestion",
+        "timestamp and stale-data quality",
+        "provider disagreement records"
+      ],
+      "dependencies": [
+        "authorised providers/market data",
+        "risk engine",
+        "audit accounting"
+      ],
+      "decision": "build/adapt behind versioned interfaces; simulation default",
+      "third_party_licence": "verify before reuse",
+      "acceptance_criteria": "Qualified tests, risk controls, evidence and no real-money execution without authorisation",
+      "tests": [
+        "unit",
+        "integration",
+        "simulation",
+        "risk",
+        "tenant isolation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit",
+        "no credential/private-key exposure to models"
+      ]
+    },
+    {
+      "id": "EXP-FIN-DATA-001",
+      "parent": "EXP-FIN-DATA",
+      "title": "licensed/synthetic OHLCV and quote ingestion",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "licensed/synthetic OHLCV and quote ingestion",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "licensed/synthetic OHLCV and quote ingestion"
+      ],
+      "dependencies": [
+        "EXP-FIN-DATA"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-DATA-002",
+      "parent": "EXP-FIN-DATA",
+      "title": "timestamp and stale-data quality",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "timestamp and stale-data quality",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "timestamp and stale-data quality"
+      ],
+      "dependencies": [
+        "EXP-FIN-DATA"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-DATA-003",
+      "parent": "EXP-FIN-DATA",
+      "title": "provider disagreement records",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "provider disagreement records",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "provider disagreement records"
+      ],
+      "dependencies": [
+        "EXP-FIN-DATA"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-SIM",
+      "parent": null,
+      "title": "Financial capability FIN-SIM",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "Permanent financial expansion FIN-SIM",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "partial capital/trading simulation exists; full capability not implemented",
+      "missing_functionality": [
+        "deterministic market simulation",
+        "synthetic order books and partial fills",
+        "outage/latency/failure modelling"
+      ],
+      "dependencies": [
+        "authorised providers/market data",
+        "risk engine",
+        "audit accounting"
+      ],
+      "decision": "build/adapt behind versioned interfaces; simulation default",
+      "third_party_licence": "verify before reuse",
+      "acceptance_criteria": "Qualified tests, risk controls, evidence and no real-money execution without authorisation",
+      "tests": [
+        "unit",
+        "integration",
+        "simulation",
+        "risk",
+        "tenant isolation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit",
+        "no credential/private-key exposure to models"
+      ]
+    },
+    {
+      "id": "EXP-FIN-SIM-001",
+      "parent": "EXP-FIN-SIM",
+      "title": "deterministic market simulation",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "deterministic market simulation",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "deterministic market simulation"
+      ],
+      "dependencies": [
+        "EXP-FIN-SIM"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-SIM-002",
+      "parent": "EXP-FIN-SIM",
+      "title": "synthetic order books and partial fills",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "synthetic order books and partial fills",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "synthetic order books and partial fills"
+      ],
+      "dependencies": [
+        "EXP-FIN-SIM"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-SIM-003",
+      "parent": "EXP-FIN-SIM",
+      "title": "outage/latency/failure modelling",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "outage/latency/failure modelling",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "outage/latency/failure modelling"
+      ],
+      "dependencies": [
+        "EXP-FIN-SIM"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-BACK",
+      "parent": null,
+      "title": "Financial capability FIN-BACK",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "Permanent financial expansion FIN-BACK",
+      "canonical_project": "Genesis",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "partial capital/trading simulation exists; full capability not implemented",
+      "missing_functionality": [
+        "chronological train/validation/test splits",
+        "transaction cost modelling",
+        "survivorship/leakage prevention"
+      ],
+      "dependencies": [
+        "authorised providers/market data",
+        "risk engine",
+        "audit accounting"
+      ],
+      "decision": "build/adapt behind versioned interfaces; simulation default",
+      "third_party_licence": "verify before reuse",
+      "acceptance_criteria": "Qualified tests, risk controls, evidence and no real-money execution without authorisation",
+      "tests": [
+        "unit",
+        "integration",
+        "simulation",
+        "risk",
+        "tenant isolation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit",
+        "no credential/private-key exposure to models"
+      ]
+    },
+    {
+      "id": "EXP-FIN-BACK-001",
+      "parent": "EXP-FIN-BACK",
+      "title": "chronological train/validation/test splits",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "chronological train/validation/test splits",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "chronological train/validation/test splits"
+      ],
+      "dependencies": [
+        "EXP-FIN-BACK"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-BACK-002",
+      "parent": "EXP-FIN-BACK",
+      "title": "transaction cost modelling",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "transaction cost modelling",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "transaction cost modelling"
+      ],
+      "dependencies": [
+        "EXP-FIN-BACK"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-BACK-003",
+      "parent": "EXP-FIN-BACK",
+      "title": "survivorship/leakage prevention",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "survivorship/leakage prevention",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "survivorship/leakage prevention"
+      ],
+      "dependencies": [
+        "EXP-FIN-BACK"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-EXEC",
+      "parent": null,
+      "title": "Financial capability FIN-EXEC",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "Permanent financial expansion FIN-EXEC",
+      "canonical_project": "Agent-Bridge",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "partial capital/trading simulation exists; full capability not implemented",
+      "missing_functionality": [
+        "simulated-only order execution",
+        "authorised execution adapter boundary",
+        "real money disabled until separately authorised"
+      ],
+      "dependencies": [
+        "authorised providers/market data",
+        "risk engine",
+        "audit accounting"
+      ],
+      "decision": "build/adapt behind versioned interfaces; simulation default",
+      "third_party_licence": "verify before reuse",
+      "acceptance_criteria": "Qualified tests, risk controls, evidence and no real-money execution without authorisation",
+      "tests": [
+        "unit",
+        "integration",
+        "simulation",
+        "risk",
+        "tenant isolation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit",
+        "no credential/private-key exposure to models"
+      ]
+    },
+    {
+      "id": "EXP-FIN-EXEC-001",
+      "parent": "EXP-FIN-EXEC",
+      "title": "simulated-only order execution",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "simulated-only order execution",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "simulated-only order execution"
+      ],
+      "dependencies": [
+        "EXP-FIN-EXEC"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-EXEC-002",
+      "parent": "EXP-FIN-EXEC",
+      "title": "authorised execution adapter boundary",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "authorised execution adapter boundary",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "authorised execution adapter boundary"
+      ],
+      "dependencies": [
+        "EXP-FIN-EXEC"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-EXEC-003",
+      "parent": "EXP-FIN-EXEC",
+      "title": "real money disabled until separately authorised",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "real money disabled until separately authorised",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "real money disabled until separately authorised"
+      ],
+      "dependencies": [
+        "EXP-FIN-EXEC"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-HIVE",
+      "parent": null,
+      "title": "Financial capability FIN-HIVE",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "Permanent financial expansion FIN-HIVE",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "partial capital/trading simulation exists; full capability not implemented",
+      "missing_functionality": [
+        "financial specialist role registry",
+        "research/proposal/risk/approval/execution separation",
+        "independent verification and abstention"
+      ],
+      "dependencies": [
+        "authorised providers/market data",
+        "risk engine",
+        "audit accounting"
+      ],
+      "decision": "build/adapt behind versioned interfaces; simulation default",
+      "third_party_licence": "verify before reuse",
+      "acceptance_criteria": "Qualified tests, risk controls, evidence and no real-money execution without authorisation",
+      "tests": [
+        "unit",
+        "integration",
+        "simulation",
+        "risk",
+        "tenant isolation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit",
+        "no credential/private-key exposure to models"
+      ]
+    },
+    {
+      "id": "EXP-FIN-HIVE-001",
+      "parent": "EXP-FIN-HIVE",
+      "title": "financial specialist role registry",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "financial specialist role registry",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "financial specialist role registry"
+      ],
+      "dependencies": [
+        "EXP-FIN-HIVE"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-HIVE-002",
+      "parent": "EXP-FIN-HIVE",
+      "title": "research/proposal/risk/approval/execution separation",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "research/proposal/risk/approval/execution separation",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "research/proposal/risk/approval/execution separation"
+      ],
+      "dependencies": [
+        "EXP-FIN-HIVE"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-HIVE-003",
+      "parent": "EXP-FIN-HIVE",
+      "title": "independent verification and abstention",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "independent verification and abstention",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "independent verification and abstention"
+      ],
+      "dependencies": [
+        "EXP-FIN-HIVE"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-MON",
+      "parent": null,
+      "title": "Financial capability FIN-MON",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "Permanent financial expansion FIN-MON",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "partial capital/trading simulation exists; full capability not implemented",
+      "missing_functionality": [
+        "strategy and run monitoring",
+        "risk and exposure monitoring",
+        "health and anomaly alerts"
+      ],
+      "dependencies": [
+        "authorised providers/market data",
+        "risk engine",
+        "audit accounting"
+      ],
+      "decision": "build/adapt behind versioned interfaces; simulation default",
+      "third_party_licence": "verify before reuse",
+      "acceptance_criteria": "Qualified tests, risk controls, evidence and no real-money execution without authorisation",
+      "tests": [
+        "unit",
+        "integration",
+        "simulation",
+        "risk",
+        "tenant isolation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit",
+        "no credential/private-key exposure to models"
+      ]
+    },
+    {
+      "id": "EXP-FIN-MON-001",
+      "parent": "EXP-FIN-MON",
+      "title": "strategy and run monitoring",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "strategy and run monitoring",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "strategy and run monitoring"
+      ],
+      "dependencies": [
+        "EXP-FIN-MON"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-MON-002",
+      "parent": "EXP-FIN-MON",
+      "title": "risk and exposure monitoring",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "risk and exposure monitoring",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "risk and exposure monitoring"
+      ],
+      "dependencies": [
+        "EXP-FIN-MON"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-MON-003",
+      "parent": "EXP-FIN-MON",
+      "title": "health and anomaly alerts",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "health and anomaly alerts",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "health and anomaly alerts"
+      ],
+      "dependencies": [
+        "EXP-FIN-MON"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-GOV",
+      "parent": null,
+      "title": "Financial capability FIN-GOV",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "Permanent financial expansion FIN-GOV",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "partial capital/trading simulation exists; full capability not implemented",
+      "missing_functionality": [
+        "owner approval and capital permission boundaries",
+        "immutable audit trail",
+        "no self-approval or self-limit increase"
+      ],
+      "dependencies": [
+        "authorised providers/market data",
+        "risk engine",
+        "audit accounting"
+      ],
+      "decision": "build/adapt behind versioned interfaces; simulation default",
+      "third_party_licence": "verify before reuse",
+      "acceptance_criteria": "Qualified tests, risk controls, evidence and no real-money execution without authorisation",
+      "tests": [
+        "unit",
+        "integration",
+        "simulation",
+        "risk",
+        "tenant isolation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit",
+        "no credential/private-key exposure to models"
+      ]
+    },
+    {
+      "id": "EXP-FIN-GOV-001",
+      "parent": "EXP-FIN-GOV",
+      "title": "owner approval and capital permission boundaries",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "owner approval and capital permission boundaries",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "owner approval and capital permission boundaries"
+      ],
+      "dependencies": [
+        "EXP-FIN-GOV"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-GOV-002",
+      "parent": "EXP-FIN-GOV",
+      "title": "immutable audit trail",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "immutable audit trail",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "immutable audit trail"
+      ],
+      "dependencies": [
+        "EXP-FIN-GOV"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
+    },
+    {
+      "id": "EXP-FIN-GOV-003",
+      "parent": "EXP-FIN-GOV",
+      "title": "no self-approval or self-limit increase",
+      "source_reference": "owner-conversation-2026-12-28 advanced trading/investing expansion",
+      "owner_requirement": "no self-approval or self-limit increase",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12",
+        "POL-P22"
+      ],
+      "existing_implementation": "not fully implemented",
+      "missing_functionality": [
+        "no self-approval or self-limit increase"
+      ],
+      "dependencies": [
+        "EXP-FIN-GOV"
+      ],
+      "decision": "simulation-first reference/build after licence/security review",
+      "third_party_licence": "verify",
+      "acceptance_criteria": "Demonstrated functional, risk-controlled and evidence-backed implementation",
+      "tests": [
+        "unit/integration/risk/simulation"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "audit",
+        "tenant isolation",
+        "no real-money orders"
+      ]
     }
   ],
   "totals": {
-    "families": 12,
-    "capabilities": 109
-  }
+    "families": 36,
+    "capabilities": 205
+  },
+  "updated_at": "2026-12-28"
 }

@@ -1,0 +1,55 @@
+{
+ "expansion_inventory": {
+  "capabilities": 205,
+  "families": 36,
+  "locked_630_preserved": true,
+  "new_financial_families": 24,
+  "path": "requirements/expansions/owner-capabilities-v1.json",
+  "version": "1.1.0"
+ },
+ "generated_at": "2026-12-28T02:30:41Z",
+ "migrations": [
+  "032_trading_simulation.sql"
+ ],
+ "schema": "ergynth.stage109.trading-simulation/1",
+ "schema_version": 32,
+ "spend_gbp": 0,
+ "trading_engine": {
+  "acceptance_package": {
+   "capital_ledger_integration_reinvestment_reconciliation": true,
+   "cross_exchange_profitable": true,
+   "different_fees_and_withdrawals": true,
+   "duplicate_execution_prevented": true,
+   "insufficient_capital_rejected": true,
+   "loss_scenario_and_no_loss_distribution": true,
+   "market_depth_partial_fill": true,
+   "multi_exchange_multiple_assets": true,
+   "restart_durable_history": true,
+   "risk_limits_suspension_asset_allowlist": true,
+   "stale_data_rejected": true,
+   "strategy_isolation_and_reporting": true,
+   "tenant_isolation": true,
+   "unprofitable_after_fees_rejected": true
+  },
+  "api_routes": [
+   "POST /capital/trading/strategies",
+   "POST /capital/trading/evaluate",
+   "POST /capital/trading/execute",
+   "GET /capital/trading/report"
+  ],
+  "limits": [
+   "synthetic/deterministic quote inputs only; no live exchange or real orders",
+   "no HFT/native latency engine implemented",
+   "no real financial execution/withdrawal/custody",
+   "Mission Control trading UI not implemented"
+  ],
+  "module": "server/trading_sim.py",
+  "real_money_execution": "disabled",
+  "simulation_only": true,
+  "tests": {
+   "new": 6,
+   "skipped_ipad": 5,
+   "total_local": 428
+  }
+ }
+}
