@@ -43,12 +43,12 @@ class BackendCase(unittest.TestCase):
 
 class TestMigrations(BackendCase):
     def test_migrate_is_idempotent_and_checksummed(self):
-        self.assertEqual(self.database.schema_version(), 42)
+        self.assertEqual(self.database.schema_version(), 44)
         self.assertEqual(self.database.migrate(), [])
         conn = self.database.connect()
         try:
             rows = conn.execute("SELECT version, checksum FROM schema_migrations").fetchall()
-            self.assertEqual(len(rows), 42)
+            self.assertEqual(len(rows), 44)
             self.assertEqual(len(rows[0]["checksum"]), 64)
         finally:
             conn.close()
@@ -82,7 +82,7 @@ class TestMigrations(BackendCase):
         target = os.path.join(self._td.name, "backup.db")
         self.database.backup(target)
         copy = db.Database(target)
-        self.assertEqual(copy.schema_version(), 42)
+        self.assertEqual(copy.schema_version(), 44)
         conn = copy.connect()
         self.assertEqual(conn.execute("SELECT COUNT(*) FROM users").fetchone()[0], 1)
         conn.close()

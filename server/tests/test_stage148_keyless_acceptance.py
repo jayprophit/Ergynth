@@ -1,4 +1,4 @@
-import hashlib, json, os, sys, tempfile, unittest
+import hashlib, json, os, sys, tempfile, time, unittest
 from server import ai_collaboration as ac, collaboration_controller as ctrl, db, keyless_acceptance as ka, verification_authority as va
 from server.tests.test_stage146_attestation_adapter import FakeRunner, entry
 
@@ -27,19 +27,20 @@ class KeylessAcceptanceTests(unittest.TestCase):
             acceptance_criteria_digest=self.binding["acceptance_criteria_digest"], original_execution_id="run-1",
             evidence_manifest_digest=self.digest, verification_policy_revision="policy-v1", producer_id="exec")
         self.subject = dict(self.binding, tenant_id="t1", cycle_id=self.cyc["id"], independent_execution_id="indep-1",
-            verifier_id="verifier", issuer_id="github-oidc", outcome="passed", issued_at="2026-12-28T00:00:00Z",
+            verifier_id="https://github.com/jayprophit/Ergynth/.github/workflows/stage143-keyless-verifier.yml@refs/heads/main", issuer_id="https://token.actions.githubusercontent.com", outcome="passed", issued_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), expires_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time()+3600)),
             nonce="a" * 24, tests=[{"id": "t1", "status": "passed"}], security=[{"id": "s1", "status": "passed"}])
         self.subject_path = os.path.join(self.td.name, "subject.json")
         with open(self.subject_path, "w") as f: json.dump(self.subject, f)
         self.policy = {"repository": "jayprophit/Ergynth", "signer_workflow": "jayprophit/Ergynth/.github/workflows/stage143-keyless-verifier.yml",
             "signer_revision": "226a30cfdf6cf3304a7f34cc375ef00925f1940d17d265eb31c16da0f1cabe9b",
             "allowed_issuers": ["https://token.actions.githubusercontent.com"], "allowed_runner_environments": ["github-hosted"], "subject_digest": "placeholder",
-            "verifier_id": "verifier", "issuer_id": "github-oidc", "required_tests": ["t1"], "required_security": ["s1"], "gh_path": self.ghbin, "gh_sha256": self.gh_sha, "expected_run_invocation_uri": "https://github.com/jayprophit/Ergynth/actions/runs/52244422401/attempts/1", "expected_predicate_type": "https://slsa.dev/provenance/v1"}
+            "verifier_id": "https://github.com/jayprophit/Ergynth/.github/workflows/stage143-keyless-verifier.yml@refs/heads/main", "issuer_id": "https://token.actions.githubusercontent.com", "required_tests": ["t1"], "required_security": ["s1"], "policy_revision": "policy-v1", "gh_path": self.ghbin, "gh_sha256": self.gh_sha, "expected_run_invocation_uri": "https://github.com/jayprophit/Ergynth/actions/runs/52244422401/attempts/1", "expected_predicate_type": "https://slsa.dev/provenance/v1"}
 
     def tearDown(self):
         self.c.close(); self.td.cleanup()
 
     def test_keyless_attested_acceptance_reaches_independent_state_and_rejects_tamper(self):
+        ka.register_independent_execution(self.c, 't1', self.cyc['id'], work_item_id=self.wi, repository=self.binding['repository'], candidate_commit=self.binding['candidate_commit'], git_tree=self.binding['git_tree'], original_execution_id='run-1', independent_execution_id='indep-1', workflow_id='stage143-keyless-verifier', workflow_ref='refs/heads/main', workflow_sha=self.policy['signer_revision'], run_id='52244422401', run_attempt='1', run_invocation_uri='https://github.com/jayprophit/Ergynth/actions/runs/52244422401/attempts/1', policy_revision='policy-v1', evidence_digest=self.digest)
         runner = FakeRunner([entry()])
         out = ka.accept_with_keyless_attestation(self.c, "t1", self.cyc["id"], subject_path=self.subject_path,
                                                  policy=self.policy, runner=runner, env={"GH_TOKEN": "x", "PATH": "/bin", "HOME": "/tmp"})

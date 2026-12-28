@@ -4,11 +4,13 @@ Delegates cryptography to the established GitHub CLI `gh attestation verify`.
 No shell interpolation; bounded arguments/time/output; validates protected policy fields.
 """
 from __future__ import annotations
-import base64, hashlib, json, os, stat, subprocess
+import base64, hashlib, json, os, stat, subprocess, selectors, signal, time, io, contextlib
+from . import attestation_guard as guard
 from pathlib import Path
 
 MAX_SUBJECT = 16 * 1024 * 1024
 MAX_OUTPUT = 4 * 1024 * 1024
+MAX_EXECUTABLE = 256 * 1024 * 1024
 
 
 class AttestationError(RuntimeError):
@@ -19,7 +21,65 @@ class AttestationUnavailable(AttestationError):
     pass
 
 
-def _run_gh(argv, *, runner, timeout=60, env=None):
+def _strict_json(text):
+    def _no_dupes(pairs):
+        d = {}
+        for k, v in pairs:
+            if k in d: raise ValueError("duplicate JSON key: " + str(k))
+            d[k] = v
+        return d
+    return json.loads(text, object_pairs_hook=_no_dupes)
+
+
+def _run_production(argv, timeout, env, fds=()):
+    if os.name != "posix":
+        raise AttestationUnavailable("bounded subprocess execution unavailable")
+    proc = subprocess.Popen(guard.guarded(argv), pass_fds=fds, cwd="/", stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                            stdin=subprocess.DEVNULL, env=env, start_new_session=True)
+    deadline = time.monotonic() + timeout
+    output = bytearray()
+    total = 0
+    try:
+        with selectors.DefaultSelector() as sel:
+            sel.register(proc.stdout, selectors.EVENT_READ, True)
+            sel.register(proc.stderr, selectors.EVENT_READ, False)
+            while sel.get_map():
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise AttestationError("gh attestation verification timed out")
+                for key, _ in sel.select(remaining):
+                    chunk = os.read(key.fd, min(65536, MAX_OUTPUT - total + 1))
+                    if not chunk:
+                        sel.unregister(key.fileobj)
+                        continue
+                    total += len(chunk)
+                    if total > MAX_OUTPUT:
+                        raise AttestationError("gh output exceeds bound")
+                    if key.data:
+                        output.extend(chunk)
+            proc.wait(timeout=max(0, deadline - time.monotonic()))
+            if proc.returncode:
+                raise AttestationError("gh attestation verify failed")
+            return output.decode("utf-8", errors="strict")
+    finally:
+        try:
+            if proc.returncode is None:
+                os.killpg(proc.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        proc.stdout.close()
+        proc.stderr.close()
+        proc.wait(timeout=5)
+
+
+def _run_gh(argv, *, runner, timeout=60, env=None, fds=()):
+    if runner is subprocess.run:
+        try:
+            return _run_production(argv, timeout, env, fds)
+        except AttestationError:
+            raise
+        except Exception as exc:
+            raise AttestationError("bounded gh execution failed: " + type(exc).__name__) from exc
     try:
         proc = runner(argv, capture_output=True, text=True, timeout=timeout, env=env)
     except FileNotFoundError:
@@ -41,7 +101,7 @@ def verify_attestation(subject_path, *, policy, runner=subprocess.run, gh_path=N
 
     policy must come from protected server configuration:
       repository, signer_workflow (owner/repo/.github/workflows/file.yml),
-      signer_revision, allowed_issuers, subject_digest, expected_attestation_predicate optional.
+      signer_revision, allowed_issuers, subject_digest, expected_predicate_type and expected_run_invocation_uri required.
     """
     if not isinstance(policy, dict):
         raise AttestationError("protected policy required")
@@ -54,10 +114,10 @@ def verify_attestation(subject_path, *, policy, runner=subprocess.run, gh_path=N
     runners = policy.get("allowed_runner_environments")
     if not isinstance(runners, list) or not runners or any(not isinstance(x, str) or not x for x in runners):
         raise AttestationError("policy allowed_runner_environments required")
-    p = Path(subject_path)
-    if p.is_symlink() or not p.is_file():
-        raise AttestationError("subject file missing or unsafe")
-    data = p.read_bytes()
+    try:
+        data = subject_path if isinstance(subject_path, bytes) else guard.read_subject(subject_path, MAX_SUBJECT)
+    except (ValueError, OSError, AttributeError) as exc:
+        raise AttestationError("unsafe subject") from exc
     if len(data) > MAX_SUBJECT:
         raise AttestationError("subject exceeds size bound")
     actual_digest = "sha256:" + hashlib.sha256(data).hexdigest()
@@ -70,30 +130,28 @@ def verify_attestation(subject_path, *, policy, runner=subprocess.run, gh_path=N
     gh_path = gh_path or policy["gh_path"]
     if not isinstance(gh_path, str) or not os.path.isabs(gh_path) or not os.path.isfile(gh_path) or os.path.islink(gh_path) or not (os.stat(gh_path).st_mode & 0o111):
         raise AttestationError("trusted gh executable unavailable or not absolute")
-    with open(gh_path, "rb") as fh:
-        actual_sha = hashlib.sha256(fh.read()).hexdigest()
-    if not isinstance(policy.get("gh_sha256"), str) or actual_sha != policy["gh_sha256"].lower():
-        raise AttestationError("trusted gh executable digest mismatch")
-    argv = [gh_path, "attestation", "verify", str(p), "--repo", repo,
-            "--signer-workflow", signer, "--format", "json"]
-    clean_env = {"PATH": (env or os.environ).get("PATH", "/usr/bin:/bin"),
-                 "GH_TOKEN": (env or os.environ).get("GH_TOKEN", ""),
-                 "HOME": (env or os.environ).get("HOME", "/tmp")}
-    if not clean_env["GH_TOKEN"]:
+    token = (os.environ if env is None else env).get("GH_TOKEN")
+    if not token:
         raise AttestationUnavailable("GH_TOKEN unavailable")
-    out = _run_gh(argv, runner=runner, timeout=60, env=clean_env)
-    def _no_dupes(pairs):
-        d = {}
-        for k, v in pairs:
-            if k in d: raise ValueError("duplicate JSON key: " + str(k))
-            d[k] = v
-        return d
+    clean_env = {"PATH": "/usr/bin:/bin", "GH_TOKEN": token, "HOME": "/nonexistent",
+                 "GH_PROMPT_DISABLED": "1", "GH_NO_UPDATE_NOTIFIER": "1"}
     try:
-        parsed = json.loads(out, object_pairs_hook=_no_dupes)
+        with contextlib.ExitStack() as stack:
+            source = stack.enter_context(guard.regular(gh_path, MAX_EXECUTABLE, executable=True))
+            exe = stack.enter_context(guard.sealed(source, MAX_EXECUTABLE,
+                                      policy["gh_sha256"].lower(), executable=True))
+            sub = stack.enter_context(guard.sealed(io.BytesIO(data), MAX_SUBJECT, actual_digest[7:]))
+            argv = [f"/proc/self/fd/{exe}", "attestation", "verify", f"/proc/self/fd/{sub}",
+                    "--repo", repo, "--signer-workflow", signer, "--format", "json"]
+            out = _run_gh(argv, runner=runner, timeout=60, env=clean_env, fds=(exe, sub))
+    except (OSError, AttributeError, ImportError, ValueError) as exc:
+        raise AttestationError("sealed verification unavailable or digest mismatch") from exc
+    try:
+        parsed = _strict_json(out)
     except Exception:
         raise AttestationError("gh output is not valid JSON or contains duplicate keys")
-    if not isinstance(parsed, list) or not parsed:
-        raise AttestationError("gh returned no verification results")
+    if not isinstance(parsed, list) or len(parsed) != 1:
+        raise AttestationError("gh must return exactly one unambiguous verification result")
     verified = []
     expected_san_prefix = "https://github.com/" + signer + "@"
     expected_repo_uri = "https://github.com/" + repo
@@ -106,7 +164,7 @@ def verify_attestation(subject_path, *, policy, runner=subprocess.run, gh_path=N
         att = entry.get("attestation")
         try:
             payload_b64 = att["bundle"]["dsseEnvelope"]["payload"]
-            statement = json.loads(base64.b64decode(payload_b64))
+            statement = _strict_json(base64.b64decode(payload_b64, validate=True).decode("utf-8"))
             if statement.get("predicateType") != policy["expected_predicate_type"]:
                 raise AttestationError("attestation predicate type mismatch")
         except AttestationError:
