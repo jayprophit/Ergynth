@@ -183,3 +183,37 @@ def accept_cycle_with_receipt(conn, tenant_id, cycle_id, receipt, secret, *, exp
         try: conn.rollback()
         except Exception: pass
         raise
+
+
+def record_candidate_binding(conn, tenant_id, cycle_id, *, work_item_id, repository, candidate_commit, git_tree,
+                             source_manifest_digest, test_suite_digest, acceptance_criteria_digest,
+                             original_execution_id, evidence_manifest_digest, verification_policy_revision, producer_id):
+    collab._require_cycle(conn, tenant_id, cycle_id)
+    vals = {"repository": repository, "candidate_commit": candidate_commit, "git_tree": git_tree,
+            "source_manifest_digest": source_manifest_digest, "test_suite_digest": test_suite_digest,
+            "acceptance_criteria_digest": acceptance_criteria_digest, "original_execution_id": original_execution_id,
+            "evidence_manifest_digest": evidence_manifest_digest, "verification_policy_revision": verification_policy_revision,
+            "producer_id": producer_id}
+    for k, v in vals.items():
+        if not isinstance(v, str) or not v.strip(): raise VerificationError("binding field required: " + k)
+    if "/" not in repository: raise VerificationError("invalid repository binding")
+    bid = "bind_" + secrets.token_hex(12)
+    conn.execute("INSERT INTO collaboration_candidate_bindings (id,tenant_id,cycle_id,work_item_id,repository,candidate_commit,git_tree,source_manifest_digest,test_suite_digest,acceptance_criteria_digest,original_execution_id,evidence_manifest_digest,verification_policy_revision,producer_id,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                 (bid, tenant_id, cycle_id, work_item_id, repository, candidate_commit, git_tree, source_manifest_digest,
+                  test_suite_digest, acceptance_criteria_digest, original_execution_id, evidence_manifest_digest,
+                  verification_policy_revision, producer_id, time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())))
+    conn.commit()
+    return {"binding_id": bid, "tenant_id": tenant_id, "cycle_id": cycle_id, "work_item_id": work_item_id, **vals}
+
+
+def load_latest_binding(conn, tenant_id, cycle_id):
+    row = conn.execute("SELECT * FROM collaboration_candidate_bindings WHERE tenant_id=? AND cycle_id=? ORDER BY created_at DESC, rowid DESC LIMIT 1",
+                       (tenant_id, cycle_id)).fetchone()
+    if row is None: raise LookupError("no persisted candidate binding")
+    d = dict(row)
+    return {"repository": d["repository"], "tenant_id": tenant_id, "cycle_id": cycle_id, "work_item_id": d["work_item_id"],
+            "candidate_commit": d["candidate_commit"], "git_tree": d["git_tree"],
+            "source_manifest_digest": d["source_manifest_digest"], "test_suite_digest": d["test_suite_digest"],
+            "acceptance_criteria_digest": d["acceptance_criteria_digest"], "original_execution_id": d["original_execution_id"],
+            "evidence_manifest_digest": d["evidence_manifest_digest"], "verification_policy_revision": d["verification_policy_revision"],
+            "producer_id": d["producer_id"]}

@@ -384,6 +384,20 @@ class Api:
                                 out = ctrl.dispatch_outbox(conn, user["tenant_id"], cid, limit=int(data.get("limit", 10))); return 200, {"data": out}
                             if action == "outbox-ack":
                                 out = ctrl.acknowledge_outbox(conn, user["tenant_id"], self._s(data, "outbox_id", 300), status=str(data.get("status", "acknowledged")), retry_seconds=int(data.get("retry_seconds", 0))); return 200, {"data": out}
+                            if action == "accept-receipt":
+                                import os as _os
+                                from . import verification_authority as va
+                                if user["role"] not in WRITE_ROLES: return err(403, "forbidden", "Your role cannot accept verification")
+                                secret = _os.environ.get("ERGYNTH_VERIFIER_KEY", "")
+                                issuers = [x.strip() for x in _os.environ.get("ERGYNTH_TRUSTED_ISSUERS", "").split(",") if x.strip()]
+                                verifiers = [x.strip() for x in _os.environ.get("ERGYNTH_TRUSTED_VERIFIERS", "").split(",") if x.strip()]
+                                if not secret or not issuers or not verifiers:
+                                    return err(503, "verification_unconfigured", "trusted verification configuration unavailable")
+                                receipt = data.get("receipt")
+                                if not isinstance(receipt, dict): return err(422, "validation_error", "receipt object required")
+                                expected = va.load_latest_binding(conn, user["tenant_id"], cid)
+                                out = va.accept_cycle_with_receipt(conn, user["tenant_id"], cid, receipt, secret.encode(), expected=expected, trusted_issuers=issuers, trusted_verifiers=verifiers, actor=user["user_id"])
+                                return 200, {"data": out}
                             if action == "pause":
                                 out = collab.pause_cycle(conn, user["tenant_id"], cid, actor=user["user_id"]); conn.commit(); return 200, {"data": out}
                             if action == "resume":
