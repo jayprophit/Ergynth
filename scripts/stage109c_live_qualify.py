@@ -66,8 +66,9 @@ def main():
           "credential_value_recorded": False, "spend_gbp": 0, "qualified": False,
           "task": "add explicit migration-guard validation step to ci/migration_guard.yml",
           "review_assurance": "L3_same_family (same provider OpenCode Go; not independent verification)"}
-    if not os.environ.get("OPENCODE_GO_API_KEY"):
-        print(json.dumps({"ok": False, "error": "OPENCODE_GO_API_KEY not present in environment"}))
+    needed = "OPENROUTER_API_KEY" if os.environ.get("STAGE109C_PROVIDER", "opencode_go").lower() == "openrouter" else "OPENCODE_GO_API_KEY"
+    if not os.environ.get(needed):
+        print(json.dumps({"ok": False, "error": needed + " not present in environment"}))
         return 2
     td = tempfile.TemporaryDirectory()
     path = os.path.join(td.name, "stage109c.db")
@@ -77,7 +78,17 @@ def main():
         c.execute("INSERT INTO tenants (id,name) VALUES (?,?)", (tenant, "Stage109C"))
         c.execute("INSERT INTO tenant_budgets (tenant_id,token_limit,usd_limit) VALUES (?,?,?)", (tenant, 900000, 0))
         c.commit()
-        PM.add_connection(c, tenant, name="Go", kind="opencode_go", model="gpt-5.6-luna", key_env="OPENCODE_GO_API_KEY")
+        provider_mode = os.environ.get("STAGE109C_PROVIDER", "opencode_go").strip().lower()
+        if provider_mode == "openrouter":
+            orch_model = os.environ.get("STAGE109C_ORCH_MODEL", "z-ai/glm-5.3:free")
+            impl_model = os.environ.get("STAGE109C_IMPL_MODEL", "z-ai/glm-5.3:free")
+            test_model = os.environ.get("STAGE109C_TEST_MODEL", "nvidia/nemotron-3.5-lightning:free")
+            rev_model = os.environ.get("STAGE109C_REVIEW_MODEL", "nvidia/nemotron-3-ultra-550b-a55b:free")
+            PM.add_connection(c, tenant, name="OpenRouter", kind="openrouter", model=orch_model, key_env="OPENROUTER_API_KEY")
+        else:
+            orch_model, impl_model, test_model, rev_model = "gpt-5.6-luna", "glm-5.3-flash", "deepseek-v4.1-flash-fast", "gpt-5.6-luna"
+            PM.add_connection(c, tenant, name="Go", kind="opencode_go", model=orch_model, key_env="OPENCODE_GO_API_KEY")
+        ev["provider_mode"] = provider_mode
         proj = creation.create_project(c, tenant, "Stage109C CI Guard", "Add migration guard validation to CI workflow",
                                        kind="website", idempotency_key="stage109c-project")
         pid = proj["project_id"]
@@ -103,16 +114,16 @@ def main():
                 "backend_engineer depends on analyst, test_engineer depends on backend_engineer, then "
                 "independent_reviewer and independent_verifier both depend on test_engineer and can run concurrently. "
                 "Reviewers must inspect the actual diff and evidence and report honestly. Keep the team minimal (5-6 tasks).")
-        specialist = {"requirements_analyst": "glm-5.3-flash", "requirements_agent": "glm-5.3-flash",
-                      "backend_engineer": "glm-5.3-flash", "developer": "glm-5.3-flash",
-                      "test_engineer": "deepseek-v4.1-flash-fast",
-                      "independent_reviewer": "gpt-5.6-luna", "independent_verifier": "gpt-5.6-luna"}
+        specialist = {"requirements_analyst": impl_model, "requirements_agent": impl_model,
+                      "backend_engineer": impl_model, "developer": impl_model,
+                      "test_engineer": test_model,
+                      "independent_reviewer": rev_model, "independent_verifier": rev_model}
         out = et.run_native_engineering_team(
             c, tenant, goal, project_id=pid,
             registry_factory=lambda conn: ai_tools.build_project_registry(conn, tenant, pid, slim=False),
             connection_factory=lambda: db.Database(path).connect(),
-            orchestrator_model="gpt-5.6-luna", specialist_models=specialist,
-            verifier_model="gpt-5.6-luna", parallel=True, max_tasks=6, max_concurrency=2,
+            orchestrator_model=orch_model, specialist_models=specialist,
+            verifier_model=rev_model, parallel=True, max_tasks=6, max_concurrency=2,
             max_steps=7, max_tokens=800, timeout=90.0, lease_seconds=20.0)
         after = creation.get_project(c, tenant, pid)
         ev["team"] = {
@@ -148,7 +159,7 @@ def main():
         ev["rollback"] = {"restored_from": before_version, "new_version": restored.get("version"),
                           "original_files_restored": all(rolled["files"].get(k) == v for k, v in before["files"].items())}
         ev["models_used"] = sorted({t.get("model") for t in out["tasks"] if t.get("model")} | {out["orchestrator"].get("model")})
-        ev["provider"] = "opencode_go"
+        ev["provider"] = provider_mode
         required_roles = {"requirements_analyst", "backend_engineer", "test_engineer",
                           "independent_reviewer", "independent_verifier"}
         roles_done = {t["role"] for t in out["tasks"] if t["status"] == "done"}
