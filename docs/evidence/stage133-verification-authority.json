@@ -1,0 +1,29 @@
+{
+ "credential_value_recorded": false,
+ "generated_at": "2026-12-28T05:45:22Z",
+ "implemented": [
+  "canonical receipt payload and HMAC-SHA256 signing/constant-time verification",
+  "receipt binds repository tenant cycle work item candidate commit git tree source/test/acceptance digests original/independent execution ids evidence digest policy revision verifier/issuer identities expiry nonce",
+  "reject forged/tampered signatures, untrusted issuer/verifier, self-verification, same execution id, cross-tenant/cycle/candidate mismatch, expired receipt, replay",
+  "controller acceptance requires latest reviewer outcome ACCEPTED, valid receipt, nonterminal cycle, atomic conditional transition to completed + acceptance_status independently_verified, receipt journal and audit event, duplicate acceptance/replay rejection"
+ ],
+ "migration": "server/migrations/040_verification_receipts.sql",
+ "module": "server/verification_authority.py",
+ "next": [
+  "Add separately controlled verifier workflow with protected signing secret not exposed to candidate code; issue receipt bound to remote evidence",
+  "Add controller API acceptance route and tests",
+  "Fix remote evidence workflow source tree verification, per-test results and fail-closed credential quarantine",
+  "Connect remote execution to controller and run live cycle"
+ ],
+ "not_yet": [
+  "actual separately controlled verifier workflow/service producing signed receipt",
+  "live independent verification of Stage132 remote artifact",
+  "controller API route for acceptance",
+  "S132-F001..F006 remaining: Git tree verification, individual test results, fail-closed upload scanning, remote isolation/cancellation, controller remote runner integration"
+ ],
+ "schema": "ergynth.stage133.verification-authority/1",
+ "schema_version": 40,
+ "spend_gbp": 0,
+ "status": "SIGNED_RECEIPT_CONTRACT_AND_CONTROLLER_ACCEPTANCE_IMPLEMENTED_TESTS_PASSED_LIVE_INDEPENDENT_VERIFIER_NOT_YET_RUN",
+ "tests": "3/3 adversarial regression tests passed"
+}
