@@ -69,6 +69,14 @@ def accept_with_keyless_attestation(conn, tenant_id, cycle_id, *, subject_path, 
         shutil.rmtree(tmpdir, ignore_errors=True)
     if not (verified.get("verified") and verified.get("policy_verified") and verified.get("subject_digest") == subject_digest):
         raise va.VerificationError("attestation verification failed")
+    entries = verified.get("entries")
+    if not isinstance(entries, list) or not entries or not isinstance(entries[0], dict):
+        raise va.VerificationError("verified certificate claims missing")
+    cert_issuer = entries[0].get("issuer"); cert_verifier = entries[0].get("signer_workflow_uri")
+    if subject.get("issuer_id") != cert_issuer or subject.get("verifier_id") != cert_verifier:
+        raise va.VerificationError("subject identity does not match verified certificate claims")
+    if policy.get("issuer_id") != cert_issuer or policy.get("verifier_id") != cert_verifier:
+        raise va.VerificationError("protected policy identity does not match verified certificate claims")
     if conn.in_transaction: raise va.VerificationError("acceptance requires clean transaction boundary")
     conn.execute("BEGIN IMMEDIATE")
     try:
