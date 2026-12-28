@@ -1,0 +1,46 @@
+{
+ "attestation": {
+  "all_artifact_digests_valid": true,
+  "attestations_api_status": 200,
+  "bundle_media_type": "application/vnd.dev.sigstore.bundle.v0.3+json",
+  "issuer": "GitHub Actions OIDC via actions/attest-build-provenance@v2",
+  "subject_digest": "sha256:3b52f6c58bb9687cf9a9a72905eebdda9c5db94cab5df8e749b77ac1ee9ec15c",
+  "subject_file": "verification-result.json",
+  "verified_evidence_artifacts": 7
+ },
+ "credential_value_recorded": false,
+ "generated_at": "2026-12-28T06:57:28Z",
+ "next": [
+  "Implement controller-side attestation verification against GitHub trust roots/API and bind subject digest/receipt to persisted candidate/evidence",
+  "Use real worker/remote execution and live reviewer to create candidate then verify-attest and submit acceptance",
+  "Continue native publication and CI repair concurrently"
+ ],
+ "not_yet": [
+  "controller validation of GitHub attestation bundle/trusted workflow identity/public material",
+  "binding attestation subject to candidate/cycle/work-item/acceptance criteria and real signed receipt",
+  "candidate code execution excluded from signing job (true) but verifier job used immutable API script; independent test reproduction not yet run",
+  "three qualified collaboration cycles",
+  "publication through controller/CI repair/persistent self-building",
+  "universal business execution"
+ ],
+ "schema": "ergynth.stage143.keyless-attestation/1",
+ "spend_gbp": 0,
+ "status": "KEYLESS_GITHUB_OIDC_ATTESTATION_VERIFIED_OPERATIONAL_ATTEMPT_SUCCEEDED_CONTROLLER_TRUST_INTEGRATION_PENDING",
+ "workflow": {
+  "commit": "f93403b1aff08589d4b7b289ecde1df4318a2597259393884c7282772b58165f",
+  "jobs": [
+   {
+    "conclusion": "success",
+    "name": "verify-evidence"
+   },
+   {
+    "conclusion": "success",
+    "name": "attest-verification"
+   }
+  ],
+  "run_id": 52243498041,
+  "source_evidence_commit": "f5d6c40cbe2eacb347b3abeb55e0b07550178f1a33e8ee4404acb661e73e0626",
+  "source_evidence_run": 52233100161,
+  "workflow": "stage143-keyless-verifier"
+ }
+}
