@@ -6,7 +6,7 @@ is recorded as blocked because no canonical public repository was discovered.
 """
 from __future__ import annotations
 
-import hashlib, importlib.util, os, shutil, subprocess, time
+import hashlib, importlib.util, os, re, shutil, subprocess, time
 
 PROFILE_SCHEMA = "ergynth.project-profile/v1"
 MANIFEST_SCHEMA = "ergynth.project-profile-manifest/v1"
@@ -232,11 +232,33 @@ def toolchain_readiness(commands: list, toolchains: list | None = None) -> dict:
     return {"available": not missing, "missing": missing, "checked": sorted(needed)}
 
 
-def _default_runner(argv, cwd, timeout):
+ALLOWED_ENV_KEYS = ("PATH", "LANG", "LC_ALL", "TMPDIR", "TEMP", "TMP", "SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT")
+
+
+def build_minimal_env(extra: dict | None = None) -> dict:
+    """Minimal credential-free subprocess environment; explicit overrides only."""
+    env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8",
+           "CI": "1", "PYTHONDONTWRITEBYTECODE": "1"}
+    for k in ("TMPDIR", "TEMP", "TMP", "SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT"):
+        if k in os.environ:
+            env[k] = os.environ[k]
+    if extra:
+        if not isinstance(extra, dict):
+            raise ProfileError("runtime_env must be an object")
+        for k, v in extra.items():
+            if not isinstance(k, str) or not re.fullmatch(r"[A-Z_][A-Z0-9_]{0,80}", k):
+                raise ProfileError("invalid runtime_env key")
+            if not isinstance(v, str) or len(v) > 2000:
+                raise ProfileError("invalid runtime_env value")
+            env[k] = v
+    return env
+
+
+def _default_runner(argv, cwd, timeout, env=None):
     t0 = time.perf_counter()
     proc = subprocess.run(argv, cwd=cwd, stdin=subprocess.DEVNULL, capture_output=True,
                           text=True, timeout=timeout, shell=False,
-                          env={**os.environ, "CI": "1", "PYTHONDONTWRITEBYTECODE": "1"})
+                          env=build_minimal_env() if env is None else env)
     return {"exit_code": proc.returncode, "stdout": proc.stdout[-4000:], "stderr": proc.stderr[-4000:],
             "duration_ms": round((time.perf_counter() - t0) * 1000.0, 2), "timed_out": False}
 
@@ -252,11 +274,16 @@ def execute_plan(plan_obj: dict, root: str, *, timeout: float = 300.0, runner=No
     runner = runner or _default_runner
     steps = []
     ok = True
+    runtime_env = (plan_obj.get("environment") or {}).get("runtime_env") or {}
+    env = build_minimal_env(runtime_env)
     for argv in plan_obj["commands"]:
         if not isinstance(argv, list) or not argv or any(not isinstance(a, str) or not a for a in argv):
             raise ProfileError("invalid argv command")
         try:
-            res = runner(list(argv), root, float(timeout))
+            try:
+                res = runner(list(argv), root, float(timeout), env=env)
+            except TypeError:
+                res = runner(list(argv), root, float(timeout))
         except Exception as exc:
             res = {"exit_code": -1, "stdout": "", "stderr": type(exc).__name__ + ": " + str(exc)[:200],
                    "duration_ms": 0, "timed_out": isinstance(exc, TimeoutError)}
