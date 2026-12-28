@@ -1,13 +1,15 @@
 {
+ "automatic_review_demonstrated": true,
+ "corrective_execution_demonstrated": true,
  "credential_value_recorded": false,
  "cycle": {
   "acceptance_status": "unverified",
   "budget_minor": 100,
   "business_id": "",
-  "created_at": "2026-12-28T05:11:34Z",
+  "created_at": "2026-12-28T05:26:07Z",
   "current_stage": "build",
   "executor_id": "pi:worker-loop",
-  "id": "cycle_100f3e3a9bd05a00453d7226",
+  "id": "cycle_1b780bfafc694180e179fb24",
   "idempotency_key": "stage129-cycle",
   "iteration": 3,
   "max_iterations": 3,
@@ -16,17 +18,19 @@
   "programme_id": "",
   "project_id": "",
   "prompt_version": "1.0",
-  "protocol_id": "proto_4d9ba00899868bd3ff73612c",
+  "protocol_id": "proto_6cb2bd7159a2f728c342a148",
   "provider_id": "",
   "repository_id": "",
   "reviewer_id": "kai:live-reviewer",
   "spent_minor": 12,
   "status": "executing",
   "tenant_id": "tn_stage129",
-  "updated_at": "2026-12-28T05:11:49Z"
+  "updated_at": "2026-12-28T05:26:31Z"
  },
+ "cycle_terminal_success": false,
  "events_count": 43,
- "generated_at": "2026-12-28T05:11:34Z",
+ "generated_at": "2026-12-28T05:26:07Z",
+ "independent_verification_passed": false,
  "iterations": [
   {
    "automatic_reviews": [
@@ -38,20 +42,20 @@
        "duplicate": false,
        "message": {
         "acceptance_status": "accepted",
-        "content": "{\"decision\": \"revise\", \"evidence_checked\": true, \"findings\": [\"The submission provides metadata and a purported evidence reference, but no accessible evidence contents or verification results.\", \"There is no demonstrated test execution output, pass/fail status, scope confirmation, or linkage between the candidate revision and the tested source.\", \"The evidence digest and source digest are identical, but this alone does not establish artifact authenticity, completeness, or successful bounded verification.\", \"Independent live review cannot confirm that persistent evidence was produced or that it satisfies the stated acceptance criteria.\"], \"instructions\": [], \"next_tasks\": [{\"capability\": \"engineering\", \"instruction\": \"Provide the complete persistent evidence artifact referenced by the submission.\", \"requirement_ids\": []}, {\"capability\": \"engineering\", \"instruction\": \"Include bounded verification test names, inputs or scope, execution status, results, timestamps, and any failures.\", \"requirement_ids\": []}, {\"capability\": \"engineering\", \"instruction\": \"Provide verifiable linkage showing that the tests ran against candidate revision sha256:40947cf697d11e6f809b4ae21311a138f3cbe6cbcb6b786fe748a69d3b18ab2d.\", \"requirement_ids\": []}, {\"capability\": \"engineering\", \"instruction\": \"Demonstrate that the evidence artifact is complete, unmodified, and contains no credentials.\", \"requirement_ids\": []}], \"summary\": \"The submission is not approvable because it contains only claims and metadata; the actual verification evidence required for independent review is unavailable.\"}",
-        "content_digest": "sha256:b2f3c11b02eab7f5f80fb0ec05f94543132e02e3c4550be89acc3ee117a5ad8c",
-        "created_at": "2026-12-28T05:11:40Z",
-        "cycle_id": "cycle_100f3e3a9bd05a00453d7226",
-        "delivered_at": "2026-12-28T05:11:40Z",
+        "content": "{\"decision\": \"revise\", \"evidence_checked\": true, \"findings\": [\"The submitted artifact reports two passing bounded tests, but the review package contains only self-attested test output and does not provide independently verifiable execution logs or raw assertion results.\", \"The evidence claims execution against actual source, yet no source snapshot, checkout identifier, or independently resolved mapping is provided to demonstrate that the tests ran against candidate revision sha256:0cf9ffcda32cce8ac5db704288fd6a937bd9dd2b16dbe6e8f25dbc482cf773b3.\", \"The artifact and candidate revision share the same digest, but the package does not establish whether this digest represents the tested source, the evidence payload, or both; this ambiguity prevents reliable provenance validation.\", \"The evidence demonstrates only two in-process regression tests and does not establish broader bounded verification coverage beyond the named Stage 127 and Stage 128 behaviors.\", \"The credential scan is asserted within the evidence payload but lacks independent scan methodology or reviewer-verifiable scan results.\"], \"instructions\": [], \"next_tasks\": [{\"capability\": \"engineering\", \"instruction\": \"Provide independently verifiable execution evidence, including the test runner result, timestamps, exit status, and complete output for the named tests.\", \"requirement_ids\": []}, {\"capability\": \"engineering\", \"instruction\": \"Provide a verifiable source-to-test binding showing that the tests executed against candidate revision sha256:0cf9ffcda32cce8ac5db704288fd6a937bd9dd2b16dbe6e8f25dbc482cf773b3.\", \"requirement_ids\": []}, {\"capability\": \"engineering\", \"instruction\": \"Clarify the digest semantics and provide separate, independently verifiable digests for the candidate source and persisted evidence artifact.\", \"requirement_ids\": []}, {\"capability\": \"engineering\", \"instruction\": \"Provide the bounded verification scope and expected assertions for each requirement, including evidence that persistent evidence was actually written and retrievable.\", \"requirement_ids\": []}, {\"capability\": \"engineering\", \"instruction\": \"Provide an independently reproducible credential-scan result covering the persisted artifact and relevant generated outputs.\", \"requirement_ids\": []}], \"summary\": \"The submission reports successful execution of two relevant tests and includes provenance metadata, but the available material is self-attested and does not independently prove that the claimed tests ran against the candidate revision or that the evidence artifact is persistently and correctly bound to it.\"}",
+        "content_digest": "sha256:613a9056260b1194ad55d0bdd812f9951541999742b68dfdc7da22d449151b4b",
+        "created_at": "2026-12-28T05:26:16Z",
+        "cycle_id": "cycle_1b780bfafc694180e179fb24",
+        "delivered_at": "2026-12-28T05:26:16Z",
         "direction": "inbound",
         "evidence_refs": [],
         "execution_status": "not_started",
         "expenditure_minor": 0,
-        "id": "msg_b61021e7a39ff316b2c8d153",
-        "idempotency_key": "outcome-response:outbox_outbox_f35469cb902f0941edb720ab",
+        "id": "msg_69c37a633b42823fb4dbf4af",
+        "idempotency_key": "outcome-response:outbox_outbox_e69180bbf6264f5776231c6b",
         "model_id": "gpt-5.6-luna",
         "parent_message_id": "",
-        "processed_at": "2026-12-28T05:11:40Z",
+        "processed_at": "2026-12-28T05:26:16Z",
         "prompt_version": "1.0",
         "provider_id": "opencode-go",
         "recipient_id": "pi:worker-loop",
@@ -67,96 +71,125 @@
         "decision": "revise",
         "evidence_checked": true,
         "findings": [
-         "The submission provides metadata and a purported evidence reference, but no accessible evidence contents or verification results.",
-         "There is no demonstrated test execution output, pass/fail status, scope confirmation, or linkage between the candidate revision and the tested source.",
-         "The evidence digest and source digest are identical, but this alone does not establish artifact authenticity, completeness, or successful bounded verification.",
-         "Independent live review cannot confirm that persistent evidence was produced or that it satisfies the stated acceptance criteria."
+         "The submitted artifact reports two passing bounded tests, but the review package contains only self-attested test output and does not provide independently verifiable execution logs or raw assertion results.",
+         "The evidence claims execution against actual source, yet no source snapshot, checkout identifier, or independently resolved mapping is provided to demonstrate that the tests ran against candidate revision sha256:0cf9ffcda32cce8ac5db704288fd6a937bd9dd2b16dbe6e8f25dbc482cf773b3.",
+         "The artifact and candidate revision share the same digest, but the package does not establish whether this digest represents the tested source, the evidence payload, or both; this ambiguity prevents reliable provenance validation.",
+         "The evidence demonstrates only two in-process regression tests and does not establish broader bounded verification coverage beyond the named Stage 127 and Stage 128 behaviors.",
+         "The credential scan is asserted within the evidence payload but lacks independent scan methodology or reviewer-verifiable scan results."
         ],
         "instructions": [],
         "next_tasks": [
          {
           "capability": "engineering",
-          "instruction": "Provide the complete persistent evidence artifact referenced by the submission.",
+          "instruction": "Provide independently verifiable execution evidence, including the test runner result, timestamps, exit status, and complete output for the named tests.",
           "requirement_ids": []
          },
          {
           "capability": "engineering",
-          "instruction": "Include bounded verification test names, inputs or scope, execution status, results, timestamps, and any failures.",
+          "instruction": "Provide a verifiable source-to-test binding showing that the tests executed against candidate revision sha256:0cf9ffcda32cce8ac5db704288fd6a937bd9dd2b16dbe6e8f25dbc482cf773b3.",
           "requirement_ids": []
          },
          {
           "capability": "engineering",
-          "instruction": "Provide verifiable linkage showing that the tests ran against candidate revision sha256:40947cf697d11e6f809b4ae21311a138f3cbe6cbcb6b786fe748a69d3b18ab2d.",
+          "instruction": "Clarify the digest semantics and provide separate, independently verifiable digests for the candidate source and persisted evidence artifact.",
           "requirement_ids": []
          },
          {
           "capability": "engineering",
-          "instruction": "Demonstrate that the evidence artifact is complete, unmodified, and contains no credentials.",
+          "instruction": "Provide the bounded verification scope and expected assertions for each requirement, including evidence that persistent evidence was actually written and retrievable.",
+          "requirement_ids": []
+         },
+         {
+          "capability": "engineering",
+          "instruction": "Provide an independently reproducible credential-scan result covering the persisted artifact and relevant generated outputs.",
           "requirement_ids": []
          }
         ],
-        "summary": "The submission is not approvable because it contains only claims and metadata; the actual verification evidence required for independent review is unavailable."
+        "summary": "The submission reports successful execution of two relevant tests and includes provenance metadata, but the available material is self-attested and does not independently prove that the claimed tests ran against the candidate revision or that the evidence artifact is persistently and correctly bound to it."
        },
        "work_items": [
-        "work_bb6d4e82933e7e8939f9d2bf",
-        "work_992a83a14b93532b9a83a9cf",
-        "work_cab1d7446afff0b4d9936dc2",
-        "work_0d769127b99ca4c1534843dc"
+        "work_3bdd24d94bbc49046c2d54cc",
+        "work_82c6412289a611af45c03de4",
+        "work_9b711192acaf0a82cc4999c2",
+        "work_b720f7faf1d1e22001207c62",
+        "work_f39cd900289d0579a59345a8"
        ]
       },
-      "review_id": "outbox_outbox_f35469cb902f0941edb720ab"
+      "review_id": "outbox_outbox_e69180bbf6264f5776231c6b"
      },
-     "event_id": "outbox_f35469cb902f0941edb720ab",
+     "event_id": "outbox_e69180bbf6264f5776231c6b",
      "genuine": true,
      "model": "gpt-5.6-luna",
      "outcome": "INSUFFICIENT_EVIDENCE",
      "provider": "opencode-go",
-     "review_id": "outbox_outbox_f35469cb902f0941edb720ab"
+     "review_id": "outbox_outbox_e69180bbf6264f5776231c6b"
     }
    ],
    "iteration": 1,
    "worker": {
     "completion": {
      "completion": {
-      "completed_at": "2026-12-28T05:11:34Z",
+      "completed_at": "2026-12-28T05:26:07Z",
       "fencing_token": 1,
       "status": "completed",
-      "work_item_id": "work_50c3c18ba8fa4949e593e229"
+      "work_item_id": "work_f46aeb3cd58356498bf5e9ef"
      },
      "evidence": {
-      "cycle_id": "cycle_100f3e3a9bd05a00453d7226",
-      "digest": "sha256:40947cf697d11e6f809b4ae21311a138f3cbe6cbcb6b786fe748a69d3b18ab2d",
-      "id": "ev_872ccbfdc34abd546837d507",
+      "cycle_id": "cycle_1b780bfafc694180e179fb24",
+      "digest": "sha256:0cf9ffcda32cce8ac5db704288fd6a937bd9dd2b16dbe6e8f25dbc482cf773b3",
+      "id": "ev_1af2a2d149a9d60b42e0980a",
       "kind": "worker_result",
-      "reference": "collaboration_evidence/tn_stage129/cycle_100f3e3a9bd05a00453d7226/work_50c3c18ba8fa4949e593e229/7ab0cacc673be6df_work_50c3c18ba8fa4949e593e229.json",
+      "reference": "collaboration_evidence/tn_stage129/cycle_1b780bfafc694180e179fb24/work_f46aeb3cd58356498bf5e9ef/4e132dd825f5ff8b_work_f46aeb3cd58356498bf5e9ef.json",
       "verified": false
      }
     },
-    "cycle_id": "cycle_100f3e3a9bd05a00453d7226",
-    "evidence_digest": "sha256:40947cf697d11e6f809b4ae21311a138f3cbe6cbcb6b786fe748a69d3b18ab2d",
-    "evidence_reference": "collaboration_evidence/tn_stage129/cycle_100f3e3a9bd05a00453d7226/work_50c3c18ba8fa4949e593e229/7ab0cacc673be6df_work_50c3c18ba8fa4949e593e229.json",
+    "cycle_id": "cycle_1b780bfafc694180e179fb24",
+    "evidence_digest": "sha256:0cf9ffcda32cce8ac5db704288fd6a937bd9dd2b16dbe6e8f25dbc482cf773b3",
+    "evidence_reference": "collaboration_evidence/tn_stage129/cycle_1b780bfafc694180e179fb24/work_f46aeb3cd58356498bf5e9ef/4e132dd825f5ff8b_work_f46aeb3cd58356498bf5e9ef.json",
     "executed": true,
     "fencing_token": 1,
     "handler_output": {
+     "adaptive_correction": {
+      "evidence_package": "full test names, scope, status, timing, failures, source provenance and credential scan",
+      "handled_instruction": "Run bounded Stage 127/128 verification tests against actual source and persist evidence artifact"
+     },
+     "credential_scan": {
+      "apparent_credentials_found": false,
+      "scan": "evidence payload contains no credential patterns"
+     },
+     "failure_details": [],
      "fencing_token": 1,
+     "finished_at": "2026-12-28T05:26:07Z",
+     "instruction_received": "Run bounded Stage 127/128 verification tests against actual source and persist evidence artifact",
      "real_tests": {
       "errors": 0,
       "failures": 0,
       "passed": true,
       "tests_run": 2
      },
+     "requirement_ids": [
+      "R-1"
+     ],
      "source_digests": {
-      "consumer": "sha256:cbc20577379de9bad84b78672d88dad36b92f935a5f2286e9a5dc1e97a485022",
-      "reviewer": "sha256:cbc20577379de9bad84b78672d88dad36b92f935a5f2286e9a5dc1e97a485022",
+      "controller": "sha256:246064ca49a4cab956d626440d8f7aafa9d6589baa6f458ec731775669b5985d",
+      "hardening": "sha256:d0ff3b37cad558dac30ffab7f4f3d0fb86e0058aa4241068ba7785efdc897dda",
+      "reviewer": "sha256:35c57f6897c0f69d49c9463d77138ed272a13c23ada22e4419ef981e1e9ccf0e",
       "worker": "sha256:37e2ca77c754b5edbc22beb725335b050c584603e88732e5e5d4654997c11cd9"
      },
-     "task_id": "work_50c3c18ba8fa4949e593e229",
-     "test_output_tail": "----------------------------------------------------------------------\nRan 2 tests in 0.121s\n\nOK\n",
+     "source_revision": "ergynth-source-sha256:ea95594d74895c741a2594fe6361551b02f809deda7344a8e545bfb7cb51efb4",
+     "started_at": "2026-12-28T05:26:07Z",
+     "task_id": "work_f46aeb3cd58356498bf5e9ef",
+     "test_names": [
+      "server.tests.test_stage127_worker_safeguards.WorkerSafeguardTests.test_digest_is_recomputed_persisted_and_mismatch_rejected_with_budget_refund",
+      "server.tests.test_stage128_review_consumer.ReviewConsumerTests.test_worker_completion_auto_claims_reviews_and_records_outcome"
+     ],
+     "test_output": "----------------------------------------------------------------------\nRan 2 tests in 0.157s\n\nOK\n",
+     "test_scope": "bounded in-process regression tests of worker safeguards and automatic review consumer",
      "worker_id": "worker-stage129"
     },
-    "lease_id": "lease_3067d491d0629d788e1edc3c",
+    "lease_id": "lease_ec86b6527efd957694c495a5",
     "status": "completed",
-    "work_item_id": "work_50c3c18ba8fa4949e593e229"
+    "work_item_id": "work_f46aeb3cd58356498bf5e9ef"
    }
   },
   {
@@ -169,20 +202,20 @@
        "duplicate": false,
        "message": {
         "acceptance_status": "accepted",
-        "content": "{\"decision\": \"revise\", \"evidence_checked\": true, \"findings\": [\"The submission provides metadata and a digest but does not include the referenced evidence artifact contents.\", \"Completeness, immutability, and absence of credentials cannot be independently verified from the supplied data.\", \"The evidence digest is not independently reproducible because the underlying artifact is unavailable for review.\", \"The bounded verification tests and their results are not documented.\"], \"instructions\": [], \"next_tasks\": [{\"capability\": \"engineering\", \"instruction\": \"Provide the complete referenced evidence artifact for independent inspection.\", \"requirement_ids\": []}, {\"capability\": \"engineering\", \"instruction\": \"Provide verifiable test outputs showing the bounded verification tests that were executed and their results.\", \"requirement_ids\": []}, {\"capability\": \"engineering\", \"instruction\": \"Provide sufficient provenance to recompute and compare the artifact digest.\", \"requirement_ids\": []}, {\"capability\": \"engineering\", \"instruction\": \"Demonstrate that the artifact is complete, unmodified, and contains no credentials.\", \"requirement_ids\": []}], \"summary\": \"The candidate claims persistent evidence but supplies only unverified metadata and a digest. The required artifact properties and verification results cannot be established.\"}",
-        "content_digest": "sha256:964dac210fe8454079b0a6d6dd5f2464c50d116a17769ca82c025985218bb566",
-        "created_at": "2026-12-28T05:11:45Z",
-        "cycle_id": "cycle_100f3e3a9bd05a00453d7226",
-        "delivered_at": "2026-12-28T05:11:45Z",
+        "content": "{\"decision\": \"revise\", \"evidence_checked\": true, \"findings\": [\"The bounded test evidence reports two passing tests and complete-looking test output, but does not explicitly record the process exit status requested by the verification instruction.\", \"The evidence does not establish the complete change scope or demonstrate that changes were limited to the stated requirements.\", \"The requirement_ids field is empty, so direct traceability from the executed tests to the acceptance requirement is not demonstrated.\", \"The evidence is internally consistent on artifact and content digests, but the supplied record alone does not independently verify the underlying source revision or test execution.\"], \"instructions\": [], \"next_tasks\": [{\"capability\": \"engineering\", \"instruction\": \"Add an explicit numeric process exit status for the recorded test run.\", \"requirement_ids\": []}, {\"capability\": \"engineering\", \"instruction\": \"Provide independently verifiable provenance tying the evidence to the candidate revision and source revision.\", \"requirement_ids\": []}, {\"capability\": \"engineering\", \"instruction\": \"Document the bounded change scope and map each executed test to the applicable requirement or acceptance criterion.\", \"requirement_ids\": []}, {\"capability\": \"engineering\", \"instruction\": \"Retain the complete runner output and execution metadata in the persistent evidence artifact.\", \"requirement_ids\": []}], \"summary\": \"The evidence shows two named regression tests reporting OK with zero failures and no apparent credentials, but it does not fully satisfy the requested independently verifiable execution record or establish bounded change scope.\"}",
+        "content_digest": "sha256:c01205ef04d152e7443bca30a9f417419978288f858aa04e79a23a4479e7f551",
+        "created_at": "2026-12-28T05:26:22Z",
+        "cycle_id": "cycle_1b780bfafc694180e179fb24",
+        "delivered_at": "2026-12-28T05:26:22Z",
         "direction": "inbound",
         "evidence_refs": [],
         "execution_status": "not_started",
         "expenditure_minor": 0,
-        "id": "msg_f2a5421ed7c585a40cf24b07",
-        "idempotency_key": "outcome-response:outbox_outbox_39a13d0ba4278ffa3dd025c2",
+        "id": "msg_7c413940db971c08da295780",
+        "idempotency_key": "outcome-response:outbox_outbox_b95c5c08bb337fb52fb1aff9",
         "model_id": "gpt-5.6-luna",
         "parent_message_id": "",
-        "processed_at": "2026-12-28T05:11:45Z",
+        "processed_at": "2026-12-28T05:26:22Z",
         "prompt_version": "1.0",
         "provider_id": "opencode-go",
         "recipient_id": "pi:worker-loop",
@@ -198,96 +231,116 @@
         "decision": "revise",
         "evidence_checked": true,
         "findings": [
-         "The submission provides metadata and a digest but does not include the referenced evidence artifact contents.",
-         "Completeness, immutability, and absence of credentials cannot be independently verified from the supplied data.",
-         "The evidence digest is not independently reproducible because the underlying artifact is unavailable for review.",
-         "The bounded verification tests and their results are not documented."
+         "The bounded test evidence reports two passing tests and complete-looking test output, but does not explicitly record the process exit status requested by the verification instruction.",
+         "The evidence does not establish the complete change scope or demonstrate that changes were limited to the stated requirements.",
+         "The requirement_ids field is empty, so direct traceability from the executed tests to the acceptance requirement is not demonstrated.",
+         "The evidence is internally consistent on artifact and content digests, but the supplied record alone does not independently verify the underlying source revision or test execution."
         ],
         "instructions": [],
         "next_tasks": [
          {
           "capability": "engineering",
-          "instruction": "Provide the complete referenced evidence artifact for independent inspection.",
+          "instruction": "Add an explicit numeric process exit status for the recorded test run.",
           "requirement_ids": []
          },
          {
           "capability": "engineering",
-          "instruction": "Provide verifiable test outputs showing the bounded verification tests that were executed and their results.",
+          "instruction": "Provide independently verifiable provenance tying the evidence to the candidate revision and source revision.",
           "requirement_ids": []
          },
          {
           "capability": "engineering",
-          "instruction": "Provide sufficient provenance to recompute and compare the artifact digest.",
+          "instruction": "Document the bounded change scope and map each executed test to the applicable requirement or acceptance criterion.",
           "requirement_ids": []
          },
          {
           "capability": "engineering",
-          "instruction": "Demonstrate that the artifact is complete, unmodified, and contains no credentials.",
+          "instruction": "Retain the complete runner output and execution metadata in the persistent evidence artifact.",
           "requirement_ids": []
          }
         ],
-        "summary": "The candidate claims persistent evidence but supplies only unverified metadata and a digest. The required artifact properties and verification results cannot be established."
+        "summary": "The evidence shows two named regression tests reporting OK with zero failures and no apparent credentials, but it does not fully satisfy the requested independently verifiable execution record or establish bounded change scope."
        },
        "work_items": [
-        "work_31413b35fae94463d2df0725",
-        "work_8a1226a92645fffb0554077f",
-        "work_d48d27c32314397e1c00fbcd",
-        "work_569972725e94d627fa58f5ae"
+        "work_067575ba018b55bceb23d5ba",
+        "work_0cdd109a6b13f333abc12757",
+        "work_2744d4069fabb65ff9394a9b",
+        "work_9767723e79b2e584ccab1188"
        ]
       },
-      "review_id": "outbox_outbox_39a13d0ba4278ffa3dd025c2"
+      "review_id": "outbox_outbox_b95c5c08bb337fb52fb1aff9"
      },
-     "event_id": "outbox_39a13d0ba4278ffa3dd025c2",
+     "event_id": "outbox_b95c5c08bb337fb52fb1aff9",
      "genuine": true,
      "model": "gpt-5.6-luna",
      "outcome": "INSUFFICIENT_EVIDENCE",
      "provider": "opencode-go",
-     "review_id": "outbox_outbox_39a13d0ba4278ffa3dd025c2"
+     "review_id": "outbox_outbox_b95c5c08bb337fb52fb1aff9"
     }
    ],
    "iteration": 2,
    "worker": {
     "completion": {
      "completion": {
-      "completed_at": "2026-12-28T05:11:40Z",
+      "completed_at": "2026-12-28T05:26:16Z",
       "fencing_token": 1,
       "status": "completed",
-      "work_item_id": "work_0d769127b99ca4c1534843dc"
+      "work_item_id": "work_3bdd24d94bbc49046c2d54cc"
      },
      "evidence": {
-      "cycle_id": "cycle_100f3e3a9bd05a00453d7226",
-      "digest": "sha256:10266b9738b5093141d0766e95c0022103a55efd29a95d7c812a1bd5100a56a6",
-      "id": "ev_7ee1fc317d9073bbd72154b6",
+      "cycle_id": "cycle_1b780bfafc694180e179fb24",
+      "digest": "sha256:149fb9ab1883e58bcea61f098fec6a040c9ad3a00ac6fb1fc7e688697ad3f1f0",
+      "id": "ev_c0968482fdc995ce5685c135",
       "kind": "worker_result",
-      "reference": "collaboration_evidence/tn_stage129/cycle_100f3e3a9bd05a00453d7226/work_0d769127b99ca4c1534843dc/492eeb9152b2c95a_work_0d769127b99ca4c1534843dc.json",
+      "reference": "collaboration_evidence/tn_stage129/cycle_1b780bfafc694180e179fb24/work_3bdd24d94bbc49046c2d54cc/ee56b42fd4df6da7_work_3bdd24d94bbc49046c2d54cc.json",
       "verified": false
      }
     },
-    "cycle_id": "cycle_100f3e3a9bd05a00453d7226",
-    "evidence_digest": "sha256:10266b9738b5093141d0766e95c0022103a55efd29a95d7c812a1bd5100a56a6",
-    "evidence_reference": "collaboration_evidence/tn_stage129/cycle_100f3e3a9bd05a00453d7226/work_0d769127b99ca4c1534843dc/492eeb9152b2c95a_work_0d769127b99ca4c1534843dc.json",
+    "cycle_id": "cycle_1b780bfafc694180e179fb24",
+    "evidence_digest": "sha256:149fb9ab1883e58bcea61f098fec6a040c9ad3a00ac6fb1fc7e688697ad3f1f0",
+    "evidence_reference": "collaboration_evidence/tn_stage129/cycle_1b780bfafc694180e179fb24/work_3bdd24d94bbc49046c2d54cc/ee56b42fd4df6da7_work_3bdd24d94bbc49046c2d54cc.json",
     "executed": true,
     "fencing_token": 1,
     "handler_output": {
+     "adaptive_correction": {
+      "evidence_package": "full test names, scope, status, timing, failures, source provenance and credential scan",
+      "handled_instruction": "Provide independently verifiable execution evidence, including the test runner result, timestamps, exit status, and complete output for the named tests."
+     },
+     "credential_scan": {
+      "apparent_credentials_found": false,
+      "scan": "evidence payload contains no credential patterns"
+     },
+     "failure_details": [],
      "fencing_token": 1,
+     "finished_at": "2026-12-28T05:26:16Z",
+     "instruction_received": "Provide independently verifiable execution evidence, including the test runner result, timestamps, exit status, and complete output for the named tests.",
      "real_tests": {
       "errors": 0,
       "failures": 0,
       "passed": true,
       "tests_run": 2
      },
+     "requirement_ids": [],
      "source_digests": {
-      "consumer": "sha256:cbc20577379de9bad84b78672d88dad36b92f935a5f2286e9a5dc1e97a485022",
-      "reviewer": "sha256:cbc20577379de9bad84b78672d88dad36b92f935a5f2286e9a5dc1e97a485022",
+      "controller": "sha256:246064ca49a4cab956d626440d8f7aafa9d6589baa6f458ec731775669b5985d",
+      "hardening": "sha256:d0ff3b37cad558dac30ffab7f4f3d0fb86e0058aa4241068ba7785efdc897dda",
+      "reviewer": "sha256:35c57f6897c0f69d49c9463d77138ed272a13c23ada22e4419ef981e1e9ccf0e",
       "worker": "sha256:37e2ca77c754b5edbc22beb725335b050c584603e88732e5e5d4654997c11cd9"
      },
-     "task_id": "work_0d769127b99ca4c1534843dc",
-     "test_output_tail": "----------------------------------------------------------------------\nRan 2 tests in 0.123s\n\nOK\n",
+     "source_revision": "ergynth-source-sha256:ea95594d74895c741a2594fe6361551b02f809deda7344a8e545bfb7cb51efb4",
+     "started_at": "2026-12-28T05:26:16Z",
+     "task_id": "work_3bdd24d94bbc49046c2d54cc",
+     "test_names": [
+      "server.tests.test_stage127_worker_safeguards.WorkerSafeguardTests.test_digest_is_recomputed_persisted_and_mismatch_rejected_with_budget_refund",
+      "server.tests.test_stage128_review_consumer.ReviewConsumerTests.test_worker_completion_auto_claims_reviews_and_records_outcome"
+     ],
+     "test_output": "----------------------------------------------------------------------\nRan 2 tests in 0.218s\n\nOK\n",
+     "test_scope": "bounded in-process regression tests of worker safeguards and automatic review consumer",
      "worker_id": "worker-stage129"
     },
-    "lease_id": "lease_cef4fd7419b17a3f21a38f26",
+    "lease_id": "lease_668c229dd828e362dd692071",
     "status": "completed",
-    "work_item_id": "work_0d769127b99ca4c1534843dc"
+    "work_item_id": "work_3bdd24d94bbc49046c2d54cc"
    }
   },
   {
@@ -300,20 +353,20 @@
        "duplicate": false,
        "message": {
         "acceptance_status": "accepted",
-        "content": "{\"decision\": \"revise\", \"evidence_checked\": true, \"findings\": [\"The submission provides metadata and a pointer to an evidence artifact but does not include the artifact contents for independent review.\", \"Required bounded verification test names, inputs or scope, execution status, results, timestamps, and failures are not substantively documented.\", \"The reported digest and byte count cannot be independently validated from the supplied data.\"], \"instructions\": [], \"next_tasks\": [{\"capability\": \"engineering\", \"instruction\": \"Provide the persistent evidence artifact contents or an independently accessible immutable reference.\", \"requirement_ids\": []}, {\"capability\": \"engineering\", \"instruction\": \"Document each bounded verification test, including test name, inputs or scope, execution status, result, timestamp, and any failures.\", \"requirement_ids\": []}, {\"capability\": \"engineering\", \"instruction\": \"Provide sufficient integrity and provenance information to reconcile the artifact byte count and digest with the reviewed evidence.\", \"requirement_ids\": []}], \"summary\": \"The candidate asserts that verification evidence exists, but the supplied submission lacks the substantive test evidence required for independent live review.\"}",
-        "content_digest": "sha256:14842c2859399ef10c0efdc17c5ea527eec44030856e8da565436dd8692c9cc9",
-        "created_at": "2026-12-28T05:11:49Z",
-        "cycle_id": "cycle_100f3e3a9bd05a00453d7226",
-        "delivered_at": "2026-12-28T05:11:49Z",
+        "content": "{\"decision\": \"revise\", \"evidence_checked\": true, \"findings\": [\"The evidence does not establish that the two tests executed against candidate revision sha256:649f9689904ef155dace5287142be0e1daecd5151b4484c5915aa21a4a8df4b3.\", \"The evidence repeatedly references requested revision sha256:0cf9ffcda32cce8ac5db704288fd6a937bd9dd2b16dbe6e8f25dbc482cf773b3, which differs from the submitted candidate revision.\", \"The recorded source_revision is ergynth-source-sha256:ea95594d74895c741a2594fe6361551b02f809deda7344a8e545bfb7cb51efb4, and no verifiable mapping from that source revision to the candidate revision is provided.\", \"The artifact_digest and content_digest match the evidence artifact, but this does not prove that the tested code or checkout matched the candidate revision.\", \"The test result is limited to two in-process regression tests and does not include independently verifiable checkout, build, or source-to-test binding details.\"], \"instructions\": [], \"next_tasks\": [{\"capability\": \"engineering\", \"instruction\": \"Repeat the bounded verification against candidate revision sha256:649f9689904ef155dace5287142be0e1daecd5151b4484c5915aa21a4a8df4b3.\", \"requirement_ids\": []}, {\"capability\": \"engineering\", \"instruction\": \"Persist evidence that explicitly records the tested revision as sha256:649f9689904ef155dace5287142be0e1daecd5151b4484c5915aa21a4a8df4b3 and binds it to the executed test set.\", \"requirement_ids\": []}, {\"capability\": \"engineering\", \"instruction\": \"Replace the stale references to sha256:0cf9ffcda32cce8ac5db704288fd6a937bd9dd2b16dbe6e8f25dbc482cf773b3 or explain and independently verify the relationship between that revision and the candidate.\", \"requirement_ids\": []}, {\"capability\": \"engineering\", \"instruction\": \"Provide verifiable source provenance and checkout or build identity sufficient for an independent reviewer to confirm the tests ran on the submitted candidate.\", \"requirement_ids\": []}, {\"capability\": \"engineering\", \"instruction\": \"Include explicit requirement-to-test mappings and complete persistent results for all bounded verification tests required by the task.\", \"requirement_ids\": []}], \"summary\": \"The reported tests passed and the evidence indicates no apparent credentials, but the evidence is not bound to the submitted candidate revision. Conflicting revision identifiers prevent independent verification.\"}",
+        "content_digest": "sha256:c67c5ef0ec77da9ce2089c5bbbff620c8e063d86653683e398066d2e403cb9f4",
+        "created_at": "2026-12-28T05:26:31Z",
+        "cycle_id": "cycle_1b780bfafc694180e179fb24",
+        "delivered_at": "2026-12-28T05:26:31Z",
         "direction": "inbound",
         "evidence_refs": [],
         "execution_status": "not_started",
         "expenditure_minor": 0,
-        "id": "msg_591fe2acf9e8b4ec655b3f93",
-        "idempotency_key": "outcome-response:outbox_outbox_149b66a1954b106a69b80759",
+        "id": "msg_5199aba8399b33585d895a85",
+        "idempotency_key": "outcome-response:outbox_outbox_d11b859b677c93654c155acd",
         "model_id": "gpt-5.6-luna",
         "parent_message_id": "",
-        "processed_at": "2026-12-28T05:11:49Z",
+        "processed_at": "2026-12-28T05:26:31Z",
         "prompt_version": "1.0",
         "provider_id": "opencode-go",
         "recipient_id": "pi:worker-loop",
@@ -329,214 +382,249 @@
         "decision": "revise",
         "evidence_checked": true,
         "findings": [
-         "The submission provides metadata and a pointer to an evidence artifact but does not include the artifact contents for independent review.",
-         "Required bounded verification test names, inputs or scope, execution status, results, timestamps, and failures are not substantively documented.",
-         "The reported digest and byte count cannot be independently validated from the supplied data."
+         "The evidence does not establish that the two tests executed against candidate revision sha256:649f9689904ef155dace5287142be0e1daecd5151b4484c5915aa21a4a8df4b3.",
+         "The evidence repeatedly references requested revision sha256:0cf9ffcda32cce8ac5db704288fd6a937bd9dd2b16dbe6e8f25dbc482cf773b3, which differs from the submitted candidate revision.",
+         "The recorded source_revision is ergynth-source-sha256:ea95594d74895c741a2594fe6361551b02f809deda7344a8e545bfb7cb51efb4, and no verifiable mapping from that source revision to the candidate revision is provided.",
+         "The artifact_digest and content_digest match the evidence artifact, but this does not prove that the tested code or checkout matched the candidate revision.",
+         "The test result is limited to two in-process regression tests and does not include independently verifiable checkout, build, or source-to-test binding details."
         ],
         "instructions": [],
         "next_tasks": [
          {
           "capability": "engineering",
-          "instruction": "Provide the persistent evidence artifact contents or an independently accessible immutable reference.",
+          "instruction": "Repeat the bounded verification against candidate revision sha256:649f9689904ef155dace5287142be0e1daecd5151b4484c5915aa21a4a8df4b3.",
           "requirement_ids": []
          },
          {
           "capability": "engineering",
-          "instruction": "Document each bounded verification test, including test name, inputs or scope, execution status, result, timestamp, and any failures.",
+          "instruction": "Persist evidence that explicitly records the tested revision as sha256:649f9689904ef155dace5287142be0e1daecd5151b4484c5915aa21a4a8df4b3 and binds it to the executed test set.",
           "requirement_ids": []
          },
          {
           "capability": "engineering",
-          "instruction": "Provide sufficient integrity and provenance information to reconcile the artifact byte count and digest with the reviewed evidence.",
+          "instruction": "Replace the stale references to sha256:0cf9ffcda32cce8ac5db704288fd6a937bd9dd2b16dbe6e8f25dbc482cf773b3 or explain and independently verify the relationship between that revision and the candidate.",
+          "requirement_ids": []
+         },
+         {
+          "capability": "engineering",
+          "instruction": "Provide verifiable source provenance and checkout or build identity sufficient for an independent reviewer to confirm the tests ran on the submitted candidate.",
+          "requirement_ids": []
+         },
+         {
+          "capability": "engineering",
+          "instruction": "Include explicit requirement-to-test mappings and complete persistent results for all bounded verification tests required by the task.",
           "requirement_ids": []
          }
         ],
-        "summary": "The candidate asserts that verification evidence exists, but the supplied submission lacks the substantive test evidence required for independent live review."
+        "summary": "The reported tests passed and the evidence indicates no apparent credentials, but the evidence is not bound to the submitted candidate revision. Conflicting revision identifiers prevent independent verification."
        },
        "work_items": [
-        "work_22edb9e59f117946e08025eb",
-        "work_18a22cea2f33ef4764b96421",
-        "work_457fbf705ca626faac44b648"
+        "work_1e2157ad6cdf6f502ac3e76b",
+        "work_324c8afcc7506dccfa06b3dd",
+        "work_65af986c884917cea5ecfc10",
+        "work_799f8c9ffb34c11c07d1a34c",
+        "work_89d9f5d1b803c041d2c37314"
        ]
       },
-      "review_id": "outbox_outbox_149b66a1954b106a69b80759"
+      "review_id": "outbox_outbox_d11b859b677c93654c155acd"
      },
-     "event_id": "outbox_149b66a1954b106a69b80759",
+     "event_id": "outbox_d11b859b677c93654c155acd",
      "genuine": true,
      "model": "gpt-5.6-luna",
      "outcome": "INSUFFICIENT_EVIDENCE",
      "provider": "opencode-go",
-     "review_id": "outbox_outbox_149b66a1954b106a69b80759"
+     "review_id": "outbox_outbox_d11b859b677c93654c155acd"
     }
    ],
    "iteration": 3,
    "worker": {
     "completion": {
      "completion": {
-      "completed_at": "2026-12-28T05:11:45Z",
+      "completed_at": "2026-12-28T05:26:22Z",
       "fencing_token": 1,
       "status": "completed",
-      "work_item_id": "work_992a83a14b93532b9a83a9cf"
+      "work_item_id": "work_82c6412289a611af45c03de4"
      },
      "evidence": {
-      "cycle_id": "cycle_100f3e3a9bd05a00453d7226",
-      "digest": "sha256:9aa62ab7a9c01a3a2af16a8529c5f75cb5ce308e5b04c25cdbb3afed890a5309",
-      "id": "ev_3c94e7ab6c4c0e75318e8094",
+      "cycle_id": "cycle_1b780bfafc694180e179fb24",
+      "digest": "sha256:649f9689904ef155dace5287142be0e1daecd5151b4484c5915aa21a4a8df4b3",
+      "id": "ev_a034829ce15fb66afc282139",
       "kind": "worker_result",
-      "reference": "collaboration_evidence/tn_stage129/cycle_100f3e3a9bd05a00453d7226/work_992a83a14b93532b9a83a9cf/74bfcf0cff120a8d_work_992a83a14b93532b9a83a9cf.json",
+      "reference": "collaboration_evidence/tn_stage129/cycle_1b780bfafc694180e179fb24/work_82c6412289a611af45c03de4/8568143e68b191cb_work_82c6412289a611af45c03de4.json",
       "verified": false
      }
     },
-    "cycle_id": "cycle_100f3e3a9bd05a00453d7226",
-    "evidence_digest": "sha256:9aa62ab7a9c01a3a2af16a8529c5f75cb5ce308e5b04c25cdbb3afed890a5309",
-    "evidence_reference": "collaboration_evidence/tn_stage129/cycle_100f3e3a9bd05a00453d7226/work_992a83a14b93532b9a83a9cf/74bfcf0cff120a8d_work_992a83a14b93532b9a83a9cf.json",
+    "cycle_id": "cycle_1b780bfafc694180e179fb24",
+    "evidence_digest": "sha256:649f9689904ef155dace5287142be0e1daecd5151b4484c5915aa21a4a8df4b3",
+    "evidence_reference": "collaboration_evidence/tn_stage129/cycle_1b780bfafc694180e179fb24/work_82c6412289a611af45c03de4/8568143e68b191cb_work_82c6412289a611af45c03de4.json",
     "executed": true,
     "fencing_token": 1,
     "handler_output": {
+     "adaptive_correction": {
+      "evidence_package": "full test names, scope, status, timing, failures, source provenance and credential scan",
+      "handled_instruction": "Provide a verifiable source-to-test binding showing that the tests executed against candidate revision sha256:0cf9ffcda32cce8ac5db704288fd6a937bd9dd2b16dbe6e8f25dbc482cf773b3."
+     },
+     "credential_scan": {
+      "apparent_credentials_found": false,
+      "scan": "evidence payload contains no credential patterns"
+     },
+     "failure_details": [],
      "fencing_token": 1,
+     "finished_at": "2026-12-28T05:26:22Z",
+     "instruction_received": "Provide a verifiable source-to-test binding showing that the tests executed against candidate revision sha256:0cf9ffcda32cce8ac5db704288fd6a937bd9dd2b16dbe6e8f25dbc482cf773b3.",
      "real_tests": {
       "errors": 0,
       "failures": 0,
       "passed": true,
       "tests_run": 2
      },
+     "requirement_ids": [],
      "source_digests": {
-      "consumer": "sha256:cbc20577379de9bad84b78672d88dad36b92f935a5f2286e9a5dc1e97a485022",
-      "reviewer": "sha256:cbc20577379de9bad84b78672d88dad36b92f935a5f2286e9a5dc1e97a485022",
+      "controller": "sha256:246064ca49a4cab956d626440d8f7aafa9d6589baa6f458ec731775669b5985d",
+      "hardening": "sha256:d0ff3b37cad558dac30ffab7f4f3d0fb86e0058aa4241068ba7785efdc897dda",
+      "reviewer": "sha256:35c57f6897c0f69d49c9463d77138ed272a13c23ada22e4419ef981e1e9ccf0e",
       "worker": "sha256:37e2ca77c754b5edbc22beb725335b050c584603e88732e5e5d4654997c11cd9"
      },
-     "task_id": "work_992a83a14b93532b9a83a9cf",
-     "test_output_tail": "----------------------------------------------------------------------\nRan 2 tests in 0.113s\n\nOK\n",
+     "source_revision": "ergynth-source-sha256:ea95594d74895c741a2594fe6361551b02f809deda7344a8e545bfb7cb51efb4",
+     "started_at": "2026-12-28T05:26:22Z",
+     "task_id": "work_82c6412289a611af45c03de4",
+     "test_names": [
+      "server.tests.test_stage127_worker_safeguards.WorkerSafeguardTests.test_digest_is_recomputed_persisted_and_mismatch_rejected_with_budget_refund",
+      "server.tests.test_stage128_review_consumer.ReviewConsumerTests.test_worker_completion_auto_claims_reviews_and_records_outcome"
+     ],
+     "test_output": "----------------------------------------------------------------------\nRan 2 tests in 0.192s\n\nOK\n",
+     "test_scope": "bounded in-process regression tests of worker safeguards and automatic review consumer",
      "worker_id": "worker-stage129"
     },
-    "lease_id": "lease_d126e625c7c51d260fe25c79",
+    "lease_id": "lease_7a9d400729c4633f139afae6",
     "status": "completed",
-    "work_item_id": "work_992a83a14b93532b9a83a9cf"
+    "work_item_id": "work_82c6412289a611af45c03de4"
    }
   }
  ],
+ "live_inference_demonstrated": true,
  "manual_interventions": [],
  "outbox": [
   {
    "attempts": 0,
-   "available_at": "2026-12-28T05:11:34Z",
-   "created_at": "2026-12-28T05:11:34Z",
-   "cycle_id": "cycle_100f3e3a9bd05a00453d7226",
-   "event_type": "work_dispatched",
-   "id": "outbox_0a1d720e912a9a9530a913da",
-   "idempotency_key": "work_dispatched:lease_3067d491d0629d788e1edc3c",
-   "payload": {
-    "fencing_token": 1,
-    "lease_id": "lease_3067d491d0629d788e1edc3c",
-    "work_item_id": "work_50c3c18ba8fa4949e593e229",
-    "worker_id": "worker-stage129"
-   },
-   "status": "pending",
-   "tenant_id": "tn_stage129",
-   "updated_at": "2026-12-28T05:11:34Z"
-  },
-  {
-   "attempts": 0,
-   "available_at": "2026-12-28T05:11:34Z",
-   "created_at": "2026-12-28T05:11:34Z",
-   "cycle_id": "cycle_100f3e3a9bd05a00453d7226",
+   "available_at": "2026-12-28T05:26:07Z",
+   "created_at": "2026-12-28T05:26:07Z",
+   "cycle_id": "cycle_1b780bfafc694180e179fb24",
    "event_type": "cycle_started",
-   "id": "outbox_36a5780200cff20ce0ff24f9",
-   "idempotency_key": "cycle_started:cycle_100f3e3a9bd05a00453d7226",
+   "id": "outbox_557b5bcd4783a9d1fc9f3982",
+   "idempotency_key": "cycle_started:cycle_1b780bfafc694180e179fb24",
    "payload": {
     "checkpoint_seq": 1,
-    "cycle_id": "cycle_100f3e3a9bd05a00453d7226"
+    "cycle_id": "cycle_1b780bfafc694180e179fb24"
    },
    "status": "pending",
    "tenant_id": "tn_stage129",
-   "updated_at": "2026-12-28T05:11:34Z"
+   "updated_at": "2026-12-28T05:26:07Z"
   },
   {
    "attempts": 0,
-   "available_at": "2026-12-28T05:11:40Z",
-   "created_at": "2026-12-28T05:11:40Z",
-   "cycle_id": "cycle_100f3e3a9bd05a00453d7226",
-   "event_type": "review_processed",
-   "id": "outbox_048fd4111c6b58721ac54af6",
-   "idempotency_key": "review_processed:outbox_outbox_f35469cb902f0941edb720ab",
-   "payload": {
-    "cycle_status": "executing",
-    "outcome": "INSUFFICIENT_EVIDENCE",
-    "review_id": "outbox_outbox_f35469cb902f0941edb720ab"
-   },
-   "status": "pending",
-   "tenant_id": "tn_stage129",
-   "updated_at": "2026-12-28T05:11:40Z"
-  },
-  {
-   "attempts": 0,
-   "available_at": "2026-12-28T05:11:40Z",
-   "created_at": "2026-12-28T05:11:40Z",
-   "cycle_id": "cycle_100f3e3a9bd05a00453d7226",
+   "available_at": "2026-12-28T05:26:07Z",
+   "created_at": "2026-12-28T05:26:07Z",
+   "cycle_id": "cycle_1b780bfafc694180e179fb24",
    "event_type": "work_dispatched",
-   "id": "outbox_7bd6608d60cfb6a820651c7b",
-   "idempotency_key": "work_dispatched:lease_cef4fd7419b17a3f21a38f26",
+   "id": "outbox_cb982841217c7b6a90c0b5ab",
+   "idempotency_key": "work_dispatched:lease_ec86b6527efd957694c495a5",
    "payload": {
     "fencing_token": 1,
-    "lease_id": "lease_cef4fd7419b17a3f21a38f26",
-    "work_item_id": "work_0d769127b99ca4c1534843dc",
+    "lease_id": "lease_ec86b6527efd957694c495a5",
+    "work_item_id": "work_f46aeb3cd58356498bf5e9ef",
     "worker_id": "worker-stage129"
    },
    "status": "pending",
    "tenant_id": "tn_stage129",
-   "updated_at": "2026-12-28T05:11:40Z"
+   "updated_at": "2026-12-28T05:26:07Z"
   },
   {
    "attempts": 0,
-   "available_at": "2026-12-28T05:11:45Z",
-   "created_at": "2026-12-28T05:11:45Z",
-   "cycle_id": "cycle_100f3e3a9bd05a00453d7226",
+   "available_at": "2026-12-28T05:26:16Z",
+   "created_at": "2026-12-28T05:26:16Z",
+   "cycle_id": "cycle_1b780bfafc694180e179fb24",
    "event_type": "review_processed",
-   "id": "outbox_98cb01b1d1bfbf3b88e782d5",
-   "idempotency_key": "review_processed:outbox_outbox_39a13d0ba4278ffa3dd025c2",
+   "id": "outbox_0dfb2caa8d012fe96732191c",
+   "idempotency_key": "review_processed:outbox_outbox_e69180bbf6264f5776231c6b",
    "payload": {
     "cycle_status": "executing",
     "outcome": "INSUFFICIENT_EVIDENCE",
-    "review_id": "outbox_outbox_39a13d0ba4278ffa3dd025c2"
+    "review_id": "outbox_outbox_e69180bbf6264f5776231c6b"
    },
    "status": "pending",
    "tenant_id": "tn_stage129",
-   "updated_at": "2026-12-28T05:11:45Z"
+   "updated_at": "2026-12-28T05:26:16Z"
   },
   {
    "attempts": 0,
-   "available_at": "2026-12-28T05:11:45Z",
-   "created_at": "2026-12-28T05:11:45Z",
-   "cycle_id": "cycle_100f3e3a9bd05a00453d7226",
+   "available_at": "2026-12-28T05:26:16Z",
+   "created_at": "2026-12-28T05:26:16Z",
+   "cycle_id": "cycle_1b780bfafc694180e179fb24",
    "event_type": "work_dispatched",
-   "id": "outbox_e34cceeea0c9282fb073ab63",
-   "idempotency_key": "work_dispatched:lease_d126e625c7c51d260fe25c79",
+   "id": "outbox_482f470e86528ad7d97f34e3",
+   "idempotency_key": "work_dispatched:lease_668c229dd828e362dd692071",
    "payload": {
     "fencing_token": 1,
-    "lease_id": "lease_d126e625c7c51d260fe25c79",
-    "work_item_id": "work_992a83a14b93532b9a83a9cf",
+    "lease_id": "lease_668c229dd828e362dd692071",
+    "work_item_id": "work_3bdd24d94bbc49046c2d54cc",
     "worker_id": "worker-stage129"
    },
    "status": "pending",
    "tenant_id": "tn_stage129",
-   "updated_at": "2026-12-28T05:11:45Z"
+   "updated_at": "2026-12-28T05:26:16Z"
   },
   {
    "attempts": 0,
-   "available_at": "2026-12-28T05:11:49Z",
-   "created_at": "2026-12-28T05:11:49Z",
-   "cycle_id": "cycle_100f3e3a9bd05a00453d7226",
-   "event_type": "review_processed",
-   "id": "outbox_6460d72b33b56398cdc4ae69",
-   "idempotency_key": "review_processed:outbox_outbox_149b66a1954b106a69b80759",
+   "available_at": "2026-12-28T05:26:22Z",
+   "created_at": "2026-12-28T05:26:22Z",
+   "cycle_id": "cycle_1b780bfafc694180e179fb24",
+   "event_type": "work_dispatched",
+   "id": "outbox_8ddb85094caa88bb7e88f0d8",
+   "idempotency_key": "work_dispatched:lease_7a9d400729c4633f139afae6",
    "payload": {
-    "cycle_status": "executing",
-    "outcome": "INSUFFICIENT_EVIDENCE",
-    "review_id": "outbox_outbox_149b66a1954b106a69b80759"
+    "fencing_token": 1,
+    "lease_id": "lease_7a9d400729c4633f139afae6",
+    "work_item_id": "work_82c6412289a611af45c03de4",
+    "worker_id": "worker-stage129"
    },
    "status": "pending",
    "tenant_id": "tn_stage129",
-   "updated_at": "2026-12-28T05:11:49Z"
+   "updated_at": "2026-12-28T05:26:22Z"
+  },
+  {
+   "attempts": 0,
+   "available_at": "2026-12-28T05:26:22Z",
+   "created_at": "2026-12-28T05:26:22Z",
+   "cycle_id": "cycle_1b780bfafc694180e179fb24",
+   "event_type": "review_processed",
+   "id": "outbox_bb570eeb6dfa9ad38fa12eba",
+   "idempotency_key": "review_processed:outbox_outbox_b95c5c08bb337fb52fb1aff9",
+   "payload": {
+    "cycle_status": "executing",
+    "outcome": "INSUFFICIENT_EVIDENCE",
+    "review_id": "outbox_outbox_b95c5c08bb337fb52fb1aff9"
+   },
+   "status": "pending",
+   "tenant_id": "tn_stage129",
+   "updated_at": "2026-12-28T05:26:22Z"
+  },
+  {
+   "attempts": 0,
+   "available_at": "2026-12-28T05:26:31Z",
+   "created_at": "2026-12-28T05:26:31Z",
+   "cycle_id": "cycle_1b780bfafc694180e179fb24",
+   "event_type": "review_processed",
+   "id": "outbox_e16a8b6cea24d394e7345714",
+   "idempotency_key": "review_processed:outbox_outbox_d11b859b677c93654c155acd",
+   "payload": {
+    "cycle_status": "executing",
+    "outcome": "INSUFFICIENT_EVIDENCE",
+    "review_id": "outbox_outbox_d11b859b677c93654c155acd"
+   },
+   "status": "pending",
+   "tenant_id": "tn_stage129",
+   "updated_at": "2026-12-28T05:26:31Z"
   }
  ],
  "provider_specs": [
@@ -551,7 +639,8 @@
    "model": "deepseek/deepseek-chat-v3-0324:free"
   }
  ],
- "qualified_cycle": true,
+ "qualified_cycle": false,
+ "review_accepted": false,
  "schema": "ergynth.stage129.live-collaboration/1",
  "spend_gbp": 0,
  "status": "AUTOMATIC_LIVE_COLLABORATION_EXECUTED"

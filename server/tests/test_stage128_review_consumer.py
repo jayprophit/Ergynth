@@ -4,8 +4,9 @@ from server import ai_collaboration as ac, collaboration_hardening as h, collabo
 
 class FakeReviewer:
     calls = 0
+    last = None
     def review(self, conn, tenant_id, **kw):
-        FakeReviewer.calls += 1
+        FakeReviewer.calls += 1; FakeReviewer.last = dict(kw)
         content = json.dumps({"decision": "revise", "instructions": [], "findings": ["collect evidence"], "evidence_checked": True,
             "summary": "needs more", "next_tasks": [{"capability": "engineering", "instruction": "Add independent evidence", "requirement_ids": ["R-1"]}]})
         return {"review": {"outcome": "CHANGES_REQUIRED", "content": content, "findings": ["collect evidence"], "severity": "medium",
@@ -27,7 +28,7 @@ class ReviewConsumerTests(unittest.TestCase):
         self.wi = ac._create_work_item(self.c, "t1", self.cyc["id"], "", {"capability": "engineering",
             "instruction": "Produce evidence", "requirement_ids": ["R-1"]})
         def handler(task, ws):
-            p = os.path.join(ws, "evidence.json"); data = json.dumps({"ok": True, "task": task["work_item_id"]}).encode()
+            p = os.path.join(ws, "evidence.json"); data = json.dumps({"ok": True, "task": task["work_item_id"], "source_digests": {"candidate": "sha256:" + "a" * 64}, "worker_id": task["worker_id"], "fencing_token": task["fencing_token"]}).encode()
             open(p, "wb").write(data)
             return {"evidence_reference": "evidence.json", "evidence_digest": "sha256:" + hashlib.sha256(data).hexdigest()}
         self.worker, _ = cw.CollaborationWorker.register(self.c, "t1", "w1", ["engineering"], {"engineering": handler}, budget_amount=2)
@@ -41,6 +42,14 @@ class ReviewConsumerTests(unittest.TestCase):
         res = lr.process_review_outbox(self.c, "t1", self.cyc["id"], FakeReviewer(), max_events=5)
         self.assertEqual(len(res), 1); self.assertEqual(res[0]["outcome"], "CHANGES_REQUIRED")
         self.assertEqual(FakeReviewer.calls, 1)
+        # F001: actual evidence contents are delivered to the reviewer
+        te = FakeReviewer.last["test_evidence"]
+        self.assertIn("structured_evidence", te)
+        self.assertEqual(te["structured_evidence"]["ok"], True)
+        self.assertIn("content_text", te); self.assertIn("ok", te["content_text"])
+        # F002: source digest is derived provenance, not the evidence artifact digest
+        self.assertTrue(FakeReviewer.last["source_digest"].startswith("sha256:"))
+        self.assertNotEqual(FakeReviewer.last["source_digest"], te["artifact_digest"])
         self.assertEqual(self.c.execute("SELECT status FROM collaboration_outbox WHERE tenant_id='t1' AND event_type='review_requested'").fetchone()[0], "acknowledged")
         outcomes = self.c.execute("SELECT outcome FROM collaboration_review_outcomes WHERE tenant_id='t1'").fetchall()
         self.assertEqual(len(outcomes), 1)

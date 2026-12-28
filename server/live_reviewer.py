@@ -166,11 +166,26 @@ def _verify_persisted_evidence(conn, tenant_id, cycle_id, event):
     full = os.path.realpath(os.path.join(base, ref))
     if not full.startswith(base + os.sep) or os.path.islink(full) or not os.path.isfile(full):
         raise ReviewerError("persisted evidence missing or outside base")
-    data = open(full, "rb").read()
+    with open(full, "rb") as fh:
+        data = fh.read()
     digest = "sha256:" + hashlib.sha256(data).hexdigest()
     if digest != row["digest"]:
         raise ReviewerError("persisted evidence digest mismatch")
-    return {"evidence_id": ev_id, "reference": ref, "digest": digest, "bytes": len(data)}
+    # Deliver bounded substantive evidence to the reviewer; never silently truncate.
+    MAX_DELIVERY = 64000
+    text = data.decode("utf-8", "replace")
+    if ai_tools.SECRET_RE.search(text):
+        raise ReviewerError("evidence artifact contains apparent credential material")
+    structured = None; truncated = False
+    if len(data) <= MAX_DELIVERY:
+        try: structured = json.loads(text)
+        except Exception: structured = None
+        content_text = text
+    else:
+        content_text = text[:MAX_DELIVERY]; truncated = True
+    return {"evidence_id": ev_id, "reference": ref, "digest": digest, "bytes": len(data),
+            "structured": structured, "content_text": content_text, "truncated": truncated,
+            "content_digest": "sha256:" + hashlib.sha256(content_text.encode()).hexdigest()}
 
 
 def process_review_outbox(conn, tenant_id, cycle_id, reviewer, *, max_events=3, max_retries=3):
@@ -200,12 +215,32 @@ def process_review_outbox(conn, tenant_id, cycle_id, reviewer, *, max_events=3, 
             ctrl.acknowledge_outbox(conn, tenant_id, ev["id"], status="dead")
             results.append({"event_id": ev["id"], "dead": True, "reason": "work_item_missing"}); continue
         try:
+            structured = evidence.get("structured") if isinstance(evidence.get("structured"), dict) else {}
+            source_binding = structured.get("source_digests") if isinstance(structured.get("source_digests"), dict) else None
+            if source_binding:
+                source_digest = "sha256:" + __import__("hashlib").sha256(json.dumps(source_binding, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+            else:
+                source_digest = "unavailable:no_source_binding"
+            provenance = {"source_digest": source_digest, "source_binding": source_binding,
+                          "candidate_revision": work["evidence_digest"] or "unpublished",
+                          "evidence_artifact_digest": evidence["digest"],
+                          "evidence_content_digest": evidence["content_digest"], "evidence_bytes": evidence["bytes"],
+                          "evidence_truncated": evidence["truncated"],
+                          "worker_id": (structured.get("worker_id") if structured else None),
+                          "fencing_token": (ev.get("payload") or {}).get("fencing_token"),
+                          "attempt_id": ev["id"], "review_request_id": ev["id"],
+                          "environment": {"sqlite": True, "provider_context": "live-reviewer"}}
+            test_evidence = {"evidence_id": evidence["evidence_id"], "artifact_digest": evidence["digest"],
+                             "content_digest": evidence["content_digest"], "bytes": evidence["bytes"],
+                             "truncated": evidence["truncated"],
+                             "structured_evidence": structured,
+                             "content_text": evidence["content_text"],
+                             "work_instruction": work["instruction"],
+                             "provenance": provenance}
             result = reviewer.review(conn, tenant_id, cycle_id=cycle_id, task_id=work_id,
-                candidate_revision=work["evidence_digest"] or "unpublished", source_digest=evidence["digest"],
+                candidate_revision=work["evidence_digest"] or "unpublished", source_digest=source_digest,
                 requirements=[cyc["objective"]], acceptance_criteria="Evidence-bound verified result; no credentials; bounded changes only",
-                test_evidence={"evidence_id": evidence["evidence_id"], "digest": evidence["digest"], "bytes": evidence["bytes"],
-                               "work_instruction": work["instruction"]},
-                evidence_refs=[evidence["reference"]])
+                test_evidence=test_evidence, evidence_refs=[evidence["reference"]])
             review = result["review"]; outcome = review["outcome"]
             payload = {"content": review.get("content")} if review.get("content") else {"summary": review.get("summary", "")}
             applied = ctrl.record_review_outcome(conn, tenant_id, cycle_id, outcome=outcome, payload=payload,

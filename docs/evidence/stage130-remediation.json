@@ -1,0 +1,43 @@
+{
+ "credential_value_recorded": false,
+ "generated_at": "2026-12-28T05:26:47Z",
+ "live_rerun": {
+  "calls": 3,
+  "corrective_execution_demonstrated": true,
+  "cycle_status": "executing",
+  "note": "Original Stage129 evidence preserved in git commit c6c87f6; current stage129 evidence is corrected rerun revision",
+  "outcomes": [
+   "INSUFFICIENT_EVIDENCE",
+   "INSUFFICIENT_EVIDENCE",
+   "INSUFFICIENT_EVIDENCE"
+  ],
+  "providers": [
+   "opencode-go/gpt-5.6-luna"
+  ],
+  "qualified_cycle": false,
+  "remaining_findings": [
+   "independently verifiable execution logs/raw assertion results",
+   "resolved source snapshot / candidate provenance mapping",
+   "broader bounded verification coverage",
+   "independent credential scan evidence"
+  ],
+  "review_accepted": false
+ },
+ "next": [
+  "Provide independently verifiable execution logs/source snapshot provenance and independent credential scan evidence",
+  "Close remaining reviewer findings",
+  "Qualify three independent collaboration cycles",
+  "Remote execution cancellation/isolation",
+  "Publication and CI repair"
+ ],
+ "remediations": {
+  "S129-F001": "live_reviewer verifies persisted artifact and delivers bounded actual content_text + parsed structured evidence to reviewer; secret pattern rejected; truncation explicit",
+  "S129-F002": "source_digest derived from evidence source_digests canonical mapping separate from evidence artifact digest/bytes; candidate_revision remains work evidence digest; provenance includes worker/fencing/attempt/environment",
+  "S129-F003": "qualification worker now captures actual test names, scope, timestamps, failure details, full output tail, source digests/revision and credential scan; responds to corrective instruction with evidence package",
+  "S129-F004": "qualification flags separated: live_inference_demonstrated, automatic_review_demonstrated, corrective_execution_demonstrated, review_accepted, independent_verification_passed, cycle_terminal_success, qualified_cycle; qualified_cycle false unless accepted+independent+terminal"
+ },
+ "schema": "ergynth.stage130.remediation/1",
+ "spend_gbp": 0,
+ "status": "S129_DEFECTS_REMEDIATED_LIVE_REVIEW_STILL_INSUFFICIENT_EVIDENCE",
+ "tests": "4/4 stage127/128 tests passed after fixes"
+}
