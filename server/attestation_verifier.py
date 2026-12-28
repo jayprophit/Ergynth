@@ -4,7 +4,7 @@ Delegates cryptography to the established GitHub CLI `gh attestation verify`.
 No shell interpolation; bounded arguments/time/output; validates protected policy fields.
 """
 from __future__ import annotations
-import base64, hashlib, json, os, stat, subprocess
+import base64, hashlib, json, os, stat, subprocess, selectors, signal, time
 from pathlib import Path
 
 MAX_SUBJECT = 16 * 1024 * 1024
@@ -40,7 +40,54 @@ def _sha256_file(path):
     return h.hexdigest()
 
 
+def _run_production(argv, timeout, env):
+    if os.name != "posix":
+        raise AttestationUnavailable("bounded subprocess execution unavailable")
+    proc = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                            stdin=subprocess.DEVNULL, env=env, start_new_session=True)
+    deadline = time.monotonic() + timeout
+    output = bytearray()
+    total = 0
+    try:
+        with selectors.DefaultSelector() as sel:
+            sel.register(proc.stdout, selectors.EVENT_READ, True)
+            sel.register(proc.stderr, selectors.EVENT_READ, False)
+            while sel.get_map():
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise AttestationError("gh attestation verification timed out")
+                for key, _ in sel.select(remaining):
+                    chunk = os.read(key.fd, min(65536, MAX_OUTPUT - total + 1))
+                    if not chunk:
+                        sel.unregister(key.fileobj)
+                        continue
+                    total += len(chunk)
+                    if total > MAX_OUTPUT:
+                        raise AttestationError("gh output exceeds bound")
+                    if key.data:
+                        output.extend(chunk)
+            proc.wait(timeout=max(0, deadline - time.monotonic()))
+            if proc.returncode:
+                raise AttestationError("gh attestation verify failed")
+            return output.decode("utf-8", errors="strict")
+    finally:
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        proc.stdout.close()
+        proc.stderr.close()
+        proc.wait(timeout=5)
+
+
 def _run_gh(argv, *, runner, timeout=60, env=None):
+    if runner is subprocess.run:
+        try:
+            return _run_production(argv, timeout, env)
+        except AttestationError:
+            raise
+        except Exception as exc:
+            raise AttestationError("bounded gh execution failed: " + type(exc).__name__) from exc
     try:
         proc = runner(argv, capture_output=True, text=True, timeout=timeout, env=env)
     except FileNotFoundError:
