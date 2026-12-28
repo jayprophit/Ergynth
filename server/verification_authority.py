@@ -90,7 +90,7 @@ def verify_receipt(receipt, secret, *, expected, trusted_issuers, trusted_verifi
         raise VerificationError("independent execution must be distinct")
     import re as _re
     for k in ("candidate_commit", "git_tree"):
-        if not _re.fullmatch(r"[0-9a-f]{64}", str(receipt.get(k, ""))):
+        if not _re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", str(receipt.get(k, ""))):
             raise VerificationError("malformed commit/tree identity: " + k)
     for k in ("source_manifest_digest", "test_suite_digest", "acceptance_criteria_digest", "evidence_manifest_digest"):
         if not _re.fullmatch(r"sha256:[0-9a-f]{64}", str(receipt.get(k, ""))):
@@ -111,59 +111,6 @@ def verify_receipt(receipt, secret, *, expected, trusted_issuers, trusted_verifi
     if expires <= issued or (expires - issued).total_seconds() > MAX_LIFETIME:
         raise VerificationError("receipt lifetime invalid")
     return receipt
-
-
-def accept_cycle_with_receipt(conn, tenant_id, cycle_id, receipt, secret, *, expected, trusted_issuers,
-                              trusted_verifiers, actor="controller"):
-    cyc = collab.get_cycle(conn, tenant_id, cycle_id)
-    if cyc["acceptance_status"] == "independently_verified":
-        raise VerificationError("cycle already accepted")
-    if cyc["status"] in ("emergency_stopped", "rejected", "failed", "paused"):
-        raise VerificationError("cycle not acceptable in current state")
-    outcome = conn.execute("SELECT outcome FROM collaboration_review_outcomes WHERE tenant_id=? AND cycle_id=? ORDER BY created_at DESC, rowid DESC LIMIT 1",
-                           (tenant_id, cycle_id)).fetchone()
-    if outcome is None or outcome["outcome"] != "ACCEPTED":
-        raise VerificationError("genuine reviewer ACCEPTED outcome required")
-    if not isinstance(expected, dict): raise VerificationError("authoritative state required")
-    exp = dict(expected); exp.update({"tenant_id": tenant_id, "cycle_id": cycle_id})
-    verify_receipt(receipt, secret, expected=exp, trusted_issuers=trusted_issuers, trusted_verifiers=trusted_verifiers)
-    payload_digest = "sha256:" + hashlib.sha256(canonical_payload(receipt)).hexdigest()
-    if conn.execute("SELECT receipt_id FROM collaboration_verification_receipts WHERE tenant_id=? AND payload_digest=? AND accepted_at!=''",
-                    (tenant_id, payload_digest)).fetchone():
-        raise VerificationError("receipt replay rejected")
-    if conn.execute("SELECT receipt_id FROM collaboration_verification_receipts WHERE receipt_id=?", (receipt["receipt_id"],)).fetchone():
-        raise VerificationError("receipt id replay rejected")
-    # Mandatory work and evidence gates.
-    bad = conn.execute("SELECT COUNT(*) FROM collaboration_work_items WHERE tenant_id=? AND cycle_id=? AND status!='completed'", (tenant_id, cycle_id)).fetchone()[0]
-    if bad: raise VerificationError("unfinished work items remain")
-    done = conn.execute("SELECT COUNT(*) FROM collaboration_work_items WHERE tenant_id=? AND cycle_id=? AND status='completed'", (tenant_id, cycle_id)).fetchone()[0]
-    if done < 1: raise VerificationError("no completed work item evidence")
-    if conn.execute("SELECT COUNT(*) FROM collaboration_evidence WHERE tenant_id=? AND cycle_id=?", (tenant_id, cycle_id)).fetchone()[0] < 1:
-        raise VerificationError("persisted evidence required")
-    # Bind latest review to provider/model identity and no unresolved later blocks.
-    rev = conn.execute("SELECT provider_id,model_id FROM collaboration_review_outcomes WHERE tenant_id=? AND cycle_id=? ORDER BY created_at DESC,rowid DESC LIMIT 1", (tenant_id, cycle_id)).fetchone()
-    if rev is None or not (rev["provider_id"] or "").strip() or not (rev["model_id"] or "").strip():
-        raise VerificationError("review provider/model identity required")
-    now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-    cur = conn.execute("UPDATE collaboration_cycles SET status='completed', current_stage='completed', acceptance_status='independently_verified', updated_at=? "
-                       "WHERE tenant_id=? AND id=? AND acceptance_status!='independently_verified' AND status NOT IN ('emergency_stopped','rejected','failed','paused')",
-                       (now, tenant_id, cycle_id))
-    if cur.rowcount != 1:
-        conn.rollback(); raise VerificationError("duplicate or invalid acceptance transition")
-    if conn.execute("SELECT receipt_id FROM collaboration_verification_receipts WHERE tenant_id=? AND issuer_id=? AND nonce=?",
-                    (tenant_id, receipt["issuer_id"], receipt["nonce"])).fetchone():
-        raise VerificationError("receipt nonce replay rejected")
-    conn.execute("INSERT INTO collaboration_verification_receipts (receipt_id,tenant_id,cycle_id,work_item_id,verifier_id,issuer_id,outcome,receipt_json,payload_digest,signature,issued_at,expires_at,accepted_at,nonce) "
-                 "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                 (receipt["receipt_id"], tenant_id, cycle_id, receipt.get("work_item_id", ""), receipt["verifier_id"],
-                  receipt["issuer_id"], receipt["outcome"], json.dumps(receipt, sort_keys=True), payload_digest,
-                  receipt["signature"], receipt["issued_at"], receipt.get("expires_at", ""), now, receipt["nonce"]))
-    collab._event(conn, tenant_id, cycle_id, "independent_acceptance", {"receipt_id": receipt["receipt_id"],
-                  "verifier_id": receipt["verifier_id"], "issuer_id": receipt["issuer_id"], "actor": actor,
-                  "payload_digest": payload_digest})
-    conn.commit()
-    return {"accepted": True, "receipt_id": receipt["receipt_id"], "cycle": collab.get_cycle(conn, tenant_id, cycle_id),
-            "payload_digest": payload_digest}
 
 
 def accept_cycle_with_receipt(conn, tenant_id, cycle_id, receipt, secret, *, expected, trusted_issuers,

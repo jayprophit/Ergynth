@@ -1,0 +1,24 @@
+{
+ "credential_value_recorded": false,
+ "fixes": {
+  "S135-F001": "removed obsolete duplicate accept_cycle_with_receipt; single atomic transaction implementation remains",
+  "S135-F004": "Git commit/tree identity accepts 40-hex SHA-1 and 64-hex SHA-256, remains separate from sha256: evidence digest validation"
+ },
+ "generated_at": "2026-12-28T06:03:05Z",
+ "next": [
+  "Asymmetric verification authority and protected config resolution",
+  "Production acceptance API plus remote evidence hardening",
+  "Execute real independent verifier and first live cycle"
+ ],
+ "remaining": [
+  "S135-F002 exact review request/candidate/evidence binding not cryptographically bound",
+  "S135-F003 expected state/signing secret/trusted authorities still caller-supplied",
+  "S135-F005 mandatory per-test/security acceptance evidence not evaluated beyond digest/work completion/review",
+  "S135-F006 HMAC symmetric not asymmetric",
+  "no independent verifier workflow/receipt, no production acceptance API, no qualified collaboration cycles, no publication/CI repair live"
+ ],
+ "schema": "ergynth.stage136.remediation/1",
+ "spend_gbp": 0,
+ "status": "DUPLICATE_ACCEPTANCE_REMOVED_SHA1_SHA256_SUPPORTED_TESTS_PASSED_TRUST_CHAIN_NOT_LIVE",
+ "tests": "4/4 verification authority tests passed"
+}
