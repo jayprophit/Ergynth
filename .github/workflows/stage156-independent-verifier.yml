@@ -1,0 +1,79 @@
+name: stage156-independent-verifier
+on:
+  workflow_dispatch:
+    inputs:
+      tenant_id: {default: t1, type: string}
+      cycle_id: {default: c1, type: string}
+      work_item_id: {default: w1, type: string}
+  push:
+    paths:
+      - scripts/stage156_independent_subject.py
+      - .github/workflows/stage156-independent-verifier.yml
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+jobs:
+  independent-reproduction:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Materialize exact commit tarball without candidate workflow control
+        run: |
+          set -eu
+          curl -fsSL -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/tarball/${{ github.sha }}" -o /tmp/repo.tar.gz
+          mkdir src && tar -xzf /tmp/repo.tar.gz --strip-components=1 -C src
+          rm -f /tmp/repo.tar.gz
+      - name: Resolve immutable git tree identity
+        id: tree
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, urllib.request
+          r=json.load(urllib.request.urlopen(f"https://api.github.com/repos/${{ github.repository }}/commits/${{ github.sha }}"))
+          print("tree="+r["commit"]["tree"]["sha"])
+          PY
+      - name: Execute mandatory tests in network-none read-only container with no credentials
+        run: |
+          set +e
+          mkdir -p src/independent-output
+          docker run --rm --network none --read-only --memory 2g --pids-limit 256 --tmpfs /tmp:rw,noexec,nosuid,size=256m \
+            -e PYTHONDONTWRITEBYTECODE=1 -e HOME=/tmp \
+            -v "$PWD/src":/work:ro -v "$PWD/src/independent-output":/out:rw -w /work \
+            python:3.12-slim sh -c 'python3 -m unittest -v server.tests.test_stage120_ai_collaboration server.tests.test_stage133_verification_authority server.tests.test_stage124_worker_lifecycle > /out/test-output.log 2>&1; echo $? > /out/test-exit-code.txt'
+          exit 0
+      - name: Build candidate-bound subject from actual execution results
+        env:
+          SOURCE_TREE_SHA: ${{ steps.tree.outputs.tree }}
+          SUBJECT_TENANT: ${{ inputs.tenant_id || 't1' }}
+          SUBJECT_CYCLE: ${{ inputs.cycle_id || 'c1' }}
+          SUBJECT_WORK_ITEM: ${{ inputs.work_item_id || 'w1' }}
+          SUBJECT_ORIGINAL_EXECUTION: original-${{ github.sha }}
+        run: |
+          cd src && python3 scripts/stage156_independent_subject.py && cp independent-subject.json independent-execution-result.json independent-output/test-output.log ../
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stage156-independent-subject
+          path: |
+            independent-subject.json
+            independent-execution-result.json
+            test-output.log
+  keyless-attestation:
+    needs: independent-reproduction
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: stage156-independent-subject
+      - name: Issue genuine GitHub OIDC Sigstore attestation for candidate-bound subject
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: independent-subject.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stage156-attested-subject
+          path: |
+            independent-subject.json
+            independent-execution-result.json
+            test-output.log

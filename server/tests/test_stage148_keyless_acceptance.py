@@ -5,7 +5,10 @@ from server.tests.test_stage146_attestation_adapter import FakeRunner, entry
 
 class KeylessAcceptanceTests(unittest.TestCase):
     def setUp(self):
-        self.td = tempfile.TemporaryDirectory(); self.ghbin = os.path.join(self.td.name, "gh"); open(self.ghbin,"w").write("#!/bin/sh\n"); os.chmod(self.ghbin,0o700); self.gh_sha = hashlib.sha256(b"#!/bin/sh\n").hexdigest(); self.path = os.path.join(self.td.name, "k.db")
+        self.td = tempfile.TemporaryDirectory(); self.ghbin = os.path.join(self.td.name, "gh");
+        with open(self.ghbin, "w") as fh:
+            fh.write("#!/bin/sh\n")
+        os.chmod(self.ghbin, 0o700); self.gh_sha = hashlib.sha256(b"#!/bin/sh\n").hexdigest(); self.path = os.path.join(self.td.name, "k.db")
         self.d = db.Database(self.path); self.d.migrate(); self.c = self.d.connect()
         self.c.execute("INSERT INTO tenants (id,name) VALUES ('t1','T1')"); self.c.commit()
         ac.register_protocol(self.c, "Improved Development Loop", "1.0", ac.STAGES)
