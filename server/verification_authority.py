@@ -144,12 +144,12 @@ def accept_cycle_with_receipt(conn, tenant_id, cycle_id, receipt, secret, *, exp
         ev_rows = conn.execute("SELECT digest,reference FROM collaboration_evidence WHERE tenant_id=? AND cycle_id=?", (tenant_id, cycle_id)).fetchall()
         if not ev_rows:
             raise VerificationError("persisted evidence required")
-        if not any(r["digest"] == expected.get("evidence_manifest_digest") for r in ev_rows):
-            raise VerificationError("evidence digest does not match accepted candidate evidence")
         if expected is None:
             expected = load_latest_binding(conn, tenant_id, cycle_id)
         if not isinstance(expected, dict):
             raise VerificationError("authoritative state required")
+        if not any(r["digest"] == expected.get("evidence_manifest_digest") for r in ev_rows):
+            raise VerificationError("evidence digest does not match accepted candidate evidence")
         exp = dict(expected); exp.update({"tenant_id": tenant_id, "cycle_id": cycle_id})
         verify_receipt(receipt, secret, expected=exp, trusted_issuers=trusted_issuers, trusted_verifiers=trusted_verifiers)
         payload_digest = "sha256:" + hashlib.sha256(canonical_payload(receipt)).hexdigest()

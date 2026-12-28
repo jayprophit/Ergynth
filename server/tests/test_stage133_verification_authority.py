@@ -106,4 +106,17 @@ class VerificationAuthorityTests(unittest.TestCase):
         self.assertEqual(self.c.execute("SELECT COUNT(*) FROM collaboration_events WHERE tenant_id='t1' AND event='independent_acceptance'").fetchone()[0], 0)
 
 
+    def test_production_expected_none_resolves_persisted_binding_inside_transaction(self):
+        self.accept_review()
+        va.record_candidate_binding(self.c, "t1", self.cyc["id"], work_item_id=self.work,
+            repository="jayprophit/Ergynth", candidate_commit="a" * 64, git_tree="b" * 64,
+            source_manifest_digest="sha256:" + "c" * 64, test_suite_digest="sha256:" + "d" * 64,
+            acceptance_criteria_digest="sha256:" + "e" * 64, original_execution_id="run-1",
+            evidence_manifest_digest="sha256:" + "f" * 64, verification_policy_revision="policy-v1", producer_id="exec")
+        r = self.receipt()
+        out = va.accept_cycle_with_receipt(self.c, "t1", self.cyc["id"], r, self.secret, expected=None,
+            trusted_issuers=["trust-authority"], trusted_verifiers=["verifier-service"])
+        self.assertTrue(out["accepted"]); self.assertEqual(out["cycle"]["acceptance_status"], "independently_verified")
+
+
 if __name__ == "__main__": unittest.main()

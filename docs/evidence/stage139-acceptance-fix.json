@@ -1,0 +1,23 @@
+{
+ "credential_value_recorded": false,
+ "fix": "expected=None resolved from persisted binding before first use inside BEGIN IMMEDIATE transaction",
+ "generated_at": "2026-12-28T06:10:01Z",
+ "next": [
+  "Add API acceptance test using env protected config and persisted binding",
+  "Retrieve Lighthouse artifact and diagnose/repair genuine performance regression",
+  "Establish protected verifier workflow and issue real receipt",
+  "Then qualify first live cycle"
+ ],
+ "not_yet": [
+  "authenticated API acceptance integration test with real signed receipt",
+  "actual independently controlled verifier workflow/receipt",
+  "asymmetric signing authority",
+  "exact review provenance and mandatory per-test/security gates",
+  "Stage137 Lighthouse quality failure diagnosis/repair (run 52236468054, artifact 18026028434)",
+  "three qualified collaboration cycles, native publication, CI repair, persistent self-building"
+ ],
+ "schema": "ergynth.stage139.acceptance-fix/1",
+ "spend_gbp": 0,
+ "status": "S138_F001_PRODUCTION_ACCEPTANCE_CRASH_FIXED_TESTED_LIVE_VERIFIER_AND_CI_REPAIR_PENDING",
+ "tests": "5/5 verification authority tests passed including production expected=None persisted binding acceptance"
+}
