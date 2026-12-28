@@ -144,19 +144,22 @@ def verify_attestation(subject_path, *, policy, runner=subprocess.run, gh_path=N
     actual_sha = _sha256_file(gh_path)
     if not isinstance(policy.get("gh_sha256"), str) or actual_sha != policy["gh_sha256"].lower():
         raise AttestationError("trusted gh executable digest mismatch")
-    exe_dir = tempfile.mkdtemp(prefix="erg_gh_"); exe_snapshot = os.path.join(exe_dir, "gh")
-    shutil.copyfile(gh_path, exe_snapshot); os.chmod(exe_snapshot, 0o700)
-    if _sha256_file(exe_snapshot) != policy["gh_sha256"].lower():
-        shutil.rmtree(exe_dir, ignore_errors=True); raise AttestationError("executable snapshot digest mismatch")
-    gh_path = exe_snapshot
-    argv = [gh_path, "attestation", "verify", str(p), "--repo", repo,
-            "--signer-workflow", signer, "--format", "json"]
     clean_env = {"PATH": (env or os.environ).get("PATH", "/usr/bin:/bin"),
                  "GH_TOKEN": (env or os.environ).get("GH_TOKEN", ""),
                  "HOME": (env or os.environ).get("HOME", "/tmp")}
     if not clean_env["GH_TOKEN"]:
         raise AttestationUnavailable("GH_TOKEN unavailable")
+    exe_dir = tempfile.mkdtemp(prefix="erg_gh_"); exe_snapshot = os.path.join(exe_dir, "gh")
     try:
+        try:
+            shutil.copyfile(gh_path, exe_snapshot); os.chmod(exe_snapshot, 0o700)
+            if _sha256_file(exe_snapshot) != policy["gh_sha256"].lower():
+                raise AttestationError("executable snapshot digest mismatch")
+        except Exception:
+            shutil.rmtree(exe_dir, ignore_errors=True); raise
+        gh_path = exe_snapshot
+        argv = [gh_path, "attestation", "verify", str(p), "--repo", repo,
+                "--signer-workflow", signer, "--format", "json"]
         out = _run_gh(argv, runner=runner, timeout=60, env=clean_env)
     finally:
         shutil.rmtree(exe_dir, ignore_errors=True)
