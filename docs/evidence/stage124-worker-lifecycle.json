@@ -1,0 +1,44 @@
+{
+ "credential_value_recorded": false,
+ "generated_at": "2026-12-28T04:35:42Z",
+ "implemented": [
+  "durable worker registration with one-time worker token and hashed credential storage",
+  "worker authentication and heartbeat",
+  "worker capabilities allowlisted",
+  "lease acquisition requires active registered worker",
+  "monotonic per-work-item fencing token",
+  "lease renewal with token/fencing/worker/state validation",
+  "lease expiry detection and controlled work requeueing",
+  "completion guarded by active non-expired lease and current fencing token",
+  "worker revocation revokes active leases",
+  "stale fencing token rejected for completion/renewal/budget settlement",
+  "emergency stop blocks renewal/completion and revokes leases",
+  "API routes for workers, heartbeat, revoke, lease-renew, lease-complete, leases-expire"
+ ],
+ "next": [
+  "Live reviewer adapter with structured outcomes and failover",
+  "Durable controller state machine wired to leases/budgets/checkpoints",
+  "Three genuine collaboration cycles",
+  "Connection of worker tokens to remote worker runtime and process cancellation"
+ ],
+ "not_claimed": [
+  "remote process-tree termination qualification",
+  "live provider cancellation",
+  "three live collaboration cycles",
+  "live reviewer integration",
+  "durable autonomous controller",
+  "real remote concurrency qualification"
+ ],
+ "schema": "ergynth.stage124.worker-lifecycle/1",
+ "schema_version": 38,
+ "spend_gbp": 0,
+ "stage123_ci": {
+  "checks": "14/14 green, 0 failed, 0 pending",
+  "commit": "cf5a2f12eb6af5e8ec4a77c1591d481dc99b18092b0c230b28c7baaceeb67808"
+ },
+ "status": "WORKER_LIFECYCLE_IMPLEMENTED_TESTS_PASSED_LIVE_REMOTE_NOT_QUALIFIED",
+ "tests": {
+  "combined_collaboration_and_migration": "31/31 passed",
+  "stage124": "4/4 passed"
+ }
+}

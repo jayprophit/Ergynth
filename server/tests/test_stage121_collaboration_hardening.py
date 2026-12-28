@@ -49,6 +49,8 @@ class HardeningTests(unittest.TestCase):
                                             "next_tasks": [{"capability": "engineering", "instruction": "fix tests", "requirement_ids": ["R-1"]}],
                                             "evidence_checked": True, "summary": "go"}), provider_id="p")
         wi = res["work_items"][0]
+        h.register_worker(self.c, "t1", "worker-1", ["engineering"])
+        h.register_worker(self.c, "t1", "worker-2", ["engineering"])
         lease = h.acquire_lease(self.c, "t1", self.cyc["id"], wi, "worker-1", lease_seconds=30)
         with self.assertRaises(h.HardeningError): h.acquire_lease(self.c, "t1", self.cyc["id"], wi, "worker-2")
         with self.assertRaises(h.HardeningError): h.release_lease(self.c, "t1", lease["lease_id"], "wrong")

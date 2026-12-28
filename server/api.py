@@ -263,6 +263,28 @@ class Api:
                 if route == "/ai-collaboration/protocols" and method == "GET":
                     collab.ensure_improved_development_loop(conn)
                     return 200, {"data": collab.list_protocols(conn)}
+                if route == "/ai-collaboration/workers":
+                    if method == "POST":
+                        if user["role"] not in WRITE_ROLES: return err(403, "forbidden", "Your role cannot register workers")
+                        try:
+                            out = hard.register_worker(conn, user["tenant_id"], self._s(data, "worker_id", 300), data.get("capabilities") or [])
+                            return 201, {"data": out}
+                        except (ValueError, TypeError, hard.HardeningError) as exc:
+                            conn.rollback(); return err(422, "validation_error", str(exc))
+                    return err(405, "method_not_allowed", "Unsupported worker method")
+                if route == "/ai-collaboration/workers/heartbeat" and method == "POST":
+                    try:
+                        out = hard.worker_heartbeat(conn, user["tenant_id"], self._s(data, "worker_id", 300), self._s(data, "worker_token", 300))
+                        return 200, {"data": out}
+                    except (ValueError, hard.HardeningError) as exc:
+                        conn.rollback(); return err(422, "validation_error", str(exc))
+                if route == "/ai-collaboration/workers/revoke" and method == "POST":
+                    if user["role"] not in WRITE_ROLES: return err(403, "forbidden", "Your role cannot revoke workers")
+                    try:
+                        out = hard.revoke_worker(conn, user["tenant_id"], self._s(data, "worker_id", 300))
+                        return 200, {"data": out}
+                    except (ValueError, hard.HardeningError) as exc:
+                        conn.rollback(); return err(422, "validation_error", str(exc))
                 if route == "/ai-collaboration/cycles":
                     if method == "GET":
                         return 200, {"data": collab.list_cycles(conn, user["tenant_id"], status=query.get("status", [None])[0])}
@@ -331,6 +353,15 @@ class Api:
                                 return 201, {"data": out}
                             if action == "lease-release":
                                 out = hard.release_lease(conn, user["tenant_id"], self._s(data, "lease_id", 300), self._s(data, "lease_token", 300), status=str(data.get("status", "released")))
+                                return 200, {"data": out}
+                            if action == "lease-renew":
+                                out = hard.renew_lease(conn, user["tenant_id"], self._s(data, "lease_id", 300), self._s(data, "lease_token", 300), int(data.get("fencing_token", 0)), self._s(data, "worker_id", 300), lease_seconds=int(data.get("lease_seconds", 60)))
+                                return 200, {"data": out}
+                            if action == "lease-complete":
+                                out = hard.complete_work(conn, user["tenant_id"], self._s(data, "lease_id", 300), self._s(data, "lease_token", 300), int(data.get("fencing_token", 0)), self._s(data, "worker_id", 300), evidence_digest=str(data.get("evidence_digest", "")))
+                                return 200, {"data": out}
+                            if action == "leases-expire":
+                                out = hard.expire_leases(conn, user["tenant_id"], cid)
                                 return 200, {"data": out}
                             if action == "pause":
                                 out = collab.pause_cycle(conn, user["tenant_id"], cid, actor=user["user_id"]); conn.commit(); return 200, {"data": out}

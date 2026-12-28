@@ -123,6 +123,9 @@ class CollabApiTests(unittest.TestCase):
                            "next_tasks": [{"capability": "engineering", "instruction": "fix tests", "requirement_ids": ["R-1"]}]})
         st, rv = self.call("POST", "/ai-collaboration/cycles/" + cid + "/review", {"parent_message_id": parent, "content": good, "provider_id": "p"}, self.token)
         self.assertEqual(st, 201, rv); wi = rv["data"]["work_items"][0]
+        for wid in ("worker-1", "worker-2"):
+            st, reg = self.call("POST", "/ai-collaboration/workers", {"worker_id": wid, "capabilities": ["engineering"]}, self.token)
+            self.assertEqual(st, 201, reg)
         st, badw = self.call("POST", "/ai-collaboration/cycles/" + cid + "/lease-acquire", {"work_item_id": wi, "worker_id": "bad worker!"}, self.token)
         self.assertEqual(st, 422, badw)
         st, lease = self.call("POST", "/ai-collaboration/cycles/" + cid + "/lease-acquire", {"work_item_id": wi, "worker_id": "worker-1", "lease_seconds": 30}, self.token)
