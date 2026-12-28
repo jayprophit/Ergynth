@@ -1,0 +1,26 @@
+{
+ "credential_value_recorded": false,
+ "fixes": {
+  "S140-F007": "acceptance API tests explicitly clear protected env configuration in setUp and restore in tearDown; missing-config 503 test deterministic"
+ },
+ "generated_at": "2026-12-28T06:21:53Z",
+ "next": [
+  "Implement and run separately controlled verifier workflow with protected asymmetric signing",
+  "Execute full worker->remote evidence->live reviewer->independent receipt->API acceptance cycle",
+  "Then qualify three cycles and publication/CI repair"
+ ],
+ "schema": "ergynth.stage141.operational-gap/1",
+ "spend_gbp": 0,
+ "status": "TEST_ENV_ISOLATION_FIXED_OPERATIONAL_TRUST_CHAIN_NOT_YET_QUALIFIED",
+ "still_outstanding": [
+  "S140-F001 actual worker completion in operational acceptance test",
+  "S140-F002 actual immutable candidate identities/digests",
+  "S140-F003 genuine live reviewer acceptance",
+  "S140-F004 authenticated non-admin role acceptance test",
+  "S140-F005 asymmetric independent signing authority",
+  "S140-F006 actual persisted artifact retrieval/digest validation in API test",
+  "independently controlled verifier workflow and real receipt",
+  "three qualified collaboration cycles, native publication, autonomous CI repair, persistent self-building, business platform"
+ ],
+ "tests": "2/2 acceptance API tests passed"
+}

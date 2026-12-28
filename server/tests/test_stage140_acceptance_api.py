@@ -11,6 +11,7 @@ class AcceptanceApiTests(unittest.TestCase):
         self.token = p["data"]["token"]
         self.secret = b"verifier-secret-key-0123456789abcdef"
         self.env = {k: os.environ.get(k) for k in ("ERGYNTH_VERIFIER_KEY", "ERGYNTH_TRUSTED_ISSUERS", "ERGYNTH_TRUSTED_VERIFIERS")}
+        for k in self.env: os.environ.pop(k, None)
 
     def tearDown(self):
         for k, v in self.env.items():
