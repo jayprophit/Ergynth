@@ -4,7 +4,7 @@ Delegates cryptography to the established GitHub CLI `gh attestation verify`.
 No shell interpolation; bounded arguments/time/output; validates protected policy fields.
 """
 from __future__ import annotations
-import base64, hashlib, json, os, stat, subprocess, selectors, signal, time
+import base64, hashlib, json, os, stat, subprocess, selectors, signal, time, tempfile, shutil
 from pathlib import Path
 
 MAX_SUBJECT = 16 * 1024 * 1024
