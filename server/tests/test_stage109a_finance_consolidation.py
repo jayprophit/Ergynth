@@ -41,8 +41,8 @@ class FinanceConsolidationTests(unittest.TestCase):
         self.d.close()
         self.td.cleanup()
 
-    def test_migration_033_present(self):
-        self.assertGreaterEqual(self.d.expected_version(), 33)
+    def test_migration_034_present(self):
+        self.assertGreaterEqual(self.d.expected_version(), 34)
         self.assertEqual(self.c.execute("SELECT COUNT(*) FROM finance_consolidation_state").fetchone()[0], 0)
 
     def test_adoption_translates_journals_and_balances(self):
