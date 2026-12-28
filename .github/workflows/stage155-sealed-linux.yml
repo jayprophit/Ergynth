@@ -1,0 +1,39 @@
+name: stage155-sealed-linux
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - server/tests/test_attestation_boundary.py
+      - server/tests/test_stage154g_migration_v44.py
+      - .github/workflows/stage155-sealed-linux.yml
+permissions:
+  contents: read
+jobs:
+  sealed-qualification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Materialize exact immutable snapshot
+        run: |
+          set -eu
+          curl -fsSL -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/tarball/${{ github.sha }}" -o repo.tar.gz
+          tar -xzf repo.tar.gz --strip-components=1
+          rm -f repo.tar.gz
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run Linux sealed execution and schema v44 qualification
+        run: |
+          set -o pipefail
+          python3 -m unittest -v \
+            server.tests.test_attestation_boundary \
+            server.tests.test_stage146_attestation_adapter \
+            server.tests.test_stage148_keyless_acceptance \
+            server.tests.test_stage154g_migration_v44 \
+            server.tests.test_api.TestMigrations 2>&1 | tee sealed-linux-qualification.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sealed-linux-qualification
+          path: sealed-linux-qualification.log
