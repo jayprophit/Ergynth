@@ -10,18 +10,18 @@
     "head_commit": "d5e625cb0532d2d06622b76f185fc41b142fa2ecd5945368ded88fd5d0338575",
     "note": "Batch 5 implementation in PR #20 after PR #19; 311 tests, schema v20, all PR #19 checks green"
   },
-  "schema_version": 27,
-  "backend_tests": 390,
+  "schema_version": 28,
+  "backend_tests": 397,
   "requirements_registry": {
     "total": 630,
     "original_preserved": 590,
     "new_separately_tracked": 40,
     "work_packages": 77,
-    "weighted_pct": 31.3,
+    "weighted_pct": 31.4,
     "any_progress_pct": 45.7,
     "complete_pct": 0.3,
     "pillar_estimate_pct": 20.33,
-    "note": "Stage 102 evidence reconciliation + Stage 105 native tools evidence; 630 IDs preserved; lock unchanged"
+    "note": "to be filled after generator"
   },
   "ci_verified": {
     "commit": "6e02d752451c4ca7888739ba9bf65b9e73c844c81f0caaab48c288221e68a91c",
@@ -100,8 +100,8 @@
     "Native provider function calling live-qualified on OpenCode Go gpt-5.6-luna; other provider transports and independent verification remain outstanding. PostgreSQL remains scaffold; production DB qualified on SQLite."
   ],
   "next_work_packages": [
-    "Commit/merge Stage105 native function calling, verify post-merge CI; retain evidence and registry reconciliation.",
-    "Stage 106 advanced autonomous AI teams using native tools; Stage 107 controlled self-development workflow; Stage 108 Mission Control engineering centre; Stage 109 visual creation; Stage 110 browser/terminal tool integration; Stage 111 remaining project profiles; Stage 112 distributed Hive Mind; Stage 113+ business modules and acceptance."
+    "Commit/merge Stage106, verify post-merge CI; record evidence.",
+    "Stage 107 controlled self-development with real Ergynth source feature and qualified publication; complete Stage105 remaining provider qualifications and Stage106 process/multi-host separation; Stage 108 blocker engine; Stage 109 Mission Control; Stage 110 visual creation; Stage 111 external tools; Stage 112 seven-project incl hive-mind-rea-template investigation; Stage 113 federation; Stage 114+ acceptance."
   ],
   "authorisation_controls": [
     "\u00a30 extra spend",
@@ -109,7 +109,7 @@
     "no repo rename",
     "preserve permanent IDs/history/evidence"
   ],
-  "backend_tests_note": "390 local tests, 5 iPad skips; Linux CI executes additional namespace/HTTP tests; Stage105 live qualification used local Pi runtime authorised OpenCode Go secret reference (never printed)",
+  "backend_tests_note": "397 local tests, 5 iPad skips; Stage106 live multi-agent team and Stage105 live native tools qualified via authorised local Pi secret references",
   "security_findings": [
     "FIXED: API allowed body-level approver/requester/delegator identity spoofing (could bypass separation of duties); now bound to authenticated principal with 403 identity_mismatch",
     "FIXED: expired approval decision raised and rolled back expiry transition; now persists expired status",
@@ -785,6 +785,90 @@
       "no independent verification claim; receipts internally verified",
       "streaming live turn verified single forced tool; full multi-turn streaming loop not independently qualified",
       "legacy ai_tools structured JSON loop remains labelled non-native"
+    ],
+    "spend_gbp": 0
+  },
+  "stage106": {
+    "status": "A_AND_D_LIVE_QUALIFIED_BRANCH_READY",
+    "files": [
+      "server/engineering_teams.py",
+      "server/migrations/028_engineering_team_runtime.sql",
+      "server/tests/test_stage106.py",
+      "scripts/stage106_live_qualify.py",
+      "docs/evidence/stage106-autonomous-teams.json"
+    ],
+    "roles_added": 60,
+    "capabilities": [
+      "expanded specialist role catalog + aliases",
+      "AI orchestrator dynamic plan with minimum suitable team",
+      "dependency-aware parallel task dispatch with actual thread concurrency and peak overlap evidence",
+      "agent private/team memory, inter-agent messages, leases + heartbeats + stale lease recovery",
+      "native-tool execution per agent through Stage105 loop and ToolRegistry receipts",
+      "task failure blocks downstream and status recorded",
+      "verification independence classification distinguishing shared provider vs distinct model; independence not claimed",
+      "durable ai_team_runs/ai_team_tasks plus migration 028 tables"
+    ],
+    "live_qualification": {
+      "run": "stage106 live script",
+      "provider": "opencode_go",
+      "models": [
+        "deepseek-v4.1-flash-fast",
+        "glm-5.3-flash",
+        "gpt-5.6-luna"
+      ],
+      "orchestrator_model": "gpt-5.6-luna",
+      "status": "completed",
+      "tasks_done": 5,
+      "peak_overlap": 2,
+      "execution_mode": "native-tools-parallel",
+      "independence_level": "shared_provider_distinct_model",
+      "independence_claimed": false,
+      "changed_paths": [
+        "feature.py"
+      ],
+      "tool_summary": {
+        "executed": 20,
+        "receipts_verified": 20,
+        "tools": [
+          "project.analyze_code",
+          "project.apply_patch",
+          "project.compare_versions",
+          "project.list_files",
+          "project.read_file",
+          "project.run_python_tests"
+        ],
+        "total": 20
+      },
+      "baseline_test": {
+        "errors": 0,
+        "failures": 1,
+        "passed": false,
+        "tests_run": 1
+      },
+      "post_team_test": {
+        "errors": 0,
+        "failures": 0,
+        "passed": true,
+        "tests_run": 1
+      },
+      "rollback": {
+        "feature_buggy_again": true,
+        "new_version": 5,
+        "original_files_restored": true,
+        "restored_from": 3
+      },
+      "evidence": "docs/evidence/stage106-autonomous-teams.json"
+    },
+    "tests": {
+      "stage106": 4,
+      "local_total": 397,
+      "skipped_ipad": 5
+    },
+    "honest_limits": [
+      "Agents are logical thread workers in one host process, not separate worker processes or hosts",
+      "All live agents shared one provider opencode_go; reviewer/verifier used distinct models but not an independent provider; independence_claimed=false",
+      "Live project was isolated creation project, not direct Ergynth source self-modification; Stage107 still pending",
+      "Consequential approved execution and multi-provider live fallback not live-qualified"
     ],
     "spend_gbp": 0
   }
