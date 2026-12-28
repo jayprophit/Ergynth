@@ -1,0 +1,65 @@
+{
+ "capabilities": [
+  "versioned protocol registry (Improved Development Loop v1.0)",
+  "tenant-scoped persistent cycles",
+  "cross-platform persistent message bus with idempotency, acknowledgement, processed/failed/quarantined states, evidence refs, usage and expenditure",
+  "bounded budget enforcement",
+  "untrusted reviewer JSON instruction validation and quarantine of malformed/secret-bearing responses",
+  "work item creation from validated next_tasks with requirement IDs",
+  "report generation",
+  "reviewer adapter fallback with bounded attempts",
+  "persistent checkpoints with digest tamper detection and recovery",
+  "pause/resume/emergency-stop controls",
+  "audit events",
+  "HiveReviewerAdapter integration point using hive_intelligence without tool execution",
+  "REST API for protocols/cycles/reports/reviews/checkpoints/recovery/controls/inbox"
+ ],
+ "chatgpt_bridge": {
+  "read": "browser_read verified conversation content",
+  "write": "BLOCKED: browser accessibility snapshot exposes only sidebar; composer ref unavailable; consumer ChatGPT automation restricted; supported API/MCP path not configured"
+ },
+ "components": [
+  "server/ai_collaboration.py",
+  "server/migrations/036_ai_collaboration.sql",
+  "server/api.py /ai-collaboration/*"
+ ],
+ "credential_value_recorded": false,
+ "generated_at": "2026-12-28T03:57:45Z",
+ "next_executable": [
+  "Mission Control AI Operations tab connected to /ai-collaboration APIs",
+  "supported reviewer adapter via authorised API/MCP (OpenRouter/OpenCode or owner-authorised OpenAI)",
+  "live Hive intake/queue integration and execution controller dispatching work items to Stage106 teams",
+  "Stage114C CI repair loop",
+  "independent cross-provider verification",
+  "requirement reconciliation with locked 630 registry"
+ ],
+ "not_claimed": [
+  "three consecutive live multi-AI collaboration cycles",
+  "ChatGPT browser write automation",
+  "Mission Control UI for autonomous AI operations",
+  "autonomous business execution qualification",
+  "cross-project live federation qualification"
+ ],
+ "schema": "ergynth.stage120.ai-collaboration/1",
+ "spend_gbp": 0,
+ "status": "IMPLEMENTED_LOCAL_TESTS_PASSED_NOT_LIVE_MULTI_AI_QUALIFIED",
+ "tests": {
+  "contracts": [
+   "idempotency conflicts",
+   "tenant isolation",
+   "secret rejection",
+   "budget limits",
+   "malformed/dangerous instruction quarantine",
+   "reviewer fallback and unavailability",
+   "max iteration bounds",
+   "checkpoint tamper detection",
+   "pause/resume/emergency stop"
+  ],
+  "full_local": {
+   "result": "OK",
+   "skipped": 12,
+   "total": 507
+  },
+  "targeted": "9/9 stage120 tests passed"
+ }
+}

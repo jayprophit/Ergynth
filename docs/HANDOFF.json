@@ -10,8 +10,8 @@
     "head_commit": "d5e625cb0532d2d06622b76f185fc41b142fa2ecd5945368ded88fd5d0338575",
     "note": "Batch 5 implementation in PR #20 after PR #19; 311 tests, schema v20, all PR #19 checks green"
   },
-  "schema_version": 35,
-  "backend_tests": 491,
+  "schema_version": 36,
+  "backend_tests": 507,
   "requirements_registry": {
     "total": 630,
     "original_preserved": 590,
@@ -100,10 +100,11 @@
     "Native provider function calling live-qualified on OpenCode Go gpt-5.6-luna; other provider transports and independent verification remain outstanding. PostgreSQL remains scaffold; production DB qualified on SQLite."
   ],
   "next_work_packages": [
-    "Stage 114C bounded autonomous CI diagnosis/repair engine with genuine controlled failure on isolated branch (never break main; no test weakening).",
-    "Cross-provider independent verifier and automatic requirement reconciliation against locked 630 registry.",
-    "Two fully autonomous end-to-end cycles with durable self-management/scheduler and live Hive/Agent-Bridge.",
-    "Universal business core/industry gap analysis and permanent expansion IDs; financial workstreams in parallel."
+    "Add Mission Control Autonomous AI Operations UI connected to /ai-collaboration endpoints.",
+    "Connect a live authorised reviewer adapter (supported API/MCP or configured provider) and execute three genuine collaboration cycles with Hive/Stage106 execution, checkpoint recovery and independent verification.",
+    "Stage 114C bounded autonomous CI repair engine.",
+    "Automatic requirement reconciliation against locked 630 registry (no inflation).",
+    "Universal business core/industry gap analysis; financial workstreams in parallel."
   ],
   "authorisation_controls": [
     "\u00a30 extra spend",
@@ -976,7 +977,7 @@
     "preserved_expansion_inventory": "requirements/expansions/owner-capabilities-v1.json v1.1 (36 families / 205 capabilities)",
     "status": "acknowledged; gap analysis and permanent expansion registry update not yet performed; no completion inflation"
   },
-  "updated_at": "2026-12-28T03:36:25Z",
+  "updated_at": "2026-12-28T03:57:45Z",
   "stage114_live_publication": {
     "status": "LIVE_QUALIFIED_PR47_MERGED_POSTMERGE_GREEN",
     "evidence": "docs/evidence/stage114-live-publication.json",
@@ -1006,5 +1007,19 @@
     "L6": "not_qualified",
     "L7": "not_qualified"
   },
-  "autonomous_end_to_end_cycles": "0/2 fully autonomous (Stage114 live publication was Pi-orchestrated trusted workflow, not full autonomous cycle)"
+  "autonomous_end_to_end_cycles": "0/2 fully autonomous (Stage114 live publication was Pi-orchestrated trusted workflow, not full autonomous cycle)",
+  "stage120_ai_collaboration": {
+    "status": "IMPLEMENTED_TESTS_PASSED_NOT_LIVE_QUALIFIED",
+    "evidence": "docs/evidence/stage120-ai-collaboration.json",
+    "module": "server/ai_collaboration.py",
+    "migration": "server/migrations/036_ai_collaboration.sql",
+    "api_prefix": "/api/v1/ai-collaboration",
+    "tests": "9/9 targeted; 507 full local tests, 12 skipped",
+    "honest_gaps": [
+      "no live 3-cycle multi-AI qualification",
+      "ChatGPT consumer interface write unavailable through current browser snapshot",
+      "Mission Control UI not yet added",
+      "no live business execution qualification"
+    ]
+  }
 }

@@ -241,7 +241,7 @@ class Api:
                     and not route.startswith("/hive") and not route.startswith("/ecosystem") and not route.startswith("/requirements")
                     and not route.startswith("/equipment") and not route.startswith("/dependencies")
                     and not route.startswith("/creation")
-                    and not route.startswith("/providers") and not route.startswith("/knowledge") and not route.startswith("/repositories") and not route.startswith("/execution") and not route.startswith("/native-tools") and not route.startswith("/capital")):
+                    and not route.startswith("/providers") and not route.startswith("/knowledge") and not route.startswith("/repositories") and not route.startswith("/execution") and not route.startswith("/native-tools") and not route.startswith("/capital") and not route.startswith("/ai-collaboration")):
                 return err(404, "not_found", "Unknown route")
 
             if not token:
@@ -254,6 +254,80 @@ class Api:
             if route == "/me" and method == "GET":
                 return 200, {"data": {"id": user["user_id"], "email": user["email"], "role": user["role"],
                                        "tenant_id": user["tenant_id"]}}
+
+            if route == "/ai-collaboration" or route.startswith("/ai-collaboration/"):
+                from . import ai_collaboration as collab
+                from urllib.parse import parse_qs, unquote
+                query = parse_qs(qs)
+                if route == "/ai-collaboration/protocols" and method == "GET":
+                    collab.ensure_improved_development_loop(conn)
+                    return 200, {"data": collab.list_protocols(conn)}
+                if route == "/ai-collaboration/cycles":
+                    if method == "GET":
+                        return 200, {"data": collab.list_cycles(conn, user["tenant_id"], status=query.get("status", [None])[0])}
+                    if method == "POST":
+                        if user["role"] not in WRITE_ROLES: return err(403, "forbidden", "Your role cannot create collaboration cycles")
+                        try:
+                            out = collab.create_cycle(conn, user["tenant_id"], self._s(data, "objective", 10000),
+                                reviewer_id=self._s(data, "reviewer_id", 300), executor_id=self._s(data, "executor_id", 300),
+                                project_id=str(data.get("project_id", "")), repository_id=str(data.get("repository_id", "")),
+                                business_id=str(data.get("business_id", "")), programme_id=str(data.get("programme_id", "")),
+                                provider_id=str(data.get("provider_id", "")), model_id=str(data.get("model_id", "")),
+                                max_iterations=int(data.get("max_iterations", 3)), budget_minor=int(data.get("budget_minor", 0)),
+                                idempotency_key=str(data.get("idempotency_key", "")), actor=user["user_id"])
+                            conn.commit(); return 201, {"data": out}
+                        except (ValueError, TypeError) as exc:
+                            conn.rollback(); return err(422, "validation_error", str(exc))
+                        except LookupError as exc:
+                            conn.rollback(); return err(409, "conflict", str(exc))
+                    return err(405, "method_not_allowed", "Unsupported cycle method")
+                parts = [unquote(p) for p in route[len("/ai-collaboration/cycles/"):].split("/") if p] if route.startswith("/ai-collaboration/cycles/") else []
+                if len(parts) == 1 and method == "GET":
+                    try: return 200, {"data": collab.get_cycle(conn, user["tenant_id"], parts[0])}
+                    except LookupError as exc: return err(404, "not_found", str(exc))
+                if len(parts) == 2:
+                    cid, action = parts
+                    if method == "GET" and action in ("messages", "events"):
+                        try:
+                            return 200, {"data": collab.list_messages(conn, user["tenant_id"], cid) if action == "messages" else collab.events(conn, user["tenant_id"], cid)}
+                        except LookupError as exc: return err(404, "not_found", str(exc))
+                    if method == "POST":
+                        if user["role"] not in WRITE_ROLES: return err(403, "forbidden", "Your role cannot modify collaboration cycles")
+                        try:
+                            if action == "report":
+                                out = collab.build_review_report(conn, user["tenant_id"], cid, summary=str(data.get("summary", "")),
+                                    test_evidence=data.get("test_evidence"), ci_status=data.get("ci_status"),
+                                    changed_paths=data.get("changed_paths"), open_blockers=data.get("open_blockers"),
+                                    evidence_refs=data.get("evidence_refs"))
+                                conn.commit(); return 201, {"data": out}
+                            if action == "review":
+                                out = collab.record_review_response(conn, user["tenant_id"], cid,
+                                    parent_message_id=self._s(data, "parent_message_id", 300), content=self._s(data, "content", 200000),
+                                    provider_id=str(data.get("provider_id", "")), model_id=str(data.get("model_id", "")),
+                                    evidence_refs=data.get("evidence_refs"), idempotency_key=str(data.get("idempotency_key", "")))
+                                conn.commit(); return 201, {"data": out}
+                            if action == "checkpoint":
+                                out = collab.checkpoint_cycle(conn, user["tenant_id"], cid, note=str(data.get("note", "")))
+                                conn.commit(); return 201, {"data": out}
+                            if action == "recover":
+                                out = collab.recover_cycle(conn, user["tenant_id"], cid); conn.commit(); return 200, {"data": out}
+                            if action == "pause":
+                                out = collab.pause_cycle(conn, user["tenant_id"], cid, actor=user["user_id"]); conn.commit(); return 200, {"data": out}
+                            if action == "resume":
+                                out = collab.resume_cycle(conn, user["tenant_id"], cid, actor=user["user_id"]); conn.commit(); return 200, {"data": out}
+                            if action == "emergency-stop":
+                                out = collab.emergency_stop(conn, user["tenant_id"], cid, actor=user["user_id"], reason=str(data.get("reason", "")))
+                                conn.commit(); return 200, {"data": out}
+                            return err(404, "not_found", "Unknown collaboration action")
+                        except LookupError as exc:
+                            conn.rollback(); return err(404, "not_found", str(exc))
+                        except collab.CollaborationError as exc:
+                            conn.rollback(); return err(422, "validation_error", str(exc))
+                if route == "/ai-collaboration/inbox" and method == "GET":
+                    rid = query.get("recipient_id", [""])[0]
+                    if not rid: return err(422, "validation_error", "recipient_id required")
+                    return 200, {"data": collab.get_inbox(conn, user["tenant_id"], rid, status=query.get("status", [None])[0])}
+                return err(404, "not_found", "Unknown collaboration route")
 
             if route == "/equipment" or route.startswith("/equipment/"):
                 from . import equipment_location as eq_mod
