@@ -1,0 +1,33 @@
+{
+ "findings": {
+  "S107-F001": "FIXED: dependency-aware eligibility (requirement + work-package prerequisites, unresolved refs), cycle rejection, active leases/assignment exclusion, atomic BEGIN IMMEDIATE claim, heartbeat/expiry/release, blocked/readiness reasons, explicit acceptance distinction; deferral penalty capped so not permanently starved",
+  "S107-F002": "FIXED: publication requires non-empty validated test evidence bound to repository/base_commit/changeset_digest/tested_tree_digest/environment/commands/exit_codes/tests_run/failures/errors/started_at/finished_at/receipt; rejects missing/empty/mismatch/failing/stale timestamps",
+  "S107-F003": "FIXED: merge requires required checks by name with conclusion success; skipped/neutral rejected unless authoritative policy allowed_non_success explicitly permits; pending/missing/stale_head/failure/cancel rejected",
+  "S107-F004": "FIXED: no default one-check; discovers adapter.get_required_checks(repository,target_branch) or refuses required_checks_not_specified; verifies target branch; checks PR HEAD immediately before merge",
+  "S107-F005": "FIXED: project profile runner uses minimal allowlisted subprocess env; no os.environ inheritance; explicit runtime_env overrides only; sentinel isolation test",
+  "S107-F006": "FIXED: streaming sha256 snapshot hashing, binary-safe copy, 64 MiB per-file and 256 MiB aggregate bounds, explicit exclusion manifest, excludes build/cache dirs; >2 MiB asset test",
+  "S107-F007": "FIXED: scheduler state/lease read/write failures raise explicit SchedulerError; no silent empty state/reset of deferrals/assignments; dropped-table test",
+  "S107-F008": "FIXED: changeset content staged once via O_NOFOLLOW + exact hash/size match + workspace digest check; adapter commits staged bytes; post-verification mutation race rejected and tested",
+  "S107-F009": "PARTIAL/HARDENED: protected prefixes expanded to governance/evidence/security/tool/provider/profile/repo modules; publication adapter remains trusted outside model tools; full threat-model review still pending"
+ },
+ "generated_at": "2026-12-28T01:48:51Z",
+ "local_tests": {
+  "passed": 407,
+  "skipped_ipad": 5,
+  "stage107_tests": 10,
+  "total": 407
+ },
+ "migrations": [
+  "030_requirement_leases.sql"
+ ],
+ "not_yet_done": [
+  "Live execution of Hive Mind build/test/integration profile against actual Hive+Agent-Bridge is still pending",
+  "Genuine AI-generated self-development changeset against actual Ergynth source and live GitHub branch/PR publication not yet qualified",
+  "Stage 107E iterative CI repair loop not yet demonstrated",
+  "Hive README stale absorption documentation not yet updated upstream"
+ ],
+ "schema": "ergynth.stage107b.remediation/1",
+ "schema_version": 30,
+ "score_preserved": 31.4,
+ "spend_gbp": 0
+}
