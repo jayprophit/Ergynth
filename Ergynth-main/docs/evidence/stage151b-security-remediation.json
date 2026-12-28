@@ -1,0 +1,41 @@
+{
+ "schema": "ergynth.stage151b.security-remediation/1",
+ "generated_at": "2026-12-28T10:40:00Z",
+ "base_commit": "fc20d2c6b6fd9b2558130fba5cc67ad42054a3b32446bd7d04d6dc647403ca9d",
+ "credential_value_recorded": false,
+ "spend_gbp": 0,
+ "status": "ADAPTER_AND_IDENTITY_REMEDIATION_IMPLEMENTED_LOCALLY_TESTED_NOT_INDEPENDENTLY_QUALIFIED",
+ "findings": {
+  "S146-F001": "IMPLEMENTED: predicate type validated against protected policy; DSSE payload bounded, base64 validated, strict JSON",
+  "S146-F002": "IMPLEMENTED: exact subject bytes read once, written to a private 0700/0600 snapshot, re-opened O_NOFOLLOW, mode/owner/size/identity/digest re-verified before and after gh execution; identical bytes are parsed and attested",
+  "S146-F003": "IMPLEMENTED: subprocess stdout/stderr streamed through selectors with hard byte bounds (stdout 4 MiB, stderr 1 MiB); fake-runner output also bounded",
+  "S146-F004": "IMPLEMENTED: lstat/fstat pre-allocation checks (regular file, nlink==1, non-empty, size bound) then bounded read loop; oversize/empty/symlink/hardlink/growing files rejected before unbounded allocation",
+  "S146-F005": "IMPLEMENTED: expected independent execution identity and expected run invocation URI are persisted by controller (migration 043 collaboration_verification_requests) and loaded from authoritative DB state at acceptance; caller-supplied values rejected by adapter and API",
+  "S146-F006": "IMPLEMENTED: allowed_runner_environments required in canonical protected policy; non-permitted runner rejected",
+  "S146-F007": "IMPLEMENTED: gh executable verified against pinned sha256 gh_digest opened O_NOFOLLOW, digest recomputed and compared, path identity re-checked; executed through the verified descriptor (/proc/self/fd/N pass_fds) where available, otherwise identity re-checked immediately before launch",
+  "S146-F008": "IMPLEMENTED: duplicate JSON keys rejected in gh output, DSSE attestation payload and subject",
+  "S146-F009": "IMPLEMENTED: start_new_session subprocess tree; SIGTERM then SIGKILL to the process group on timeout, output-limit violation or cancellation, with reap",
+  "S146-F011": "IMPLEMENTED: verifier_id and issuer_id derived from authenticated certificate SAN/issuer claims, required to equal protected policy identities and to agree across all attestations, matched to subject and bound into the keyless acceptance receipt with identity_source=certificate"
+ },
+ "implemented": [
+  "server/attestation_verifier.py: canonical PROTECTED_POLICY_FIELDS schema, validate_protected_policy, read_subject_bounded, snapshot verification, verified executable descriptor execution, fd/pass_fds launcher, selector-streamed bounded subprocess with process-group cancellation, certificate-derived identities",
+  "server/keyless_acceptance.py: protected policy loader (JSON env or owned, non-world-writable regular policy file; unknown keys rejected), request_independent_verification persisted expected identity, authoritative request retrieval, certificate-derived identity binding, atomic receipt + request consumption + cycle transition",
+  "server/migrations/043_verification_requests.sql: collaboration_verification_requests table (pending/superseded/consumed)",
+  "server/api.py: request-verification action; accept-attestation rejects caller overrides of protected policy/expected fields, supported identity fields and unsafe evidence paths"
+ ],
+ "tests": {
+  "new_file": "server/tests/test_stage151_security_remediation.py",
+  "local_full_suite": "573 tests OK, 14 skipped on iPad (subprocess-dependent containment tests), 2026-12-28",
+  "targeted": [
+   "server.tests.test_stage146_attestation_adapter (8 tests)",
+   "server.tests.test_stage148_keyless_acceptance (8 tests)",
+   "server.tests.test_stage151_security_remediation (10 tests: F003 stream/timeout bounds, F004 pre-allocation bounds, F009 process-tree cancellation, API integration auth/tenant/policy override/containment/replay)"
+  ],
+  "ci": "pending push verification"
+ },
+ "not_yet": [
+  "independent verifier workflow genuine mandatory test reproduction + full candidate-bound subject + attestation live run",
+  "first genuinely accepted collaboration cycle (0/3)",
+  "native publication, autonomous CI repair, persistent self-building/self-management, universal business operation"
+ ]
+}
