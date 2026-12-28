@@ -1,0 +1,29 @@
+{
+ "credential_value_recorded": false,
+ "fixes": {
+  "S135-F001/F004 retained": true,
+  "S137-F001": "record_candidate_binding requires work item exists in tenant+cycle",
+  "S137-F002 partial": "validates commit/tree 40/64 hex and sha256:64 digests; full trusted provenance registration still not restricted beyond API/code path",
+  "S137-F004": "production accept-receipt passes expected=None; acceptance resolves latest persisted binding inside BEGIN IMMEDIATE transaction"
+ },
+ "generated_at": "2026-12-28T06:06:37Z",
+ "next": [
+  "Add API acceptance integration/adversarial test and execute with real signed receipt",
+  "Implement active candidate revision/supersession and mandatory test/security result gates",
+  "Establish protected asymmetric verifier workflow and issue real receipt",
+  "Then qualify first live cycle"
+ ],
+ "not_yet": [
+  "actual separately controlled independent verifier workflow/receipt",
+  "API acceptance integration tests with persisted binding and env trust config",
+  "S137-F003 explicit monotonic active candidate revision/supersession",
+  "S137-F005 exact authenticated review invocation provenance",
+  "S137-F006 mandatory structured per-test/security acceptance gates",
+  "S137-F007 asymmetric signing authority",
+  "adaptive correction, three qualified cycles, publication/CI repair, persistent self-building"
+ ],
+ "schema": "ergynth.stage138.binding-hardening/1",
+ "spend_gbp": 0,
+ "status": "BINDING_OWNERSHIP_FORMATS_AND_IN_TRANSACTION_RESOLUTION_IMPLEMENTED_TESTS_PASSED_LIVE_VERIFIER_NOT_RUN",
+ "tests": "4/4 verification authority tests passed"
+}

@@ -146,6 +146,8 @@ def accept_cycle_with_receipt(conn, tenant_id, cycle_id, receipt, secret, *, exp
             raise VerificationError("persisted evidence required")
         if not any(r["digest"] == expected.get("evidence_manifest_digest") for r in ev_rows):
             raise VerificationError("evidence digest does not match accepted candidate evidence")
+        if expected is None:
+            expected = load_latest_binding(conn, tenant_id, cycle_id)
         if not isinstance(expected, dict):
             raise VerificationError("authoritative state required")
         exp = dict(expected); exp.update({"tenant_id": tenant_id, "cycle_id": cycle_id})
@@ -189,6 +191,14 @@ def record_candidate_binding(conn, tenant_id, cycle_id, *, work_item_id, reposit
                              source_manifest_digest, test_suite_digest, acceptance_criteria_digest,
                              original_execution_id, evidence_manifest_digest, verification_policy_revision, producer_id):
     collab._require_cycle(conn, tenant_id, cycle_id)
+    wi = conn.execute("SELECT id FROM collaboration_work_items WHERE tenant_id=? AND cycle_id=? AND id=?", (tenant_id, cycle_id, work_item_id)).fetchone()
+    if wi is None:
+        raise LookupError("work item does not belong to tenant/cycle")
+    import re as _re
+    if not _re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", str(candidate_commit or "")) or not _re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", str(git_tree or "")):
+        raise VerificationError("malformed candidate commit or tree")
+    for d in (source_manifest_digest, test_suite_digest, acceptance_criteria_digest, evidence_manifest_digest):
+        if not _re.fullmatch(r"sha256:[0-9a-f]{64}", str(d or "")): raise VerificationError("malformed digest binding")
     vals = {"repository": repository, "candidate_commit": candidate_commit, "git_tree": git_tree,
             "source_manifest_digest": source_manifest_digest, "test_suite_digest": test_suite_digest,
             "acceptance_criteria_digest": acceptance_criteria_digest, "original_execution_id": original_execution_id,

@@ -395,8 +395,7 @@ class Api:
                                     return err(503, "verification_unconfigured", "trusted verification configuration unavailable")
                                 receipt = data.get("receipt")
                                 if not isinstance(receipt, dict): return err(422, "validation_error", "receipt object required")
-                                expected = va.load_latest_binding(conn, user["tenant_id"], cid)
-                                out = va.accept_cycle_with_receipt(conn, user["tenant_id"], cid, receipt, secret.encode(), expected=expected, trusted_issuers=issuers, trusted_verifiers=verifiers, actor=user["user_id"])
+                                out = va.accept_cycle_with_receipt(conn, user["tenant_id"], cid, receipt, secret.encode(), expected=None, trusted_issuers=issuers, trusted_verifiers=verifiers, actor=user["user_id"])
                                 return 200, {"data": out}
                             if action == "pause":
                                 out = collab.pause_cycle(conn, user["tenant_id"], cid, actor=user["user_id"]); conn.commit(); return 200, {"data": out}
