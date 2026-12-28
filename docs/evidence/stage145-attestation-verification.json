@@ -1,0 +1,39 @@
+{
+ "credential_value_recorded": false,
+ "cryptographic_verification": {
+  "gh_output_sha256": "sha256:89ed09e8c23734b7e0ba7d01a5e364c63020699726ba6c58ede1f143cf0616a3",
+  "repository": "jayprophit/Ergynth",
+  "result_keys": [
+   "attestation",
+   "verificationResult"
+  ],
+  "signer_workflow": "jayprophit/Ergynth/.github/workflows/stage143-keyless-verifier.yml",
+  "subject_sha256": "sha256:e1d15df09fb54b563e2c5312b484bbc876fc15098e11be2257a9eff24d5038e9",
+  "tool": "gh attestation verify (GitHub CLI)",
+  "verification_entries": 1
+ },
+ "generated_at": "2026-12-28T07:13:32Z",
+ "next": [
+  "Implement server/attestation_verifier.py bounded gh CLI wrapper + protected repo/workflow/subject policy and acceptance API keyless receipt format",
+  "Run full controller->worker->evidence->review->independent verifier->attestation->acceptance cycle",
+  "Qualify first collaboration cycle"
+ ],
+ "not_yet": [
+  "controller production code integration invoking gh attestation verify with protected policy (workflow verified externally)",
+  "bind attested subject to active candidate/cycle/work-item/evidence/acceptance bindings",
+  "independent mandatory test reproduction in verifier",
+  "S144-F001..F008 remaining workflow hardening",
+  "first qualified collaboration cycle and 3-cycle gate",
+  "native publication/CI repair/persistent self-building/business platform"
+ ],
+ "schema": "ergynth.stage145.controller-crypto-verification/1",
+ "spend_gbp": 0,
+ "status": "GITHUB_ATTESTATION_CRYPTOGRAPHICALLY_VERIFIED_WITH_GH_CLI_CONTROLLER_TRUST_INTEGRATION_AND_QUALIFIED_CYCLE_PENDING",
+ "workflow": {
+  "commit": "8522fc8d194e1bbf5bd38786940565c75711e0c5cd0dd7acced19c752a7a8b68",
+  "conclusion": "success",
+  "job": "verify-attestation",
+  "run_id": 52245781503,
+  "verified_run_id": 52244422401
+ }
+}
