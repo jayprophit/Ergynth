@@ -1,15 +1,19 @@
 name: stage143-keyless-verifier
 on:
   workflow_dispatch:
-permissions:
-  contents: read
-  actions: read
-  id-token: write
-  attestations: write
+    inputs:
+      evidence_artifact_id:
+        description: Original evidence artifact ID
+        required: true
+        type: string
+permissions: {}
 jobs:
   verify-evidence:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
     steps:
       - name: Materialize immutable verifier script
         env:
@@ -25,12 +29,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          mkdir -p evidence-in
           curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/${{ github.repository }}/actions/artifacts/18024658146/zip" -o evidence.zip
-          unzip -q evidence.zip -d evidence-in
-      - name: Independently validate artifact manifest digests
-        run: python3 scripts/stage143_verify_evidence.py evidence-in verification-result.json
+            "https://api.github.com/repos/${{ github.repository }}/actions/artifacts/${{ inputs.evidence_artifact_id }}/zip" -o evidence.zip
+      - name: Independently validate artifact manifest digests and provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/stage143_verify_evidence.py evidence.zip verification-result.json
       - uses: actions/upload-artifact@v4
         with:
           name: verification-result
