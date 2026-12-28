@@ -1,0 +1,34 @@
+{
+ "credential_value_recorded": false,
+ "generated_at": "2026-12-28T13:01:56Z",
+ "migration_findings": {
+  "fresh": "schema 44 with both tables and uniqueness constraints",
+  "migration044_policy": "retained deprecated compatibility table; 043 independent executions is active authority",
+  "repeated": "idempotent",
+  "v42_upgrade": "applied 43 and 44, tenant data preserved",
+  "v43_upgrade": "applied 44 only, execution row preserved"
+ },
+ "next": [
+  "Complete preservation assertion matrix",
+  "Run genuine independent verifier workflow producing full candidate-bound subject and keyless attestation",
+  "Submit through accept-attestation API/controller and record terminal acceptance",
+  "Then advance collaboration cycles/publication/CI repair"
+ ],
+ "schema": "ergynth.stage155.sealed-linux-qualification/1",
+ "spend_gbp": 0,
+ "status": "SEALED_LINUX_AND_SCHEMA_V44_QUALIFICATION_PASSED_22_TESTS_PRODUCTION_ACCEPTANCE_CYCLE_PENDING",
+ "still_outstanding": [
+  "security assertion-to-method preservation mapping from deleted Stage151 test not fully enumerated",
+  "genuine independent mandatory test reproduction and keyless attestation production acceptance cycle 0/1",
+  "production controller acceptance through real independent receipt",
+  "3 collaboration cycles 0/3; 2 autonomous engineering cycles 0/2",
+  "native controller publication/autonomous CI repair/persistent self-building/self-management/business operation"
+ ],
+ "tests": "22 tests passed on ubuntu-latest: attestation boundary/seals/process guard, adapter, keyless acceptance, schema v44 fresh and v42/v43 upgrades, migration backup/rollback/idempotency",
+ "workflow": {
+  "commit": "99a9d365526b7c516142e38f7cc6e2864bd947aa39bc397d97abe0c469df091a",
+  "conclusion": "success",
+  "job": "sealed-qualification",
+  "run_id": 52300217254
+ }
+}
