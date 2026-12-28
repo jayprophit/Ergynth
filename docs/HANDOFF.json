@@ -10,8 +10,8 @@
     "head_commit": "d5e625cb0532d2d06622b76f185fc41b142fa2ecd5945368ded88fd5d0338575",
     "note": "Batch 5 implementation in PR #20 after PR #19; 311 tests, schema v20, all PR #19 checks green"
   },
-  "schema_version": 31,
-  "backend_tests": 422,
+  "schema_version": 33,
+  "backend_tests": 443,
   "requirements_registry": {
     "total": 630,
     "original_preserved": 590,
@@ -921,5 +921,14 @@
     "score_preserved": 31.4,
     "simulated_only": true,
     "tests": 422
+  },
+  "stage109_trading_sim": {
+    "status": "IMPLEMENTED_SIMULATED_BRANCH_READY",
+    "evidence": "docs/evidence/stage109-trading-simulation.json",
+    "expansion_version": "1.1.0",
+    "families": 36,
+    "capabilities": 205,
+    "score_preserved": 31.4,
+    "simulated_only": true
   }
 }

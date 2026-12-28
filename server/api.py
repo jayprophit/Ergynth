@@ -943,6 +943,48 @@ class Api:
                     except cap_mod.CapitalError as exc:
                         return err(422, "capital_error", str(exc)[:300])
                     return 201, {"data": out}
+                if route == "/capital/trading/strategies" and method == "POST":
+                    if user["role"] not in WRITE_ROLES:
+                        return err(403, "forbidden", "Your role cannot register trading strategies")
+                    from . import trading_sim as trade_mod
+                    try:
+                        out = trade_mod.register_strategy(conn, user["tenant_id"], data.get("scope", "business"),
+                                                          data.get("strategy_id"), name=data.get("name"),
+                                                          family=data.get("family"), spec=data.get("spec"), version=data.get("version", "1"))
+                    except trade_mod.TradingError as exc:
+                        return err(422, "trading_error", str(exc)[:300])
+                    return 201, {"data": out}
+                if route == "/capital/trading/evaluate" and method == "POST":
+                    from . import trading_sim as trade_mod
+                    try:
+                        out = trade_mod.evaluate_opportunity(data.get("quotes") or [], data.get("asset"),
+                                                             data.get("capital_minor"), now_ms=data.get("now_ms", 0),
+                                                             max_data_age_ms=data.get("max_data_age_ms", 5000),
+                                                             risk_limits=data.get("risk_limits"),
+                                                             requested_qty=data.get("requested_qty"))
+                    except trade_mod.TradingError as exc:
+                        return err(422, "trading_error", str(exc)[:300])
+                    return 200, {"data": out}
+                if route == "/capital/trading/execute" and method == "POST":
+                    if user["role"] not in WRITE_ROLES:
+                        return err(403, "forbidden", "Your role cannot execute simulated trading")
+                    from . import trading_sim as trade_mod
+                    try:
+                        out = trade_mod.execute_simulated(conn, user["tenant_id"], data.get("scope", "business"),
+                                                          data.get("strategy_id"), data.get("asset"), data.get("quotes") or [],
+                                                          data.get("capital_minor"), data.get("idempotency_key"),
+                                                          now_ms=data.get("now_ms", 0), max_data_age_ms=data.get("max_data_age_ms", 5000),
+                                                          risk_limits=data.get("risk_limits"), requested_qty=data.get("requested_qty"),
+                                                          use_capital_accounting=bool(data.get("use_capital_accounting", False)))
+                    except trade_mod.TradingError as exc:
+                        return err(422, "trading_error", str(exc)[:300])
+                    return 201, {"data": out}
+                if route == "/capital/trading/report" and method == "GET":
+                    from . import trading_sim as trade_mod
+                    try:
+                        return 200, {"data": trade_mod.report(conn, user["tenant_id"], query.get("scope", ["business"])[0])}
+                    except trade_mod.TradingError as exc:
+                        return err(422, "trading_error", str(exc)[:300])
                 return err(404, "not_found", "Unknown capital route")
             if route == "/requirements/next" and method == "GET":
                 from . import requirements_scheduler as sched
