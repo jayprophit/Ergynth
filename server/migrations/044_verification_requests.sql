@@ -1,4 +1,5 @@
--- 043: authoritative persisted independent-verification requests (expected execution identity + run invocation URI).
+-- 044: authoritative persisted independent-verification requests renumbered from nested
+-- Ergynth-main 043 to avoid collision with 043_independent_executions.
 CREATE TABLE IF NOT EXISTS collaboration_verification_requests (
   id TEXT PRIMARY KEY,
   tenant_id TEXT NOT NULL,
