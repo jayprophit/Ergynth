@@ -1,11 +1,11 @@
-import json, os, sys, tempfile, unittest
+import hashlib, json, os, sys, tempfile, unittest
 from server import ai_collaboration as ac, collaboration_controller as ctrl, db, keyless_acceptance as ka, verification_authority as va
 from server.tests.test_stage146_attestation_adapter import FakeRunner, entry
 
 
 class KeylessAcceptanceTests(unittest.TestCase):
     def setUp(self):
-        self.td = tempfile.TemporaryDirectory(); self.ghbin = os.path.join(self.td.name, "gh"); open(self.ghbin,"w").write("#!/bin/sh\n"); os.chmod(self.ghbin,0o700); self.path = os.path.join(self.td.name, "k.db")
+        self.td = tempfile.TemporaryDirectory(); self.ghbin = os.path.join(self.td.name, "gh"); open(self.ghbin,"w").write("#!/bin/sh\n"); os.chmod(self.ghbin,0o700); self.gh_sha = hashlib.sha256(b"#!/bin/sh\n").hexdigest(); self.path = os.path.join(self.td.name, "k.db")
         self.d = db.Database(self.path); self.d.migrate(); self.c = self.d.connect()
         self.c.execute("INSERT INTO tenants (id,name) VALUES ('t1','T1')"); self.c.commit()
         ac.register_protocol(self.c, "Improved Development Loop", "1.0", ac.STAGES)
@@ -34,7 +34,7 @@ class KeylessAcceptanceTests(unittest.TestCase):
         self.policy = {"repository": "jayprophit/Ergynth", "signer_workflow": "jayprophit/Ergynth/.github/workflows/stage143-keyless-verifier.yml",
             "signer_revision": "226a30cfdf6cf3304a7f34cc375ef00925f1940d17d265eb31c16da0f1cabe9b",
             "allowed_issuers": ["https://token.actions.githubusercontent.com"], "allowed_runner_environments": ["github-hosted"], "subject_digest": "placeholder",
-            "verifier_id": "verifier", "issuer_id": "github-oidc", "required_tests": ["t1"], "required_security": ["s1"], "gh_path": self.ghbin, "expected_predicate_type": "https://slsa.dev/provenance/v1"}
+            "verifier_id": "verifier", "issuer_id": "github-oidc", "required_tests": ["t1"], "required_security": ["s1"], "gh_path": self.ghbin, "gh_sha256": self.gh_sha, "expected_run_invocation_uri": "https://github.com/jayprophit/Ergynth/actions/runs/52244422401/attempts/1", "expected_predicate_type": "https://slsa.dev/provenance/v1"}
 
     def tearDown(self):
         self.c.close(); self.td.cleanup()

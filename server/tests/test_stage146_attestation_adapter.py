@@ -28,7 +28,7 @@ def entry(**over):
 
 class AttestationAdapterTests(unittest.TestCase):
     def setUp(self):
-        self.td = tempfile.TemporaryDirectory(); self.ghbin = os.path.join(self.td.name, "gh"); open(self.ghbin,"w").write("#!/bin/sh\n"); os.chmod(self.ghbin,0o700); self.path = os.path.join(self.td.name, "verification-result.json")
+        self.td = tempfile.TemporaryDirectory(); self.ghbin = os.path.join(self.td.name, "gh"); open(self.ghbin,"w").write("#!/bin/sh\n"); os.chmod(self.ghbin,0o700); self.gh_sha = hashlib.sha256(b"#!/bin/sh\n").hexdigest(); self.path = os.path.join(self.td.name, "verification-result.json")
         self.data = b'{"ok":true}'
         with open(self.path, "wb") as f: f.write(self.data)
         self.digest = "sha256:" + hashlib.sha256(self.data).hexdigest()
@@ -41,7 +41,7 @@ class AttestationAdapterTests(unittest.TestCase):
         self.td.cleanup()
 
     def test_valid_attestation_policy_and_fixed_argv(self):
-        self.policy.update(gh_path=self.ghbin, expected_predicate_type="https://slsa.dev/provenance/v1")
+        self.policy.update(gh_path=self.ghbin, gh_sha256=self.gh_sha, expected_run_invocation_uri="https://github.com/jayprophit/Ergynth/actions/runs/52244422401/attempts/1", expected_predicate_type="https://slsa.dev/provenance/v1")
         runner = FakeRunner([entry()])
         out = av.verify_attestation(self.path, policy=self.policy, runner=runner, env={"PATH": "/bin", "GH_TOKEN": "x", "HOME": "/tmp"})
         self.assertTrue(out["verified"]); self.assertTrue(out["policy_verified"])
@@ -51,7 +51,7 @@ class AttestationAdapterTests(unittest.TestCase):
         self.assertNotIn("shell=True", str(runner.calls))
 
     def test_rejects_wrong_revision_issuer_repo_workflow_subject_and_empty(self):
-        self.policy.update(gh_path=self.ghbin, expected_predicate_type="https://slsa.dev/provenance/v1")
+        self.policy.update(gh_path=self.ghbin, gh_sha256=self.gh_sha, expected_run_invocation_uri="https://github.com/jayprophit/Ergynth/actions/runs/52244422401/attempts/1", expected_predicate_type="https://slsa.dev/provenance/v1")
         cases = [entry(cert={"githubWorkflowSHA": "0" * 40}), entry(cert={"issuer": "https://evil"}),
                  entry(cert={"githubWorkflowRepository": "other/repo", "sourceRepositoryURI": "https://github.com/other/repo"}),
                  entry(cert={"subjectAlternativeName": "https://github.com/jayprophit/Ergynth/.github/workflows/evil.yml@refs/heads/main"}),

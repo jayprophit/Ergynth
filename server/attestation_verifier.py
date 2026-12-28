@@ -45,7 +45,7 @@ def verify_attestation(subject_path, *, policy, runner=subprocess.run, gh_path=N
     """
     if not isinstance(policy, dict):
         raise AttestationError("protected policy required")
-    for k in ("repository", "signer_workflow", "signer_revision", "subject_digest", "gh_path", "expected_predicate_type"):
+    for k in ("repository", "signer_workflow", "signer_revision", "subject_digest", "gh_path", "expected_predicate_type", "expected_run_invocation_uri", "gh_sha256"):
         if not isinstance(policy.get(k), str) or not policy.get(k).strip():
             raise AttestationError("policy missing " + k)
     issuers = policy.get("allowed_issuers")
@@ -70,6 +70,10 @@ def verify_attestation(subject_path, *, policy, runner=subprocess.run, gh_path=N
     gh_path = gh_path or policy["gh_path"]
     if not isinstance(gh_path, str) or not os.path.isabs(gh_path) or not os.path.isfile(gh_path) or os.path.islink(gh_path) or not (os.stat(gh_path).st_mode & 0o111):
         raise AttestationError("trusted gh executable unavailable or not absolute")
+    with open(gh_path, "rb") as fh:
+        actual_sha = hashlib.sha256(fh.read()).hexdigest()
+    if not isinstance(policy.get("gh_sha256"), str) or actual_sha != policy["gh_sha256"].lower():
+        raise AttestationError("trusted gh executable digest mismatch")
     argv = [gh_path, "attestation", "verify", str(p), "--repo", repo,
             "--signer-workflow", signer, "--format", "json"]
     clean_env = {"PATH": (env or os.environ).get("PATH", "/usr/bin:/bin"),
@@ -126,8 +130,7 @@ def verify_attestation(subject_path, *, policy, runner=subprocess.run, gh_path=N
             raise AttestationError("repository identity mismatch")
         if cert.get("runnerEnvironment") not in runners:
             raise AttestationError("runner environment not permitted by policy")
-        expected_run = policy.get("expected_run_invocation_uri")
-        if expected_run and cert.get("runInvocationURI") != expected_run:
+        if cert.get("runInvocationURI") != policy["expected_run_invocation_uri"]:
             raise AttestationError("run invocation identity mismatch")
         verified.append({
             "subject_digest": actual_digest,
