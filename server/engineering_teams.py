@@ -265,13 +265,15 @@ def _run_one(row, task, *, conn_factory, registry_factory, tenant_id, project_id
                   "include test failures honestly. Finish with a concise concrete report."
                   % (goal, task["role"], ai_teams.ROLES.get(task["role"], ""), task["title"],
                      task.get("acceptance_criteria", ""), context_text[:6000]))
+        prompt += "\nGranted capabilities for this task: %s. Only call tools whose capability is granted; never call tools outside this grant set. Use the available test tool (repo.run_python_tests or project.run_python_tests when present)." % ", ".join(granted)
+        if task["role"] in ("requirements_analyst", "requirements_agent", "research_analyst", "research_agent"):
+            prompt += "\nRead-only role instruction: inspect the relevant files with read tools and immediately finish with a concise final report; do not attempt writes or tests."
         if task["role"] == "test_engineer":
-            prompt += ("\nRole instruction: call project.run_python_tests once, inspect the returned report, "
+            prompt += ("\nRole instruction: call the available test tool once, inspect the returned report, "
                        "and immediately finish with a concise final report; do not repeat test calls.")
         if task["role"] in ("independent_reviewer", "independent_verifier"):
-            prompt += ("\nRole instruction: perform a bounded review. Use project.list_files once, read feature.py and "
-                       "test_feature.py once each, call project.compare_versions once if useful, and project.run_python_tests once. "
-                       "Then immediately finish with a concise final report naming actual evidence and limitations; do not repeat tool calls.")
+            prompt += ("\nRole instruction: perform a bounded review. Use file listing/read tools minimally, inspect the actual changed source and specification, "
+                       "call the available test tool at most once, then immediately finish with a concise final report naming actual evidence and limitations; do not repeat tool calls.")
         res = native_tools.run_native_tool_loop(
             c, tenant_id, project_id, prompt, registry=reg, granted=granted, model=model,
             tool_choice="auto", parallel=False, max_steps=max_steps, max_tokens=max_tokens,

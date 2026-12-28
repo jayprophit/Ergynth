@@ -1,0 +1,263 @@
+{
+ "ai_generated_paths": [
+  "server/project_dependencies.py"
+ ],
+ "baseline_test": {
+  "errors": 8,
+  "failures": 0,
+  "passed": false,
+  "tests_run": 8
+ },
+ "changeset": {
+  "changed_paths": [
+   "server/project_dependencies.py",
+   "server/tests/test_dependency_enforcement_live.py"
+  ],
+  "count": 2,
+  "digest": "sha256:9018514a9d0f0be89414c17c1115ac0c8c85dec7208fc76a71c8066e27c50a35"
+ },
+ "combined_qualified": false,
+ "credential_value_recorded": false,
+ "erganth_generated_source": [
+  "server/project_dependencies.py"
+ ],
+ "generated_at": "2026-12-28T02:49:01Z",
+ "models": [
+  "gpt-5.6-luna",
+  "glm-5.3-flash",
+  "deepseek-v4.1-flash-fast"
+ ],
+ "pi_authored_paths": [
+  "server/tests/test_dependency_enforcement_live.py"
+ ],
+ "pi_correction": "Pi-authored spec fixture had tuple column order/id uniqueness bugs discovered after live team run; corrected fixture while preserving AI-generated project_dependencies.py unchanged; rerun passes 8/8 spec + 3/3 existing dependency tests.",
+ "pi_infrastructure": [
+  "server/repo_workspace.py",
+  "scripts/stage111_live_self_develop.py",
+  "server/engineering_teams.py prompt grant clarity"
+ ],
+ "post_test": {
+  "errors": 0,
+  "failures": 0,
+  "modules": [
+   "server.tests.test_dependency_enforcement_live",
+   "server.tests.test_project_dependencies"
+  ],
+  "passed": true,
+  "tests_run": 11
+ },
+ "provider": "opencode_go",
+ "publication_status": "branch/PR publication pending in this checkpoint",
+ "qualified": true,
+ "real_provider_invoked": true,
+ "rollback": {
+  "verified_unchanged_source": true
+ },
+ "schema": "ergynth.stage111.live-self-development/1",
+ "simulated": false,
+ "spend_gbp": 0,
+ "team": {
+  "execution_mode": "native-tools-parallel",
+  "peak_overlap": 1,
+  "run_id": "atr_7a035aa317a6af0d",
+  "status": "completed",
+  "tasks": [
+   {
+    "deliverable": "Inspected `server/tests/test_dependency_enforcement_live.py` as required. Extracted requirements:\n\n- Implement `enforcement_decision(conn, tenant_id, project_id, target_status='in_progress', *, mode='advisory')`.\n- Return keys:\n  - `mode`\n  - `allowed`\n  - `project_id`\n  - `target_status`\n  - `blocking`: sorted `{project_id, status}` entries\n  - `informational`: sorted dependency IDs\n  - `reasons`: explanatory strings\n- Validate:\n  - `mode` must be `advisory` or `enforced`; otherwise raise `Valu",
+    "duration_ms": 4824,
+    "error": null,
+    "idx": 0,
+    "model": "gpt-5.6-luna",
+    "provider": "opencode_go",
+    "role": "requirements_analyst",
+    "status": "done",
+    "tool_calls": [
+     {
+      "error": null,
+      "executed": true,
+      "id": "call_db7f27bd5c5a46e494c0fa4675fa5053",
+      "permission_decision": "allowed",
+      "receipt_verified": true,
+      "tool": "repo.read_file"
+     }
+    ]
+   },
+   {
+    "deliverable": "Implemented `enforcement_decision` in `server/project_dependencies.py` with:\n\n- `advisory`/`enforced` mode validation\n- Non-empty target status validation\n- Tenant-scoped project lookup and dependency traversal\n- Transitive `requires` prerequisite closure\n- Missing prerequisite reporting as `status: \"missing\"`\n- `delivered` and `complete` completion statuses\n- Sorted blocking and informational results\n- Advisory/enforced `allowed` semantics\n- Clear blocker reasons\n\nRan `server.tests.test_depende",
+    "duration_ms": 15970,
+    "error": null,
+    "idx": 1,
+    "model": "gpt-5.6-luna",
+    "provider": "opencode_go",
+    "role": "backend_engineer",
+    "status": "done",
+    "tool_calls": [
+     {
+      "error": null,
+      "executed": true,
+      "id": "call_81c33662e48246778b3519f0ab0e7737",
+      "permission_decision": "allowed",
+      "receipt_verified": true,
+      "tool": "repo.read_file"
+     },
+     {
+      "error": null,
+      "executed": true,
+      "id": "call_4633cc080ed04bb6a404edb4d6e73501",
+      "permission_decision": "allowed",
+      "receipt_verified": true,
+      "tool": "repo.read_file"
+     },
+     {
+      "error": null,
+      "executed": true,
+      "id": "call_c97728ae92ad425594330e48e10bebe6",
+      "permission_decision": "allowed",
+      "receipt_verified": true,
+      "tool": "repo.apply_patch"
+     },
+     {
+      "error": null,
+      "executed": true,
+      "id": "call_159ecee7a2f740fbab9190522a4f6d65",
+      "permission_decision": "allowed",
+      "receipt_verified": true,
+      "tool": "repo.run_python_tests"
+     }
+    ]
+   },
+   {
+    "deliverable": "I ran the targeted module once and inspected both the specification and the implementation. Per my instructions, I did not repeat the test run.\n\n## Test run result (requested command)\n\n`repo.run_python_tests(modules=[\"server.tests.test_dependency_enforcement_live\"])`\n\u2192 `Ran 8 tests ... FAILED (errors=8)`, `tests_run: 8`, `passed: false`, evidence digest `sha256:c404de5a\u2026`\n\n**All 8 errors are identical and occur in test setup, not in the implementation:**\n\n```\nFile \"server/tests/test_dependency_e",
+    "duration_ms": 8689,
+    "error": null,
+    "idx": 2,
+    "model": "deepseek-v4.1-flash-fast",
+    "provider": "opencode_go",
+    "role": "test_engineer",
+    "status": "done",
+    "tool_calls": [
+     {
+      "error": null,
+      "executed": true,
+      "id": "call_17a10b8b39454553b16cbb7a",
+      "permission_decision": "allowed",
+      "receipt_verified": true,
+      "tool": "repo.run_python_tests"
+     },
+     {
+      "error": null,
+      "executed": true,
+      "id": "call_0e30d2fcd99641ce85a48626",
+      "permission_decision": "allowed",
+      "receipt_verified": true,
+      "tool": "repo.list_files"
+     },
+     {
+      "error": null,
+      "executed": true,
+      "id": "call_a520fac409c34dcaad422951",
+      "permission_decision": "allowed",
+      "receipt_verified": true,
+      "tool": "repo.read_file"
+     },
+     {
+      "error": null,
+      "executed": true,
+      "id": "call_5969c12dc6ed429cbd82f5be",
+      "permission_decision": "allowed",
+      "receipt_verified": true,
+      "tool": "repo.read_file"
+     }
+    ]
+   },
+   {
+    "deliverable": "## Review result\n\nInspected:\n\n- `server/tests/test_dependency_enforcement_live.py`\n- `server/project_dependencies.py`\n\nThe implementation satisfies the specified behavior on inspection:\n\n- Validates `mode` and non-empty `target_status`.\n- Enforces tenant-scoped project existence, dependency traversal, and status lookup.\n- Recursively traverses `requires` dependencies.\n- Marks absent prerequisites as `status: \"missing\"`.\n- Treats `delivered` and `complete` as complete.\n- Produces deterministic so",
+    "duration_ms": 11899,
+    "error": null,
+    "idx": 3,
+    "model": "gpt-5.6-luna",
+    "provider": "opencode_go",
+    "role": "independent_reviewer",
+    "status": "done",
+    "tool_calls": [
+     {
+      "error": null,
+      "executed": true,
+      "id": "call_d91e7dd88436439cbc556a6d54286b7b",
+      "permission_decision": "allowed",
+      "receipt_verified": true,
+      "tool": "repo.read_file"
+     },
+     {
+      "error": null,
+      "executed": true,
+      "id": "call_88ee6fe042cb43c6ab6e5289fadfe885",
+      "permission_decision": "allowed",
+      "receipt_verified": true,
+      "tool": "repo.read_file"
+     },
+     {
+      "error": null,
+      "executed": true,
+      "id": "call_4d18dc19d9c44ab29b65733895876a00",
+      "permission_decision": "allowed",
+      "receipt_verified": true,
+      "tool": "repo.run_python_tests"
+     }
+    ]
+   },
+   {
+    "deliverable": "Inspected:\n\n- `server/tests/test_dependency_enforcement_live.py`\n- `server/project_dependencies.py`\n\nThe implementation contains `enforcement_decision` with tenant-scoped traversal, validation, transitive prerequisite handling, missing-status handling, sorted blockers/informational dependencies, and advisory/enforced behavior.\n\nNo files were modified.\n\nTargeted test run:\n\n```text\nrepo.run_python_tests(modules=[\"server.tests.test_dependency_enforcement_live\"])\n```\n\nResult: **8 errors, 0 failures*",
+    "duration_ms": 6123,
+    "error": null,
+    "idx": 4,
+    "model": "gpt-5.6-luna",
+    "provider": "opencode_go",
+    "role": "independent_verifier",
+    "status": "done",
+    "tool_calls": [
+     {
+      "error": null,
+      "executed": true,
+      "id": "call_baa0371f2268436198c9c092bbb2bf1a",
+      "permission_decision": "allowed",
+      "receipt_verified": true,
+      "tool": "repo.read_file"
+     },
+     {
+      "error": null,
+      "executed": true,
+      "id": "call_d05666d4e3da4cd9ad648d737ca78669",
+      "permission_decision": "allowed",
+      "receipt_verified": true,
+      "tool": "repo.read_file"
+     },
+     {
+      "error": null,
+      "executed": true,
+      "id": "call_e6ad274bb239494c9c0854e03be7d80a",
+      "permission_decision": "allowed",
+      "receipt_verified": true,
+      "tool": "repo.run_python_tests"
+     }
+    ]
+   }
+  ],
+  "verification": {
+   "independence_claimed": false,
+   "independence_level": "shared_provider_same_model",
+   "independent_model": false,
+   "independent_provider": false,
+   "note": "Logical agent separation only; same host/provider/model dependencies are recorded explicitly.",
+   "producer_providers": [
+    "opencode_go"
+   ],
+   "reviewer_providers": [
+    "opencode_go"
+   ],
+   "shared_provider": true
+  }
+ },
+ "team_completed": true,
+ "teams_completed": true
+}
