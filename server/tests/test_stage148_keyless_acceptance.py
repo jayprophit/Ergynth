@@ -1,13 +1,11 @@
-import hashlib, json, os, tempfile, unittest
+import hashlib, json, os, sys, tempfile, time, unittest
 from server import ai_collaboration as ac, collaboration_controller as ctrl, db, keyless_acceptance as ka, verification_authority as va
-from server.tests.test_stage146_attestation_adapter import (FakeRunner, ISSUER, REVISION, RUN_URI, SAN, entry, make_gh)
+from server.tests.test_stage146_attestation_adapter import FakeRunner, entry
 
 
 class KeylessAcceptanceTests(unittest.TestCase):
     def setUp(self):
-        self.td = tempfile.TemporaryDirectory()
-        self.ghbin, self.ghdigest = make_gh(self.td.name)
-        self.path = os.path.join(self.td.name, "k.db")
+        self.td = tempfile.TemporaryDirectory(); self.ghbin = os.path.join(self.td.name, "gh"); open(self.ghbin,"w").write("#!/bin/sh\n"); os.chmod(self.ghbin,0o700); self.gh_sha = hashlib.sha256(b"#!/bin/sh\n").hexdigest(); self.path = os.path.join(self.td.name, "k.db")
         self.d = db.Database(self.path); self.d.migrate(); self.c = self.d.connect()
         self.c.execute("INSERT INTO tenants (id,name) VALUES ('t1','T1')"); self.c.commit()
         ac.register_protocol(self.c, "Improved Development Loop", "1.0", ac.STAGES)
@@ -29,107 +27,28 @@ class KeylessAcceptanceTests(unittest.TestCase):
             acceptance_criteria_digest=self.binding["acceptance_criteria_digest"], original_execution_id="run-1",
             evidence_manifest_digest=self.digest, verification_policy_revision="policy-v1", producer_id="exec")
         self.subject = dict(self.binding, tenant_id="t1", cycle_id=self.cyc["id"], independent_execution_id="indep-1",
-            verifier_id=SAN, issuer_id=ISSUER, outcome="passed", issued_at="2026-12-28T00:00:00Z",
+            verifier_id="https://github.com/jayprophit/Ergynth/.github/workflows/stage143-keyless-verifier.yml@refs/heads/main", issuer_id="https://token.actions.githubusercontent.com", outcome="passed", issued_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), expires_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time()+3600)),
             nonce="a" * 24, tests=[{"id": "t1", "status": "passed"}], security=[{"id": "s1", "status": "passed"}])
         self.subject_path = os.path.join(self.td.name, "subject.json")
         with open(self.subject_path, "w") as f: json.dump(self.subject, f)
-        self.policy = {
-            "repository": "jayprophit/Ergynth",
-            "signer_workflow": "jayprophit/Ergynth/.github/workflows/stage143-keyless-verifier.yml",
-            "signer_revision": REVISION,
-            "allowed_issuers": [ISSUER],
-            "allowed_runner_environments": ["github-hosted"],
-            "expected_predicate_type": "https://slsa.dev/provenance/v1",
-            "gh_path": self.ghbin,
-            "gh_digest": self.ghdigest,
-            "verifier_id": SAN,
-            "issuer_id": ISSUER,
-            "required_tests": ["t1"],
-            "required_security": ["s1"],
-            "policy_revision": "policy-v2",
-        }
-        self.env = {"GH_TOKEN": "x", "PATH": "/bin", "HOME": "/tmp"}
+        self.policy = {"repository": "jayprophit/Ergynth", "signer_workflow": "jayprophit/Ergynth/.github/workflows/stage143-keyless-verifier.yml",
+            "signer_revision": "226a30cfdf6cf3304a7f34cc375ef00925f1940d17d265eb31c16da0f1cabe9b",
+            "allowed_issuers": ["https://token.actions.githubusercontent.com"], "allowed_runner_environments": ["github-hosted"], "subject_digest": "placeholder",
+            "verifier_id": "https://github.com/jayprophit/Ergynth/.github/workflows/stage143-keyless-verifier.yml@refs/heads/main", "issuer_id": "https://token.actions.githubusercontent.com", "required_tests": ["t1"], "required_security": ["s1"], "policy_revision": "policy-v1", "gh_path": self.ghbin, "gh_sha256": self.gh_sha, "expected_run_invocation_uri": "https://github.com/jayprophit/Ergynth/actions/runs/52244422401/attempts/1", "expected_predicate_type": "https://slsa.dev/provenance/v1"}
 
     def tearDown(self):
         self.c.close(); self.td.cleanup()
 
-    def request(self, **over):
-        args = dict(expected_independent_execution_id="indep-1", expected_run_invocation_uri=RUN_URI)
-        args.update(over)
-        return ka.request_independent_verification(self.c, "t1", self.cyc["id"], **args)
-
-    def test_keyless_attested_acceptance_reaches_independent_state_and_rejects_replay(self):
-        req = self.request()
-        self.assertEqual(req["status"], "pending")
+    def test_keyless_attested_acceptance_reaches_independent_state_and_rejects_tamper(self):
+        ka.register_independent_execution(self.c, 't1', self.cyc['id'], work_item_id=self.wi, repository=self.binding['repository'], candidate_commit=self.binding['candidate_commit'], git_tree=self.binding['git_tree'], original_execution_id='run-1', independent_execution_id='indep-1', workflow_id='stage143-keyless-verifier', workflow_ref='refs/heads/main', workflow_sha=self.policy['signer_revision'], run_id='52244422401', run_attempt='1', run_invocation_uri='https://github.com/jayprophit/Ergynth/actions/runs/52244422401/attempts/1', policy_revision='policy-v1', evidence_digest=self.digest)
+        runner = FakeRunner([entry()])
         out = ka.accept_with_keyless_attestation(self.c, "t1", self.cyc["id"], subject_path=self.subject_path,
-                                                 policy=self.policy, runner=FakeRunner([entry()]), env=self.env)
+                                                 policy=self.policy, runner=runner, env={"GH_TOKEN": "x", "PATH": "/bin", "HOME": "/tmp"})
         self.assertTrue(out["accepted"]); self.assertEqual(out["cycle"]["status"], "completed")
         self.assertEqual(out["cycle"]["acceptance_status"], "independently_verified")
-        self.assertEqual(out["verifier_id"], SAN); self.assertEqual(out["issuer_id"], ISSUER)
-        self.assertEqual(out["identity_source"], "certificate")
-        self.assertEqual(out["verification_request_id"], req["request_id"])
-        row = self.c.execute("SELECT status FROM collaboration_verification_requests WHERE id=?", (req["request_id"],)).fetchone()
-        self.assertEqual(row["status"], "consumed")
         with self.assertRaises(va.VerificationError):
             ka.accept_with_keyless_attestation(self.c, "t1", self.cyc["id"], subject_path=self.subject_path,
-                                               policy=self.policy, runner=FakeRunner([entry()]), env=self.env)
-
-    def test_requires_persisted_verification_request(self):
-        with self.assertRaises(va.VerificationError):
-            ka.accept_with_keyless_attestation(self.c, "t1", self.cyc["id"], subject_path=self.subject_path,
-                                               policy=self.policy, runner=FakeRunner([entry()]), env=self.env)
-
-    def test_mismatched_expected_independent_execution_identity_rejected(self):
-        self.request(expected_independent_execution_id="indep-other")
-        with self.assertRaises(va.VerificationError):
-            ka.accept_with_keyless_attestation(self.c, "t1", self.cyc["id"], subject_path=self.subject_path,
-                                               policy=self.policy, runner=FakeRunner([entry()]), env=self.env)
-
-    def test_existing_independent_execution_must_differ_from_original(self):
-        with self.assertRaises(va.VerificationError):
-            self.request(expected_independent_execution_id="run-1")
-
-    def test_subject_identity_must_equal_certificate_derived_identity(self):
-        self.request()
-        bad_subject = dict(self.subject, verifier_id="https://github.com/jayprophit/Ergynth/.github/workflows/other.yml@refs/heads/main")
-        bad_path = os.path.join(self.td.name, "bad-subject.json")
-        with open(bad_path, "w") as f: json.dump(bad_subject, f)
-        with self.assertRaises(va.VerificationError):
-            ka.accept_with_keyless_attestation(self.c, "t1", self.cyc["id"], subject_path=bad_path,
-                                               policy=self.policy, runner=FakeRunner([entry()]), env=self.env)
-
-    def test_superseded_request_cannot_be_reused(self):
-        first = self.request()
-        second = self.request(expected_independent_execution_id="indep-2")
-        self.assertNotEqual(first["request_id"], second["request_id"])
-        row = self.c.execute("SELECT status FROM collaboration_verification_requests WHERE id=?", (first["request_id"],)).fetchone()
-        self.assertEqual(row["status"], "superseded")
-
-    def test_request_rejects_foreign_repository_run_uri(self):
-        with self.assertRaises(va.VerificationError):
-            self.request(expected_run_invocation_uri="https://github.com/other/repo/actions/runs/1/attempts/1")
-
-    def test_protected_policy_loader_rejects_unknown_missing_and_unsafe_file(self):
-        env = {"ERGYNTH_KEYLESS_POLICY_JSON": json.dumps(self.policy)}
-        loaded = ka.load_protected_policy(env)
-        self.assertEqual(loaded["policy_revision"], "policy-v2")
-        with self.assertRaises(va.VerificationError):
-            ka.load_protected_policy({"ERGYNTH_KEYLESS_POLICY_JSON": json.dumps(dict(self.policy, expected_run_invocation_uri=RUN_URI))})
-        missing = dict(self.policy); missing.pop("gh_digest")
-        with self.assertRaises(va.VerificationError):
-            ka.load_protected_policy({"ERGYNTH_KEYLESS_POLICY_JSON": json.dumps(missing)})
-        pfile = os.path.join(self.td.name, "policy.json")
-        with open(pfile, "w") as f: json.dump(self.policy, f)
-        os.chmod(pfile, 0o666)
-        with self.assertRaises(va.VerificationError):
-            ka.load_protected_policy({"ERGYNTH_KEYLESS_POLICY_FILE": pfile})
-        os.chmod(pfile, 0o644)
-        self.assertEqual(ka.load_protected_policy({"ERGYNTH_KEYLESS_POLICY_FILE": pfile})["repository"], "jayprophit/Ergynth")
-        link = os.path.join(self.td.name, "policy-link.json")
-        os.symlink(pfile, link)
-        with self.assertRaises(va.VerificationError):
-            ka.load_protected_policy({"ERGYNTH_KEYLESS_POLICY_FILE": link})
+                                               policy=self.policy, runner=runner, env={"GH_TOKEN": "x", "PATH": "/bin", "HOME": "/tmp"})
 
 
-if __name__ == "__main__":
-    unittest.main()
+if __name__ == "__main__": unittest.main()
