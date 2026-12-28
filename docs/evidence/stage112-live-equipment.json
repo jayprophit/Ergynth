@@ -1,0 +1,343 @@
+{
+ "ai_generated_paths": [
+  "server/equipment_allocation.py"
+ ],
+ "artifacts": [
+  "server/equipment_allocation.py"
+ ],
+ "baseline_test": {
+  "errors": 1,
+  "failures": 0,
+  "passed": false,
+  "tests_run": 1
+ },
+ "changeset": {
+  "changed_paths": [
+   "server/equipment_allocation.py"
+  ],
+  "count": 1,
+  "digest": "sha256:e14ad014bcae1162f15101cf9e000ac6fec23d8e88e5efa75f301ee4510ce1c7"
+ },
+ "credential_value_recorded": false,
+ "generated_at": "2026-12-28T03:05:08Z",
+ "models": [
+  "deepseek-v4.1-flash-fast",
+  "gpt-5.6-luna"
+ ],
+ "peak_overlap": 1,
+ "pi_authored_paths": [
+  "server/tests/test_equipment_allocation_live.py",
+  "server/migrations/035_equipment_allocation.sql",
+  "scripts/stage112_live_equipment.py"
+ ],
+ "pi_correction": "None required for implementation; max_tokens increased in harness to allow full module JSON tool call after initial invalid_model_output truncation.",
+ "post_test": {
+  "errors": 0,
+  "failures": 0,
+  "passed": true,
+  "tests_run": 8
+ },
+ "provider": "opencode_go",
+ "publication_status": "branch/PR pending at this checkpoint",
+ "qualified": true,
+ "real_provider_invoked": true,
+ "role_results": [
+  [
+   "requirements_analyst",
+   "done",
+   "gpt-5.6-luna",
+   4
+  ],
+  [
+   "backend_engineer",
+   "done",
+   "gpt-5.6-luna",
+   4
+  ],
+  [
+   "test_engineer",
+   "done",
+   "deepseek-v4.1-flash-fast",
+   5
+  ],
+  [
+   "independent_reviewer",
+   "done",
+   "gpt-5.6-luna",
+   4
+  ],
+  [
+   "independent_verifier",
+   "done",
+   "gpt-5.6-luna",
+   3
+  ]
+ ],
+ "schema": "ergynth.stage112.live-equipment-allocation/1",
+ "simulated": false,
+ "spend_gbp": 0,
+ "team": {
+  "execution_mode": "native-tools-parallel",
+  "peak_overlap": 1,
+  "run_id": "atr_03482c615dc8bd73",
+  "status": "completed",
+  "tasks": [
+   {
+    "deliverable": "Inspected `server/tests/test_equipment_allocation_live.py` first as required. I also attempted to read `server/migrations/035_equipment_allocation.sql`, but both reads failed with `ValueError`; the test\u2019s embedded schema was available and provides the relevant table definitions.\n\n## Extracted requirements\n\n### Required functions/signatures\n\nThe specification invokes:\n\n```python\nset_equipment_status(conn, tenant_id, equipment_id, status, actor=\"\")\nreserve_equipment(conn, tenant_id, equipment_id, ",
+    "duration_ms": 19786,
+    "error": null,
+    "idx": 0,
+    "model": "gpt-5.6-luna",
+    "provider": "opencode_go",
+    "role": "requirements_analyst",
+    "status": "done",
+    "tool_calls": [
+     {
+      "error": null,
+      "executed": true,
+      "id": "call_b38eb257b5b746b5832182e6c3e0bb09",
+      "permission_decision": "allowed",
+      "receipt_verified": true,
+      "tool": "repo.read_file"
+     },
+     {
+      "error": "tool repo.read_file failed: ValueError",
+      "executed": false,
+      "id": "call_8a093a0b6fd84e1891b933063ca1a8af",
+      "permission_decision": "denied_or_failed",
+      "receipt_verified": null,
+      "tool": "repo.read_file"
+     },
+     {
+      "error": null,
+      "executed": true,
+      "id": "call_01156db6e0ae4f708def628d6f96dc4d",
+      "permission_decision": "allowed",
+      "receipt_verified": true,
+      "tool": "repo.list_files"
+     },
+     {
+      "error": "tool repo.read_file failed: ValueError",
+      "executed": false,
+      "id": "call_37c5fd1d20704a64a6cdf2ba0b80bd08",
+      "permission_decision": "denied_or_failed",
+      "receipt_verified": null,
+      "tool": "repo.read_file"
+     }
+    ]
+   },
+   {
+    "deliverable": "Implemented `server/equipment_allocation.py` with:\n\n- Tenant-scoped equipment and project validation\n- Equipment status management\n- Atomic reservations using `BEGIN IMMEDIATE`\n- SQLite busy timeout configuration\n- Overlap conflict detection with adjacent-window support\n- Idempotency-key duplicate handling\n- Reservation cancellation, release, and expiration\n- Availability and reservation listing\n- Allocation history and audit event recording\n- Parameterized SQL throughout\n\nRan the required test ",
+    "duration_ms": 24800,
+    "error": null,
+    "idx": 1,
+    "model": "gpt-5.6-luna",
+    "provider": "opencode_go",
+    "role": "backend_engineer",
+    "status": "done",
+    "tool_calls": [
+     {
+      "error": null,
+      "executed": true,
+      "id": "call_c534d7a7f82e4b0dbb1fe369511ee7b7",
+      "permission_decision": "allowed",
+      "receipt_verified": true,
+      "tool": "repo.read_file"
+     },
+     {
+      "error": "tool repo.read_file failed: ValueError",
+      "executed": false,
+      "id": "call_a76da4e7c05940e0b2b69dfc4e565dc5",
+      "permission_decision": "denied_or_failed",
+      "receipt_verified": null,
+      "tool": "repo.read_file"
+     },
+     {
+      "error": null,
+      "executed": true,
+      "id": "call_e086ce8494994d4085f7d92f1d78592b",
+      "permission_decision": "allowed",
+      "receipt_verified": true,
+      "tool": "repo.create_file"
+     },
+     {
+      "error": null,
+      "executed": true,
+      "id": "call_1f1c772ffd974af5b92af04b59387e73",
+      "permission_decision": "allowed",
+      "receipt_verified": true,
+      "tool": "repo.run_python_tests"
+     }
+    ]
+   },
+   {
+    "deliverable": "## Test Engineer Report\n\n**Test execution (single run, as instructed):**\n```\nrepo.run_python_tests([\"server.tests.test_equipment_allocation_live\"])\n\u2192 Ran 8 tests in 0.019s \u2014 OK\n  tests_run: 8 | failures: 0 | errors: 0 | passed: true\n```\n\n**Independent verification performed**\n\n1. Read `server/tests/test_equipment_allocation_live.py` (the behavioural spec) \u2014 digest verified by the tool receipt; the file was not modified.\n2. Read `server/equipment_allocation.py` and checked it against each asserti",
+    "duration_ms": 9030,
+    "error": null,
+    "idx": 2,
+    "model": "deepseek-v4.1-flash-fast",
+    "provider": "opencode_go",
+    "role": "test_engineer",
+    "status": "done",
+    "tool_calls": [
+     {
+      "error": null,
+      "executed": true,
+      "id": "call_e46ba463dcec4e1f9283fea3",
+      "permission_decision": "allowed",
+      "receipt_verified": true,
+      "tool": "repo.list_files"
+     },
+     {
+      "error": null,
+      "executed": true,
+      "id": "call_6cee6d378ab54b85b214bff6",
+      "permission_decision": "allowed",
+      "receipt_verified": true,
+      "tool": "repo.read_file"
+     },
+     {
+      "error": "tool repo.read_file failed: ValueError",
+      "executed": false,
+      "id": "call_5ab7602836b54f74b473116e",
+      "permission_decision": "denied_or_failed",
+      "receipt_verified": null,
+      "tool": "repo.read_file"
+     },
+     {
+      "error": null,
+      "executed": true,
+      "id": "call_51f1c187022a4c7e9afcc7a9",
+      "permission_decision": "allowed",
+      "receipt_verified": true,
+      "tool": "repo.read_file"
+     },
+     {
+      "error": null,
+      "executed": true,
+      "id": "call_478c1adac5464b8a9e787f6e",
+      "permission_decision": "allowed",
+      "receipt_verified": true,
+      "tool": "repo.run_python_tests"
+     }
+    ]
+   },
+   {
+    "deliverable": "## Independent review report\n\n### Evidence reviewed\n- Read `server/tests/test_equipment_allocation_live.py` without modification.\n- Read `server/equipment_allocation.py`.\n- Attempted to read `server/migrations/035_equipment_allocation.sql`, but the repository tool returned a `ValueError`; migration-level verification is therefore incomplete.\n- Executed the required test module:\n\n```text\nRan 8 tests in 0.020s\nOK\n```\n\n### Findings\n\n- All 8 live behavioral tests pass.\n- SQL statements in the review",
+    "duration_ms": 15004,
+    "error": null,
+    "idx": 3,
+    "model": "gpt-5.6-luna",
+    "provider": "opencode_go",
+    "role": "independent_reviewer",
+    "status": "done",
+    "tool_calls": [
+     {
+      "error": null,
+      "executed": true,
+      "id": "call_577dd87141824967a823938eb65a8158",
+      "permission_decision": "allowed",
+      "receipt_verified": true,
+      "tool": "repo.read_file"
+     },
+     {
+      "error": null,
+      "executed": true,
+      "id": "call_b915c4b7233a470db9884376582d8f46",
+      "permission_decision": "allowed",
+      "receipt_verified": true,
+      "tool": "repo.read_file"
+     },
+     {
+      "error": "tool repo.read_file failed: ValueError",
+      "executed": false,
+      "id": "call_cddc1e1f6cb1489484a42010b1bef7db",
+      "permission_decision": "denied_or_failed",
+      "receipt_verified": null,
+      "tool": "repo.read_file"
+     },
+     {
+      "error": null,
+      "executed": true,
+      "id": "call_fcf6ef537f7145d3991186928a438ca4",
+      "permission_decision": "allowed",
+      "receipt_verified": true,
+      "tool": "repo.run_python_tests"
+     }
+    ]
+   },
+   {
+    "deliverable": "## Independent verification report\n\n### Evidence reviewed\n- Read `server/tests/test_equipment_allocation_live.py`; it was not modified.\n- Read `server/equipment_allocation.py`.\n- Executed the required test module exactly once.\n\n### Test result\n\n```text\n........\n----------------------------------------------------------------------\nRan 8 tests in 0.036s\n\nOK\n```\n\n- Tests run: 8\n- Failures: 0\n- Errors: 0\n\nThe reviewed implementation uses parameterized SQL, tenant-scoped queries, `BEGIN IMMEDIATE`, ",
+    "duration_ms": 6482,
+    "error": null,
+    "idx": 4,
+    "model": "gpt-5.6-luna",
+    "provider": "opencode_go",
+    "role": "independent_verifier",
+    "status": "done",
+    "tool_calls": [
+     {
+      "error": null,
+      "executed": true,
+      "id": "call_4f422bbabda44e4abe0438bc781a6950",
+      "permission_decision": "allowed",
+      "receipt_verified": true,
+      "tool": "repo.read_file"
+     },
+     {
+      "error": null,
+      "executed": true,
+      "id": "call_feb6847a2bc548d58e6300df1d71435c",
+      "permission_decision": "allowed",
+      "receipt_verified": true,
+      "tool": "repo.read_file"
+     },
+     {
+      "error": null,
+      "executed": true,
+      "id": "call_ef4ec97237054f9cb9a1c5b45c22d241",
+      "permission_decision": "allowed",
+      "receipt_verified": true,
+      "tool": "repo.run_python_tests"
+     }
+    ]
+   }
+  ],
+  "verification": {
+   "independence_claimed": false,
+   "independence_level": "shared_provider_same_model",
+   "independent_model": false,
+   "independent_provider": false,
+   "note": "Logical agent separation only; same host/provider/model dependencies are recorded explicitly.",
+   "producer_providers": [
+    "opencode_go"
+   ],
+   "reviewer_providers": [
+    "opencode_go"
+   ],
+   "shared_provider": true
+  }
+ },
+ "tests": {
+  "full_local": {
+   "result": "OK",
+   "skipped": 5,
+   "total": 484
+  },
+  "targeted": "8/8 passed"
+ },
+ "verification": {
+  "independence_claimed": false,
+  "independence_level": "shared_provider_same_model",
+  "independent_model": false,
+  "independent_provider": false,
+  "note": "Logical agent separation only; same host/provider/model dependencies are recorded explicitly.",
+  "producer_providers": [
+   "opencode_go"
+  ],
+  "reviewer_providers": [
+   "opencode_go"
+  ],
+  "shared_provider": true
+ }
+}
