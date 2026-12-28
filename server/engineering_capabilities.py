@@ -23,6 +23,7 @@ Path traversal, absolute paths, symlink escapes and writes to .git are refused.
 """
 from __future__ import annotations
 
+import fnmatch
 import hashlib
 import json
 import re
