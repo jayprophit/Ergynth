@@ -7,7 +7,7 @@ model context or generated code. Agents cannot alter governance/evidence paths.
 from __future__ import annotations
 
 import hashlib, json, os, re, secrets, shutil, stat, time
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from . import ai_tools
 
@@ -97,7 +97,8 @@ def snapshot_manifest(root: str, *, max_files: int = MAX_FILES, max_file_bytes: 
         total += size
         if total > max_total_bytes:
             raise SelfDevelopmentError("snapshot exceeds aggregate byte bound")
-        files[rel] = {"sha256": sha, "bytes": size}
+        files[rel] = {"sha256": sha, "bytes": size,
+                      "mode": "100755" if (os.stat(p, follow_symlinks=False).st_mode & 0o111) else "100644"}
     digest_payload = json.dumps(files, sort_keys=True, separators=(",", ":")).encode()
     return {"schema": "ergynth.snapshot-manifest/v2", "files": files, "file_count": len(files),
             "total_bytes": total, "digest": _sha_bytes(digest_payload),
@@ -148,7 +149,9 @@ def compute_changes(base_manifest: dict, workspace_root: str) -> dict:
         if c is not None:
             _scan_secret_file(Path(workspace_root) / path)
         changes.append({"path": path, "action": action, "base_sha256": b["sha256"] if b else None,
-                        "new_sha256": c["sha256"] if c else None, "bytes": c["bytes"] if c else 0})
+                        "new_sha256": c["sha256"] if c else None, "bytes": c["bytes"] if c else 0,
+                        "base_mode": b.get("mode", "100644") if b else None,
+                        "new_mode": c.get("mode", "100644") if c else None})
     return {"schema": "ergynth.self-dev-changeset/v2", "base_digest": base_manifest.get("digest"),
             "workspace_digest": current.get("digest"), "changes": changes,
             "changed_paths": [c["path"] for c in changes], "count": len(changes),
@@ -217,26 +220,47 @@ def _parse_iso(value) -> datetime:
         raise PublicationError("invalid timestamp") from exc
 
 
+EVIDENCE_MAX_AGE_SECONDS = 3600
+CLOCK_SKEW_SECONDS = 300
+
+
 def build_test_evidence(*, repository: str, base_commit: str, changeset: dict, environment: str,
                         commands: list[str], exit_codes: list[int], tests_run: int, failures: int = 0,
                         errors: int = 0, started_at: str | None = None, finished_at: str | None = None,
-                        receipt: str | None = None) -> dict:
+                        receipt: str | None = None, runner_id: str = "ergynth-trusted-runner",
+                        attempt_id: str = "attempt-1") -> dict:
     started_at = started_at or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     finished_at = finished_at or started_at
     payload = {"repository": repository, "base_commit": base_commit, "changeset_digest": changeset.get("digest"),
                "tested_tree_digest": changeset.get("workspace_digest"), "environment": environment,
                "commands": list(commands), "exit_codes": list(exit_codes), "tests_run": int(tests_run),
-               "failures": int(failures), "errors": int(errors), "started_at": started_at, "finished_at": finished_at}
+               "failures": int(failures), "errors": int(errors), "started_at": started_at, "finished_at": finished_at,
+               "runner_id": runner_id, "attempt_id": attempt_id}
     digest = _sha_bytes(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode())
     payload.update({"passed": bool(int(tests_run) > 0 and not failures and not errors and all(x == 0 for x in exit_codes)),
                     "receipt": receipt or digest})
     return payload
 
 
-def validate_test_evidence(expected_tests, repository: str, base_commit: str, changeset: dict) -> list[str]:
+def _evidence_receipt_payload(ev: dict) -> dict:
+    return {k: ev.get(k) for k in ("repository", "base_commit", "changeset_digest", "tested_tree_digest",
+                                   "environment", "commands", "exit_codes", "tests_run", "failures", "errors",
+                                   "started_at", "finished_at", "runner_id", "attempt_id")}
+
+
+def validate_test_evidence(expected_tests, repository: str, base_commit: str, changeset: dict, *,
+                           trusted_runner_ids: list[str] | None = None, current_attempt_id: str | None = None,
+                           now: datetime | None = None, max_age_seconds: float = EVIDENCE_MAX_AGE_SECONDS,
+                           clock_skew_seconds: float = CLOCK_SKEW_SECONDS) -> list[str]:
     errors = []
     if not isinstance(expected_tests, list) or not expected_tests:
         return ["non-empty test evidence collection required"]
+    if not isinstance(trusted_runner_ids, list) or not trusted_runner_ids or any(not isinstance(x, str) or not x for x in trusted_runner_ids):
+        return ["trusted_runner_ids must be a non-empty allowlist"]
+    if now is None:
+        now = datetime.now(timezone.utc)
+    elif now.tzinfo is None:
+        now = now.replace(tzinfo=timezone.utc)
     for i, ev in enumerate(expected_tests):
         if not isinstance(ev, dict):
             errors.append("test evidence %d must be object" % i); continue
@@ -244,6 +268,10 @@ def validate_test_evidence(expected_tests, repository: str, base_commit: str, ch
         if ev.get("base_commit") != base_commit: errors.append("test evidence %d base_commit mismatch" % i)
         if ev.get("changeset_digest") != changeset.get("digest"): errors.append("test evidence %d changeset mismatch" % i)
         if ev.get("tested_tree_digest") != changeset.get("workspace_digest"): errors.append("test evidence %d tested tree mismatch" % i)
+        if ev.get("runner_id") not in trusted_runner_ids: errors.append("test evidence %d untrusted runner_id" % i)
+        if not isinstance(ev.get("attempt_id"), str) or not ev["attempt_id"].strip(): errors.append("test evidence %d attempt_id missing" % i)
+        elif current_attempt_id is not None and ev.get("attempt_id") != current_attempt_id:
+            errors.append("test evidence %d superseded attempt_id" % i)
         if not isinstance(ev.get("environment"), str) or not ev["environment"].strip(): errors.append("test evidence %d environment missing" % i)
         cmds = ev.get("commands")
         if not isinstance(cmds, list) or not cmds or any(not isinstance(c, str) or not c.strip() for c in cmds):
@@ -256,31 +284,66 @@ def validate_test_evidence(expected_tests, repository: str, base_commit: str, ch
         if type(ev.get("tests_run")) is not int or ev["tests_run"] <= 0: errors.append("test evidence %d tests_run must be > 0" % i)
         if ev.get("failures") != 0 or ev.get("errors") != 0: errors.append("test evidence %d has failures/errors" % i)
         if ev.get("passed") is not True: errors.append("test evidence %d not passed" % i)
-        if not isinstance(ev.get("receipt"), str) or len(ev["receipt"]) < 16: errors.append("test evidence %d receipt missing" % i)
         try:
             st = _parse_iso(ev.get("started_at")); fn = _parse_iso(ev.get("finished_at"))
+            if st.tzinfo is None: st = st.replace(tzinfo=timezone.utc)
+            if fn.tzinfo is None: fn = fn.replace(tzinfo=timezone.utc)
             if fn < st: errors.append("test evidence %d finished before started" % i)
+            if fn > now + timedelta(seconds=float(clock_skew_seconds)):
+                errors.append("test evidence %d timestamp in the future" % i)
+            if (now - fn).total_seconds() > float(max_age_seconds):
+                errors.append("test evidence %d expired" % i)
         except PublicationError as exc:
             errors.append("test evidence %d %s" % (i, exc))
-        # Receipt must bind to the evidence payload (allowing explicit externally computed receipt only if digest-like)
-        expected_payload = {k: ev.get(k) for k in ("repository", "base_commit", "changeset_digest", "tested_tree_digest",
-                                                   "environment", "commands", "exit_codes", "tests_run", "failures", "errors",
-                                                   "started_at", "finished_at")}
-        expected_receipt = _sha_bytes(json.dumps(expected_payload, sort_keys=True, separators=(",", ":")).encode())
-        if isinstance(ev.get("receipt"), str) and ev["receipt"] != expected_receipt and not re.fullmatch(r"sha256:[0-9a-f]{64}", ev["receipt"]):
-            errors.append("test evidence %d receipt malformed" % i)
+        # Receipt must exactly match recomputed digest over trusted-runner-attested payload.
+        expected_receipt = _sha_bytes(json.dumps(_evidence_receipt_payload(ev), sort_keys=True, separators=(",", ":")).encode())
+        if ev.get("receipt") != expected_receipt:
+            errors.append("test evidence %d receipt digest mismatch" % i)
     return errors
+
+
+def _remote_tree_expected(base_manifest: dict, staged: dict, changeset: dict) -> dict:
+    tree = {}
+    for path, meta in base_manifest.get("files", {}).items():
+        tree[path] = {"sha256": meta["sha256"], "bytes": meta.get("bytes"), "mode": meta.get("mode", "100644")}
+    for ch in changeset.get("changes", []):
+        path = ch["path"]
+        if ch["action"] == "deleted":
+            tree.pop(path, None)
+        else:
+            data = staged[path]
+            tree[path] = {"sha256": _sha_bytes(data), "bytes": len(data),
+                          "mode": ch.get("new_mode", "100644")}
+    return tree
+
+
+def _normalise_remote_tree(remote: dict) -> dict:
+    if not isinstance(remote, dict):
+        raise PublicationError("remote tree manifest invalid")
+    out = {}
+    for p, meta in remote.items():
+        if not isinstance(p, str) or not isinstance(meta, dict):
+            raise PublicationError("remote tree manifest entry invalid")
+        sha = meta.get("sha256", meta.get("sha"))
+        if isinstance(sha, str) and not sha.startswith("sha256:"):
+            sha = "sha256:" + sha
+        out[p] = {"sha256": sha, "bytes": meta.get("bytes"), "mode": meta.get("mode", "100644")}
+    return out
 
 
 def publish_changeset(adapter, *, repository: str, base_commit: str, branch: str, manifest: dict,
                       workspace_root: str, changeset: dict, title: str, body: str,
-                      expected_tests: list[dict] | None = None) -> dict:
-    """Trusted publication orchestration through an adapter owning credentials."""
+                      expected_tests: list[dict] | None = None, trusted_runner_ids: list[str] | None = None,
+                      current_attempt_id: str | None = None, target_branch: str = "main",
+                      now: datetime | None = None, max_age_seconds: float = EVIDENCE_MAX_AGE_SECONDS) -> dict:
+    """Trusted publication orchestration with strict evidence, remote integrity and PR binding."""
     if not isinstance(expected_tests, list) or not expected_tests:
         raise PublicationError("expected_tests evidence is required for autonomous publication")
     if not verify_changeset(changeset, manifest, workspace_root)["ok"]:
         raise PublicationError("changeset verification failed")
-    ev_errors = validate_test_evidence(expected_tests, repository, base_commit, changeset)
+    ev_errors = validate_test_evidence(expected_tests, repository, base_commit, changeset,
+                                       trusted_runner_ids=trusted_runner_ids, current_attempt_id=current_attempt_id,
+                                       now=now, max_age_seconds=max_age_seconds)
     if ev_errors:
         raise PublicationError("test evidence invalid: " + "; ".join(ev_errors[:5]))
     if not changeset.get("changes"):
@@ -289,18 +352,40 @@ def publish_changeset(adapter, *, repository: str, base_commit: str, branch: str
         raise PublicationError("repository identity/base revision verification failed")
     if adapter.get_head(repository) != base_commit:
         raise PublicationError("expected-head mismatch; concurrent work would be overwritten")
-    # Stage exact validated bytes once; adapter commits these bytes, never rereads workspace.
     staged = stage_changeset_content(manifest, workspace_root, changeset)
+    expected_tree = _remote_tree_expected(manifest, staged, changeset)
     if not adapter.create_branch(repository, branch, base_commit):
         raise PublicationError("branch creation failed")
     committed = adapter.commit_files(repository, branch, staged, title)
-    pr = adapter.open_pull_request(repository, branch, title, body)
-    checks = adapter.get_checks(repository, pr["sha"])
+    commit_sha = committed.get("sha") if isinstance(committed, dict) else committed
+    if not isinstance(commit_sha, str) or not commit_sha:
+        raise PublicationError("adapter returned invalid commit identity")
+    if adapter.get_branch_head(repository, branch) != commit_sha:
+        raise PublicationError("remote branch head does not match published commit")
+    remote_tree = _normalise_remote_tree(adapter.get_remote_tree_manifest(repository, commit_sha))
+    if remote_tree != expected_tree:
+        raise PublicationError("remote tree does not match approved base plus staged changeset")
+    pr = adapter.open_pull_request(repository, branch, target_branch, title, body)
+    pr_full = adapter.get_pull_request(repository, pr["number"])
+    head = pr_full.get("head") or {}
+    base = pr_full.get("base") or {}
+    if head.get("ref") != branch or head.get("sha") != commit_sha:
+        raise PublicationError("opened PR head does not match published branch/commit")
+    if base.get("ref") != target_branch or base.get("sha") != base_commit:
+        raise PublicationError("opened PR base does not match approved target/base revision")
+    if adapter.get_pr_head(repository, pr["number"]) != commit_sha:
+        raise PublicationError("PR head check mismatch")
+    if adapter.get_head(repository, target_branch) != base_commit:
+        raise PublicationError("target branch advanced during publication")
+    checks = adapter.get_checks(repository, commit_sha)
     return {"schema": "ergynth.publication-result/v1", "repository": repository, "base_commit": base_commit,
-            "branch": branch, "commit": committed, "pull_request": pr, "checks": checks,
-            "published_paths": changeset["changed_paths"],
+            "target_branch": target_branch, "branch": branch, "commit": commit_sha,
+            "pull_request": {"number": pr["number"], "sha": commit_sha, "head": head, "base": base},
+            "checks": checks, "published_paths": changeset["changed_paths"],
             "published_blob_digests": {p: (_sha_bytes(b) if b is not None else None) for p, b in staged.items()},
-            "changeset_digest": changeset["digest"], "test_evidence_receipts": [e["receipt"] for e in expected_tests],
+            "remote_tree_digest": _sha_bytes(json.dumps(remote_tree, sort_keys=True).encode()),
+            "changeset_digest": changeset["digest"],
+            "test_evidence_receipts": [e["receipt"] for e in expected_tests],
             "status": "pr_opened_checks_pending"}
 
 
@@ -318,12 +403,16 @@ def merge_if_green(adapter, repository: str, pr: dict, *, required_checks: list[
         return {"merged": False, "reason": "required_checks_not_specified"}
     policy = policy or {}
     allowed_non_success = policy.get("allowed_non_success") or {}
+    trusted_issuers = policy.get("trusted_issuers")
+    require_issuer = bool(policy.get("require_issuer", False))
     checks = adapter.get_checks(repository, pr.get("sha"))
     check_list = checks.get("checks") if isinstance(checks, dict) else None
     if not isinstance(check_list, list):
         return {"merged": False, "reason": "checks_unavailable", "checks": checks}
     if checks.get("pending"):
         return {"merged": False, "reason": "checks_pending", "checks": checks}
+    if checks.get("repository") not in (None, repository) or checks.get("head_sha") not in (None, pr.get("sha")):
+        return {"merged": False, "reason": "checks_revision_mismatch"}
     by_name = {}
     for c in check_list:
         if isinstance(c, dict) and isinstance(c.get("name"), str):
@@ -334,8 +423,17 @@ def merge_if_green(adapter, repository: str, pr: dict, *, required_checks: list[
         if not entries:
             failures.append(name + ":missing"); continue
         for c in entries:
-            if c.get("head_sha") and c.get("head_sha") != pr.get("sha"):
+            head_sha = c.get("head_sha")
+            if not isinstance(head_sha, str) or not head_sha:
+                failures.append(name + ":missing_head_sha"); continue
+            if head_sha != pr.get("sha"):
                 failures.append(name + ":stale_head"); continue
+            if c.get("repository") not in (None, repository):
+                failures.append(name + ":repository_mismatch"); continue
+            if require_issuer and not c.get("issuer"):
+                failures.append(name + ":missing_issuer"); continue
+            if isinstance(trusted_issuers, list) and c.get("issuer") and c.get("issuer") not in trusted_issuers:
+                failures.append(name + ":untrusted_issuer"); continue
             conclusion = c.get("conclusion")
             if conclusion == "success": continue
             allowed = allowed_non_success.get(name)
@@ -348,6 +446,9 @@ def merge_if_green(adapter, repository: str, pr: dict, *, required_checks: list[
         return {"merged": False, "reason": "pr_head_verification_unavailable"}
     if adapter.get_pr_head(repository, pr.get("number")) != pr.get("sha"):
         return {"merged": False, "reason": "pr_head_changed"}
+    expected_base = (pr.get("base") or {}).get("sha") or pr.get("base_commit")
+    if expected_base and adapter.get_head(repository, target_branch) != expected_base:
+        return {"merged": False, "reason": "target_branch_changed", "expected_base": expected_base}
     merged = adapter.merge_pull_request(repository, pr["number"], pr["sha"])
     return {"merged": bool(merged.get("merged")), "merge_commit": merged.get("sha"),
             "checks": checks, "required_checks": required_checks}

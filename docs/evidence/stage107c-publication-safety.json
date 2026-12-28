@@ -1,0 +1,23 @@
+{
+ "findings": {
+  "S107-F010": "FIXED: test evidence receipt must exactly equal recomputed digest including runner_id/attempt_id; trusted_runner_ids allowlist required; digest-shaped differing receipt rejected",
+  "S107-F011": "FIXED: freshness policy (default 3600s), 300s clock skew, chronological checks, superseded attempt_id rejection, expiry/future tests",
+  "S107-F012": "FIXED: required checks must include non-empty head_sha equal PR sha, matching repository, optional trusted issuer/policy, duplicate same-name failures block, pending/stale/missing reject",
+  "S107-F013": "FIXED: publication verifies remote branch head, full remote tree manifest equals base tree plus staged changes, modes, PR head/base identity, PR head check, target branch unchanged; adapter fake tests cover tampered tree/base/branch/head",
+  "env_allowlist": "runtime_env restricted to AGENT_BRIDGE_DIR; PATH/LD_PRELOAD/PYTHONPATH/provider keys rejected"
+ },
+ "generated_at": "2026-12-28T02:04:54Z",
+ "not_yet_done": [
+  "Live GitHub publication adapter qualification",
+  "Genuine Ergynth self-development changeset via agents on actual source",
+  "Live Hive profile execution",
+  "Iterative CI repair loop"
+ ],
+ "schema": "ergynth.stage107c.publication-safety/1",
+ "spend_gbp": 0,
+ "tests": {
+  "local_total": 407,
+  "skipped_ipad": 5,
+  "stage107": 10
+ }
+}

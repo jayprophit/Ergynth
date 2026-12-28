@@ -233,10 +233,11 @@ def toolchain_readiness(commands: list, toolchains: list | None = None) -> dict:
 
 
 ALLOWED_ENV_KEYS = ("PATH", "LANG", "LC_ALL", "TMPDIR", "TEMP", "TMP", "SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT")
+RUNTIME_ENV_ALLOWLIST = frozenset({"AGENT_BRIDGE_DIR"})
 
 
 def build_minimal_env(extra: dict | None = None) -> dict:
-    """Minimal credential-free subprocess environment; explicit overrides only."""
+    """Minimal credential-free subprocess environment; explicit allowlisted integration overrides only."""
     env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8",
            "CI": "1", "PYTHONDONTWRITEBYTECODE": "1"}
     for k in ("TMPDIR", "TEMP", "TMP", "SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT"):
@@ -245,10 +246,12 @@ def build_minimal_env(extra: dict | None = None) -> dict:
     if extra:
         if not isinstance(extra, dict):
             raise ProfileError("runtime_env must be an object")
+        if len(extra) > 8:
+            raise ProfileError("runtime_env exceeds override limit")
         for k, v in extra.items():
-            if not isinstance(k, str) or not re.fullmatch(r"[A-Z_][A-Z0-9_]{0,80}", k):
-                raise ProfileError("invalid runtime_env key")
-            if not isinstance(v, str) or len(v) > 2000:
+            if not isinstance(k, str) or k not in RUNTIME_ENV_ALLOWLIST:
+                raise ProfileError("runtime_env key not permitted: " + str(k)[:80])
+            if not isinstance(v, str) or len(v) > 2000 or any(ord(c) < 32 for c in v):
                 raise ProfileError("invalid runtime_env value")
             env[k] = v
     return env
