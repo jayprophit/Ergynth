@@ -1,0 +1,46 @@
+{
+ "baseline": {
+  "stage140_ci": "7/7 verified",
+  "stage141_ci": "7/7 verified",
+  "stages138_141": "29/29 verified"
+ },
+ "blockers": [
+  {
+   "affected": [
+    "independent verification",
+    "production acceptance"
+   ],
+   "attempted": [
+    "python cryptography import failed",
+    "python nacl import failed",
+    "openssl CLI unavailable on iPad shell"
+   ],
+   "first_seen": "Stage133",
+   "id": "B-INDEP-001",
+   "next_executable": "Add protected verifier workflow input using GitHub secret and public key registry; execute on Actions when secret/environment is configured",
+   "owner_action_only_if_needed": "Configure protected verifier signing secret/environment in GitHub repo settings without exposing value in chat",
+   "required_infrastructure": [
+    "GitHub Actions protected verifier workflow with repository/environment secret or GitHub artifact attestation permissions",
+    "or Linux worker with OpenSSL 3.x/Ed25519 and protected key"
+   ],
+   "root_cause": "No separately controlled signing authority or protected private signing key; current environment cannot execute established Ed25519 library",
+   "status": "blocked_external_secret_infrastructure"
+  }
+ ],
+ "credential_value_recorded": false,
+ "generated_at": "2026-12-28T06:33:55Z",
+ "next_independent_ready_work": [
+  "Stage132 remote workflow Git tree verification and individual test outcomes/fail-closed quarantine",
+  "Adaptive instruction-dependent worker operations using existing handlers",
+  "Business requirement implementation in parallel"
+ ],
+ "operational_status": {
+  "autonomous_ci_repair": false,
+  "fully_autonomous_engineering_cycles": "0/2",
+  "independent_verifier_executed": false,
+  "native_publication_via_controller": false,
+  "qualified_collaboration_cycles": "0/3"
+ },
+ "schema": "ergynth.stage142.blocker-ledger/1",
+ "spend_gbp": 0
+}
