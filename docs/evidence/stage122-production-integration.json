@@ -1,0 +1,74 @@
+{
+ "credential_value_recorded": false,
+ "generated_at": "2026-12-28T04:14:09Z",
+ "integrated_routes": {
+  "/api/v1/ai-collaboration/cycles/<id>/budget-reserve": {
+   "atomic_limit": true,
+   "handler": "collaboration_hardening.reserve_budget"
+  },
+  "/api/v1/ai-collaboration/cycles/<id>/budget-settle": {
+   "handler": "collaboration_hardening.settle_budget",
+   "idempotent": true
+  },
+  "/api/v1/ai-collaboration/cycles/<id>/checkpoint": {
+   "audit": true,
+   "auth": "session bearer + owner/admin write role",
+   "handler": "collaboration_hardening.authenticated_checkpoint",
+   "tenant_scoped": true
+  },
+  "/api/v1/ai-collaboration/cycles/<id>/emergency-stop": {
+   "auth": "session bearer + owner/admin",
+   "effects": [
+    "cycle stopped",
+    "queued messages failed/cancelled",
+    "work items cancelled",
+    "active leases revoked"
+   ],
+   "handler": "collaboration_hardening.effective_emergency_stop"
+  },
+  "/api/v1/ai-collaboration/cycles/<id>/lease-acquire": {
+   "cycle_state_checked": true,
+   "duplicate_rejection": true,
+   "handler": "collaboration_hardening.acquire_lease"
+  },
+  "/api/v1/ai-collaboration/cycles/<id>/lease-release": {
+   "handler": "collaboration_hardening.release_lease",
+   "token_bound": true
+  },
+  "/api/v1/ai-collaboration/cycles/<id>/recover": {
+   "auth": "session bearer + owner/admin",
+   "cross_tenant_fail_closed": true,
+   "handler": "collaboration_hardening.recover_authenticated",
+   "tamper_hardened": true
+  },
+  "/api/v1/ai-collaboration/cycles/<id>/review": {
+   "handler": "collaboration_hardening.validate_instruction then ai_collaboration.record_review_response",
+   "quarantine": "record_review_response rejects invalid content",
+   "strict_capability_and_unsafe_pattern_validation": true
+  }
+ },
+ "next": [
+  "Add API-level tests for all integration routes and auth/tenant denials",
+  "Implement lease expiry/heartbeat/fencing and worker cancellation",
+  "Implement durable autonomous controller and live reviewer adapter",
+  "Three consecutive genuine collaboration cycles"
+ ],
+ "not_yet_integrated": [
+  "provider invocation cancellation (no live provider controller yet)",
+  "worker process termination/fencing on lease expiry/heartbeat",
+  "automatic controller dispatch path",
+  "API-level integration tests for every new route",
+  "key rotation/replay of checkpoint sequence",
+  "budget token/compute resource dimensions"
+ ],
+ "schema": "ergynth.stage122.production-integration/1",
+ "spend_gbp": 0,
+ "stage121_ci": {
+  "checks": "13/13 green, 0 failed, 0 pending",
+  "commit": "ef66277e2a727ed306a65250bdde3b252fe06bb2d9569b36eca2e785b621b77c"
+ },
+ "status": "PARTIAL_PRODUCTION_API_INTEGRATION_TESTS_PASSED",
+ "tests": {
+  "targeted": "14/14 stage120+121 tests passed after integration"
+ }
+}

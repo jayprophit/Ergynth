@@ -257,6 +257,7 @@ class Api:
 
             if route == "/ai-collaboration" or route.startswith("/ai-collaboration/"):
                 from . import ai_collaboration as collab
+                from . import collaboration_hardening as hard
                 from urllib.parse import parse_qs, unquote
                 query = parse_qs(qs)
                 if route == "/ai-collaboration/protocols" and method == "GET":
@@ -301,27 +302,42 @@ class Api:
                                     evidence_refs=data.get("evidence_refs"))
                                 conn.commit(); return 201, {"data": out}
                             if action == "review":
+                                hard.validate_instruction(self._s(data, "content", 200000))
                                 out = collab.record_review_response(conn, user["tenant_id"], cid,
                                     parent_message_id=self._s(data, "parent_message_id", 300), content=self._s(data, "content", 200000),
                                     provider_id=str(data.get("provider_id", "")), model_id=str(data.get("model_id", "")),
                                     evidence_refs=data.get("evidence_refs"), idempotency_key=str(data.get("idempotency_key", "")))
                                 conn.commit(); return 201, {"data": out}
                             if action == "checkpoint":
-                                out = collab.checkpoint_cycle(conn, user["tenant_id"], cid, note=str(data.get("note", "")))
+                                out = hard.authenticated_checkpoint(conn, user["tenant_id"], cid, note=str(data.get("note", "")))
                                 conn.commit(); return 201, {"data": out}
                             if action == "recover":
-                                out = collab.recover_cycle(conn, user["tenant_id"], cid); conn.commit(); return 200, {"data": out}
+                                out = hard.recover_authenticated(conn, user["tenant_id"], cid); conn.commit(); return 200, {"data": out}
+                            if action == "budget-reserve":
+                                out = hard.reserve_budget(conn, user["tenant_id"], cid, int(data.get("amount_minor", 0)), self._s(data, "idempotency_key", 300))
+                                return 201, {"data": out}
+                            if action == "budget-settle":
+                                out = hard.settle_budget(conn, user["tenant_id"], self._s(data, "reservation_id", 300), status=str(data.get("status", "settled")), message_id=str(data.get("message_id", "")))
+                                return 200, {"data": out}
+                            if action == "lease-acquire":
+                                out = hard.acquire_lease(conn, user["tenant_id"], cid, self._s(data, "work_item_id", 300), self._s(data, "worker_id", 300), lease_seconds=int(data.get("lease_seconds", 60)))
+                                return 201, {"data": out}
+                            if action == "lease-release":
+                                out = hard.release_lease(conn, user["tenant_id"], self._s(data, "lease_id", 300), self._s(data, "lease_token", 300), status=str(data.get("status", "released")))
+                                return 200, {"data": out}
                             if action == "pause":
                                 out = collab.pause_cycle(conn, user["tenant_id"], cid, actor=user["user_id"]); conn.commit(); return 200, {"data": out}
                             if action == "resume":
                                 out = collab.resume_cycle(conn, user["tenant_id"], cid, actor=user["user_id"]); conn.commit(); return 200, {"data": out}
                             if action == "emergency-stop":
-                                out = collab.emergency_stop(conn, user["tenant_id"], cid, actor=user["user_id"], reason=str(data.get("reason", "")))
+                                out = hard.effective_emergency_stop(conn, user["tenant_id"], cid, actor=user["user_id"], reason=str(data.get("reason", "")))
                                 conn.commit(); return 200, {"data": out}
                             return err(404, "not_found", "Unknown collaboration action")
                         except LookupError as exc:
                             conn.rollback(); return err(404, "not_found", str(exc))
-                        except collab.CollaborationError as exc:
+                        except (collab.CollaborationError, hard.HardeningError) as exc:
+                            conn.rollback(); return err(422, "validation_error", str(exc))
+                        except (ValueError, TypeError) as exc:
                             conn.rollback(); return err(422, "validation_error", str(exc))
                 if route == "/ai-collaboration/inbox" and method == "GET":
                     rid = query.get("recipient_id", [""])[0]
