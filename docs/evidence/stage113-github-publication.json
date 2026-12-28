@@ -1,0 +1,31 @@
+{
+ "capabilities": [
+  "repository/base identity verification",
+  "branch creation without overwrite",
+  "blob/tree/commit/ref update with expected-head binding",
+  "remote tree manifest verification",
+  "PR open/head/base checks",
+  "check-run pagination and pending detection",
+  "required status check discovery fail-closed",
+  "issuer/head/repository filtering via self_development.merge_if_green",
+  "merge and merge SHA verification",
+  "secret never logged/returned in errors"
+ ],
+ "credential_value_recorded": false,
+ "generated_at": "2026-12-28T03:15:14Z",
+ "module": "server/github_publication.py",
+ "not_claimed": [
+  "live native adapter publication qualified using autonomous loop",
+  "automatic CI repair",
+  "provider-independent verification",
+  "automatic requirement reconciliation"
+ ],
+ "schema": "ergynth.stage113.github-publication/1",
+ "spend_gbp": 0,
+ "stage112_merge_commit": "47a5960571642b35b403c7f74ce83b210b907ed00c5846e272886a4fe5e35fdc",
+ "stage112_pr": 46,
+ "status": "IMPLEMENTED_FAKE_TRANSPORT_CONTRACT_TESTED_NOT_LIVE_QUALIFIED",
+ "tests": [
+  "server/tests/test_stage113_github_publication.py"
+ ]
+}

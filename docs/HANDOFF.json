@@ -11,7 +11,7 @@
     "note": "Batch 5 implementation in PR #20 after PR #19; 311 tests, schema v20, all PR #19 checks green"
   },
   "schema_version": 35,
-  "backend_tests": 484,
+  "backend_tests": 491,
   "requirements_registry": {
     "total": 630,
     "original_preserved": 590,
@@ -100,7 +100,7 @@
     "Native provider function calling live-qualified on OpenCode Go gpt-5.6-luna; other provider transports and independent verification remain outstanding. PostgreSQL remains scaffold; production DB qualified on SQLite."
   ],
   "next_work_packages": [
-    "Publish Stage112 branch/PR, verify CI, merge; second consecutive genuine AI-generated feature complete. Then native autonomous publication adapter, CI repair, independent provider verification, requirement reconciliation, live Hive profile."
+    "Stage 114 bounded autonomous CI diagnosis/repair loop using logs + minimal patch + retest/republish; then live qualification of github_publication with env credential in trusted worker, cross-provider verifier, automatic requirement reconciliation. Preserve 630 locked registry; no score inflation."
   ],
   "authorisation_controls": [
     "\u00a30 extra spend",
@@ -931,7 +931,7 @@
     "simulated_only": true
   },
   "stage112_live_self_dev": {
-    "status": "LIVE_AI_MODIFICATION_TARGETED_TESTS_PASSED_PR_PENDING",
+    "status": "MERGED_PR46_TARGETED_8_OF_8_PASSED_CI_GREEN",
     "evidence": "docs/evidence/stage112-live-equipment.json",
     "ai_generated_source": [
       "server/equipment_allocation.py"
@@ -948,6 +948,14 @@
       "gpt-5.6-luna"
     ],
     "pr45_post_merge_checks": "15/15 green",
-    "score_preserved": 31.4
+    "score_preserved": 31.4,
+    "pr": 46,
+    "merge_commit": "47a5960571642b35b403c7f74ce83b210b907ed00c5846e272886a4fe5e35fdc"
+  },
+  "stage113_native_publication": {
+    "status": "IMPLEMENTED_CONTRACT_TESTED_NOT_LIVE_QUALIFIED",
+    "module": "server/github_publication.py",
+    "evidence": "docs/evidence/stage113-github-publication.json",
+    "tests": "7/7 fake-transport contract tests"
   }
 }
