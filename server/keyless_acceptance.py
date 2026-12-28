@@ -73,7 +73,16 @@ def accept_with_keyless_attestation(conn, tenant_id, cycle_id, *, subject_path, 
     if not set(required_tests) <= got_tests: raise va.VerificationError("mandatory tests missing from independent result")
     if not set(required_security) <= got_sec: raise va.VerificationError("mandatory security checks missing from independent result")
     subject_digest = "sha256:" + hashlib.sha256(raw).hexdigest()
-    pol = dict(policy); pol["subject_digest"] = subject_digest
+    exec_row = conn.execute("SELECT * FROM collaboration_independent_executions WHERE tenant_id=? AND cycle_id=? AND independent_execution_id=?",
+                            (tenant_id, cycle_id, subject["independent_execution_id"])).fetchone()
+    if exec_row is None: raise va.VerificationError("independent execution not registered by controller")
+    exec_rec = dict(exec_row)
+    if exec_rec["status"] not in ("registered", "running"): raise va.VerificationError("independent execution not active")
+    if exec_rec["policy_revision"] != policy.get("policy_revision"): raise va.VerificationError("execution policy revision mismatch")
+    if exec_rec["evidence_digest"] != subject["evidence_manifest_digest"]: raise va.VerificationError("execution evidence binding mismatch")
+    for k in ("repository", "candidate_commit", "git_tree", "work_item_id"):
+        if exec_rec[k] != subject[k]: raise va.VerificationError("execution record binding mismatch: " + k)
+    pol = dict(policy); pol["subject_digest"] = subject_digest; pol["expected_run_invocation_uri"] = exec_rec["run_invocation_uri"]
     # Verify a private 0600 snapshot of the exact bytes parsed above (reduces TOCTOU but is NOT immutable against same-identity processes; rely on execution isolation for production).
     import tempfile, shutil
     tmpdir = tempfile.mkdtemp(prefix="keyless_subject_")
@@ -86,6 +95,8 @@ def accept_with_keyless_attestation(conn, tenant_id, cycle_id, *, subject_path, 
         shutil.rmtree(tmpdir, ignore_errors=True)
     if not (verified.get("verified") and verified.get("policy_verified") and verified.get("subject_digest") == subject_digest):
         raise va.VerificationError("attestation verification failed")
+    if verified.get("signer_revision") != exec_rec["workflow_sha"]:
+        raise va.VerificationError("execution workflow revision mismatch")
     entries = verified.get("entries")
     if not isinstance(entries, list) or not entries or not isinstance(entries[0], dict):
         raise va.VerificationError("verified certificate claims missing")
@@ -119,6 +130,9 @@ def accept_with_keyless_attestation(conn, tenant_id, cycle_id, *, subject_path, 
             raise va.VerificationError("no completed work item")
         if not conn.execute("SELECT 1 FROM collaboration_evidence WHERE tenant_id=? AND cycle_id=? AND digest=?", (tenant_id, cycle_id, subject["evidence_manifest_digest"])).fetchone():
             raise va.VerificationError("matching persisted evidence missing")
+        cur_exec = conn.execute("UPDATE collaboration_independent_executions SET status='consumed', updated_at=? WHERE tenant_id=? AND id=? AND status IN ('registered','running')",
+                                (time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), tenant_id, exec_rec["id"]))
+        if cur_exec.rowcount != 1: raise va.VerificationError("independent execution already consumed or inactive")
         now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
         receipt_id = "keyless_" + secrets.token_hex(12)
         try:
@@ -163,3 +177,16 @@ def load_protected_policy(env=None):
     if not isinstance(policy["allowed_issuers"], list) or not isinstance(policy["required_tests"], list) or not isinstance(policy["required_security"], list):
         raise va.VerificationError("protected policy list fields invalid")
     return policy
+
+
+def register_independent_execution(conn, tenant_id, cycle_id, *, work_item_id, repository, candidate_commit, git_tree,
+                                   original_execution_id, independent_execution_id, workflow_id, workflow_ref, workflow_sha,
+                                   run_id, run_attempt, run_invocation_uri, policy_revision, evidence_digest):
+    collab._require_cycle(conn, tenant_id, cycle_id)
+    if not conn.execute("SELECT 1 FROM collaboration_work_items WHERE tenant_id=? AND cycle_id=? AND id=?", (tenant_id, cycle_id, work_item_id)).fetchone():
+        raise LookupError("work item not in cycle")
+    bid = "iexec_" + secrets.token_hex(12); now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    conn.execute("INSERT INTO collaboration_independent_executions (id,tenant_id,cycle_id,work_item_id,repository,candidate_commit,git_tree,original_execution_id,independent_execution_id,workflow_id,workflow_ref,workflow_sha,run_id,run_attempt,run_invocation_uri,policy_revision,evidence_digest,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        (bid, tenant_id, cycle_id, work_item_id, repository, candidate_commit, git_tree, original_execution_id, independent_execution_id, workflow_id, workflow_ref, workflow_sha, str(run_id), str(run_attempt), run_invocation_uri, policy_revision, evidence_digest, "registered", now, now))
+    conn.commit()
+    return {"id": bid, "status": "registered"}

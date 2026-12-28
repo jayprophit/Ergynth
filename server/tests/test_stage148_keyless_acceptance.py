@@ -40,6 +40,7 @@ class KeylessAcceptanceTests(unittest.TestCase):
         self.c.close(); self.td.cleanup()
 
     def test_keyless_attested_acceptance_reaches_independent_state_and_rejects_tamper(self):
+        ka.register_independent_execution(self.c, 't1', self.cyc['id'], work_item_id=self.wi, repository=self.binding['repository'], candidate_commit=self.binding['candidate_commit'], git_tree=self.binding['git_tree'], original_execution_id='run-1', independent_execution_id='indep-1', workflow_id='stage143-keyless-verifier', workflow_ref='refs/heads/main', workflow_sha=self.policy['signer_revision'], run_id='52244422401', run_attempt='1', run_invocation_uri='https://github.com/jayprophit/Ergynth/actions/runs/52244422401/attempts/1', policy_revision='policy-v1', evidence_digest=self.digest)
         runner = FakeRunner([entry()])
         out = ka.accept_with_keyless_attestation(self.c, "t1", self.cyc["id"], subject_path=self.subject_path,
                                                  policy=self.policy, runner=runner, env={"GH_TOKEN": "x", "PATH": "/bin", "HOME": "/tmp"})
