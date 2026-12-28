@@ -1,6 +1,6 @@
 """Signed independent-verification receipt validation and controller acceptance (Stage 133)."""
 from __future__ import annotations
-import hashlib, hmac, json, secrets, time
+import datetime, hashlib, hmac, json, secrets, time
 from . import ai_collaboration as collab, collaboration_controller as ctrl
 
 REQUIRED = ("schema", "receipt_id", "repository", "tenant_id", "cycle_id", "work_item_id",
@@ -9,6 +9,21 @@ REQUIRED = ("schema", "receipt_id", "repository", "tenant_id", "cycle_id", "work
             "independent_execution_id", "verification_policy_revision", "verifier_id", "issuer_id",
             "outcome", "issued_at", "nonce")
 OUTCOMES = {"passed", "failed", "blocked"}
+BINDINGS = ("repository", "tenant_id", "cycle_id", "work_item_id", "candidate_commit", "git_tree",
+            "source_manifest_digest", "test_suite_digest", "acceptance_criteria_digest",
+            "original_execution_id", "evidence_manifest_digest", "verification_policy_revision")
+MAX_LIFETIME = 86400
+CLOCK_SKEW = 300
+
+
+def _parse_ts(value):
+    if not isinstance(value, str) or not value.strip(): raise VerificationError("timestamp required")
+    try:
+        dt = datetime.datetime.fromisoformat(value.replace("Z", "+00:00"))
+        if dt.tzinfo is None: raise ValueError()
+        return dt.astimezone(datetime.timezone.utc)
+    except Exception:
+        raise VerificationError("invalid timestamp")
 
 
 class VerificationError(collab.CollaborationError):
@@ -31,6 +46,8 @@ def issue_receipt(secret, *, repository, tenant_id, cycle_id, work_item_id, cand
                   original_execution_id, evidence_manifest_digest, independent_execution_id,
                   verification_policy_revision, verifier_id, issuer_id, outcome, expires_at=""):
     if outcome not in OUTCOMES: raise VerificationError("invalid outcome")
+    if not expires_at:
+        expires_at = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(seconds=3600)).strftime("%Y-%m-%dT%H:%M:%SZ")
     receipt = {"schema": "ergynth.verification-receipt/v1", "receipt_id": "vr_" + secrets.token_hex(12),
                "repository": repository, "tenant_id": tenant_id, "cycle_id": cycle_id, "work_item_id": work_item_id,
                "candidate_commit": candidate_commit, "git_tree": git_tree,
@@ -52,6 +69,14 @@ def verify_receipt(receipt, secret, *, expected, trusted_issuers, trusted_verifi
         if k not in receipt: raise VerificationError("receipt missing " + k)
     if receipt.get("schema") != "ergynth.verification-receipt/v1": raise VerificationError("unsupported schema")
     if receipt.get("outcome") != "passed": raise VerificationError("verification outcome not passed")
+    if not isinstance(expected, dict): raise VerificationError("authoritative expected state required")
+    for k in BINDINGS:
+        if not isinstance(expected.get(k), str) or not expected.get(k).strip():
+            raise VerificationError("missing mandatory expected binding: " + k)
+        if not isinstance(receipt.get(k), str) or not receipt.get(k).strip():
+            raise VerificationError("missing mandatory receipt binding: " + k)
+    if not isinstance(expected.get("producer_id"), str) or not expected.get("producer_id"):
+        raise VerificationError("missing evidence producer identity")
     if not isinstance(receipt.get("signature"), str): raise VerificationError("missing signature")
     expected_sig = sign_payload(secret, canonical_payload(receipt))
     if not hmac.compare_digest(receipt["signature"], expected_sig): raise VerificationError("invalid receipt signature")
@@ -63,14 +88,16 @@ def verify_receipt(receipt, secret, *, expected, trusted_issuers, trusted_verifi
         raise VerificationError("verifier and issuer must be separate authorities")
     if receipt["original_execution_id"] == receipt["independent_execution_id"]:
         raise VerificationError("independent execution must be distinct")
-    for k in ("repository", "tenant_id", "cycle_id", "work_item_id", "candidate_commit", "git_tree",
-              "source_manifest_digest", "test_suite_digest", "acceptance_criteria_digest",
-              "original_execution_id", "evidence_manifest_digest", "verification_policy_revision"):
-        if expected.get(k) is not None and receipt.get(k) != expected.get(k):
+    for k in BINDINGS:
+        if receipt.get(k) != expected.get(k):
             raise VerificationError("receipt binding mismatch: " + k)
-    if receipt.get("expires_at"):
-        now_iso = now_iso or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-        if receipt["expires_at"] < now_iso: raise VerificationError("receipt expired")
+    now = _parse_ts(now_iso) if now_iso else datetime.datetime.now(datetime.timezone.utc)
+    issued = _parse_ts(receipt.get("issued_at"))
+    expires = _parse_ts(receipt.get("expires_at"))
+    if issued > now + datetime.timedelta(seconds=CLOCK_SKEW): raise VerificationError("future-dated receipt")
+    if now > expires + datetime.timedelta(seconds=CLOCK_SKEW): raise VerificationError("receipt expired")
+    if expires <= issued or (expires - issued).total_seconds() > MAX_LIFETIME:
+        raise VerificationError("receipt lifetime invalid")
     return receipt
 
 
@@ -85,7 +112,8 @@ def accept_cycle_with_receipt(conn, tenant_id, cycle_id, receipt, secret, *, exp
                            (tenant_id, cycle_id)).fetchone()
     if outcome is None or outcome["outcome"] != "ACCEPTED":
         raise VerificationError("genuine reviewer ACCEPTED outcome required")
-    exp = dict(expected or {}); exp.update({"tenant_id": tenant_id, "cycle_id": cycle_id})
+    if not isinstance(expected, dict): raise VerificationError("authoritative state required")
+    exp = dict(expected); exp.update({"tenant_id": tenant_id, "cycle_id": cycle_id})
     verify_receipt(receipt, secret, expected=exp, trusted_issuers=trusted_issuers, trusted_verifiers=trusted_verifiers)
     payload_digest = "sha256:" + hashlib.sha256(canonical_payload(receipt)).hexdigest()
     if conn.execute("SELECT receipt_id FROM collaboration_verification_receipts WHERE tenant_id=? AND payload_digest=? AND accepted_at!=''",
@@ -93,17 +121,31 @@ def accept_cycle_with_receipt(conn, tenant_id, cycle_id, receipt, secret, *, exp
         raise VerificationError("receipt replay rejected")
     if conn.execute("SELECT receipt_id FROM collaboration_verification_receipts WHERE receipt_id=?", (receipt["receipt_id"],)).fetchone():
         raise VerificationError("receipt id replay rejected")
+    # Mandatory work and evidence gates.
+    bad = conn.execute("SELECT COUNT(*) FROM collaboration_work_items WHERE tenant_id=? AND cycle_id=? AND status!='completed'", (tenant_id, cycle_id)).fetchone()[0]
+    if bad: raise VerificationError("unfinished work items remain")
+    done = conn.execute("SELECT COUNT(*) FROM collaboration_work_items WHERE tenant_id=? AND cycle_id=? AND status='completed'", (tenant_id, cycle_id)).fetchone()[0]
+    if done < 1: raise VerificationError("no completed work item evidence")
+    if conn.execute("SELECT COUNT(*) FROM collaboration_evidence WHERE tenant_id=? AND cycle_id=?", (tenant_id, cycle_id)).fetchone()[0] < 1:
+        raise VerificationError("persisted evidence required")
+    # Bind latest review to provider/model identity and no unresolved later blocks.
+    rev = conn.execute("SELECT provider_id,model_id FROM collaboration_review_outcomes WHERE tenant_id=? AND cycle_id=? ORDER BY created_at DESC,rowid DESC LIMIT 1", (tenant_id, cycle_id)).fetchone()
+    if rev is None or not (rev["provider_id"] or "").strip() or not (rev["model_id"] or "").strip():
+        raise VerificationError("review provider/model identity required")
     now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     cur = conn.execute("UPDATE collaboration_cycles SET status='completed', current_stage='completed', acceptance_status='independently_verified', updated_at=? "
                        "WHERE tenant_id=? AND id=? AND acceptance_status!='independently_verified' AND status NOT IN ('emergency_stopped','rejected','failed','paused')",
                        (now, tenant_id, cycle_id))
     if cur.rowcount != 1:
         conn.rollback(); raise VerificationError("duplicate or invalid acceptance transition")
-    conn.execute("INSERT INTO collaboration_verification_receipts (receipt_id,tenant_id,cycle_id,work_item_id,verifier_id,issuer_id,outcome,receipt_json,payload_digest,signature,issued_at,expires_at,accepted_at) "
-                 "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+    if conn.execute("SELECT receipt_id FROM collaboration_verification_receipts WHERE tenant_id=? AND issuer_id=? AND nonce=?",
+                    (tenant_id, receipt["issuer_id"], receipt["nonce"])).fetchone():
+        raise VerificationError("receipt nonce replay rejected")
+    conn.execute("INSERT INTO collaboration_verification_receipts (receipt_id,tenant_id,cycle_id,work_item_id,verifier_id,issuer_id,outcome,receipt_json,payload_digest,signature,issued_at,expires_at,accepted_at,nonce) "
+                 "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                  (receipt["receipt_id"], tenant_id, cycle_id, receipt.get("work_item_id", ""), receipt["verifier_id"],
                   receipt["issuer_id"], receipt["outcome"], json.dumps(receipt, sort_keys=True), payload_digest,
-                  receipt["signature"], receipt["issued_at"], receipt.get("expires_at", ""), now))
+                  receipt["signature"], receipt["issued_at"], receipt.get("expires_at", ""), now, receipt["nonce"]))
     collab._event(conn, tenant_id, cycle_id, "independent_acceptance", {"receipt_id": receipt["receipt_id"],
                   "verifier_id": receipt["verifier_id"], "issuer_id": receipt["issuer_id"], "actor": actor,
                   "payload_digest": payload_digest})

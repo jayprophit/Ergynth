@@ -12,7 +12,8 @@ class VerificationAuthorityTests(unittest.TestCase):
         ctrl.start(self.c, "t1", self.cyc["id"])
         self.work = ac._create_work_item(self.c, "t1", self.cyc["id"], "", {"capability": "engineering", "instruction": "x", "requirement_ids": []})
         self.secret = b"verifier-secret-key-0123456789abcdef"
-        self.expected = {"repository": "jayprophit/Ergynth", "work_item_id": self.work, "candidate_commit": "a" * 64,
+        # schema test handled elsewhere
+        self.expected = {"repository": "jayprophit/Ergynth", "tenant_id": "t1", "cycle_id": self.cyc["id"], "work_item_id": self.work, "candidate_commit": "a" * 64,
                          "git_tree": "b" * 64, "source_manifest_digest": "sha256:" + "c" * 64,
                          "test_suite_digest": "sha256:" + "d" * 64, "acceptance_criteria_digest": "sha256:" + "e" * 64,
                          "original_execution_id": "run-1", "evidence_manifest_digest": "sha256:" + "f" * 64,
@@ -32,6 +33,9 @@ class VerificationAuthorityTests(unittest.TestCase):
         return va.issue_receipt(self.secret, **args)
 
     def accept_review(self):
+        self.c.execute("UPDATE collaboration_work_items SET status='completed' WHERE tenant_id='t1' AND id=?", (self.work,))
+        ac.record_evidence(self.c, "t1", self.cyc["id"], kind="worker_result", reference="docs/evidence/test.json", digest="sha256:" + "f" * 64)
+        self.c.commit()
         content = json.dumps({"decision": "approve", "instructions": ["Verified"], "findings": ["ok"], "evidence_checked": True, "summary": "ok", "next_tasks": []})
         ctrl.record_review_outcome(self.c, "t1", self.cyc["id"], outcome="ACCEPTED", payload={"content": content}, provider_id="p", model_id="m", reviewer_id="rev")
 

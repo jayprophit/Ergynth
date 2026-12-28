@@ -1,0 +1,29 @@
+{
+ "credential_value_recorded": false,
+ "fixes": {
+  "S133-F001": "all mandatory receipt bindings required in authoritative expected state and receipt; missing/empty rejected",
+  "S133-F002": "acceptance requires latest review provider_id/model_id identity plus ACCEPTED outcome, completed work items and persisted evidence",
+  "S133-F003": "strict ISO timestamp parsing, mandatory expiry (issued default 1h), max lifetime 86400s, clock skew 300s, future/expired rejection",
+  "S133-F005": "acceptance requires all work items completed, at least one completed, persisted evidence, review provider/model/outcome",
+  "S133-F007": "migration 041 nonce unique per tenant/issuer and payload replay check; nonce inserted"
+ },
+ "generated_at": "2026-12-28T05:52:16Z",
+ "next": [
+  "Implement asymmetric or protected external verifier signing authority and execute real independent verifier workflow",
+  "Connect acceptance API with server-side trusted config only",
+  "Fix remote workflow source tree/checkout verification, per-test outcomes and fail-closed upload",
+  "Run first qualified live cycle"
+ ],
+ "not_fixed": [
+  "S133-F004 asymmetric signing (still HMAC symmetric; public/private separation not implemented)",
+  "S133-F006 explicit BEGIN IMMEDIATE concurrency wrapper not fully journaled, conditional update + unique constraints only",
+  "production acceptance API route not added",
+  "remote evidence F001/F002/F003/F005/F006 not fully fixed",
+  "independent verifier workflow/receipt not executed"
+ ],
+ "schema": "ergynth.stage134.verification-hardening/1",
+ "schema_version": 41,
+ "spend_gbp": 0,
+ "status": "S133_DEFECTS_PARTIALLY_REMEDIATED_TESTS_PASSED_LIVE_VERIFIER_NOT_RUN",
+ "tests": "3/3 verification authority tests passed"
+}
