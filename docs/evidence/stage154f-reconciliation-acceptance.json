@@ -1,0 +1,57 @@
+{
+ "counters": {
+  "autonomous_engineering_cycles": "0/2",
+  "collaboration_cycles": "0/3",
+  "production_attested_acceptance": "0/1"
+ },
+ "credential_value_recorded": false,
+ "generated_at": "2026-12-28T12:56:36Z",
+ "open_gaps": [
+  "044 table has no active runtime consumer; documented compatibility-only/superseded by 043 independent execution records",
+  "explicit fresh/v42/v43 upgrade migration matrix not yet automated in dedicated test",
+  "actual independent attestation -> production acceptance cycle not executed (0/3 collaboration, 0/2 autonomous)",
+  "native controller publication/CI repair persistent self-building/business operation outstanding"
+ ],
+ "preservation_matrix": [
+  {
+   "canonical": "server/attestation_verifier.py + server/attestation_guard.py sealed snapshots/guard execution",
+   "classification": "superseded_by_stronger",
+   "nested": "Ergynth-main/server/attestation_verifier.py"
+  },
+  {
+   "canonical": "server/keyless_acceptance.py register_independent_execution + collaboration_independent_executions (043) atomic consumption; 044 table preserved compatibility-only/no active consumer",
+   "classification": "superseded",
+   "nested": "Ergynth-main/server/keyless_acceptance.py functions using collaboration_verification_requests"
+  },
+  {
+   "canonical": "server/migrations/044_verification_requests.sql",
+   "classification": "preserved_renumbered",
+   "nested": "Ergynth-main/server/migrations/043_verification_requests.sql"
+  },
+  {
+   "canonical": [
+    "server/tests/test_stage146_attestation_adapter.py",
+    "server/tests/test_stage148_keyless_acceptance.py",
+    "server/tests/test_attestation_boundary.py"
+   ],
+   "classification": "superseded_by_equivalent_stronger_tests",
+   "nested": "Ergynth-main/server/tests/test_stage151_security_remediation.py"
+  },
+  {
+   "canonical": "docs/evidence/stage151b-security-remediation.json",
+   "classification": "preserved",
+   "nested": "Ergynth-main/docs/evidence/stage151b-security-remediation.json"
+  }
+ ],
+ "published": {
+  "main_ci": "8/8 passed independently verified",
+  "main_commit": "e37af38f2b77dd4010e651d5d5d21c3240a98d1bd41e181826273e0bd351722f",
+  "nested_directory_removed": true,
+  "pr49_candidate": "eaae29931d219bbe4a96dd23e17a90cd7287cae1860ac809c81d32521ffd1735",
+  "pr49_ci": "3/3 passed independently verified",
+  "pr_merge_note": "main tree published by trusted commit because PAT lacked PR write and built-in API serialized body as string; PR metadata remains open",
+  "tree": "e50b7f2672e9792c0a0fb2ff89410ed6c983b332d378424ffee2131bf5e633bb"
+ },
+ "schema": "ergynth.stage154f.reconciliation-acceptance/1",
+ "spend_gbp": 0
+}
