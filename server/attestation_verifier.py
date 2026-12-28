@@ -9,6 +9,7 @@ from pathlib import Path
 
 MAX_SUBJECT = 16 * 1024 * 1024
 MAX_OUTPUT = 4 * 1024 * 1024
+MAX_EXECUTABLE = 256 * 1024 * 1024
 
 
 class AttestationError(RuntimeError):
@@ -34,7 +35,7 @@ def _sha256_file(path):
     with open(path, "rb") as fh:
         for chunk in iter(lambda: fh.read(65536), b""):
             size += len(chunk)
-            if size > 16 * 1024 * 1024: raise AttestationError("executable exceeds size bound")
+            if size > MAX_EXECUTABLE: raise AttestationError("executable exceeds size bound")
             h.update(chunk)
     return h.hexdigest()
 
@@ -122,7 +123,7 @@ def verify_attestation(subject_path, *, policy, runner=subprocess.run, gh_path=N
         att = entry.get("attestation")
         try:
             payload_b64 = att["bundle"]["dsseEnvelope"]["payload"]
-            statement = _strict_json(base64.b64decode(payload_b64).decode("utf-8"))
+            statement = _strict_json(base64.b64decode(payload_b64, validate=True).decode("utf-8"))
             if statement.get("predicateType") != policy["expected_predicate_type"]:
                 raise AttestationError("attestation predicate type mismatch")
         except AttestationError:
