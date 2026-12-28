@@ -33,7 +33,7 @@ class KeylessAcceptanceTests(unittest.TestCase):
         with open(self.subject_path, "w") as f: json.dump(self.subject, f)
         self.policy = {"repository": "jayprophit/Ergynth", "signer_workflow": "jayprophit/Ergynth/.github/workflows/stage143-keyless-verifier.yml",
             "signer_revision": "226a30cfdf6cf3304a7f34cc375ef00925f1940d17d265eb31c16da0f1cabe9b",
-            "allowed_issuers": ["https://token.actions.githubusercontent.com"], "subject_digest": "placeholder",
+            "allowed_issuers": ["https://token.actions.githubusercontent.com"], "allowed_runner_environments": ["github-hosted"], "subject_digest": "placeholder",
             "verifier_id": "verifier", "issuer_id": "github-oidc", "required_tests": ["t1"], "required_security": ["s1"]}
 
     def tearDown(self):

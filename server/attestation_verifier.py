@@ -51,6 +51,9 @@ def verify_attestation(subject_path, *, policy, runner=subprocess.run, gh_path="
     issuers = policy.get("allowed_issuers")
     if not isinstance(issuers, list) or not issuers or any(not isinstance(x, str) or not x for x in issuers):
         raise AttestationError("policy allowed_issuers required")
+    runners = policy.get("allowed_runner_environments")
+    if not isinstance(runners, list) or not runners or any(not isinstance(x, str) or not x for x in runners):
+        raise AttestationError("policy allowed_runner_environments required")
     p = Path(subject_path)
     if p.is_symlink() or not p.is_file():
         raise AttestationError("subject file missing or unsafe")
@@ -72,10 +75,16 @@ def verify_attestation(subject_path, *, policy, runner=subprocess.run, gh_path="
     if not clean_env["GH_TOKEN"]:
         raise AttestationUnavailable("GH_TOKEN unavailable")
     out = _run_gh(argv, runner=runner, timeout=60, env=clean_env)
+    def _no_dupes(pairs):
+        d = {}
+        for k, v in pairs:
+            if k in d: raise ValueError("duplicate JSON key: " + str(k))
+            d[k] = v
+        return d
     try:
-        parsed = json.loads(out)
+        parsed = json.loads(out, object_pairs_hook=_no_dupes)
     except Exception:
-        raise AttestationError("gh output is not valid JSON")
+        raise AttestationError("gh output is not valid JSON or contains duplicate keys")
     if not isinstance(parsed, list) or not parsed:
         raise AttestationError("gh returned no verification results")
     verified = []
@@ -102,8 +111,11 @@ def verify_attestation(subject_path, *, policy, runner=subprocess.run, gh_path="
             raise AttestationError("signer workflow revision mismatch")
         if cert.get("sourceRepositoryURI") != expected_repo_uri or cert.get("githubWorkflowRepository") != repo:
             raise AttestationError("repository identity mismatch")
-        if cert.get("runnerEnvironment") not in ("github-hosted", "self-hosted"):
-            raise AttestationError("unexpected runner environment")
+        if cert.get("runnerEnvironment") not in runners:
+            raise AttestationError("runner environment not permitted by policy")
+        expected_run = policy.get("expected_run_invocation_uri")
+        if expected_run and cert.get("runInvocationURI") != expected_run:
+            raise AttestationError("run invocation identity mismatch")
         verified.append({
             "subject_digest": actual_digest,
             "signer_workflow_uri": san,
