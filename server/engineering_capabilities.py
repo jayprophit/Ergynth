@@ -39,6 +39,8 @@ CHECKPOINT_DIR = ".aetherius/checkpoints"
 MAX_INPUT_BYTES = 400_000
 MAX_FILE_BYTES = 250_000
 MAX_DISCOVER_FILES = 500
+MAX_SANDBOX_FILES = 2000
+MAX_SANDBOX_BYTES = 50 * 1024 * 1024
 SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", ".aetherius", ".pytest_cache"}
 TEST_FILE_PATTERNS = (re.compile(r"^test_.*\.py$"), re.compile(r"^.*_test\.py$"), re.compile(r"^.*\.test\.(js|ts|tsx)$"))
 
@@ -338,6 +340,48 @@ def _validate_test_argv(argv):
     return cleaned
 
 
+_CREDENTIAL_PATTERNS = (".env", ".env.*", "*.pem", "*.key", "*.p12", "*.pfx", "id_rsa*", "id_ed25519*",
+                        "credentials", "credentials.*", "secrets.json", ".netrc", ".npmrc", ".pypirc")
+
+
+def _is_credential_name(name):
+    lname = name.lower()
+    return any(fnmatch.fnmatch(lname, pat) for pat in _CREDENTIAL_PATTERNS)
+
+
+def _isolation_required():
+    return os.environ.get("ERG_CAP_REQUIRE_ISOLATION", "1") != "0"
+
+
+def _copy_selected(src, dst, stats):
+    """Explicit-safety copy: never follows symlinks, skips credential-shaped names."""
+    if os.path.islink(src):
+        stats["symlinks_skipped"] += 1
+        return True
+    if _is_credential_name(os.path.basename(src)):
+        stats["excluded_credentials"] += 1
+        return True
+    if os.path.isdir(src):
+        os.makedirs(dst, exist_ok=True)
+        for entry in sorted(os.listdir(src)):
+            sp = os.path.join(src, entry)
+            if entry in SKIP_DIRS:
+                stats["excluded_dirs"] += 1
+                continue
+            if not _copy_selected(sp, os.path.join(dst, entry), stats):
+                return False
+        return True
+    if os.path.isfile(src):
+        size = os.path.getsize(src)
+        stats["files"] += 1
+        stats["bytes"] += size
+        if stats["files"] > MAX_SANDBOX_FILES or stats["bytes"] > MAX_SANDBOX_BYTES:
+            return False
+        shutil.copyfile(src, dst)
+        return True
+    return True
+
+
 _BWRAP_PROBE = {}
 
 
@@ -383,6 +427,14 @@ def _limit_child(timeout):
             resource.setrlimit(resource.RLIMIT_CPU, (int(timeout) + 1, int(timeout) + 2))
             resource.setrlimit(resource.RLIMIT_FSIZE, (50 * 1024 * 1024, 50 * 1024 * 1024))
             resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+            try:
+                resource.setrlimit(resource.RLIMIT_NOFILE, (64, 128))
+            except Exception:
+                pass
+            try:
+                resource.setrlimit(resource.RLIMIT_NPROC, (128, 256))
+            except Exception:
+                pass
             soft, hard = resource.getrlimit(resource.RLIMIT_AS)
             cap = 2 * 1024 * 1024 * 1024
             resource.setrlimit(resource.RLIMIT_AS, (min(cap, hard) if hard != resource.RLIM_INFINITY else cap,
@@ -424,25 +476,46 @@ def _test_execute(root, payload, limits):
     python = shutil.which("python3") or shutil.which("python") or sys.executable
     if not python:
         raise CapabilityError("python interpreter not available", "execution_unavailable")
+    bwrap = _sandbox_available()
+    if bwrap is None and _isolation_required():
+        return {"status": "isolation_unavailable", "exit_code": None, "verified": False,
+                "error_code": "isolation_unavailable", "executed": False,
+                "stdout_tail": "", "stderr_tail": "",
+                "duration_ms": 0, "argv_sha256": _sha_bytes(_canon(argv)),
+                "sandbox": {"mode": "none", "network": "not_isolated", "workspace": "none",
+                            "required_isolation": True,
+                            "note": "fail-closed: bubblewrap isolation unavailable and ERG_CAP_REQUIRE_ISOLATION is enabled"}}
+    include = payload.get("include_paths")
+    if include is not None:
+        if not isinstance(include, list) or not include or len(include) > 100 or any(
+                not isinstance(x, str) or not x or x.startswith("/") or "\\" in x or ".." in Path(x).parts for x in include):
+            raise CapabilityError("include_paths must be safe relative paths", "invalid_request")
     sandbox = tempfile.mkdtemp(prefix="erg-cap-sandbox-")
     try:
-        for entry in os.listdir(root):
-            if entry in SKIP_DIRS or entry in (".env",):
-                continue
-            src = root / entry
-            dst = os.path.join(sandbox, entry)
-            try:
-                if src.is_dir() and not src.is_symlink():
-                    shutil.copytree(src, dst, symlinks=False,
-                                    ignore=shutil.ignore_patterns(*SKIP_DIRS))
-                elif src.is_file() and not src.is_symlink():
-                    shutil.copy2(src, dst)
-            except OSError:
-                continue
+        stats = {"files": 0, "bytes": 0, "symlinks_skipped": 0, "excluded_credentials": 0,
+                 "excluded_dirs": 0}
+        selected = []
+        if include is not None:
+            for rel in include:
+                candidate = _rel_path(root, rel)
+                if candidate.exists():
+                    selected.append(candidate)
+        else:
+            selected = [root / entry for entry in sorted(os.listdir(root))]
+        for src in selected:
+            dest = os.path.join(sandbox, src.relative_to(root).as_posix())
+            if not _copy_selected(str(src), dest, stats):
+                shutil.rmtree(sandbox, ignore_errors=True)
+                return {"status": "sandbox_limit_exceeded", "exit_code": None, "verified": False,
+                        "error_code": "sandbox_limit_exceeded", "executed": False,
+                        "stdout_tail": "", "stderr_tail": "",
+                        "duration_ms": 0, "argv_sha256": _sha_bytes(_canon(argv)),
+                        "sandbox": {"mode": "none", "network": "not_isolated", "workspace": "none",
+                                    "limits": {"max_files": MAX_SANDBOX_FILES, "max_bytes": MAX_SANDBOX_BYTES},
+                                    "stats": stats, "required_isolation": _isolation_required()}}
         env = {"PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": sandbox, "TMPDIR": sandbox,
                "PYTHONDONTWRITEBYTECODE": "1", "LANG": "C.UTF-8",
                "ERG_CAP_SANDBOX": "1"}
-        bwrap = _sandbox_available()
         mode = "bwrap" if bwrap else "workspace-copy+rlimit+process-group"
         if bwrap:
             cmd = _bwrap_argv(bwrap, sandbox, python, argv)
@@ -478,7 +551,11 @@ def _test_execute(root, payload, limits):
         sandbox_info = {"mode": mode, "network": "isolated" if bwrap else "not_isolated",
                         "workspace": "copy", "git_dir_absent": not os.path.isdir(os.path.join(sandbox, ".git")),
                         "aetherius_state_absent": not os.path.isdir(os.path.join(sandbox, ".aetherius")),
-                        "writes_contained": True}
+                        "writes_contained": True, "explicit_selection": include is not None,
+                        "files_copied": stats["files"], "bytes_copied": stats["bytes"],
+                        "symlinks_skipped": stats["symlinks_skipped"],
+                        "excluded_credentials": stats["excluded_credentials"],
+                        "required_isolation": _isolation_required()}
         if timed_out:
             return {"status": "timeout", "exit_code": None, "verified": False,
                     "stdout_tail": (out or "")[-2000:], "stderr_tail": (err or "")[-2000:],

@@ -126,7 +126,7 @@ class EngineeringCapabilityTests(unittest.TestCase):
             self.assertEqual(r["error"]["code"], "permission_denied")
         r = self.call("engineering.test_execute", {"argv": ["python3", "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"], "timeout_seconds": 30})
         self.assertTrue(r["ok"])
-        self.assertIn(r["result"]["status"], ("passed", "failed", "execution_unavailable", "timeout"))
+        self.assertIn(r["result"]["status"], ("passed", "failed", "execution_unavailable", "isolation_unavailable", "timeout"))
         if r["result"]["status"] == "execution_unavailable":
             self.assertEqual(r["result"]["error_code"], "processes_unsupported")
 

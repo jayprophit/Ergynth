@@ -25,9 +25,13 @@ class IsolationTests(unittest.TestCase):
         probe = ec.dispatch("engineering.test_execute",
                             {"argv": ["python3", "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"],
                              "timeout_seconds": 30}, root=str(self.root))
-        if probe.get("ok") and probe["result"].get("status") == "execution_unavailable":
-            self.skipTest("child processes unavailable on this platform: " + probe["result"].get("error_code", ""))
         self.assertTrue(probe.get("ok"), probe)
+        self.can_exec = probe["result"].get("status") not in ("execution_unavailable", "isolation_unavailable")
+        self.probe_status = probe["result"].get("status")
+
+    def _require_exec(self):
+        if not self.can_exec:
+            self.skipTest("child execution/isolation unavailable on this platform: " + str(self.probe_status))
 
     def tearDown(self):
         self.td.cleanup()
@@ -51,6 +55,7 @@ class IsolationTests(unittest.TestCase):
         return out["result"]
 
     def test_sandbox_mode_reported_and_tests_pass(self):
+        self._require_exec()
         r = self.run_tests()
         self.assertEqual(r["status"], "passed")
         self.assertIn("mode", r["sandbox"])
@@ -58,6 +63,7 @@ class IsolationTests(unittest.TestCase):
         self.assertTrue(r["sandbox"]["workspace"] == "copy")
 
     def test_writes_contained_in_sandbox_copy(self):
+        self._require_exec()
         (self.root / "tests" / "test_write.py").write_text(
             "import os, unittest\nclass T(unittest.TestCase):\n    def test_write(self):\n"
             "        open('leak.txt', 'w').write('x')\n        self.assertTrue(os.path.exists('leak.txt'))\n",
@@ -71,6 +77,7 @@ class IsolationTests(unittest.TestCase):
             os.unlink(self.root / "tests" / "test_write.py")
 
     def test_secret_environment_not_exposed_to_child(self):
+        self._require_exec()
         sentinel = "sentinel-secret-value-" + str(random.randint(1000, 9999))
         (self.root / "tests" / "test_env.py").write_text(
             "import os, unittest\nclass T(unittest.TestCase):\n    def test_env(self):\n"
@@ -88,6 +95,7 @@ class IsolationTests(unittest.TestCase):
             os.unlink(self.root / "tests" / "test_env.py")
 
     def test_git_and_aetherius_state_excluded_from_sandbox(self):
+        self._require_exec()
         (self.root / ".git").mkdir()
         (self.root / ".git" / "config").write_text("secret-config", encoding="utf-8")
         (self.root / ".aetherius" / "checkpoints").mkdir(parents=True)
@@ -107,6 +115,7 @@ class IsolationTests(unittest.TestCase):
             os.unlink(self.root / "tests" / "test_excluded.py")
 
     def test_timeout_terminates_process_tree(self):
+        self._require_exec()
         (self.root / "tests" / "test_hang.py").write_text(
             "import subprocess, sys, time, unittest\nclass T(unittest.TestCase):\n    def test_hang(self):\n"
             "        subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'])\n"
@@ -125,6 +134,7 @@ class IsolationTests(unittest.TestCase):
             os.unlink(self.root / "tests" / "test_hang.py")
 
     def test_network_isolation_when_bwrap_active(self):
+        self._require_exec()
         (self.root / "tests" / "test_net.py").write_text(
             "import socket, unittest\nclass T(unittest.TestCase):\n    def test_net(self):\n"
             "        s = socket.socket()\n        s.settimeout(3)\n"
@@ -147,6 +157,96 @@ class IsolationTests(unittest.TestCase):
             r = ec.dispatch("engineering.test_execute", {"argv": argv}, root=str(self.root))
             self.assertFalse(r.get("ok"), argv)
             self.assertEqual(r["error"]["code"], "permission_denied")
+
+    def test_fail_closed_when_isolation_unavailable(self):
+        old = os.environ.get("ERG_CAP_REQUIRE_ISOLATION")
+        os.environ["ERG_CAP_REQUIRE_ISOLATION"] = "1"
+        try:
+            import unittest.mock as mock
+            with mock.patch.object(ec, "_sandbox_available", return_value=None):
+                out = ec.dispatch("engineering.test_execute",
+                                  {"argv": ["python3", "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"]},
+                                  root=str(self.root))
+            self.assertTrue(out.get("ok"), out)
+            r = out["result"]
+            self.assertEqual(r["status"], "isolation_unavailable")
+            self.assertFalse(r["executed"])
+            self.assertFalse(r["verified"])
+            self.assertEqual(r["sandbox"]["mode"], "none")
+            self.assertTrue(r["sandbox"]["required_isolation"])
+        finally:
+            if old is None:
+                os.environ.pop("ERG_CAP_REQUIRE_ISOLATION", None)
+            else:
+                os.environ["ERG_CAP_REQUIRE_ISOLATION"] = old
+
+    def test_explicit_input_selection_and_credential_exclusion(self):
+        self._require_exec()
+        (self.root / ".env").write_text("SECRET_TOKEN=abc", encoding="utf-8")
+        (self.root / "server.pem").write_text("-----BEGIN PRIVATE KEY-----", encoding="utf-8")
+        (self.root / "extra").mkdir()
+        (self.root / "extra" / "data.txt").write_text("extra-data", encoding="utf-8")
+        (self.root / "tests" / "test_selection.py").write_text(
+            "import os, unittest\nclass T(unittest.TestCase):\n    def test_selection(self):\n"
+            "        self.assertTrue(os.path.isdir('tests'))\n"
+            "        self.assertFalse(os.path.exists('.env'))\n"
+            "        self.assertFalse(os.path.exists('server.pem'))\n"
+            "        self.assertFalse(os.path.exists('extra'))\n",
+            encoding="utf-8")
+        try:
+            out = ec.dispatch("engineering.test_execute",
+                              {"argv": ["python3", "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"],
+                               "timeout_seconds": 30, "include_paths": ["tests"]}, root=str(self.root))
+            self.assertTrue(out.get("ok"), out)
+            r = out["result"]
+            self.assertEqual(r["status"], "passed", r.get("stderr_tail") or r.get("stdout_tail"))
+            sb = r["sandbox"]
+            self.assertTrue(sb["explicit_selection"])
+            self.assertGreaterEqual(sb["files_copied"], 1)
+        finally:
+            for f in (".env", "server.pem"):
+                try:
+                    os.unlink(self.root / f)
+                except OSError:
+                    pass
+            shutil.rmtree(self.root / "extra", ignore_errors=True)
+            try:
+                os.unlink(self.root / "tests" / "test_selection.py")
+            except OSError:
+                pass
+
+    def test_symlink_in_workspace_skipped_not_followed(self):
+        self._require_exec()
+        outside = tempfile.TemporaryDirectory()
+        try:
+            target = Path(outside.name) / "outside.txt"
+            target.write_text("outside-secret", encoding="utf-8")
+            os.symlink(target, self.root / "link_out.txt")
+            (self.root / "tests" / "test_nolink.py").write_text(
+                "import os, unittest\nclass T(unittest.TestCase):\n    def test_nolink(self):\n"
+                "        self.assertFalse(os.path.lexists('link_out.txt'))\n", encoding="utf-8")
+            try:
+                r = self.run_tests()
+                self.assertEqual(r["status"], "passed", r.get("stderr_tail") or r.get("stdout_tail"))
+                self.assertGreaterEqual(r["sandbox"]["symlinks_skipped"], 1)
+            finally:
+                os.unlink(self.root / "link_out.txt")
+                os.unlink(self.root / "tests" / "test_nolink.py")
+        finally:
+            outside.cleanup()
+
+    def test_aggregate_input_limit_enforced(self):
+        self._require_exec()
+        import unittest.mock as mock
+        with mock.patch.object(ec, "MAX_SANDBOX_FILES", 1):
+            out = ec.dispatch("engineering.test_execute",
+                              {"argv": ["python3", "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"]},
+                              root=str(self.root))
+        self.assertTrue(out.get("ok"), out)
+        r = out["result"]
+        self.assertEqual(r["status"], "sandbox_limit_exceeded")
+        self.assertFalse(r["executed"])
+        self.assertEqual(r["error_code"], "sandbox_limit_exceeded")
 
 
 if __name__ == "__main__":
