@@ -1,0 +1,27 @@
+{
+ "credential_value_recorded": false,
+ "fixes": {
+  "S134-F001 partial": "requires latest ACCEPTED outcome with provider/model/reviewer and matching processed provider-bound review_response message",
+  "S134-F002/F006": "accept_cycle_with_receipt now uses BEGIN IMMEDIATE, validates all state/receipt/gates/nonces before write, inserts receipt then guarded status update/audit, commits once, rolls back on every failure; replay/insertion failure leaves no partial acceptance",
+  "S134-F004 partial": "requires persisted evidence digest matching expected evidence_manifest_digest plus completed work items",
+  "S134-F007": "strict commit/tree 64-hex, sha256 digest, identity and nonce format validation"
+ },
+ "generated_at": "2026-12-28T05:58:45Z",
+ "next": [
+  "Asymmetric signer/verifier authority + protected public key registry",
+  "Production acceptance API resolving persisted expected state and trusted config",
+  "Execute real independent verifier workflow and submit receipt",
+  "Fix remote workflow evidence/quarantine and adaptive operations; qualify first cycle"
+ ],
+ "schema": "ergynth.stage135.acceptance-hardening/1",
+ "spend_gbp": 0,
+ "status": "ATOMIC_ACCEPTANCE_AND_GATES_IMPLEMENTED_TESTS_PASSED_LIVE_VERIFIER_NOT_RUN",
+ "still_outstanding": [
+  "S134-F003 caller-supplied expected state/trusted authorities (not internal protected config)",
+  "S134-F005 symmetric HMAC (no asymmetric signing authority)",
+  "genuine inference cryptographically proven binding not implemented",
+  "actual independent verifier workflow/receipt and production acceptance API not executed",
+  "adaptive correction, remote evidence hardening, 3 qualified cycles, publication/CI repair"
+ ],
+ "tests": "4/4 verification authority tests passed including atomic rollback injection"
+}

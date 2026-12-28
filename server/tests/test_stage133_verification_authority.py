@@ -90,4 +90,20 @@ class VerificationAuthorityTests(unittest.TestCase):
                                          trusted_issuers=["trust-authority"], trusted_verifiers=["verifier-service"])
 
 
+    def test_atomic_rollback_on_receipt_nonce_replay_leaves_no_partial_acceptance(self):
+        self.accept_review()
+        r = self.receipt()
+        # Pre-existing receipt row with same receipt_id but different nonce causes insertion failure after all checks.
+        self.c.execute("INSERT INTO collaboration_verification_receipts (receipt_id,tenant_id,cycle_id,work_item_id,verifier_id,issuer_id,outcome,receipt_json,payload_digest,signature,issued_at,expires_at,accepted_at,nonce) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                       (r["receipt_id"], "t1", self.cyc["id"], self.work, "verifier-service", "trust-authority", "passed", "{}", "sha256:" + "1" * 64, r["signature"], r["issued_at"], r["expires_at"], "", "f" * 24))
+        self.c.commit()
+        with self.assertRaises(va.VerificationError):
+            va.accept_cycle_with_receipt(self.c, "t1", self.cyc["id"], r, self.secret, expected=self.expected,
+                                         trusted_issuers=["trust-authority"], trusted_verifiers=["verifier-service"])
+        cyc = ac.get_cycle(self.c, "t1", self.cyc["id"])
+        self.assertNotEqual(cyc["acceptance_status"], "independently_verified")
+        self.assertEqual(self.c.execute("SELECT COUNT(*) FROM collaboration_verification_receipts WHERE tenant_id='t1'").fetchone()[0], 1)
+        self.assertEqual(self.c.execute("SELECT COUNT(*) FROM collaboration_events WHERE tenant_id='t1' AND event='independent_acceptance'").fetchone()[0], 0)
+
+
 if __name__ == "__main__": unittest.main()
