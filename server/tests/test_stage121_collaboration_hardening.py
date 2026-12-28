@@ -26,7 +26,7 @@ class HardeningTests(unittest.TestCase):
                        ("{}", "sha256:" + __import__("hashlib").sha256(b"{}").hexdigest(), chk["checkpoint_id"]))
         self.c.commit()
         with self.assertRaises(h.HardeningError): h.recover_authenticated(self.c, "t1", self.cyc["id"])
-        with self.assertRaises(h.HardeningError): h.recover_authenticated(self.c, "t2", self.cyc["id"])
+        with self.assertRaises(LookupError): h.recover_authenticated(self.c, "t2", self.cyc["id"])
 
     def test_budget_reservation_idempotency_atomic_limit_and_release(self):
         r1 = h.reserve_budget(self.c, "t1", self.cyc["id"], 6, "k1")

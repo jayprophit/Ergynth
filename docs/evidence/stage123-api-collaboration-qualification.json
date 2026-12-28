@@ -1,0 +1,133 @@
+{
+ "bugs_found_and_fixed": [
+  "POST /ai-collaboration/cycles returned 409 unless protocols endpoint was called first; now auto-registers Improved Development Loop",
+  "cross-tenant recover leaked validation difference; now checks cycle ownership first and returns 404"
+ ],
+ "credential_value_recorded": false,
+ "generated_at": "2026-12-28T04:25:34Z",
+ "next": [
+  "lease expiry/heartbeat/fencing and API tests for expiry",
+  "live reviewer adapter integration",
+  "durable controller",
+  "three genuine cycles"
+ ],
+ "not_claimed": [
+  "live provider reviewer",
+  "worker process termination/provider cancellation",
+  "lease expiry/heartbeat/fencing",
+  "three live cycles",
+  "Mission Control UI",
+  "auto controller"
+ ],
+ "production_integration_matrix": {
+  "GET /ai-collaboration/protocols": [
+   "auth",
+   "tenant",
+   "read"
+  ],
+  "GET messages/events/inbox": [
+   "auth",
+   "tenant",
+   "bounded output"
+  ],
+  "GET/POST /ai-collaboration/cycles": [
+   "auth",
+   "tenant",
+   "write role",
+   "validation",
+   "idempotency",
+   "protocol auto-registration"
+  ],
+  "POST budget-reserve": [
+   "auth",
+   "tenant",
+   "write role",
+   "atomic limit",
+   "idempotency"
+  ],
+  "POST budget-settle": [
+   "auth",
+   "tenant",
+   "write role",
+   "no duplicate settlement/refund"
+  ],
+  "POST checkpoint": [
+   "auth",
+   "tenant",
+   "write role",
+   "HMAC authentication"
+  ],
+  "POST lease-acquire": [
+   "auth",
+   "tenant",
+   "write role",
+   "worker identity validation",
+   "cycle state",
+   "duplicate lease denial"
+  ],
+  "POST lease-release": [
+   "auth",
+   "tenant",
+   "write role",
+   "lease token validation"
+  ],
+  "POST pause/resume/emergency-stop": [
+   "auth",
+   "tenant",
+   "write role",
+   "cycle state",
+   "effective cancellations/lease revocation",
+   "audit"
+  ],
+  "POST recover": [
+   "auth",
+   "tenant",
+   "write role",
+   "HMAC/digest validation",
+   "cross-tenant 404"
+  ],
+  "POST report": [
+   "auth",
+   "tenant",
+   "write role",
+   "cycle dispatchability check"
+  ],
+  "POST review": [
+   "auth",
+   "tenant",
+   "write role",
+   "cycle dispatchability",
+   "strict instruction validation",
+   "duplicate idempotency"
+  ]
+ },
+ "schema": "ergynth.stage123.api-collaboration-qualification/1",
+ "spend_gbp": 0,
+ "stage122_ci": {
+  "checks": "14/14 green, 0 failed, 0 pending",
+  "commit": "dcfaf8ebf5da3c42ee1482068c902f5350dd8eac9e37f005fa17adcf029ade45"
+ },
+ "status": "API_INTEGRATION_TESTS_PASSED_PRODUCTION_BUGS_FIXED",
+ "test_coverage": [
+  "valid paths",
+  "missing/invalid/logged-out auth",
+  "cross-tenant read and all mutations",
+  "invalid payloads",
+  "invalid capabilities",
+  "unsafe instructions",
+  "duplicate idempotency",
+  "budget exhaustion/negative amount",
+  "duplicate settlement/refund",
+  "invalid worker identity",
+  "invalid lease token",
+  "duplicate lease",
+  "tampered checkpoint",
+  "paused/terminal/emergency-stopped rejection",
+  "inbox recipient validation"
+ ],
+ "tests": {
+  "api": "8/8 stage123 API tests passed",
+  "combined": "22/22 passed",
+  "regression": "14/14 stage120+121 tests passed"
+ }
+}

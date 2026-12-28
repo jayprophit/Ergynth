@@ -118,6 +118,7 @@ def authenticated_checkpoint(conn, tenant_id, cycle_id, note=""):
 
 
 def recover_authenticated(conn, tenant_id, cycle_id):
+    _require_cycle(conn, tenant_id, cycle_id)
     row = conn.execute(
         "SELECT * FROM collaboration_checkpoints WHERE tenant_id=? AND cycle_id=? ORDER BY seq DESC LIMIT 1",
         (tenant_id, cycle_id)).fetchone()

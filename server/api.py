@@ -269,6 +269,7 @@ class Api:
                     if method == "POST":
                         if user["role"] not in WRITE_ROLES: return err(403, "forbidden", "Your role cannot create collaboration cycles")
                         try:
+                            collab.ensure_improved_development_loop(conn)
                             out = collab.create_cycle(conn, user["tenant_id"], self._s(data, "objective", 10000),
                                 reviewer_id=self._s(data, "reviewer_id", 300), executor_id=self._s(data, "executor_id", 300),
                                 project_id=str(data.get("project_id", "")), repository_id=str(data.get("repository_id", "")),
@@ -296,12 +297,18 @@ class Api:
                         if user["role"] not in WRITE_ROLES: return err(403, "forbidden", "Your role cannot modify collaboration cycles")
                         try:
                             if action == "report":
+                                cyc_now = collab.get_cycle(conn, user["tenant_id"], cid)
+                                if cyc_now["status"] in ("completed", "rejected", "failed", "emergency_stopped", "paused"):
+                                    return err(409, "cycle_not_dispatchable", "Cycle is not dispatchable")
                                 out = collab.build_review_report(conn, user["tenant_id"], cid, summary=str(data.get("summary", "")),
                                     test_evidence=data.get("test_evidence"), ci_status=data.get("ci_status"),
                                     changed_paths=data.get("changed_paths"), open_blockers=data.get("open_blockers"),
                                     evidence_refs=data.get("evidence_refs"))
                                 conn.commit(); return 201, {"data": out}
                             if action == "review":
+                                cyc_now = collab.get_cycle(conn, user["tenant_id"], cid)
+                                if cyc_now["status"] in ("completed", "rejected", "failed", "emergency_stopped", "paused"):
+                                    return err(409, "cycle_not_dispatchable", "Cycle is not dispatchable")
                                 hard.validate_instruction(self._s(data, "content", 200000))
                                 out = collab.record_review_response(conn, user["tenant_id"], cid,
                                     parent_message_id=self._s(data, "parent_message_id", 300), content=self._s(data, "content", 200000),
