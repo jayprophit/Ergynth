@@ -1,0 +1,4569 @@
+{
+  "schema": "ergynth.owner-capability-expansion/v1",
+  "version": "1.0.0",
+  "created_at": "2026-12-28",
+  "source_reference": "Owner requirement expansion: Analyse de site web + autonomous capital management addendum (28 December 2026)",
+  "relationship_to_locked_registries": {
+    "ergynth_registry": "separate locked 630 requirement registry; unchanged",
+    "ecosystem_registry": "separate original 620 programme; unchanged",
+    "rule": "do not combine denominators or inflate completion"
+  },
+  "global_constraints": [
+    "additional expenditure GBP 0",
+    "real-money trading/transfers/withdrawals/custody disabled until separately authorised",
+    "never expose provider secrets or private keys to models",
+    "preserve AGPL/MIT/third-party rights",
+    "AI cannot approve self or increase own capital permissions"
+  ],
+  "families": [
+    {
+      "id": "EXP-CLOUD",
+      "title": "Aetherius Cloud (LNVPS-inspired)",
+      "canonical_project": "Aetherius-OS",
+      "child_count": 8
+    },
+    {
+      "id": "EXP-NETWORK",
+      "title": "Aetherius Network (Nostr-inspired)",
+      "canonical_project": "Aetherius-OS",
+      "child_count": 10
+    },
+    {
+      "id": "EXP-PAYMENTS",
+      "title": "Aetherius Payments (LNbits/Lightning-inspired)",
+      "canonical_project": "Aetherius-OS",
+      "child_count": 9
+    },
+    {
+      "id": "EXP-FINANCE",
+      "title": "Aetherius Finance (Nexo-inspired)",
+      "canonical_project": "Ergynth",
+      "child_count": 7
+    },
+    {
+      "id": "EXP-EXCHANGE",
+      "title": "Aetherius Exchange",
+      "canonical_project": "Ergynth",
+      "child_count": 6
+    },
+    {
+      "id": "EXP-DEX",
+      "title": "Aetherius DEX",
+      "canonical_project": "Ergynth",
+      "child_count": 6
+    },
+    {
+      "id": "EXP-FX",
+      "title": "Aetherius FX",
+      "canonical_project": "Ergynth",
+      "child_count": 5
+    },
+    {
+      "id": "EXP-MARKETS",
+      "title": "Aetherius Market Intelligence",
+      "canonical_project": "Genesis",
+      "child_count": 8
+    },
+    {
+      "id": "EXP-REWARDS",
+      "title": "Aetherius Rewards (Freebies.in research)",
+      "canonical_project": "Ergynth",
+      "child_count": 6
+    },
+    {
+      "id": "EXP-WEBOS",
+      "title": "Aetherius Web OS (orDOS-inspired)",
+      "canonical_project": "Aetherius-OS",
+      "child_count": 10
+    },
+    {
+      "id": "EXP-DEVICES",
+      "title": "Cross-device Aetherius access",
+      "canonical_project": "Aetherius-OS",
+      "child_count": 7
+    },
+    {
+      "id": "EXP-CAPITAL",
+      "title": "Autonomous Capital Management",
+      "canonical_project": "Ergynth",
+      "child_count": 15
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "EXP-CLOUD",
+      "parent": null,
+      "title": "Aetherius Cloud (LNVPS-inspired)",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "Aetherius Cloud (LNVPS-inspired) owner capability",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P24"
+      ],
+      "existing_implementation": "partial foundations exist in repository; no claim of full coverage",
+      "missing_functionality": [
+        "full capability delivery and qualification"
+      ],
+      "dependencies": [
+        "Agent-Bridge authorised connectors",
+        "Mission Control",
+        "tenant isolation and audit"
+      ],
+      "decision": "build/adapt behind shared versioned interfaces",
+      "third_party_licence": "verify per selected upstream before adoption",
+      "acceptance_criteria": "Owner-defined functional and security acceptance evidence required",
+      "tests": [
+        "unit",
+        "integration",
+        "security",
+        "tenant isolation",
+        "recovery"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "isolated environment",
+        "no paid infrastructure without separate authorisation"
+      ]
+    },
+    {
+      "id": "EXP-CLOUD-001",
+      "parent": "EXP-CLOUD",
+      "title": "VPS provisioning",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "VPS provisioning",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P24"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "VPS provisioning"
+      ],
+      "dependencies": [
+        "EXP-CLOUD"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "standard",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-CLOUD-002",
+      "parent": "EXP-CLOUD",
+      "title": "VM/container lifecycle",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "VM/container lifecycle",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P24"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "VM/container lifecycle"
+      ],
+      "dependencies": [
+        "EXP-CLOUD"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "standard",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-CLOUD-003",
+      "parent": "EXP-CLOUD",
+      "title": "resource pools and quotas",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "resource pools and quotas",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P24"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "resource pools and quotas"
+      ],
+      "dependencies": [
+        "EXP-CLOUD"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "standard",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-CLOUD-004",
+      "parent": "EXP-CLOUD",
+      "title": "virtual storage and object storage",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "virtual storage and object storage",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P24"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "virtual storage and object storage"
+      ],
+      "dependencies": [
+        "EXP-CLOUD"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "standard",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-CLOUD-005",
+      "parent": "EXP-CLOUD",
+      "title": "virtual networking/DNS/TLS/reverse proxy",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "virtual networking/DNS/TLS/reverse proxy",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P24"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "virtual networking/DNS/TLS/reverse proxy"
+      ],
+      "dependencies": [
+        "EXP-CLOUD"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "standard",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-CLOUD-006",
+      "parent": "EXP-CLOUD",
+      "title": "backups snapshots disaster recovery",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "backups snapshots disaster recovery",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P24"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "backups snapshots disaster recovery"
+      ],
+      "dependencies": [
+        "EXP-CLOUD"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "standard",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-CLOUD-007",
+      "parent": "EXP-CLOUD",
+      "title": "monitoring and metering",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "monitoring and metering",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P24"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "monitoring and metering"
+      ],
+      "dependencies": [
+        "EXP-CLOUD"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "standard",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-CLOUD-008",
+      "parent": "EXP-CLOUD",
+      "title": "ephemeral engineering runners",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "ephemeral engineering runners",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P24"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "ephemeral engineering runners"
+      ],
+      "dependencies": [
+        "EXP-CLOUD"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "standard",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-NETWORK",
+      "parent": null,
+      "title": "Aetherius Network (Nostr-inspired)",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "Aetherius Network (Nostr-inspired) owner capability",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P23"
+      ],
+      "existing_implementation": "partial foundations exist in repository; no claim of full coverage",
+      "missing_functionality": [
+        "full capability delivery and qualification"
+      ],
+      "dependencies": [
+        "Agent-Bridge authorised connectors",
+        "Mission Control",
+        "tenant isolation and audit"
+      ],
+      "decision": "build/adapt behind shared versioned interfaces",
+      "third_party_licence": "verify per selected upstream before adoption",
+      "acceptance_criteria": "Owner-defined functional and security acceptance evidence required",
+      "tests": [
+        "unit",
+        "integration",
+        "security",
+        "tenant isolation",
+        "recovery"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "isolated environment",
+        "no paid infrastructure without separate authorisation"
+      ]
+    },
+    {
+      "id": "EXP-NETWORK-001",
+      "parent": "EXP-NETWORK",
+      "title": "decentralised identity",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "decentralised identity",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P23"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "decentralised identity"
+      ],
+      "dependencies": [
+        "EXP-NETWORK"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-NETWORK-002",
+      "parent": "EXP-NETWORK",
+      "title": "signed events",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "signed events",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P23"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "signed events"
+      ],
+      "dependencies": [
+        "EXP-NETWORK"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-NETWORK-003",
+      "parent": "EXP-NETWORK",
+      "title": "relay discovery and subscriptions",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "relay discovery and subscriptions",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P23"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "relay discovery and subscriptions"
+      ],
+      "dependencies": [
+        "EXP-NETWORK"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-NETWORK-004",
+      "parent": "EXP-NETWORK",
+      "title": "messaging and social feeds",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "messaging and social feeds",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P23"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "messaging and social feeds"
+      ],
+      "dependencies": [
+        "EXP-NETWORK"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-NETWORK-005",
+      "parent": "EXP-NETWORK",
+      "title": "contacts groups communities",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "contacts groups communities",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P23"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "contacts groups communities"
+      ],
+      "dependencies": [
+        "EXP-NETWORK"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-NETWORK-006",
+      "parent": "EXP-NETWORK",
+      "title": "notifications",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "notifications",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P23"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "notifications"
+      ],
+      "dependencies": [
+        "EXP-NETWORK"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-NETWORK-007",
+      "parent": "EXP-NETWORK",
+      "title": "portable identity/remote signing boundary",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "portable identity/remote signing boundary",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P23"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "portable identity/remote signing boundary"
+      ],
+      "dependencies": [
+        "EXP-NETWORK"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-NETWORK-008",
+      "parent": "EXP-NETWORK",
+      "title": "moderation spam prevention",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "moderation spam prevention",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P23"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "moderation spam prevention"
+      ],
+      "dependencies": [
+        "EXP-NETWORK"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-NETWORK-009",
+      "parent": "EXP-NETWORK",
+      "title": "offline queues and federation",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "offline queues and federation",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P23"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "offline queues and federation"
+      ],
+      "dependencies": [
+        "EXP-NETWORK"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-NETWORK-010",
+      "parent": "EXP-NETWORK",
+      "title": "NIP compatibility assessment",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "NIP compatibility assessment",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P23"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "NIP compatibility assessment"
+      ],
+      "dependencies": [
+        "EXP-NETWORK"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-PAYMENTS",
+      "parent": null,
+      "title": "Aetherius Payments (LNbits/Lightning-inspired)",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "Aetherius Payments (LNbits/Lightning-inspired) owner capability",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-WP-090"
+      ],
+      "existing_implementation": "partial foundations exist in repository; no claim of full coverage",
+      "missing_functionality": [
+        "full capability delivery and qualification"
+      ],
+      "dependencies": [
+        "Agent-Bridge authorised connectors",
+        "Mission Control",
+        "tenant isolation and audit"
+      ],
+      "decision": "build/adapt behind shared versioned interfaces",
+      "third_party_licence": "verify per selected upstream before adoption",
+      "acceptance_criteria": "Owner-defined functional and security acceptance evidence required",
+      "tests": [
+        "unit",
+        "integration",
+        "security",
+        "tenant isolation",
+        "recovery"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "isolated environment",
+        "no paid infrastructure without separate authorisation"
+      ]
+    },
+    {
+      "id": "EXP-PAYMENTS-001",
+      "parent": "EXP-PAYMENTS",
+      "title": "wallet interfaces",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "wallet interfaces",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-WP-090"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "wallet interfaces"
+      ],
+      "dependencies": [
+        "EXP-PAYMENTS"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-PAYMENTS-002",
+      "parent": "EXP-PAYMENTS",
+      "title": "merchant accounts",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "merchant accounts",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-WP-090"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "merchant accounts"
+      ],
+      "dependencies": [
+        "EXP-PAYMENTS"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-PAYMENTS-003",
+      "parent": "EXP-PAYMENTS",
+      "title": "invoices and payment links",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "invoices and payment links",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-WP-090"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "invoices and payment links"
+      ],
+      "dependencies": [
+        "EXP-PAYMENTS"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-PAYMENTS-004",
+      "parent": "EXP-PAYMENTS",
+      "title": "QR/checkout requests",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "QR/checkout requests",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-WP-090"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "QR/checkout requests"
+      ],
+      "dependencies": [
+        "EXP-PAYMENTS"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-PAYMENTS-005",
+      "parent": "EXP-PAYMENTS",
+      "title": "refund and recurring billing",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "refund and recurring billing",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-WP-090"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "refund and recurring billing"
+      ],
+      "dependencies": [
+        "EXP-PAYMENTS"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-PAYMENTS-006",
+      "parent": "EXP-PAYMENTS",
+      "title": "notifications webhooks history",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "notifications webhooks history",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-WP-090"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "notifications webhooks history"
+      ],
+      "dependencies": [
+        "EXP-PAYMENTS"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-PAYMENTS-007",
+      "parent": "EXP-PAYMENTS",
+      "title": "reconciliation and accounting export",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "reconciliation and accounting export",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-WP-090"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "reconciliation and accounting export"
+      ],
+      "dependencies": [
+        "EXP-PAYMENTS"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-PAYMENTS-008",
+      "parent": "EXP-PAYMENTS",
+      "title": "multi-currency quote and settlement preferences",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "multi-currency quote and settlement preferences",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-WP-090"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "multi-currency quote and settlement preferences"
+      ],
+      "dependencies": [
+        "EXP-PAYMENTS"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-PAYMENTS-009",
+      "parent": "EXP-PAYMENTS",
+      "title": "payment provider adapters",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "payment provider adapters",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-WP-090"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "payment provider adapters"
+      ],
+      "dependencies": [
+        "EXP-PAYMENTS"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-FINANCE",
+      "parent": null,
+      "title": "Aetherius Finance (Nexo-inspired)",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "Aetherius Finance (Nexo-inspired) owner capability",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P22"
+      ],
+      "existing_implementation": "partial foundations exist in repository; no claim of full coverage",
+      "missing_functionality": [
+        "full capability delivery and qualification"
+      ],
+      "dependencies": [
+        "Agent-Bridge authorised connectors",
+        "Mission Control",
+        "tenant isolation and audit"
+      ],
+      "decision": "build/adapt behind shared versioned interfaces",
+      "third_party_licence": "verify per selected upstream before adoption",
+      "acceptance_criteria": "Owner-defined functional and security acceptance evidence required",
+      "tests": [
+        "unit",
+        "integration",
+        "security",
+        "tenant isolation",
+        "recovery"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "isolated environment",
+        "no paid infrastructure without separate authorisation"
+      ]
+    },
+    {
+      "id": "EXP-FINANCE-001",
+      "parent": "EXP-FINANCE",
+      "title": "portfolio dashboards",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "portfolio dashboards",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P22"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "portfolio dashboards"
+      ],
+      "dependencies": [
+        "EXP-FINANCE"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-FINANCE-002",
+      "parent": "EXP-FINANCE",
+      "title": "savings and lending simulations",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "savings and lending simulations",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P22"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "savings and lending simulations"
+      ],
+      "dependencies": [
+        "EXP-FINANCE"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-FINANCE-003",
+      "parent": "EXP-FINANCE",
+      "title": "collateral and LTV modelling",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "collateral and LTV modelling",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P22"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "collateral and LTV modelling"
+      ],
+      "dependencies": [
+        "EXP-FINANCE"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-FINANCE-004",
+      "parent": "EXP-FINANCE",
+      "title": "repayment schedules",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "repayment schedules",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P22"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "repayment schedules"
+      ],
+      "dependencies": [
+        "EXP-FINANCE"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-FINANCE-005",
+      "parent": "EXP-FINANCE",
+      "title": "risk alerts",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "risk alerts",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P22"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "risk alerts"
+      ],
+      "dependencies": [
+        "EXP-FINANCE"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-FINANCE-006",
+      "parent": "EXP-FINANCE",
+      "title": "stress testing",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "stress testing",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P22"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "stress testing"
+      ],
+      "dependencies": [
+        "EXP-FINANCE"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-FINANCE-007",
+      "parent": "EXP-FINANCE",
+      "title": "account allocation and reporting",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "account allocation and reporting",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P22"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "account allocation and reporting"
+      ],
+      "dependencies": [
+        "EXP-FINANCE"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-EXCHANGE",
+      "parent": null,
+      "title": "Aetherius Exchange",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "Aetherius Exchange owner capability",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P22"
+      ],
+      "existing_implementation": "partial foundations exist in repository; no claim of full coverage",
+      "missing_functionality": [
+        "full capability delivery and qualification"
+      ],
+      "dependencies": [
+        "Agent-Bridge authorised connectors",
+        "Mission Control",
+        "tenant isolation and audit"
+      ],
+      "decision": "build/adapt behind shared versioned interfaces",
+      "third_party_licence": "verify per selected upstream before adoption",
+      "acceptance_criteria": "Owner-defined functional and security acceptance evidence required",
+      "tests": [
+        "unit",
+        "integration",
+        "security",
+        "tenant isolation",
+        "recovery"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "isolated environment",
+        "no paid infrastructure without separate authorisation"
+      ]
+    },
+    {
+      "id": "EXP-EXCHANGE-001",
+      "parent": "EXP-EXCHANGE",
+      "title": "asset catalogue and pairs",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "asset catalogue and pairs",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P22"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "asset catalogue and pairs"
+      ],
+      "dependencies": [
+        "EXP-EXCHANGE"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-EXCHANGE-002",
+      "parent": "EXP-EXCHANGE",
+      "title": "read-only market connectivity",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "read-only market connectivity",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P22"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "read-only market connectivity"
+      ],
+      "dependencies": [
+        "EXP-EXCHANGE"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-EXCHANGE-003",
+      "parent": "EXP-EXCHANGE",
+      "title": "order books and quotes",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "order books and quotes",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P22"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "order books and quotes"
+      ],
+      "dependencies": [
+        "EXP-EXCHANGE"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-EXCHANGE-004",
+      "parent": "EXP-EXCHANGE",
+      "title": "paper trading and simulated orders",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "paper trading and simulated orders",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P22"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "paper trading and simulated orders"
+      ],
+      "dependencies": [
+        "EXP-EXCHANGE"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-EXCHANGE-005",
+      "parent": "EXP-EXCHANGE",
+      "title": "historical transactions and portfolio",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "historical transactions and portfolio",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P22"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "historical transactions and portfolio"
+      ],
+      "dependencies": [
+        "EXP-EXCHANGE"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-EXCHANGE-006",
+      "parent": "EXP-EXCHANGE",
+      "title": "risk controls and reconciliation",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "risk controls and reconciliation",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P22"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "risk controls and reconciliation"
+      ],
+      "dependencies": [
+        "EXP-EXCHANGE"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-DEX",
+      "parent": null,
+      "title": "Aetherius DEX",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "Aetherius DEX owner capability",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P22"
+      ],
+      "existing_implementation": "partial foundations exist in repository; no claim of full coverage",
+      "missing_functionality": [
+        "full capability delivery and qualification"
+      ],
+      "dependencies": [
+        "Agent-Bridge authorised connectors",
+        "Mission Control",
+        "tenant isolation and audit"
+      ],
+      "decision": "build/adapt behind shared versioned interfaces",
+      "third_party_licence": "verify per selected upstream before adoption",
+      "acceptance_criteria": "Owner-defined functional and security acceptance evidence required",
+      "tests": [
+        "unit",
+        "integration",
+        "security",
+        "tenant isolation",
+        "recovery"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "isolated environment",
+        "no paid infrastructure without separate authorisation"
+      ]
+    },
+    {
+      "id": "EXP-DEX-001",
+      "parent": "EXP-DEX",
+      "title": "route quotation",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "route quotation",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P22"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "route quotation"
+      ],
+      "dependencies": [
+        "EXP-DEX"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-DEX-002",
+      "parent": "EXP-DEX",
+      "title": "liquidity information",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "liquidity information",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P22"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "liquidity information"
+      ],
+      "dependencies": [
+        "EXP-DEX"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-DEX-003",
+      "parent": "EXP-DEX",
+      "title": "swap quote comparison",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "swap quote comparison",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P22"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "swap quote comparison"
+      ],
+      "dependencies": [
+        "EXP-DEX"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-DEX-004",
+      "parent": "EXP-DEX",
+      "title": "slippage/fee estimation",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "slippage/fee estimation",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P22"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "slippage/fee estimation"
+      ],
+      "dependencies": [
+        "EXP-DEX"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-DEX-005",
+      "parent": "EXP-DEX",
+      "title": "simulated settlement",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "simulated settlement",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P22"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "simulated settlement"
+      ],
+      "dependencies": [
+        "EXP-DEX"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-DEX-006",
+      "parent": "EXP-DEX",
+      "title": "protocol qualification register",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "protocol qualification register",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P22"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "protocol qualification register"
+      ],
+      "dependencies": [
+        "EXP-DEX"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-FX",
+      "parent": null,
+      "title": "Aetherius FX",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "Aetherius FX owner capability",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-WP-090i"
+      ],
+      "existing_implementation": "partial foundations exist in repository; no claim of full coverage",
+      "missing_functionality": [
+        "full capability delivery and qualification"
+      ],
+      "dependencies": [
+        "Agent-Bridge authorised connectors",
+        "Mission Control",
+        "tenant isolation and audit"
+      ],
+      "decision": "build/adapt behind shared versioned interfaces",
+      "third_party_licence": "verify per selected upstream before adoption",
+      "acceptance_criteria": "Owner-defined functional and security acceptance evidence required",
+      "tests": [
+        "unit",
+        "integration",
+        "security",
+        "tenant isolation",
+        "recovery"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "isolated environment",
+        "no paid infrastructure without separate authorisation"
+      ]
+    },
+    {
+      "id": "EXP-FX-001",
+      "parent": "EXP-FX",
+      "title": "exchange rates",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "exchange rates",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-WP-090i"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "exchange rates"
+      ],
+      "dependencies": [
+        "EXP-FX"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-FX-002",
+      "parent": "EXP-FX",
+      "title": "currency conversion quotes",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "currency conversion quotes",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-WP-090i"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "currency conversion quotes"
+      ],
+      "dependencies": [
+        "EXP-FX"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-FX-003",
+      "parent": "EXP-FX",
+      "title": "spread accounting",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "spread accounting",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-WP-090i"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "spread accounting"
+      ],
+      "dependencies": [
+        "EXP-FX"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-FX-004",
+      "parent": "EXP-FX",
+      "title": "multi-currency settlement records",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "multi-currency settlement records",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-WP-090i"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "multi-currency settlement records"
+      ],
+      "dependencies": [
+        "EXP-FX"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-FX-005",
+      "parent": "EXP-FX",
+      "title": "rate history",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "rate history",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-WP-090i"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "rate history"
+      ],
+      "dependencies": [
+        "EXP-FX"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-MARKETS",
+      "parent": null,
+      "title": "Aetherius Market Intelligence",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "Aetherius Market Intelligence owner capability",
+      "canonical_project": "Genesis",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P22"
+      ],
+      "existing_implementation": "partial foundations exist in repository; no claim of full coverage",
+      "missing_functionality": [
+        "full capability delivery and qualification"
+      ],
+      "dependencies": [
+        "Agent-Bridge authorised connectors",
+        "Mission Control",
+        "tenant isolation and audit"
+      ],
+      "decision": "build/adapt behind shared versioned interfaces",
+      "third_party_licence": "verify per selected upstream before adoption",
+      "acceptance_criteria": "Owner-defined functional and security acceptance evidence required",
+      "tests": [
+        "unit",
+        "integration",
+        "security",
+        "tenant isolation",
+        "recovery"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "isolated environment",
+        "no paid infrastructure without separate authorisation"
+      ]
+    },
+    {
+      "id": "EXP-MARKETS-001",
+      "parent": "EXP-MARKETS",
+      "title": "prices and OHLCV history",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "prices and OHLCV history",
+      "canonical_project": "Genesis",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P22"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "prices and OHLCV history"
+      ],
+      "dependencies": [
+        "EXP-MARKETS"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "standard",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-MARKETS-002",
+      "parent": "EXP-MARKETS",
+      "title": "market cap supply volume",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "market cap supply volume",
+      "canonical_project": "Genesis",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P22"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "market cap supply volume"
+      ],
+      "dependencies": [
+        "EXP-MARKETS"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "standard",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-MARKETS-003",
+      "parent": "EXP-MARKETS",
+      "title": "volatility and liquidity metrics",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "volatility and liquidity metrics",
+      "canonical_project": "Genesis",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P22"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "volatility and liquidity metrics"
+      ],
+      "dependencies": [
+        "EXP-MARKETS"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "standard",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-MARKETS-004",
+      "parent": "EXP-MARKETS",
+      "title": "watchlists alerts signals",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "watchlists alerts signals",
+      "canonical_project": "Genesis",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P22"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "watchlists alerts signals"
+      ],
+      "dependencies": [
+        "EXP-MARKETS"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "standard",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-MARKETS-005",
+      "parent": "EXP-MARKETS",
+      "title": "source time and stale-data detection",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "source time and stale-data detection",
+      "canonical_project": "Genesis",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P22"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "source time and stale-data detection"
+      ],
+      "dependencies": [
+        "EXP-MARKETS"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "standard",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-MARKETS-006",
+      "parent": "EXP-MARKETS",
+      "title": "provider disagreement detection",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "provider disagreement detection",
+      "canonical_project": "Genesis",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P22"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "provider disagreement detection"
+      ],
+      "dependencies": [
+        "EXP-MARKETS"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "standard",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-MARKETS-007",
+      "parent": "EXP-MARKETS",
+      "title": "backtesting paper portfolios",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "backtesting paper portfolios",
+      "canonical_project": "Genesis",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P22"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "backtesting paper portfolios"
+      ],
+      "dependencies": [
+        "EXP-MARKETS"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "standard",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-MARKETS-008",
+      "parent": "EXP-MARKETS",
+      "title": "news integration and data quality scoring",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "news integration and data quality scoring",
+      "canonical_project": "Genesis",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P22"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "news integration and data quality scoring"
+      ],
+      "dependencies": [
+        "EXP-MARKETS"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "standard",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-REWARDS",
+      "parent": null,
+      "title": "Aetherius Rewards (Freebies.in research)",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "Aetherius Rewards (Freebies.in research) owner capability",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-WP-095"
+      ],
+      "existing_implementation": "partial foundations exist in repository; no claim of full coverage",
+      "missing_functionality": [
+        "full capability delivery and qualification"
+      ],
+      "dependencies": [
+        "Agent-Bridge authorised connectors",
+        "Mission Control",
+        "tenant isolation and audit"
+      ],
+      "decision": "build/adapt behind shared versioned interfaces",
+      "third_party_licence": "verify per selected upstream before adoption",
+      "acceptance_criteria": "Owner-defined functional and security acceptance evidence required",
+      "tests": [
+        "unit",
+        "integration",
+        "security",
+        "tenant isolation",
+        "recovery"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "isolated environment",
+        "no paid infrastructure without separate authorisation"
+      ]
+    },
+    {
+      "id": "EXP-REWARDS-001",
+      "parent": "EXP-REWARDS",
+      "title": "historical Freebies.in research",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "historical Freebies.in research",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-WP-095"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "historical Freebies.in research"
+      ],
+      "dependencies": [
+        "EXP-REWARDS"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "standard",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-REWARDS-002",
+      "parent": "EXP-REWARDS",
+      "title": "offers and discounts",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "offers and discounts",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-WP-095"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "offers and discounts"
+      ],
+      "dependencies": [
+        "EXP-REWARDS"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "standard",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-REWARDS-003",
+      "parent": "EXP-REWARDS",
+      "title": "coupons cashback loyalty",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "coupons cashback loyalty",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-WP-095"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "coupons cashback loyalty"
+      ],
+      "dependencies": [
+        "EXP-REWARDS"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "standard",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-REWARDS-004",
+      "parent": "EXP-REWARDS",
+      "title": "referrals giveaways campaigns",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "referrals giveaways campaigns",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-WP-095"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "referrals giveaways campaigns"
+      ],
+      "dependencies": [
+        "EXP-REWARDS"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "standard",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-REWARDS-005",
+      "parent": "EXP-REWARDS",
+      "title": "offer verification and expiry",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "offer verification and expiry",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-WP-095"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "offer verification and expiry"
+      ],
+      "dependencies": [
+        "EXP-REWARDS"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "standard",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-REWARDS-006",
+      "parent": "EXP-REWARDS",
+      "title": "fraud controls and eligibility rules",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "fraud controls and eligibility rules",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-WP-095"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "fraud controls and eligibility rules"
+      ],
+      "dependencies": [
+        "EXP-REWARDS"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "standard",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-WEBOS",
+      "parent": null,
+      "title": "Aetherius Web OS (orDOS-inspired)",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "Aetherius Web OS (orDOS-inspired) owner capability",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-WP-057"
+      ],
+      "existing_implementation": "partial foundations exist in repository; no claim of full coverage",
+      "missing_functionality": [
+        "full capability delivery and qualification"
+      ],
+      "dependencies": [
+        "Agent-Bridge authorised connectors",
+        "Mission Control",
+        "tenant isolation and audit"
+      ],
+      "decision": "build/adapt behind shared versioned interfaces",
+      "third_party_licence": "verify per selected upstream before adoption",
+      "acceptance_criteria": "Owner-defined functional and security acceptance evidence required",
+      "tests": [
+        "unit",
+        "integration",
+        "security",
+        "tenant isolation",
+        "recovery"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "isolated environment",
+        "no paid infrastructure without separate authorisation"
+      ]
+    },
+    {
+      "id": "EXP-WEBOS-001",
+      "parent": "EXP-WEBOS",
+      "title": "browser desktop and launcher",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "browser desktop and launcher",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-WP-057"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "browser desktop and launcher"
+      ],
+      "dependencies": [
+        "EXP-WEBOS"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "standard",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-WEBOS-002",
+      "parent": "EXP-WEBOS",
+      "title": "window manager and workspaces",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "window manager and workspaces",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-WP-057"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "window manager and workspaces"
+      ],
+      "dependencies": [
+        "EXP-WEBOS"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "standard",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-WEBOS-003",
+      "parent": "EXP-WEBOS",
+      "title": "taskbar dock notifications",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "taskbar dock notifications",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-WP-057"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "taskbar dock notifications"
+      ],
+      "dependencies": [
+        "EXP-WEBOS"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "standard",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-WEBOS-004",
+      "parent": "EXP-WEBOS",
+      "title": "file manager and settings",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "file manager and settings",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-WP-057"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "file manager and settings"
+      ],
+      "dependencies": [
+        "EXP-WEBOS"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "standard",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-WEBOS-005",
+      "parent": "EXP-WEBOS",
+      "title": "workspace persistence and session recovery",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "workspace persistence and session recovery",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-WP-057"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "workspace persistence and session recovery"
+      ],
+      "dependencies": [
+        "EXP-WEBOS"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "standard",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-WEBOS-006",
+      "parent": "EXP-WEBOS",
+      "title": "PWA offline capable",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "PWA offline capable",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-WP-057"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "PWA offline capable"
+      ],
+      "dependencies": [
+        "EXP-WEBOS"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "standard",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-WEBOS-007",
+      "parent": "EXP-WEBOS",
+      "title": "touch/keyboard accessibility",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "touch/keyboard accessibility",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-WP-057"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "touch/keyboard accessibility"
+      ],
+      "dependencies": [
+        "EXP-WEBOS"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "standard",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-WEBOS-008",
+      "parent": "EXP-WEBOS",
+      "title": "AI assistant and Mission Control integration",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "AI assistant and Mission Control integration",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-WP-057"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "AI assistant and Mission Control integration"
+      ],
+      "dependencies": [
+        "EXP-WEBOS"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "standard",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-WEBOS-009",
+      "parent": "EXP-WEBOS",
+      "title": "visual application editor",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "visual application editor",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-WP-057"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "visual application editor"
+      ],
+      "dependencies": [
+        "EXP-WEBOS"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "standard",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-WEBOS-010",
+      "parent": "EXP-WEBOS",
+      "title": "app isolation and local/cloud storage",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "app isolation and local/cloud storage",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-WP-057"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "app isolation and local/cloud storage"
+      ],
+      "dependencies": [
+        "EXP-WEBOS"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "standard",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-DEVICES",
+      "parent": null,
+      "title": "Cross-device Aetherius access",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "Cross-device Aetherius access owner capability",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-WP-058"
+      ],
+      "existing_implementation": "partial foundations exist in repository; no claim of full coverage",
+      "missing_functionality": [
+        "full capability delivery and qualification"
+      ],
+      "dependencies": [
+        "Agent-Bridge authorised connectors",
+        "Mission Control",
+        "tenant isolation and audit"
+      ],
+      "decision": "build/adapt behind shared versioned interfaces",
+      "third_party_licence": "verify per selected upstream before adoption",
+      "acceptance_criteria": "Owner-defined functional and security acceptance evidence required",
+      "tests": [
+        "unit",
+        "integration",
+        "security",
+        "tenant isolation",
+        "recovery"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "isolated environment",
+        "no paid infrastructure without separate authorisation"
+      ]
+    },
+    {
+      "id": "EXP-DEVICES-001",
+      "parent": "EXP-DEVICES",
+      "title": "desktop clients",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "desktop clients",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-WP-058"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "desktop clients"
+      ],
+      "dependencies": [
+        "EXP-DEVICES"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "standard",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-DEVICES-002",
+      "parent": "EXP-DEVICES",
+      "title": "mobile and tablet/iPad clients",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "mobile and tablet/iPad clients",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-WP-058"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "mobile and tablet/iPad clients"
+      ],
+      "dependencies": [
+        "EXP-DEVICES"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "standard",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-DEVICES-003",
+      "parent": "EXP-DEVICES",
+      "title": "Web OS browser access",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "Web OS browser access",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-WP-058"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "Web OS browser access"
+      ],
+      "dependencies": [
+        "EXP-DEVICES"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "standard",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-DEVICES-004",
+      "parent": "EXP-DEVICES",
+      "title": "smart TV interface",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "smart TV interface",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-WP-058"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "smart TV interface"
+      ],
+      "dependencies": [
+        "EXP-DEVICES"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "standard",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-DEVICES-005",
+      "parent": "EXP-DEVICES",
+      "title": "wearables and smart glasses interfaces",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "wearables and smart glasses interfaces",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-WP-058"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "wearables and smart glasses interfaces"
+      ],
+      "dependencies": [
+        "EXP-DEVICES"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "standard",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-DEVICES-006",
+      "parent": "EXP-DEVICES",
+      "title": "automotive and embedded/IoT interfaces",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "automotive and embedded/IoT interfaces",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-WP-058"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "automotive and embedded/IoT interfaces"
+      ],
+      "dependencies": [
+        "EXP-DEVICES"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "standard",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-DEVICES-007",
+      "parent": "EXP-DEVICES",
+      "title": "local remote cloud hybrid operation",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "local remote cloud hybrid operation",
+      "canonical_project": "Aetherius-OS",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-WP-058"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "local remote cloud hybrid operation"
+      ],
+      "dependencies": [
+        "EXP-DEVICES"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "standard",
+      "financial_execution_permission": "not_applicable",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-CAPITAL",
+      "parent": null,
+      "title": "Autonomous Capital Management",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "Autonomous Capital Management owner capability",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12"
+      ],
+      "existing_implementation": "partial foundations exist in repository; no claim of full coverage",
+      "missing_functionality": [
+        "full capability delivery and qualification"
+      ],
+      "dependencies": [
+        "Agent-Bridge authorised connectors",
+        "Mission Control",
+        "tenant isolation and audit"
+      ],
+      "decision": "build/adapt behind shared versioned interfaces",
+      "third_party_licence": "verify per selected upstream before adoption",
+      "acceptance_criteria": "Owner-defined functional and security acceptance evidence required",
+      "tests": [
+        "unit",
+        "integration",
+        "security",
+        "tenant isolation",
+        "recovery"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "isolated environment",
+        "no paid infrastructure without separate authorisation"
+      ]
+    },
+    {
+      "id": "EXP-CAPITAL-001",
+      "parent": "EXP-CAPITAL",
+      "title": "business individual hybrid modes",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "business individual hybrid modes",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "business individual hybrid modes"
+      ],
+      "dependencies": [
+        "EXP-CAPITAL"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-CAPITAL-002",
+      "parent": "EXP-CAPITAL",
+      "title": "eligible surplus calculation",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "eligible surplus calculation",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "eligible surplus calculation"
+      ],
+      "dependencies": [
+        "EXP-CAPITAL"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-CAPITAL-003",
+      "parent": "EXP-CAPITAL",
+      "title": "percentage and fixed/recurring allocation",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "percentage and fixed/recurring allocation",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "percentage and fixed/recurring allocation"
+      ],
+      "dependencies": [
+        "EXP-CAPITAL"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-CAPITAL-004",
+      "parent": "EXP-CAPITAL",
+      "title": "protected reserves operations tax payroll customer funds",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "protected reserves operations tax payroll customer funds",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "protected reserves operations tax payroll customer funds"
+      ],
+      "dependencies": [
+        "EXP-CAPITAL"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-CAPITAL-005",
+      "parent": "EXP-CAPITAL",
+      "title": "investment trading cash buckets",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "investment trading cash buckets",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "investment trading cash buckets"
+      ],
+      "dependencies": [
+        "EXP-CAPITAL"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-CAPITAL-006",
+      "parent": "EXP-CAPITAL",
+      "title": "double-entry exact minor-unit accounting",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "double-entry exact minor-unit accounting",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "double-entry exact minor-unit accounting"
+      ],
+      "dependencies": [
+        "EXP-CAPITAL"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-CAPITAL-007",
+      "parent": "EXP-CAPITAL",
+      "title": "multi-currency accounting and statements",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "multi-currency accounting and statements",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "multi-currency accounting and statements"
+      ],
+      "dependencies": [
+        "EXP-CAPITAL"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-CAPITAL-008",
+      "parent": "EXP-CAPITAL",
+      "title": "realised/unrealised gains and cost basis",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "realised/unrealised gains and cost basis",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "realised/unrealised gains and cost basis"
+      ],
+      "dependencies": [
+        "EXP-CAPITAL"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-CAPITAL-009",
+      "parent": "EXP-CAPITAL",
+      "title": "loss accounting and non-distribution of losses",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "loss accounting and non-distribution of losses",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "loss accounting and non-distribution of losses"
+      ],
+      "dependencies": [
+        "EXP-CAPITAL"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-CAPITAL-010",
+      "parent": "EXP-CAPITAL",
+      "title": "trade simulation BUY SELL HOLD WAIT ACCUMULATE REDUCE REBALANCE DIVERSIFY REINVEST COMPOUND CONVERT SWAP TAKE_PROFIT LIMIT_LOSS EXIT SUSPEND",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "trade simulation BUY SELL HOLD WAIT ACCUMULATE REDUCE REBALANCE DIVERSIFY REINVEST COMPOUND CONVERT SWAP TAKE_PROFIT LIMIT_LOSS EXIT SUSPEND",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "trade simulation BUY SELL HOLD WAIT ACCUMULATE REDUCE REBALANCE DIVERSIFY REINVEST COMPOUND CONVERT SWAP TAKE_PROFIT LIMIT_LOSS EXIT SUSPEND"
+      ],
+      "dependencies": [
+        "EXP-CAPITAL"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-CAPITAL-011",
+      "parent": "EXP-CAPITAL",
+      "title": "risk limits exposure drawdown leverage-disabled default",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "risk limits exposure drawdown leverage-disabled default",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "risk limits exposure drawdown leverage-disabled default"
+      ],
+      "dependencies": [
+        "EXP-CAPITAL"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-CAPITAL-012",
+      "parent": "EXP-CAPITAL",
+      "title": "business reinvestment comparison and opportunity evaluation",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "business reinvestment comparison and opportunity evaluation",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "business reinvestment comparison and opportunity evaluation"
+      ],
+      "dependencies": [
+        "EXP-CAPITAL"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-CAPITAL-013",
+      "parent": "EXP-CAPITAL",
+      "title": "financial specialist AI teams and independent risk checks",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "financial specialist AI teams and independent risk checks",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "financial specialist AI teams and independent risk checks"
+      ],
+      "dependencies": [
+        "EXP-CAPITAL"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-CAPITAL-014",
+      "parent": "EXP-CAPITAL",
+      "title": "accounting reconciliation idempotency concurrency restart recovery",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "accounting reconciliation idempotency concurrency restart recovery",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "accounting reconciliation idempotency concurrency restart recovery"
+      ],
+      "dependencies": [
+        "EXP-CAPITAL"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    },
+    {
+      "id": "EXP-CAPITAL-015",
+      "parent": "EXP-CAPITAL",
+      "title": "simulated-only execution until separately authorised",
+      "source_reference": "owner-conversation-2026-12-28 / Analyse de site web + capital management addendum",
+      "owner_requirement": "simulated-only execution until separately authorised",
+      "canonical_project": "Ergynth",
+      "consuming_projects": [
+        "Ergynth",
+        "Aetherius_One",
+        "Aetherius-OS",
+        "Genesis",
+        "hive-mind-rea-template",
+        "Agent-Bridge"
+      ],
+      "existing_requirement_refs": [
+        "POL-P12"
+      ],
+      "existing_implementation": "not yet audited against this capability",
+      "missing_functionality": [
+        "simulated-only execution until separately authorised"
+      ],
+      "dependencies": [
+        "EXP-CAPITAL"
+      ],
+      "decision": "reference-or-build after licence/security review",
+      "third_party_licence": "verify upstream licence before reuse",
+      "acceptance_criteria": "Capability demonstrably works in qualified environment with tests and evidence",
+      "tests": [
+        "unit/integration/security/acceptance as applicable"
+      ],
+      "evidence": [],
+      "status": "REGISTERED_NOT_IMPLEMENTED",
+      "security_classification": "high",
+      "financial_execution_permission": "simulation_only_real_money_disabled",
+      "deployment_requirements": [
+        "tenant isolation",
+        "audit evidence",
+        "no credential exposure"
+      ]
+    }
+  ],
+  "totals": {
+    "families": 12,
+    "capabilities": 109
+  }
+}
