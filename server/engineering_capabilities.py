@@ -27,6 +27,7 @@ import fnmatch
 import hashlib
 import json
 import re
+import selectors
 import os
 import shutil
 import subprocess
@@ -42,6 +43,8 @@ MAX_FILE_BYTES = 250_000
 MAX_DISCOVER_FILES = 500
 MAX_SANDBOX_FILES = 2000
 MAX_SANDBOX_BYTES = 50 * 1024 * 1024
+MAX_TEST_OUTPUT_BYTES = 1024 * 1024
+TEST_OUTPUT_TAIL_BYTES = 2000
 SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", ".aetherius", ".pytest_cache"}
 TEST_FILE_PATTERNS = (re.compile(r"^test_.*\.py$"), re.compile(r"^.*_test\.py$"), re.compile(r"^.*\.test\.(js|ts|tsx)$"))
 
@@ -451,12 +454,69 @@ def _limit_child(timeout):
 def _kill_group(proc):
     try:
         import signal
-        os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+        os.killpg(proc.pid, signal.SIGKILL)  # start_new_session=True, even if leader exited
     except Exception:
         try:
             proc.kill()
         except Exception:
             pass
+
+
+def _capture_bounded(proc, timeout, limit=MAX_TEST_OUTPUT_BYTES):
+    """Drain both POSIX pipes with one combined byte limit and monotonic deadline.
+
+    Only the last TEST_OUTPUT_TAIL_BYTES per stream are retained. An over-limit
+    or timed-out process is killed and reaped before a result can be accepted.
+    """
+    deadline = time.monotonic() + timeout
+    tails = {"stdout": b"", "stderr": b""}
+    count = 0
+    status = "finished"
+    try:
+        with selectors.DefaultSelector() as selector:
+            selector.register(proc.stdout, selectors.EVENT_READ, "stdout")
+            selector.register(proc.stderr, selectors.EVENT_READ, "stderr")
+            while selector.get_map():
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    status = "timeout"
+                    break
+                events = selector.select(remaining)
+                for key, _ in events:
+                    if time.monotonic() >= deadline:
+                        status = "timeout"
+                        break
+                    data = os.read(key.fd, min(65536, limit - count + 1))
+                    if not data:
+                        selector.unregister(key.fileobj)
+                        continue
+                    name = key.data
+                    count += len(data)
+                    tails[name] = (tails[name] + data)[-TEST_OUTPUT_TAIL_BYTES:]
+                    if count > limit:
+                        status = "output_limit_exceeded"
+                        break
+                if status != "finished":
+                    break
+        if status == "finished":
+            try:
+                proc.wait(timeout=max(0, deadline - time.monotonic()))
+            except subprocess.TimeoutExpired:
+                status = "timeout"
+    except (OSError, ValueError):
+        status = "output_capture_failed"
+    finally:
+        if status != "finished" or proc.poll() is None:
+            _kill_group(proc)
+            try:
+                proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                status = "cleanup_failed"
+        proc.stdout.close()
+        proc.stderr.close()
+    return {"status": status, "exit_code": proc.returncode, "output_bytes": count,
+            "stdout_tail": tails["stdout"].decode("utf-8", errors="replace"),
+            "stderr_tail": tails["stderr"].decode("utf-8", errors="replace")}
 
 
 def _explicit_test_inputs(root, include):
@@ -511,6 +571,13 @@ def _test_execute(root, payload, limits):
     python = shutil.which("python3") or shutil.which("python") or sys.executable
     if not python:
         raise CapabilityError("python interpreter not available", "execution_unavailable")
+    if os.name != "posix":
+        return {"status": "execution_unavailable", "exit_code": None, "verified": False,
+                "executed": False, "error_code": "bounded_capture_unavailable",
+                "stdout_tail": "", "stderr_tail": "", "duration_ms": 0,
+                "argv_sha256": _sha_bytes(_canon(argv)),
+                "sandbox": {"mode": "none", "network": "not_isolated", "workspace": "none",
+                            "required_isolation": _isolation_required()}}
     bwrap = _sandbox_available()
     if bwrap is None and _isolation_required():
         return {"status": "isolation_unavailable", "exit_code": None, "verified": False,
@@ -546,30 +613,21 @@ def _test_execute(root, payload, limits):
             cmd = [python] + argv
             import subprocess as _sp
             run_kwargs = {"cwd": sandbox, "env": env, "preexec_fn": _limit_child(timeout)}
-        started = time.time()
+        started = time.monotonic()
         try:
             import subprocess as _sp
-            proc = _sp.Popen(cmd, stdout=_sp.PIPE, stderr=_sp.PIPE, text=True,
-                             start_new_session=True, **run_kwargs)
+            proc = _sp.Popen(cmd, stdout=_sp.PIPE, stderr=_sp.PIPE, stdin=_sp.DEVNULL,
+                             close_fds=True, start_new_session=True, **run_kwargs)
         except OSError as exc:
             return {"status": "execution_unavailable", "exit_code": None, "verified": False,
                     "error_code": "processes_unsupported" if getattr(exc, "errno", None) == 45 else "os_error",
                     "error_message": type(exc).__name__, "stdout_tail": "", "stderr_tail": "",
-                    "duration_ms": int((time.time() - started) * 1000), "executed": False,
+                    "duration_ms": int((time.monotonic() - started) * 1000), "executed": False,
                     "argv_sha256": _sha_bytes(_canon(argv)),
                     "sandbox": {"mode": mode, "network": "isolated" if bwrap else "not_isolated",
                                 "workspace": "copy"}}
-        try:
-            out, err = proc.communicate(timeout=timeout)
-            timed_out = False
-        except Exception:
-            timed_out = True
-            _kill_group(proc)
-            try:
-                out, err = proc.communicate(timeout=5)
-            except Exception:
-                out, err = "", ""
-        duration_ms = int((time.time() - started) * 1000)
+        capture = _capture_bounded(proc, timeout)
+        duration_ms = int((time.monotonic() - started) * 1000)
         sandbox_info = {"mode": mode, "network": "isolated" if bwrap else "not_isolated",
                         "workspace": "copy", "git_dir_absent": not os.path.isdir(os.path.join(sandbox, ".git")),
                         "aetherius_state_absent": not os.path.isdir(os.path.join(sandbox, ".aetherius")),
@@ -578,16 +636,20 @@ def _test_execute(root, payload, limits):
                         "symlinks_skipped": stats["symlinks_skipped"],
                         "excluded_credentials": stats["excluded_credentials"],
                         "required_isolation": _isolation_required()}
-        if timed_out:
-            return {"status": "timeout", "exit_code": None, "verified": False,
-                    "stdout_tail": (out or "")[-2000:], "stderr_tail": (err or "")[-2000:],
+        sandbox_info["max_combined_output_bytes"] = MAX_TEST_OUTPUT_BYTES
+        sandbox_info["observed_output_bytes"] = capture["output_bytes"]
+        status = capture["status"]
+        if status != "finished":
+            return {"status": ("sandbox_limit_exceeded" if status == "output_limit_exceeded"
+                               else status if status == "timeout" else "error"),
+                    "error_code": status, "exit_code": None, "verified": False,
+                    "stdout_tail": capture["stdout_tail"], "stderr_tail": capture["stderr_tail"],
                     "duration_ms": duration_ms, "executed": True,
                     "argv_sha256": _sha_bytes(_canon(argv)), "sandbox": sandbox_info}
-        out = out or ""
-        err = err or ""
-        passed = proc.returncode == 0
-        return {"status": "passed" if passed else "failed", "exit_code": proc.returncode,
-                "verified": passed, "stdout_tail": out[-2000:], "stderr_tail": err[-2000:],
+        passed = capture["exit_code"] == 0
+        return {"status": "passed" if passed else "failed", "exit_code": capture["exit_code"],
+                "verified": passed, "stdout_tail": capture["stdout_tail"],
+                "stderr_tail": capture["stderr_tail"],
                 "duration_ms": duration_ms, "executed": True,
                 "argv_sha256": _sha_bytes(_canon(argv)), "sandbox": sandbox_info}
     finally:
