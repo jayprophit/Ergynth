@@ -4,7 +4,7 @@ Delegates cryptography to the established GitHub CLI `gh attestation verify`.
 No shell interpolation; bounded arguments/time/output; validates protected policy fields.
 """
 from __future__ import annotations
-import base64, hashlib, json, os, stat, subprocess, selectors, signal, time, io, contextlib
+import base64, hashlib, json, os, stat, subprocess, selectors, signal, time, io, contextlib, tempfile, shutil
 from . import attestation_guard as guard
 from pathlib import Path
 
@@ -133,10 +133,13 @@ def verify_attestation(subject_path, *, policy, runner=subprocess.run, gh_path=N
     token = (os.environ if env is None else env).get("GH_TOKEN")
     if not token:
         raise AttestationUnavailable("GH_TOKEN unavailable")
-    clean_env = {"PATH": "/usr/bin:/bin", "GH_TOKEN": token, "HOME": "/nonexistent",
+    home = tempfile.mkdtemp(prefix="ergynth-gh-home-")
+    os.chmod(home, 0o700)
+    clean_env = {"PATH": "/usr/bin:/bin", "GH_TOKEN": token, "HOME": home,
                  "GH_PROMPT_DISABLED": "1", "GH_NO_UPDATE_NOTIFIER": "1"}
     try:
         with contextlib.ExitStack() as stack:
+            stack.callback(shutil.rmtree, home, True)
             source = stack.enter_context(guard.regular(gh_path, MAX_EXECUTABLE, executable=True))
             exe = stack.enter_context(guard.sealed(source, MAX_EXECUTABLE,
                                       policy["gh_sha256"].lower(), executable=True))
