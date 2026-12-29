@@ -38,9 +38,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set +e
-          gh attestation verify stage156-artifact/independent-subject.json --repo jayprophit/Ergynth --signer-workflow jayprophit/Ergynth/.github/workflows/stage156-independent-verifier.yml > gh-diag.txt 2>&1
-          echo "gh exit=$?"
-          head -c 500 gh-diag.txt
+          gh attestation verify stage156-artifact/independent-subject.json --repo jayprophit/Ergynth --signer-workflow jayprophit/Ergynth/.github/workflows/stage156-independent-verifier.yml --format json > gh-diag.txt 2>&1
+          echo "gh json exit=$?" | tee gh-exit.txt
+          wc -c gh-diag.txt | tee -a gh-exit.txt
+          head -c 300 gh-diag.txt
           echo
           exit 0
       - name: Verify genuine keyless attestation and accept through production controller
@@ -61,3 +62,4 @@ jobs:
             stage157-acceptance-evidence.json
             stage157-live-output.log
             gh-diag.txt
+            gh-exit.txt
