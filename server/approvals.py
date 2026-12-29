@@ -546,6 +546,28 @@ def _execution_dict(row) -> dict:
     return d
 
 
+def _require_external_boundary(conn, execution_id: str = ""):
+    """External callbacks must run outside caller-owned SQLite transactions."""
+    if conn.in_transaction:
+        if execution_id:
+            raise ApprovalExecutionError(
+                "external callback left an active transaction; durable outcome requires reconciliation",
+                execution_id=execution_id)
+        raise ApprovalError("external execution requires an idle connection; use execute_in_tx only for local writes")
+
+
+def _next_attempt(row):
+    attempt = row["attempts"]
+    if type(attempt) is not int or not 1 <= attempt < 2**63 - 1:
+        raise ApprovalError("execution attempt generation is invalid or exhausted")
+    return attempt + 1
+
+
+def _stale_attempt(execution_id):
+    return ApprovalExecutionError("execution attempt was fenced; outcome requires reconciliation",
+                                  execution_id=execution_id)
+
+
 def execute_external(conn, tenant_id: str, approval_id: str, action: str, payload, requester: str,
                      executor: str, idempotency_key: str, execute_fn) -> dict:
     """Execute an external/consequential action guarded by a single-use approval.
@@ -555,13 +577,13 @@ def execute_external(conn, tenant_id: str, approval_id: str, action: str, payloa
     call crashes mid-flight the intent stays ``failed_unknown`` for
     reconciliation and may be retried with the same provider key.
     """
+    _require_external_boundary(conn)
     if not isinstance(idempotency_key, str) or not idempotency_key or len(idempotency_key) > 200:
         raise ApprovalError("idempotency_key required (max 200 chars)")
     if not callable(execute_fn):
         raise ApprovalError("execute_fn must be callable")
     digest = payload_digest(payload)
     provider_key = _provider_key(tenant_id, idempotency_key)
-    run_existing = None
     with _write(conn):
         existing = conn.execute("SELECT * FROM approval_executions WHERE tenant_id = ? AND idempotency_key = ?",
                                 (tenant_id, idempotency_key)).fetchone()
@@ -574,12 +596,19 @@ def execute_external(conn, tenant_id: str, approval_id: str, action: str, payloa
                 return {"duplicate": True, "execution": out, "result": out.get("result")}
             if existing["status"] == "running":
                 raise ApprovalError("execution already in progress for idempotency key")
-            conn.execute("UPDATE approval_executions SET status = 'running', attempts = attempts + 1, error = NULL, updated_at = ? "
+            if existing["status"] not in ("failed_unknown", "reconcile_required"):
+                raise ApprovalError("execution intent is not retryable")
+            attempt = _next_attempt(existing)
+            if existing["provider_idempotency_key"] != provider_key:
+                raise ApprovalError("stored provider idempotency key is not bound to this intent")
+            conn.execute("UPDATE approval_executions SET status = 'running', attempts = ?, error = NULL, updated_at = ? "
                          "WHERE id = ? AND tenant_id = ?",
-                         (_ts_now(), existing["id"], tenant_id))
+                         (attempt, _ts_now(), existing["id"], tenant_id))
             execution_id = existing["id"]
-            run_existing = existing
+            _audit(conn, tenant_id, approval_id, "execution.retry_started", executor,
+                   {"execution_id": execution_id, "attempt": attempt})
         else:
+            attempt = 1
             execution_id = "ex_" + secrets.token_hex(10)
             consumed = _consume_in_tx(conn, tenant_id, approval_id, action, payload, requester, executor, execution_id)
             conn.execute(
@@ -589,20 +618,25 @@ def execute_external(conn, tenant_id: str, approval_id: str, action: str, payloa
                 (execution_id, tenant_id, approval_id, action.strip(), digest, requester, executor,
                  idempotency_key, provider_key, _ts_now(), _ts_now()))
             _audit(conn, tenant_id, approval_id, "execution.started", executor,
-                   {"execution_id": execution_id, "idempotency_key": idempotency_key})
+                   {"execution_id": execution_id, "idempotency_key": idempotency_key, "attempt": attempt})
+    _require_external_boundary(conn, execution_id)
     try:
         result = execute_fn(provider_key)
     except Exception as exc:
-        msg = type(exc).__name__ + ": " + str(exc)[:300]
+        _require_external_boundary(conn, execution_id)
+        msg = type(exc).__name__
         with _write(conn):
-            conn.execute("UPDATE approval_executions SET status = 'failed_unknown', error = ?, updated_at = ? "
-                         "WHERE id = ? AND tenant_id = ? AND status = 'running'",
-                         (msg, _ts_now(), execution_id, tenant_id))
+            cur = conn.execute("UPDATE approval_executions SET status = 'failed_unknown', error = ?, updated_at = ? "
+                               "WHERE id = ? AND tenant_id = ? AND status = 'running' AND attempts = ?",
+                               (msg, _ts_now(), execution_id, tenant_id, attempt))
+            if cur.rowcount != 1:
+                raise _stale_attempt(execution_id) from exc
             _audit(conn, tenant_id, approval_id, "execution.uncertain", executor,
-                   {"execution_id": execution_id, "error": msg})
+                   {"execution_id": execution_id, "attempt": attempt, "error": msg})
             _notify(conn, tenant_id, "approval", approval_id, "approval.execution_uncertain", requester,
                     "Execution %s outcome is uncertain and requires reconciliation" % execution_id)
         raise ApprovalExecutionError("external execution outcome uncertain: " + msg, execution_id=execution_id) from exc
+    _require_external_boundary(conn, execution_id)
     with _write(conn):
         try:
             result_json = json.dumps(result if result is not None else {}, sort_keys=True)
@@ -611,13 +645,12 @@ def execute_external(conn, tenant_id: str, approval_id: str, action: str, payloa
         if len(result_json) > 200_000:
             result_json = json.dumps({"_truncated": True})
         cur = conn.execute("UPDATE approval_executions SET status = 'succeeded', result_json = ?, updated_at = ?, completed_at = ? "
-                           "WHERE id = ? AND tenant_id = ? AND status = 'running'",
-                           (result_json, _ts_now(), _ts_now(), execution_id, tenant_id))
+                           "WHERE id = ? AND tenant_id = ? AND status = 'running' AND attempts = ?",
+                           (result_json, _ts_now(), _ts_now(), execution_id, tenant_id, attempt))
         if cur.rowcount != 1:
-            raise ApprovalExecutionError("execution intent was no longer running at completion",
-                                         execution_id=execution_id)
+            raise _stale_attempt(execution_id)
         _audit(conn, tenant_id, approval_id, "executed", executor,
-               {"execution_id": execution_id, "provider_idempotency_key": provider_key})
+               {"execution_id": execution_id, "provider_idempotency_key": provider_key, "attempt": attempt})
         _notify(conn, tenant_id, "approval", approval_id, "approval.executed", requester,
                 "Approval %s executed as %s" % (approval_id, execution_id))
     return {"duplicate": False, "execution_id": execution_id, "provider_idempotency_key": provider_key,
@@ -695,33 +728,54 @@ def reconcile_executions(conn, older_than_seconds: float = 60.0, tenant_id: str 
 
 def resume_execution(conn, tenant_id: str, execution_id: str, execute_fn) -> dict:
     """Retry an uncertain/reconcile_required intent with its SAME provider
-    idempotency key, then finalise it."""
+    idempotency key, then finalise only the newly claimed attempt."""
+    _require_external_boundary(conn)
+    if not callable(execute_fn):
+        raise ApprovalError("execute_fn must be callable")
     with _write(conn):
         row = conn.execute("SELECT * FROM approval_executions WHERE id = ? AND tenant_id = ?",
                            (execution_id, tenant_id)).fetchone()
         if row is None:
             raise ApprovalError("execution not found")
         if row["status"] == "succeeded":
-            return {"duplicate": True, "execution": _execution_dict(row), "result": _execution_dict(row).get("result")}
+            out = _execution_dict(row)
+            return {"duplicate": True, "execution": out, "result": out.get("result")}
         if row["status"] == "running":
             raise ApprovalError("execution is still marked running; reconcile it first")
-        conn.execute("UPDATE approval_executions SET status = 'running', attempts = attempts + 1, error = NULL, updated_at = ? "
-                     "WHERE id = ? AND tenant_id = ?", (_ts_now(), execution_id, tenant_id))
-        provider_key = row["provider_idempotency_key"]
+        if row["status"] not in ("failed_unknown", "reconcile_required"):
+            raise ApprovalError("execution intent is not retryable")
+        attempt = _next_attempt(row)
+        provider_key = _provider_key(tenant_id, row["idempotency_key"])
+        if row["provider_idempotency_key"] != provider_key:
+            raise ApprovalError("stored provider idempotency key is not bound to this intent")
+        conn.execute("UPDATE approval_executions SET status = 'running', attempts = ?, error = NULL, updated_at = ? "
+                     "WHERE id = ? AND tenant_id = ?", (attempt, _ts_now(), execution_id, tenant_id))
         approval_id = row["approval_id"]
+        _audit(conn, tenant_id, approval_id, "execution.retry_started", None,
+               {"execution_id": execution_id, "attempt": attempt})
+    _require_external_boundary(conn, execution_id)
     try:
         result = execute_fn(provider_key)
     except Exception as exc:
-        msg = type(exc).__name__ + ": " + str(exc)[:300]
+        _require_external_boundary(conn, execution_id)
+        msg = type(exc).__name__
         with _write(conn):
-            conn.execute("UPDATE approval_executions SET status = 'failed_unknown', error = ?, updated_at = ? WHERE id = ?",
-                         (msg, _ts_now(), execution_id))
+            cur = conn.execute("UPDATE approval_executions SET status = 'failed_unknown', error = ?, updated_at = ? "
+                               "WHERE id = ? AND tenant_id = ? AND status = 'running' AND attempts = ?",
+                               (msg, _ts_now(), execution_id, tenant_id, attempt))
+            if cur.rowcount != 1:
+                raise _stale_attempt(execution_id) from exc
             _audit(conn, tenant_id, approval_id, "execution.uncertain", None,
-                   {"execution_id": execution_id, "retry": True, "error": msg})
+                   {"execution_id": execution_id, "retry": True, "attempt": attempt, "error": msg})
         raise ApprovalExecutionError("resumed execution outcome uncertain: " + msg, execution_id=execution_id) from exc
+    _require_external_boundary(conn, execution_id)
     with _write(conn):
-        conn.execute("UPDATE approval_executions SET status = 'succeeded', result_json = ?, updated_at = ?, completed_at = ? "
-                     "WHERE id = ? AND status = 'running'",
-                     (json.dumps(result if result is not None else {}, sort_keys=True), _ts_now(), _ts_now(), execution_id))
-        _audit(conn, tenant_id, approval_id, "execution.reconciled", None, {"execution_id": execution_id})
+        cur = conn.execute("UPDATE approval_executions SET status = 'succeeded', result_json = ?, updated_at = ?, completed_at = ? "
+                           "WHERE id = ? AND tenant_id = ? AND status = 'running' AND attempts = ?",
+                           (json.dumps(result if result is not None else {}, sort_keys=True), _ts_now(), _ts_now(),
+                            execution_id, tenant_id, attempt))
+        if cur.rowcount != 1:
+            raise _stale_attempt(execution_id)
+        _audit(conn, tenant_id, approval_id, "execution.reconciled", None,
+               {"execution_id": execution_id, "attempt": attempt})
     return {"duplicate": False, "execution_id": execution_id, "provider_idempotency_key": provider_key, "result": result}
