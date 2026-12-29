@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Stage 157: verify the real Stage 156 keyless attestation and accept through the production controller."""
-import hashlib, json, os, shutil, sqlite3, stat, subprocess, sys, time
+import hashlib, io, json, os, shutil, sqlite3, stat, subprocess, sys, time
 from pathlib import Path
 from server import ai_collaboration as ac, collaboration_controller as ctrl, db, keyless_acceptance as ka, verification_authority as va
 
@@ -48,7 +48,19 @@ binding = dict(repository=subject["repository"], work_item_id=wi, candidate_comm
 va.record_candidate_binding(c, "t1", cid, work_item_id=wi, repository=binding["repository"], candidate_commit=binding["candidate_commit"], git_tree=binding["git_tree"], source_manifest_digest=binding["source_manifest_digest"], test_suite_digest=binding["test_suite_digest"], acceptance_criteria_digest=binding["acceptance_criteria_digest"], original_execution_id=binding["original_execution_id"], evidence_manifest_digest=binding["evidence_manifest_digest"], verification_policy_revision=binding["verification_policy_revision"], producer_id=binding["producer_id"])
 reg = ka.register_independent_execution(c, "t1", cid, work_item_id=wi, repository=binding["repository"], candidate_commit=binding["candidate_commit"], git_tree=binding["git_tree"], original_execution_id=binding["original_execution_id"], independent_execution_id=subject["independent_execution_id"], workflow_id="stage156-independent-verifier", workflow_ref="refs/heads/main", workflow_sha=subject["candidate_commit"], run_id=run_id, run_attempt="1", run_invocation_uri=uri, policy_revision=binding["verification_policy_revision"], evidence_digest=binding["evidence_manifest_digest"])
 env = {"GH_TOKEN": os.environ["GH_TOKEN"], "PATH": "/usr/bin:/bin:/usr/local/bin", "HOME": os.environ.get("HOME", "/tmp")}
-out = ka.accept_with_keyless_attestation(c, "t1", cid, subject_path=str(subject_path), policy=policy, env=env, actor="stage157-production-controller")
+try:
+    out = ka.accept_with_keyless_attestation(c, "t1", cid, subject_path=str(subject_path), policy=policy, env=env, actor="stage157-production-controller")
+except Exception:
+    import server.attestation_verifier as av
+    digest = "sha256:" + hashlib.sha256(raw).hexdigest()
+    with av.guard.regular(policy["gh_path"], av.MAX_EXECUTABLE, executable=True) as source:
+        with av.guard.sealed(source, av.MAX_EXECUTABLE, policy["gh_sha256"].lower(), executable=True) as exe:
+            with av.guard.sealed(io.BytesIO(raw), av.MAX_SUBJECT, digest[7:]) as sub:
+                argv = [f"/proc/self/fd/{exe}", "attestation", "verify", f"/proc/self/fd/{sub}", "--repo", "jayprophit/Ergynth", "--signer-workflow", policy["signer_workflow"], "--format", "json"]
+                p = subprocess.run(argv, pass_fds=(exe, sub), cwd="/", env={"PATH": "/usr/bin:/bin", "GH_TOKEN": os.environ["GH_TOKEN"], "HOME": "/nonexistent", "GH_PROMPT_DISABLED": "1", "GH_NO_UPDATE_NOTIFIER": "1"}, start_new_session=True, capture_output=True)
+                Path("adapter-exit.txt").write_text(str(p.returncode) + "\n")
+                Path("adapter-stderr.txt").write_bytes(p.stderr[:2000])
+    raise
 cycle_state = {k: out["cycle"][k] for k in ("id", "status", "acceptance_status", "current_stage")}
 # Negative gate checks using the same production controller and real verifier.
 rejections = {}

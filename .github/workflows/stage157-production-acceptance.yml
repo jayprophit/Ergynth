@@ -63,3 +63,5 @@ jobs:
             stage157-live-output.log
             gh-diag.txt
             gh-exit.txt
+            src/adapter-exit.txt
+            src/adapter-stderr.txt
