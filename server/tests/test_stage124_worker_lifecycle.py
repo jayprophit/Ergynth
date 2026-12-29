@@ -45,14 +45,14 @@ class WorkerLifecycleTests(unittest.TestCase):
         self.c.execute("UPDATE collaboration_leases SET expires_at='2000-01-01T00:00:00Z' WHERE id=?", (l1["lease_id"],)); self.c.commit()
         exp = h.expire_leases(self.c, "t1", self.cyc["id"]); self.assertEqual(exp["expired"], 1)
         with self.assertRaises(h.HardeningError):
-            h.complete_work(self.c, "t1", l1["lease_id"], l1["lease_token"], 1, "worker-1")
+            h.complete_work(self.c, "t1", l1["lease_id"], l1["lease_token"], 1, "worker-1", evidence_digest="sha256:abc", evidence_reference="docs/evidence/lifecycle.json")
         l2 = h.acquire_lease(self.c, "t1", self.cyc["id"], wi, "worker-2", lease_seconds=30)
         self.assertEqual(l2["fencing_token"], 2)
         with self.assertRaises(h.HardeningError):
-            h.complete_work(self.c, "t1", l1["lease_id"], l1["lease_token"], 1, "worker-1")
+            h.complete_work(self.c, "t1", l1["lease_id"], l1["lease_token"], 1, "worker-1", evidence_digest="sha256:abc", evidence_reference="docs/evidence/lifecycle.json")
         with self.assertRaises(h.HardeningError):
-            h.complete_work(self.c, "t1", l2["lease_id"], l2["lease_token"], 1, "worker-2")
-        done = h.complete_work(self.c, "t1", l2["lease_id"], l2["lease_token"], 2, "worker-2", evidence_digest="sha256:abc")
+            h.complete_work(self.c, "t1", l2["lease_id"], l2["lease_token"], 1, "worker-2", evidence_digest="sha256:abc", evidence_reference="docs/evidence/lifecycle.json")
+        done = h.complete_work(self.c, "t1", l2["lease_id"], l2["lease_token"], 2, "worker-2", evidence_digest="sha256:abc", evidence_reference="docs/evidence/lifecycle.json")
         self.assertEqual(done["status"], "completed")
         self.assertEqual(self.c.execute("SELECT status FROM collaboration_work_items WHERE id=?", (wi,)).fetchone()[0], "completed")
 
@@ -65,7 +65,7 @@ class WorkerLifecycleTests(unittest.TestCase):
         with self.assertRaises(h.HardeningError):
             h.settle_budget_for_lease(self.c, "t1", res["id"], l1["lease_id"], l1["lease_token"], 1, "worker-1")
         with self.assertRaises(h.HardeningError):
-            h.complete_work(self.c, "t1", l1["lease_id"], l1["lease_token"], 1, "worker-1")
+            h.complete_work(self.c, "t1", l1["lease_id"], l1["lease_token"], 1, "worker-1", evidence_digest="sha256:abc", evidence_reference="docs/evidence/lifecycle.json")
         with self.assertRaises(h.HardeningError):
             h.acquire_lease(self.c, "t1", self.cyc["id"], wi, "worker-1")
 
@@ -77,7 +77,7 @@ class WorkerLifecycleTests(unittest.TestCase):
         with self.assertRaises(h.HardeningError):
             h.renew_lease(self.c, "t1", l["lease_id"], l["lease_token"], 1, "worker-1")
         with self.assertRaises(h.HardeningError):
-            h.complete_work(self.c, "t1", l["lease_id"], l["lease_token"], 1, "worker-1")
+            h.complete_work(self.c, "t1", l["lease_id"], l["lease_token"], 1, "worker-1", evidence_digest="sha256:abc", evidence_reference="docs/evidence/lifecycle.json")
 
 
 if __name__ == "__main__": unittest.main()

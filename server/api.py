@@ -364,8 +364,8 @@ class Api:
                                 out = hard.renew_lease(conn, user["tenant_id"], self._s(data, "lease_id", 300), self._s(data, "lease_token", 300), int(data.get("fencing_token", 0)), self._s(data, "worker_id", 300), lease_seconds=int(data.get("lease_seconds", 60)))
                                 return 200, {"data": out}
                             if action == "lease-complete":
-                                out = hard.complete_work(conn, user["tenant_id"], self._s(data, "lease_id", 300), self._s(data, "lease_token", 300), int(data.get("fencing_token", 0)), self._s(data, "worker_id", 300), evidence_digest=str(data.get("evidence_digest", "")))
-                                return 200, {"data": out}
+                                out = ctrl.record_worker_completion(conn, user["tenant_id"], self._s(data, "lease_id", 300), self._s(data, "lease_token", 300), int(data.get("fencing_token", 0)), self._s(data, "worker_id", 300), self._s(data, "evidence_digest", 300), self._s(data, "evidence_reference", 1000), expected_cycle_id=cid)
+                                return 200, {"data": out["completion"]}
                             if action == "leases-expire":
                                 out = hard.expire_leases(conn, user["tenant_id"], cid)
                                 return 200, {"data": out}
@@ -375,7 +375,7 @@ class Api:
                                 out = ctrl.dispatch_work(conn, user["tenant_id"], cid, self._s(data, "worker_id", 300), lease_seconds=int(data.get("lease_seconds", 60)), budget_amount=int(data.get("budget_amount", 0)))
                                 return 200, {"data": out}
                             if action == "complete":
-                                out = ctrl.record_worker_completion(conn, user["tenant_id"], self._s(data, "lease_id", 300), self._s(data, "lease_token", 300), int(data.get("fencing_token", 0)), self._s(data, "worker_id", 300), str(data.get("evidence_digest", "")), self._s(data, "evidence_reference", 1000))
+                                out = ctrl.record_worker_completion(conn, user["tenant_id"], self._s(data, "lease_id", 300), self._s(data, "lease_token", 300), int(data.get("fencing_token", 0)), self._s(data, "worker_id", 300), self._s(data, "evidence_digest", 300), self._s(data, "evidence_reference", 1000), expected_cycle_id=cid)
                                 return 200, {"data": out}
                             if action == "outcome":
                                 out = ctrl.record_review_outcome(conn, user["tenant_id"], cid, outcome=self._s(data, "outcome", 80), payload=data.get("payload") or {}, parent_message_id=str(data.get("parent_message_id", "")), provider_id=str(data.get("provider_id", "")), model_id=str(data.get("model_id", "")), reviewer_id=str(data.get("reviewer_id", "")))
