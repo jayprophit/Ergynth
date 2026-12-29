@@ -36,7 +36,7 @@ jobs:
           GITHUB_SHA: ${{ github.sha }}
         run: |
           set -eu
-          cd src && cp ../stage157_controller_acceptance.py scripts/
+          cd src
           cp -r ../stage156-artifact ./stage156-artifact
           python3 scripts/stage157_controller_acceptance.py | tee ../stage157-live-output.log
           cp stage157-acceptance-evidence.json ../
