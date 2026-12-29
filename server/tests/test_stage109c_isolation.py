@@ -133,6 +133,23 @@ class IsolationTests(unittest.TestCase):
         finally:
             os.unlink(self.root / "tests" / "test_hang.py")
 
+    def test_combined_native_output_limit_is_a_failed_execution(self):
+        self._require_exec()
+        (self.root / "tests" / "test_output_limit.py").write_text(
+            "import os, unittest\nclass T(unittest.TestCase):\n"
+            "    def test_output(self):\n"
+            "        os.write(1, b'A' * 600000)\n"
+            "        os.write(2, b'B' * 600000)\n", encoding="utf-8")
+        r = self.run_tests()
+        self.assertEqual(r["status"], "sandbox_limit_exceeded", r)
+        self.assertEqual(r["error_code"], "output_limit_exceeded")
+        self.assertTrue(r["executed"])
+        self.assertFalse(r["verified"])
+        self.assertLessEqual(r["sandbox"]["observed_output_bytes"], ec.MAX_TEST_OUTPUT_BYTES + 1)
+        self.assertEqual(r["sandbox"]["max_combined_output_bytes"], ec.MAX_TEST_OUTPUT_BYTES)
+        self.assertLessEqual(len(r["stdout_tail"]), ec.TEST_OUTPUT_TAIL_BYTES)
+        self.assertLessEqual(len(r["stderr_tail"]), ec.TEST_OUTPUT_TAIL_BYTES)
+
     def test_network_isolation_when_bwrap_active(self):
         self._require_exec()
         (self.root / "tests" / "test_net.py").write_text(
