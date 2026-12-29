@@ -1,3 +1,4 @@
+from pathlib import Path
 import hashlib, json, os, tempfile, unittest
 from server import ai_collaboration as ac, collaboration_hardening as h, collaboration_controller as ctrl, collaboration_worker as cw, db, live_reviewer as lr
 
@@ -29,7 +30,7 @@ class ReviewConsumerTests(unittest.TestCase):
             "instruction": "Produce evidence", "requirement_ids": ["R-1"]})
         def handler(task, ws):
             p = os.path.join(ws, "evidence.json"); data = json.dumps({"ok": True, "task": task["work_item_id"], "source_digests": {"candidate": "sha256:" + "a" * 64}, "worker_id": task["worker_id"], "fencing_token": task["fencing_token"]}).encode()
-            open(p, "wb").write(data)
+            Path(p).write_bytes(data)
             return {"evidence_reference": "evidence.json", "evidence_digest": "sha256:" + hashlib.sha256(data).hexdigest()}
         self.worker, _ = cw.CollaborationWorker.register(self.c, "t1", "w1", ["engineering"], {"engineering": handler}, budget_amount=2)
 
@@ -64,7 +65,7 @@ class ReviewConsumerTests(unittest.TestCase):
         out = self.worker.run_once(cycle_id=self.cyc["id"])
         ev = self.c.execute("SELECT reference FROM collaboration_evidence WHERE tenant_id='t1'").fetchone()[0]
         p = os.path.join(os.path.dirname(self.path), ev)
-        open(p, "wb").write(b"tampered")
+        Path(p).write_bytes(b"tampered")
         res = lr.process_review_outbox(self.c, "t1", self.cyc["id"], FakeReviewer(), max_events=5)
         self.assertEqual(len(res), 1); self.assertTrue(res[0]["dead"]); self.assertEqual(FakeReviewer.calls, 0)
         self.assertEqual(self.c.execute("SELECT COUNT(*) FROM collaboration_review_outcomes WHERE tenant_id='t1'").fetchone()[0], 0)

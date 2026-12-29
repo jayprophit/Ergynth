@@ -1,3 +1,4 @@
+from pathlib import Path
 import hashlib, json, os, tempfile, time, unittest
 from server import ai_collaboration as ac, collaboration_hardening as h, collaboration_controller as ctrl, collaboration_worker as cw, db
 
@@ -31,7 +32,7 @@ class WorkerSafeguardTests(unittest.TestCase):
         self.assertEqual(len(ev_rows), 1)
         persisted = os.path.join(os.path.dirname(self.path), ev_rows[0]["reference"])
         self.assertTrue(os.path.isfile(persisted))
-        self.assertEqual("sha256:" + hashlib.sha256(open(persisted, "rb").read()).hexdigest(), ev_rows[0]["digest"])
+        self.assertEqual("sha256:" + hashlib.sha256(Path(persisted).read_bytes()).hexdigest(), ev_rows[0]["digest"])
         # Duplicate completion cannot occur
         self.assertEqual(self.c.execute("SELECT COUNT(*) FROM collaboration_evidence WHERE tenant_id='t1'").fetchone()[0], 1)
         # Mismatched digest handler is rejected and its reservation is released.
@@ -39,7 +40,7 @@ class WorkerSafeguardTests(unittest.TestCase):
         ctrl.start(self.c, "t1", c2["id"])
         ac._create_work_item(self.c, "t1", c2["id"], "", {"capability": "engineering", "instruction": "forge", "requirement_ids": []})
         def forged(task, ws):
-            path = os.path.join(ws, "f.json"); open(path, "w").write("real-data")
+            path = os.path.join(ws, "f.json"); Path(path).write_text("real-data")
             return {"evidence_digest": "sha256:" + "0" * 64, "evidence_reference": "f.json"}
         w2, _ = cw.CollaborationWorker.register(self.c, "t1", "w-forge", ["engineering"], {"engineering": forged},
                                                  budget_amount=3, max_attempts=3)
@@ -52,7 +53,7 @@ class WorkerSafeguardTests(unittest.TestCase):
         events = []
         def slow(task, ws):
             time.sleep(0.25)
-            p = os.path.join(ws, "a.json"); open(p, "w").write("done")
+            p = os.path.join(ws, "a.json"); Path(p).write_text("done")
             return {"evidence_reference": "a.json"}
         w, _ = cw.CollaborationWorker.register(self.c, "t1", "w-slow", ["engineering"], {"engineering": slow},
                                                 lease_seconds=5, heartbeat_interval=0.05)

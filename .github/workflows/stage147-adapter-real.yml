@@ -33,7 +33,11 @@ jobs:
         run: |
           set -eu
           python3 - <<'PY'
-          import json, os, sys
+          import json, os, sys, shutil, hashlib
+          from pathlib import Path
+          cli = Path(shutil.which("gh")).resolve(strict=True)
+          with cli.open("rb") as f:
+              cli_digest = hashlib.file_digest(f, "sha256").hexdigest()
           sys.path.insert(0, os.getcwd())
           from server.attestation_verifier import verify_attestation
           policy = {
@@ -41,6 +45,11 @@ jobs:
             "signer_workflow": "jayprophit/Ergynth/.github/workflows/stage143-keyless-verifier.yml",
             "signer_revision": "226a30cfdf6cf3304a7f34cc375ef00925f1940d17d265eb31c16da0f1cabe9b",
             "allowed_issuers": ["https://token.actions.githubusercontent.com"],
+            # Compatibility probe only. Production requires a separately pinned digest.
+            "gh_path": str(cli), "gh_sha256": cli_digest,
+            "expected_run_invocation_uri": "https://github.com/jayprophit/Ergynth/actions/runs/52244422401/attempts/1",
+            "allowed_runner_environments": ["github-hosted"],
+            "expected_predicate_type": "https://slsa.dev/provenance/v1",
             "subject_digest": "sha256:e1d15df09fb54b563e2c5312b484bbc876fc15098e11be2257a9eff24d5038e9",
           }
           result = verify_attestation("subject/verification-result.json", policy=policy, env=os.environ)
