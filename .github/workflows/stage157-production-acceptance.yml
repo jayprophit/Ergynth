@@ -33,6 +33,14 @@ jobs:
             "https://api.github.com/repos/${{ github.repository }}/actions/artifacts/$ART/zip" -o artifact.zip
           mkdir stage156-artifact && cd stage156-artifact && unzip -q ../artifact.zip && cd ..
           test -s stage156-artifact/independent-subject.json
+      - name: Diagnose real gh attestation verification output
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          gh attestation verify stage156-artifact/independent-subject.json --repo jayprophit/Ergynth --signer-workflow jayprophit/Ergynth/.github/workflows/stage156-independent-verifier.yml --format json 2>&1 | head -c 4000
+          echo
+          exit 0
       - name: Verify genuine keyless attestation and accept through production controller
         env:
           GH_TOKEN: ${{ github.token }}
