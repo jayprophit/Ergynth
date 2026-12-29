@@ -34,7 +34,8 @@ d = db.Database(path); d.migrate(); c = d.connect()
 c.execute("INSERT INTO tenants (id,name) VALUES ('t1','Stage157 production tenant')"); c.commit()
 ac.register_protocol(c, "Improved Development Loop", "1.0", ac.STAGES)
 cyc = ac.create_cycle(c, "t1", "Stage 157 genuine keyless production acceptance", reviewer_id="stage156-independent-verifier", executor_id="stage156-original-executor", idempotency_key="stage157-genuine-1")
-cid = cyc["id"]
+cid = subject["cycle_id"]
+c.execute("UPDATE collaboration_cycles SET id=? WHERE id=?", (cid, cyc["id"])); c.commit()
 ctrl.start(c, "t1", cid)
 wi = ac._create_work_item(c, "t1", cid, "", {"capability": "engineering", "instruction": "Independently reproduce and attest mandatory tests for the exact candidate", "requirement_ids": []})
 c.execute("UPDATE collaboration_work_items SET status='completed' WHERE id=?", (wi,)); c.commit()
