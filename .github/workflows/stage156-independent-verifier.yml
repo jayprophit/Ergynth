@@ -6,6 +6,7 @@ on:
       cycle_id: {default: c1, type: string}
       work_item_id: {default: w1, type: string}
   push:
+    branches: [main]
     paths:
       - scripts/stage156_independent_subject.py
       - .github/workflows/stage156-independent-verifier.yml
@@ -15,6 +16,7 @@ permissions:
   attestations: write
 jobs:
   independent-reproduction:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -59,6 +61,7 @@ jobs:
             independent-execution-result.json
             test-output.log
   keyless-attestation:
+    if: github.ref == 'refs/heads/main'
     needs: independent-reproduction
     runs-on: ubuntu-latest
     timeout-minutes: 10

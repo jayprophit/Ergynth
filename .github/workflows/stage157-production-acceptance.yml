@@ -2,8 +2,10 @@ name: stage157-production-acceptance
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - scripts/stage157_controller_acceptance.py
+      - scripts/stage157_artifact_binding.py
       - .github/workflows/stage157-production-acceptance.yml
 permissions:
   contents: read
@@ -11,6 +13,7 @@ permissions:
   attestations: read
 jobs:
   controller-acceptance:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -25,14 +28,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          set -eu
-          RUN=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/${{ github.repository }}/actions/workflows/stage156-independent-verifier.yml/runs?status=success&per_page=1" | python3 -c 'import json,sys; print(json.load(sys.stdin)["workflow_runs"][0]["id"])')
-          ART=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/${{ github.repository }}/actions/runs/$RUN/artifacts" | python3 -c 'import json,sys; print(next(a["id"] for a in json.load(sys.stdin)["artifacts"] if a["name"]=="stage156-attested-subject"))')
-          echo "Using fresh Stage156 run $RUN artifact $ART"
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY"
+          helper=src/scripts/stage157_artifact_binding.py
+          gh api "$api/actions/workflows/stage156-independent-verifier.yml/runs?branch=main&status=success&per_page=1" > stage156-runs.json
+          read -r RUN CANDIDATE ATTEMPT < <(python3 "$helper" run "$GITHUB_REPOSITORY" stage156-runs.json)
+          gh api "$api/actions/runs/$RUN/artifacts" > stage156-artifacts.json
+          ART=$(python3 "$helper" artifact "$GITHUB_REPOSITORY" stage156-runs.json stage156-artifacts.json)
+          gh api "$api/git/commits/$CANDIDATE" > stage156-commit.json
+          gh api "$api/compare/$CANDIDATE...$GITHUB_SHA" > stage156-ancestry.json
+          echo "Selected Stage156 main run $RUN attempt $ATTEMPT artifact $ART"
           curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/${{ github.repository }}/actions/artifacts/$ART/zip" -o artifact.zip
-          mkdir stage156-artifact && cd stage156-artifact && unzip -q ../artifact.zip && cd ..
-          test -s stage156-artifact/independent-subject.json
+            "https://api.github.com/$api/actions/artifacts/$ART/zip" -o artifact.zip
+          python3 "$helper" validate "$GITHUB_REPOSITORY" stage156-runs.json stage156-artifacts.json \
+            stage156-commit.json stage156-ancestry.json artifact.zip "$GITHUB_SHA" stage156-artifact
       - name: Diagnose real gh attestation verification output
         env:
           GH_TOKEN: ${{ github.token }}
@@ -49,7 +58,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GITHUB_SHA: ${{ github.sha }}
         run: |
-          set -eu
+          set -euo pipefail
           cd src
           cp -r ../stage156-artifact ./stage156-artifact
           PYTHONPATH=. python3 scripts/stage157_controller_acceptance.py | tee ../stage157-live-output.log
@@ -61,6 +70,7 @@ jobs:
           path: |
             stage157-acceptance-evidence.json
             stage157-live-output.log
+            stage156-artifact/trusted-run-binding.json
             gh-diag.txt
             gh-exit.txt
             src/adapter-exit.txt
