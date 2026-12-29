@@ -341,6 +341,69 @@ def complete_work(conn, tenant_id, lease_id, lease_token, fencing_token, worker_
     return {"work_item_id": row["work_item_id"], "status": "completed", "fencing_token": fencing_token, "completed_at": now}
 
 
+def fail_work(conn, tenant_id, lease_id, lease_token, fencing_token, worker_id, *, work_item_id, max_attempts, reservation_id=None):
+    """Close only the current authorised lease generation after handler failure.
+
+    Never let a late failure overwrite a newer work assignment or a terminal
+    cancellation. The failure transition and its optional local reservation
+    release are committed together under the SQLite write lock.
+    """
+    if isinstance(max_attempts, bool) or not isinstance(max_attempts, int) or not 1 <= max_attempts <= 10:
+        raise HardeningError("max_attempts must be 1..10")
+    if conn.in_transaction:
+        raise HardeningError("failure cleanup requires its own transaction")
+    conn.execute("BEGIN IMMEDIATE")
+    try:
+        try:
+            row = validate_lease(conn, tenant_id, lease_id, lease_token, fencing_token, worker_id=worker_id)
+        except (HardeningError, LookupError):
+            conn.rollback()
+            return {"changed": False, "status": "stale_lease"}
+        if row["work_item_id"] != work_item_id:
+            conn.rollback()
+            return {"changed": False, "status": "stale_work"}
+        work = conn.execute("SELECT status,assigned_agent_id FROM collaboration_work_items "
+                            "WHERE tenant_id=? AND cycle_id=? AND id=?",
+                            (tenant_id, row["cycle_id"], row["work_item_id"])).fetchone()
+        generations = conn.execute("SELECT COUNT(*),MAX(fencing_token),SUM(CASE WHEN status='active' THEN 1 ELSE 0 END) "
+                                   "FROM collaboration_leases WHERE tenant_id=? AND work_item_id=?",
+                                   (tenant_id, row["work_item_id"])).fetchone()
+        if (work is None or work["status"] != "in_progress" or work["assigned_agent_id"] != worker_id
+                or generations[1] != fencing_token or generations[2] != 1):
+            conn.rollback()
+            return {"changed": False, "status": "stale_work"}
+        if reservation_id is not None:
+            reservation = conn.execute("SELECT cycle_id,idempotency_key FROM collaboration_budget_reservations "
+                                       "WHERE tenant_id=? AND id=?", (tenant_id, reservation_id)).fetchone()
+            if (reservation is None or reservation["cycle_id"] != row["cycle_id"]
+                    or reservation["idempotency_key"] != "dispatch:" + row["work_item_id"] + ":" + worker_id):
+                raise HardeningError("reservation does not belong to failed dispatch")
+        blocked = generations[0] >= max_attempts
+        work_status, lease_status = ("blocked", "revoked") if blocked else ("queued", "released")
+        now = _now()
+        cur = conn.execute("UPDATE collaboration_leases SET status=?,updated_at=? "
+                           "WHERE tenant_id=? AND id=? AND status='active' AND fencing_token=? AND worker_id=?",
+                           (lease_status, now, tenant_id, lease_id, fencing_token, worker_id))
+        if cur.rowcount != 1:
+            raise HardeningError("lease failure transition lost")
+        cur = conn.execute("UPDATE collaboration_work_items SET status=?,assigned_agent_id='',updated_at=? "
+                           "WHERE tenant_id=? AND cycle_id=? AND id=? AND status='in_progress' AND assigned_agent_id=?",
+                           (work_status, now, tenant_id, row["cycle_id"], row["work_item_id"], worker_id))
+        if cur.rowcount != 1:
+            raise HardeningError("work failure transition lost")
+        collab._event(conn, tenant_id, row["cycle_id"], "work_lease_" + lease_status,
+                      {"lease_id": lease_id, "work_item_id": row["work_item_id"], "fencing_token": fencing_token})
+        if reservation_id is not None:
+            # settle_budget commits its changes together with the guarded work
+            # transition. Already closed reservations are idempotent no-ops.
+            settle_budget(conn, tenant_id, reservation_id, status="released")
+        conn.commit()
+        return {"changed": True, "status": work_status, "work_item_id": row["work_item_id"]}
+    except Exception:
+        conn.rollback()
+        raise
+
+
 def expire_leases(conn, tenant_id, cycle_id=None):
     now = _now()
     q = "SELECT * FROM collaboration_leases WHERE tenant_id=? AND status='active' AND expires_at<=?"

@@ -7,7 +7,7 @@ and complete. It reuses collaboration_hardening/controller rather than creating
 another task authority.
 """
 from __future__ import annotations
-import hashlib, json, os, secrets, shutil, sqlite3, tempfile, threading, time
+import hashlib, json, os, secrets, shutil, sqlite3, tempfile, threading
 from pathlib import Path
 from . import ai_collaboration as collab, collaboration_hardening as hard, collaboration_controller as ctrl
 
@@ -153,21 +153,15 @@ class CollaborationWorker:
         except Exception as exc:
             stop_hb.set()
             if hb_thread.is_alive(): hb_thread.join(timeout=2)
-            if reservation:
-                try: hard.settle_budget(self.conn, self.tenant_id, reservation["id"], status="released")
-                except Exception: pass
             try:
-                attempts = self.conn.execute("SELECT COUNT(*) FROM collaboration_leases WHERE tenant_id=? AND work_item_id=?", (self.tenant_id, work["id"])).fetchone()[0]
-                if attempts >= self.max_attempts:
-                    self.conn.execute("UPDATE collaboration_work_items SET status='blocked', updated_at=? WHERE tenant_id=? AND id=?",
-                                      (time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), self.tenant_id, work["id"]))
-                    hard.release_lease(self.conn, self.tenant_id, lease_id, token, status="revoked")
-                    self.conn.commit()
-                else:
-                    hard.release_lease(self.conn, self.tenant_id, lease_id, token, status="released")
+                cleanup = hard.fail_work(self.conn, self.tenant_id, lease_id, token, fence, self.worker_id,
+                               work_item_id=work["id"], max_attempts=self.max_attempts,
+                               reservation_id=reservation["id"] if reservation else None)
             except Exception:
-                pass
-            return {"executed": False, "status": "failed", "cycle_id": cycle, "work_item_id": work["id"],
+                # A stale or uncertain lease is left for controller recovery,
+                # never mutated by an unauthorised failure callback.
+                cleanup = {"changed": False, "status": "recovery_required"}
+            return {"executed": False, "status": "failed", "failure_cleanup": cleanup, "cycle_id": cycle, "work_item_id": work["id"],
                     "lease_id": lease_id, "fencing_token": fence, "error": type(exc).__name__ + ": " + str(exc)[:300]}
         finally:
             stop_hb.set()
