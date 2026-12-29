@@ -352,6 +352,13 @@ def get_inbox(conn, tenant_id, recipient_id, *, status=None, limit=100):
 
 
 def record_evidence(conn, tenant_id, cycle_id, *, kind, reference, digest="", verified=False, message_id=""):
+    out = _record_evidence_in_tx(conn, tenant_id, cycle_id, kind=kind, reference=reference,
+                                 digest=digest, verified=verified, message_id=message_id)
+    conn.commit()
+    return out
+
+
+def _record_evidence_in_tx(conn, tenant_id, cycle_id, *, kind, reference, digest="", verified=False, message_id=""):
     _require_cycle(conn, tenant_id, cycle_id)
     kind = _safe_text(kind, "kind", 120)
     reference = _safe_text(reference, "reference", 1000)
@@ -364,7 +371,6 @@ def record_evidence(conn, tenant_id, cycle_id, *, kind, reference, digest="", ve
          1 if verified else 0, _now()),
     )
     _event(conn, tenant_id, cycle_id, "evidence_recorded", {"evidence_id": eid, "kind": kind, "verified": bool(verified)}, message_id)
-    conn.commit()
     return {"id": eid, "cycle_id": cycle_id, "kind": kind, "reference": reference,
             "digest": digest or _digest({"kind": kind, "reference": reference}), "verified": bool(verified)}
 

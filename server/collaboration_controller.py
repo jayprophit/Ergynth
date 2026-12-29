@@ -42,6 +42,13 @@ def _cycle(conn, tenant_id, cycle_id):
 
 
 def enqueue_outbox(conn, tenant_id, cycle_id, event_type, payload, idempotency_key):
+    out = _enqueue_outbox_in_tx(conn, tenant_id, cycle_id, event_type, payload, idempotency_key)
+    if not out["duplicate"]:
+        conn.commit()
+    return out
+
+
+def _enqueue_outbox_in_tx(conn, tenant_id, cycle_id, event_type, payload, idempotency_key):
     _cycle(conn, tenant_id, cycle_id)
     if not isinstance(event_type, str) or not event_type.strip(): raise ControllerError("event_type required")
     if not isinstance(idempotency_key, str) or not idempotency_key.strip(): raise ControllerError("idempotency key required")
@@ -53,7 +60,6 @@ def enqueue_outbox(conn, tenant_id, cycle_id, event_type, payload, idempotency_k
     conn.execute("INSERT INTO collaboration_outbox (id,tenant_id,cycle_id,event_type,payload_json,idempotency_key,status,attempts,available_at,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
                  (oid, tenant_id, cycle_id, event_type, json.dumps(payload or {}, sort_keys=True), idempotency_key, "pending", 0, now, now, now))
     collab._event(conn, tenant_id, cycle_id, "outbox_enqueued", {"outbox_id": oid, "event_type": event_type, "idempotency_key": idempotency_key})
-    conn.commit()
     d = dict(conn.execute("SELECT * FROM collaboration_outbox WHERE id=?", (oid,)).fetchone()); d["duplicate"] = False; return d
 
 
@@ -115,6 +121,30 @@ def start(conn, tenant_id, cycle_id):
 
 
 def dispatch_work(conn, tenant_id, cycle_id, worker_id, *, lease_seconds=60, budget_amount=0, work_item_id=None):
+    owned = not conn.in_transaction
+    if owned:
+        conn.execute("BEGIN IMMEDIATE")
+    conn.execute("SAVEPOINT collaboration_dispatch")
+    try:
+        out = _dispatch_work_in_tx(conn, tenant_id, cycle_id, worker_id, lease_seconds=lease_seconds,
+                                   budget_amount=budget_amount, work_item_id=work_item_id)
+    except Exception:
+        conn.execute("ROLLBACK TO SAVEPOINT collaboration_dispatch")
+        conn.execute("RELEASE SAVEPOINT collaboration_dispatch")
+        if owned:
+            conn.rollback()
+        raise
+    conn.execute("RELEASE SAVEPOINT collaboration_dispatch")
+    if owned or out.get("dispatched"):
+        try:
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+    return out
+
+
+def _dispatch_work_in_tx(conn, tenant_id, cycle_id, worker_id, *, lease_seconds, budget_amount, work_item_id):
     cyc = _cycle(conn, tenant_id, cycle_id)
     if cyc["status"] != "running":
         # executing is allowed for additional queued items; planned/paused/terminal rejected
@@ -133,30 +163,57 @@ def dispatch_work(conn, tenant_id, cycle_id, worker_id, *, lease_seconds=60, bud
     row = conn.execute(sql + " ORDER BY created_at,id LIMIT 1", params).fetchone()
     if row is None:
         return {"dispatched": False, "reason": "selected_work_unavailable" if work_item_id is not None else "no_queued_work"}
+    if isinstance(budget_amount, bool) or not isinstance(budget_amount, int) or budget_amount < 0:
+        raise ControllerError("budget_amount must be a non-negative integer")
+    lease = hard._acquire_lease_in_tx(conn, tenant_id, cycle_id, row["id"], worker_id, lease_seconds=lease_seconds)
     reservation = None
     if budget_amount:
-        reservation = hard.reserve_budget(conn, tenant_id, cycle_id, int(budget_amount), "dispatch:" + row["id"] + ":" + worker_id)
-    try:
-        lease = hard.acquire_lease(conn, tenant_id, cycle_id, row["id"], worker_id, lease_seconds=lease_seconds)
-    except Exception:
-        if reservation:
-            hard.settle_budget(conn, tenant_id, reservation["id"], status="released")
-        raise
-    enqueue_outbox(conn, tenant_id, cycle_id, "work_dispatched",
-                   {"work_item_id": row["id"], "lease_id": lease["lease_id"], "fencing_token": lease["fencing_token"], "worker_id": worker_id},
-                   "work_dispatched:" + lease["lease_id"])
+        reservation = hard._reserve_budget_in_tx(conn, tenant_id, cycle_id, budget_amount,
+                                                 "dispatch:" + lease["lease_id"])
+        if reservation["duplicate"]:
+            raise ControllerError("dispatch reservation already exists")
+    receipt = _enqueue_outbox_in_tx(conn, tenant_id, cycle_id, "work_dispatched",
+                   {"work_item_id": row["id"], "lease_id": lease["lease_id"], "fencing_token": lease["fencing_token"],
+                    "worker_id": worker_id, "budget_reservation_id": reservation["id"] if reservation else None,
+                    "budget_amount": budget_amount}, "work_dispatched:" + lease["lease_id"])
+    if receipt["duplicate"]:
+        raise ControllerError("dispatch receipt already exists")
     return {"dispatched": True, "work_item_id": row["id"], "lease": lease, "budget_reservation": reservation}
 
 
-def record_worker_completion(conn, tenant_id, lease_id, lease_token, fencing_token, worker_id, evidence_digest, evidence_reference):
-    row = hard.validate_lease(conn, tenant_id, lease_id, lease_token, fencing_token, worker_id=worker_id)
-    done = hard.complete_work(conn, tenant_id, lease_id, lease_token, fencing_token, worker_id, evidence_digest=evidence_digest)
-    ev = collab.record_evidence(conn, tenant_id, row["cycle_id"], kind="worker_result", reference=evidence_reference,
-                                digest=evidence_digest, verified=False, message_id="")
-    enqueue_outbox(conn, tenant_id, row["cycle_id"], "review_requested",
-                   {"work_item_id": row["work_item_id"], "evidence_id": ev["id"], "fencing_token": fencing_token},
-                   "review_requested:" + row["work_item_id"])
-    return {"completion": done, "evidence": ev}
+def record_worker_completion(conn, tenant_id, lease_id, lease_token, fencing_token, worker_id,
+                             evidence_digest, evidence_reference, *, expected_cycle_id=None, expected_work_item_id=None):
+    """Commit current lease outcome, evidence, review request and budget together."""
+    if conn.in_transaction:
+        raise ControllerError("completion requires its own transaction")
+    collab._safe_text(evidence_digest, "evidence_digest", 300)
+    collab._safe_text(evidence_reference, "evidence_reference", 1000)
+    conn.execute("BEGIN IMMEDIATE")
+    try:
+        row = hard._current_work_for_lease(conn, tenant_id, lease_id, lease_token, fencing_token, worker_id)
+        if ((expected_cycle_id is not None and row["cycle_id"] != expected_cycle_id)
+                or (expected_work_item_id is not None and row["work_item_id"] != expected_work_item_id)):
+            raise hard.HardeningError("completion does not bind requested cycle/work")
+        reservation = hard._dispatch_reservation(conn, tenant_id, row)
+        done = hard._complete_work_in_tx(conn, tenant_id, row, evidence_digest)
+        ev = collab._record_evidence_in_tx(conn, tenant_id, row["cycle_id"], kind="worker_result",
+                                         reference=evidence_reference, digest=evidence_digest, verified=False, message_id="")
+        outbox = _enqueue_outbox_in_tx(conn, tenant_id, row["cycle_id"], "review_requested",
+                         {"work_item_id": row["work_item_id"], "evidence_id": ev["id"],
+                          "fencing_token": fencing_token, "lease_id": lease_id},
+                         "review_requested:" + row["work_item_id"])
+        if outbox["duplicate"]:
+            raise ControllerError("review request already exists for active work")
+        settled = None
+        if reservation is not None:
+            settled = hard._settle_budget_in_tx(conn, tenant_id, reservation["id"], status="settled")
+            if not settled["changed"]:
+                raise hard.HardeningError("dispatch reservation settlement lost")
+        conn.commit()
+        return {"completion": done, "evidence": ev, "budget_reservation": settled}
+    except Exception:
+        conn.rollback()
+        raise
 
 
 def record_review_outcome(conn, tenant_id, cycle_id, *, outcome, payload, parent_message_id="", provider_id="",

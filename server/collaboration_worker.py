@@ -138,14 +138,16 @@ class CollaborationWorker:
             if not os.path.abspath(dest).startswith(os.path.dirname(self.evidence_root) + os.sep):
                 raise WorkerError("persistent evidence path unsafe")
             os.makedirs(os.path.dirname(dest), exist_ok=True)
-            Path(dest).write_bytes(data)
+            with open(dest, "xb") as persisted:
+                persisted.write(data)
+                persisted.flush()
+                os.fsync(persisted.fileno())
             if hashlib.sha256(Path(dest).read_bytes()).hexdigest() != digest.split(":", 1)[1]:
                 raise WorkerError("persisted evidence verification failed")
             hard.validate_lease(self.conn, self.tenant_id, lease_id, token, fence, worker_id=self.worker_id)
-            if reservation:
-                hard.settle_budget_for_lease(self.conn, self.tenant_id, reservation["id"], lease_id, token, fence, self.worker_id, status="settled")
             completed = ctrl.record_worker_completion(self.conn, self.tenant_id, lease_id, token, fence,
-                                                      self.worker_id, digest, persisted_rel)
+                                                      self.worker_id, digest, persisted_rel,
+                                                      expected_cycle_id=cycle, expected_work_item_id=work["id"])
             return {"executed": True, "status": "completed", "cycle_id": cycle, "work_item_id": work["id"],
                     "lease_id": lease_id, "fencing_token": fence, "evidence_digest": digest,
                     "evidence_reference": persisted_rel, "handler_output": result.get("output", {}),
