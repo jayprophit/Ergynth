@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import secrets
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
@@ -55,15 +56,80 @@ def classify(action: str) -> str:
     return "low"
 
 
+def _validate_json(value, depth=0):
+    # Reject coerced dictionary keys, tuple/list aliases, nonfinite numbers,
+    # arbitrary object subclasses and pathological nesting before hashing.
+    if depth > 64:
+        raise ApprovalError("payload nesting exceeds 64 levels")
+    kind = type(value)
+    if kind is dict:
+        if any(type(k) is not str for k in value):
+            raise ApprovalError("payload keys must be strings")
+        for child in value.values():
+            _validate_json(child, depth + 1)
+    elif kind is list:
+        for child in value:
+            _validate_json(child, depth + 1)
+    elif kind is float:
+        if not math.isfinite(value):
+            raise ApprovalError("payload numbers must be finite")
+    elif kind not in (str, int, bool, type(None)):
+        raise ApprovalError("payload must contain only JSON values")
+
+
 def _canonical(payload) -> str:
     try:
-        return json.dumps(payload, sort_keys=True, separators=(",", ":"))
-    except (TypeError, ValueError) as exc:
+        _validate_json(payload)
+        return json.dumps(payload, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    except ApprovalError:
+        raise
+    except (TypeError, ValueError, RecursionError) as exc:
         raise ApprovalError("payload must be JSON-serialisable") from exc
 
 
+def _digest_canonical(canonical: str) -> str:
+    return "sha256:" + hashlib.sha256(canonical.encode("utf8")).hexdigest()
+
+
 def payload_digest(payload) -> str:
-    return "sha256:" + hashlib.sha256(_canonical(payload).encode("utf8")).hexdigest()
+    return _digest_canonical(_canonical(payload))
+
+
+def _unique_json_pairs(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ApprovalError("stored payload contains duplicate JSON keys")
+        result[key] = value
+    return result
+
+
+def _stored_binding(row):
+    """Verify persisted payload evidence, including legacy placeholders."""
+    raw = row["payload_json"]
+    if not isinstance(raw, str) or not raw or len(raw) > 100_000:
+        raise ApprovalError("approval payload evidence is missing or invalid; request a new approval")
+    try:
+        stored = json.loads(raw, object_pairs_hook=_unique_json_pairs)
+        canonical = _canonical(stored)
+    except (TypeError, ValueError, RecursionError) as exc:
+        raise ApprovalError("approval payload evidence is missing or invalid; request a new approval") from exc
+    if _digest_canonical(canonical) != row["payload_digest"]:
+        raise ApprovalError("approval payload evidence does not match its digest; request a new approval")
+    return stored
+
+
+def _unexpired(expires_at, now):
+    if not isinstance(expires_at, str):
+        return False
+    # Current rows use microseconds; old second-precision UTC rows remain
+    # readable. Malformed/ambiguous timestamps fail closed.
+    for fmt in ("%Y-%m-%dT%H:%M:%S.%fZ", "%Y-%m-%dT%H:%M:%SZ"):
+        try:
+            return datetime.strptime(expires_at, fmt).replace(tzinfo=timezone.utc) > now
+        except ValueError:
+            continue
+    return False
 
 
 @contextmanager
@@ -138,17 +204,19 @@ def revoke_delegation(conn, tenant_id: str, delegation_id: str, actor: str, reas
 def _validate_delegation(conn, tenant_id: str, approver: str, action: str, risk: str, delegation: str) -> str:
     if not delegation:
         return ""
+    if not isinstance(delegation, str) or len(delegation) > 120:
+        raise ApprovalError("invalid delegation reference")
     row = conn.execute("SELECT * FROM approval_delegations WHERE id = ? AND tenant_id = ?",
                        (delegation, tenant_id)).fetchone()
     if row is None:
         # Low-risk free-form delegation labels remain supported for compatibility;
         # high-risk delegation must reference a registered, active grant.
-        if risk == "high":
-            raise ApprovalError("high-risk delegation requires a registered delegation grant")
+        if risk == "high" or delegation.startswith("dl_"):
+            raise ApprovalError("this delegation requires a registered delegation grant")
         return delegation
     if row["revoked_at"]:
         raise ApprovalError("delegation has been revoked")
-    if row["expires_at"] <= _ts_now():
+    if not _unexpired(row["expires_at"], _now()):
         raise ApprovalError("delegation has expired")
     if row["delegate"] != approver:
         raise ApprovalError("approver is not the registered delegate")
@@ -159,21 +227,38 @@ def _validate_delegation(conn, tenant_id: str, approver: str, action: str, risk:
     return delegation
 
 
+def _assert_request_authority(row):
+    action, requester, risk = row["action"], row["requester"], row["risk"]
+    if (not isinstance(action, str) or not action.strip()
+            or not isinstance(requester, str) or not requester.strip()
+            or risk != classify(action)):
+        raise ApprovalError("approval action, requester or risk binding is invalid")
+
+
+def _assert_decision_authority(conn, tenant_id, row):
+    _assert_request_authority(row)
+    approver = row["approver"]
+    if (not isinstance(approver, str) or not approver.strip()
+            or (row["risk"] == "high" and approver == row["requester"])):
+        raise ApprovalError("approval decision authority is invalid")
+    _validate_delegation(conn, tenant_id, approver, row["action"], row["risk"], row["delegation"] or "")
+
+
 # ---------------------------------------------------------------------------
 # request / decide / revoke / read
 # ---------------------------------------------------------------------------
 def request(conn, tenant_id: str, action: str, payload, requester: str, ttl_seconds: int = DEFAULT_TTL_SECONDS,
             reason: str = "") -> dict:
-    if not action or not isinstance(action, str) or len(action) > 120:
+    if not isinstance(action, str) or not action.strip() or len(action) > 120:
         raise ApprovalError("action required (max 120 chars)")
-    if not requester or not isinstance(requester, str):
+    if not isinstance(requester, str) or not requester.strip():
         raise ApprovalError("requester required")
     if type(ttl_seconds) is not int or not (60 <= ttl_seconds <= 7 * 86400):
         raise ApprovalError("ttl_seconds must be between 60 and 604800")
     canonical = _canonical(payload)
     if len(canonical) > 100_000:
         raise ApprovalError("payload exceeds 100000 bytes")
-    digest = payload_digest(payload)
+    digest = _digest_canonical(canonical)
     now = _now()
     aid = "ap_" + secrets.token_hex(8)
     risk = classify(action)
@@ -190,43 +275,51 @@ def request(conn, tenant_id: str, action: str, payload, requester: str, ttl_seco
             "expires_at": expires_at, "requester": requester, "action": action.strip()}
 
 
-def _expire(conn, row, now: datetime, *, in_tx: bool = False):
-    if row["status"] == "pending" and row["expires_at"] <= _ts(now):
-        cur = conn.execute("UPDATE approvals SET status = 'expired', updated_at = ? WHERE id = ? AND tenant_id = ? AND status = 'pending'",
-                           (_ts(now), row["id"], row["tenant_id"]))
+def _expire(conn, row, now: datetime):
+    # The caller's transaction owns commit/rollback. In particular, a read
+    # that notices expiry must never commit unrelated caller writes.
+    if row["status"] in ("pending", "approved") and not _unexpired(row["expires_at"], now):
+        cur = conn.execute("UPDATE approvals SET status = 'expired', updated_at = ? WHERE id = ? AND tenant_id = ? AND status = ?",
+                           (_ts(now), row["id"], row["tenant_id"], row["status"]))
         if cur.rowcount == 1:
             _audit(conn, row["tenant_id"], row["id"], "expired", None, None)
             _notify(conn, row["tenant_id"], "approval", row["id"], "approval.expired", row["requester"],
                     "Approval %s expired" % row["id"])
-        if not in_tx:
-            conn.commit()
-        return "expired"
+            return "expired"
+        fresh = conn.execute("SELECT status FROM approvals WHERE id=? AND tenant_id=?",
+                             (row["id"], row["tenant_id"])).fetchone()
+        return fresh["status"] if fresh else "missing"
     return row["status"]
 
 
 def decide(conn, tenant_id: str, approval_id: str, approver: str, approve: bool, reason: str = "",
            delegation: str = "") -> dict:
-    now = _now()
+    if type(approve) is not bool:
+        raise ApprovalError("approve must be true or false")
     outcome = None
     pending_error = None
     with _write(conn):
+        now = _now()
         row = conn.execute("SELECT * FROM approvals WHERE id = ? AND tenant_id = ?", (approval_id, tenant_id)).fetchone()
         if row is None:
             raise ApprovalError("approval not found")
-        if row["status"] == "pending" and row["expires_at"] <= _ts(now):
+        if row["status"] in ("pending", "approved") and not _unexpired(row["expires_at"], now):
             # Persist the expiry transition even though the decision fails.
-            _expire(conn, row, now, in_tx=True)
+            _expire(conn, row, now)
             pending_error = "approval is not pending (status=expired)"
         else:
             status = row["status"]
             if status != "pending":
                 pending_error = "approval is not pending (status=%s)" % status
             else:
-                if not approver or not isinstance(approver, str):
+                if not isinstance(approver, str) or not approver.strip():
                     raise ApprovalError("approver required")
                 if approver == row["requester"] and row["risk"] == "high":
                     raise ApprovalError("requester cannot self-approve a high-risk action")   # separation of duties
                 delegation_label = _validate_delegation(conn, tenant_id, approver, row["action"], row["risk"], delegation or "")
+                if approve:
+                    _assert_request_authority(row)
+                    _stored_binding(row)
                 status = "approved" if approve else "rejected"
                 cur = conn.execute("UPDATE approvals SET status = ?, approver = ?, decided_at = ?, delegation = ?, reason = ?, updated_at = ? "
                                    "WHERE id = ? AND tenant_id = ? AND status = 'pending'",
@@ -263,15 +356,26 @@ def get(conn, tenant_id: str, approval_id: str) -> dict:
     row = conn.execute("SELECT * FROM approvals WHERE id = ? AND tenant_id = ?", (approval_id, tenant_id)).fetchone()
     if row is None:
         raise ApprovalError("approval not found")
-    status = _expire(conn, row, _now())
+    now = _now()
+    if row["status"] in ("pending", "approved") and not _unexpired(row["expires_at"], now):
+        with _write(conn):
+            row = conn.execute("SELECT * FROM approvals WHERE id = ? AND tenant_id = ?",
+                               (approval_id, tenant_id)).fetchone()
+            if row is None:
+                raise ApprovalError("approval not found")
+            status = _expire(conn, row, _now())
+    else:
+        status = row["status"]
     out = {k: row[k] for k in ("id", "tenant_id", "action", "payload_digest", "risk", "requester", "approver",
                                "decided_at", "expires_at", "delegation", "reason", "created_at",
                                "consumed_at", "consumed_by", "execution_id", "escalation_level", "escalated_at")}
     out["status"] = status
     try:
-        out["payload"] = json.loads(row["payload_json"] or "{}")
-    except (TypeError, ValueError):
+        out["payload"] = _stored_binding(row)
+        out["payload_binding_valid"] = True
+    except ApprovalError:
         out["payload"] = None
+        out["payload_binding_valid"] = False
     return out
 
 
@@ -355,19 +459,19 @@ def escalate_pending(conn, tenant_id: str | None = None, older_than_seconds: flo
 # binding check, atomic single-use consumption and durable execution
 # ---------------------------------------------------------------------------
 def check(conn, tenant_id: str, approval_id: str, action: str, payload) -> bool:
-    """True only if this approval is approved, unexpired, unconsumed, and bound
-    to exactly this action and payload digest."""
+    """Advisory eligibility; consumption repeats the checks in a write transaction."""
+    if not isinstance(action, str) or not action.strip():
+        return False
     try:
+        digest = payload_digest(payload)
         a = get(conn, tenant_id, approval_id)
+        if not (a["status"] == "approved" and a["consumed_at"] is None
+                and _unexpired(a["expires_at"], _now()) and a["action"] == action.strip()
+                and a["payload_binding_valid"] and a["payload_digest"] == digest):
+            return False
+        _assert_decision_authority(conn, tenant_id, a)
     except ApprovalError:
         return False
-    if not (a["status"] == "approved" and a["consumed_at"] is None and a["action"] == action.strip()
-            and a["payload_digest"] == payload_digest(payload)):
-        return False
-    stored = a.get("payload")
-    if isinstance(stored, dict) and stored != {}:
-        if payload_digest(stored) != payload_digest(payload):
-            return False
     return True
 
 
@@ -389,7 +493,7 @@ def _consume_in_tx(conn, tenant_id: str, approval_id: str, action: str, payload,
         raise ApprovalError("approval not found")
     if row["status"] == "consumed" or row["consumed_at"] is not None:
         raise ApprovalError("approval has already been consumed")
-    if row["expires_at"] <= _ts(now):
+    if not _unexpired(row["expires_at"], now):
         conn.execute("UPDATE approvals SET status = 'expired', updated_at = ? WHERE id = ? AND tenant_id = ? AND status IN ('pending','approved')",
                      (_ts(now), approval_id, tenant_id))
         _audit(conn, tenant_id, approval_id, "expired", requester, {"stage": "consume"})
@@ -403,13 +507,8 @@ def _consume_in_tx(conn, tenant_id: str, approval_id: str, action: str, payload,
     digest = payload_digest(payload)
     if row["payload_digest"] != digest:
         raise ApprovalError("approval is bound to a different payload")
-    if row["payload_json"] not in (None, "", "{}"):
-        try:
-            stored = json.loads(row["payload_json"])
-        except ValueError:
-            stored = None
-        if stored is not None and payload_digest(stored) != digest:
-            raise ApprovalError("approval is bound to a different payload")
+    _stored_binding(row)
+    _assert_decision_authority(conn, tenant_id, row)
     if row["requester"] != requester:
         raise ApprovalError("requester does not match the approval")
     # Single-use compare-and-set: only one concurrent writer can match status='approved'.
