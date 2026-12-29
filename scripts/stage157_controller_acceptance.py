@@ -37,7 +37,9 @@ cyc = ac.create_cycle(c, "t1", "Stage 157 genuine keyless production acceptance"
 cid = subject["cycle_id"]
 c.execute("UPDATE collaboration_cycles SET id=? WHERE id=?", (cid, cyc["id"])); c.commit()
 ctrl.start(c, "t1", cid)
-wi = ac._create_work_item(c, "t1", cid, "", {"capability": "engineering", "instruction": "Independently reproduce and attest mandatory tests for the exact candidate", "requirement_ids": []})
+orig_wi = ac._create_work_item(c, "t1", cid, "", {"capability": "engineering", "instruction": "Independently reproduce and attest mandatory tests for the exact candidate", "requirement_ids": []})
+wi = subject["work_item_id"]
+c.execute("UPDATE collaboration_work_items SET id=? WHERE id=?", (wi, orig_wi))
 c.execute("UPDATE collaboration_work_items SET status='completed' WHERE id=?", (wi,)); c.commit()
 ac.record_evidence(c, "t1", cid, kind="independent_verification", reference="stage156-attested-subject/independent-subject.json", digest=subject["evidence_manifest_digest"])
 content = json.dumps({"decision": "approve", "instructions": ["accept genuine keyless attestation"], "findings": [], "evidence_checked": True, "summary": "Independent network-isolated reproduction passed 18 tests and produced the verified candidate-bound subject", "next_tasks": []})
