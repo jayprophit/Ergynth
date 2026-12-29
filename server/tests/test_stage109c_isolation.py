@@ -24,7 +24,7 @@ class IsolationTests(unittest.TestCase):
         (self.root / "tests" / "test_ok.py").write_text(TEST_RUNNER, encoding="utf-8")
         probe = ec.dispatch("engineering.test_execute",
                             {"argv": ["python3", "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"],
-                             "timeout_seconds": 30}, root=str(self.root))
+                             "timeout_seconds": 30, "include_paths": ["tests"]}, root=str(self.root))
         self.assertTrue(probe.get("ok"), probe)
         self.can_exec = probe["result"].get("status") not in ("execution_unavailable", "isolation_unavailable")
         self.probe_status = probe["result"].get("status")
@@ -44,7 +44,7 @@ class IsolationTests(unittest.TestCase):
         try:
             out = ec.dispatch("engineering.test_execute",
                               {"argv": ["python3", "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"],
-                               "timeout_seconds": timeout}, root=str(self.root))
+                               "timeout_seconds": timeout, "include_paths": ["tests"]}, root=str(self.root))
         finally:
             for k, v in old.items():
                 if v is None:
@@ -125,7 +125,7 @@ class IsolationTests(unittest.TestCase):
             started = time.time()
             out = ec.dispatch("engineering.test_execute",
                               {"argv": ["python3", "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"],
-                               "timeout_seconds": 2}, root=str(self.root))
+                               "timeout_seconds": 2, "include_paths": ["tests"]}, root=str(self.root))
             elapsed = time.time() - started
             self.assertTrue(out.get("ok"), out)
             self.assertEqual(out["result"]["status"], "timeout")
@@ -165,8 +165,8 @@ class IsolationTests(unittest.TestCase):
             import unittest.mock as mock
             with mock.patch.object(ec, "_sandbox_available", return_value=None):
                 out = ec.dispatch("engineering.test_execute",
-                                  {"argv": ["python3", "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"]},
-                                  root=str(self.root))
+                                  {"argv": ["python3", "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"],
+                                   "include_paths": ["tests"]}, root=str(self.root))
             self.assertTrue(out.get("ok"), out)
             r = out["result"]
             self.assertEqual(r["status"], "isolation_unavailable")
@@ -221,27 +221,47 @@ class IsolationTests(unittest.TestCase):
         try:
             target = Path(outside.name) / "outside.txt"
             target.write_text("outside-secret", encoding="utf-8")
-            os.symlink(target, self.root / "link_out.txt")
+            os.symlink(target, self.root / "tests" / "link_out.txt")
             (self.root / "tests" / "test_nolink.py").write_text(
                 "import os, unittest\nclass T(unittest.TestCase):\n    def test_nolink(self):\n"
-                "        self.assertFalse(os.path.lexists('link_out.txt'))\n", encoding="utf-8")
+                "        self.assertFalse(os.path.lexists('tests/link_out.txt'))\n", encoding="utf-8")
             try:
                 r = self.run_tests()
                 self.assertEqual(r["status"], "passed", r.get("stderr_tail") or r.get("stdout_tail"))
                 self.assertGreaterEqual(r["sandbox"]["symlinks_skipped"], 1)
             finally:
-                os.unlink(self.root / "link_out.txt")
+                os.unlink(self.root / "tests" / "link_out.txt")
                 os.unlink(self.root / "tests" / "test_nolink.py")
         finally:
             outside.cleanup()
+
+    def test_missing_selection_fails_before_isolation_or_process_probe(self):
+        import unittest.mock as mock
+        with mock.patch.object(ec,"_sandbox_available") as probe:
+            r=ec.dispatch("engineering.test_execute",{"argv":["python3","-m","unittest","discover","-s","tests"]},root=str(self.root))
+            self.assertFalse(r["ok"])
+            self.assertEqual(r["error"]["code"],"input_selection_required")
+            probe.assert_not_called()
+
+    def test_unsafe_missing_or_overlapping_selection_never_dispatches(self):
+        import unittest.mock as mock
+        (self.root/".env").write_text("DUMMY=fixture")
+        (self.root/"link").symlink_to(self.root/"tests",target_is_directory=True)
+        for paths in (["."],["missing"],[".env"],["link"],["tests","tests/test_ok.py"],["tests","tests"]):
+            with self.subTest(paths=paths), mock.patch.object(ec,"_sandbox_available") as probe:
+                r=ec.dispatch("engineering.test_execute",
+                    {"argv":["python3","-m","unittest","discover","-s","tests"],"include_paths":paths},root=str(self.root))
+                self.assertFalse(r["ok"],r)
+                self.assertIn(r["error"]["code"],("invalid_request","invalid_path","permission_denied"))
+                probe.assert_not_called()
 
     def test_aggregate_input_limit_enforced(self):
         self._require_exec()
         import unittest.mock as mock
         with mock.patch.object(ec, "MAX_SANDBOX_FILES", 0):
             out = ec.dispatch("engineering.test_execute",
-                              {"argv": ["python3", "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"]},
-                              root=str(self.root))
+                              {"argv": ["python3", "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"],
+                               "include_paths": ["tests"]}, root=str(self.root))
         self.assertTrue(out.get("ok"), out)
         r = out["result"]
         self.assertEqual(r["status"], "sandbox_limit_exceeded")
