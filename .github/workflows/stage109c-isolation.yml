@@ -4,12 +4,14 @@ on:
   pull_request:
     paths:
       - server/engineering_capabilities.py
+      - server/tests/test_stage109c_output_bound.py
       - server/tests/test_stage109c_isolation.py
       - server/tests/test_stage109b_engineering_capabilities.py
       - .github/workflows/stage109c-isolation.yml
   push:
     paths:
       - server/engineering_capabilities.py
+      - server/tests/test_stage109c_output_bound.py
       - server/tests/test_stage109c_isolation.py
       - server/tests/test_stage109b_engineering_capabilities.py
       - .github/workflows/stage109c-isolation.yml
@@ -40,7 +42,7 @@ jobs:
         env:
           ERG_CAP_USE_BWRAP: '1'
         run: |
-          python3 -m unittest server.tests.test_stage109c_isolation server.tests.test_stage109b_engineering_capabilities -v
+          python3 -m unittest server.tests.test_stage109c_isolation server.tests.test_stage109b_engineering_capabilities server.tests.test_stage109c_output_bound -v
       - name: Record sandbox mode evidence
         if: always()
         run: |
@@ -63,7 +65,7 @@ jobs:
           open("stage109c-isolation-evidence.json", "w").write(json.dumps(ev, indent=1, sort_keys=True) + "\n")
           print(json.dumps(ev, sort_keys=True))
           sb = ev.get("sandbox") or {}
-          if ev["result"] != "passed" or sb.get("mode") != "bwrap" or sb.get("network") != "isolated" or sb.get("explicit_selection") is not True:
+          if ev["result"] != "passed" or sb.get("mode") != "bwrap" or sb.get("network") != "isolated" or sb.get("explicit_selection") is not True or sb.get("max_combined_output_bytes") != ec.MAX_TEST_OUTPUT_BYTES:
               raise SystemExit("Mandatory native isolation and explicit input qualification failed")
           PY
       - uses: actions/upload-artifact@v4
