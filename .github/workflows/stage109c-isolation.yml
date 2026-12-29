@@ -1,10 +1,17 @@
 name: stage109c-isolation
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - server/engineering_capabilities.py
+      - server/tests/test_stage109c_isolation.py
+      - server/tests/test_stage109b_engineering_capabilities.py
+      - .github/workflows/stage109c-isolation.yml
   push:
     paths:
       - server/engineering_capabilities.py
       - server/tests/test_stage109c_isolation.py
+      - server/tests/test_stage109b_engineering_capabilities.py
       - .github/workflows/stage109c-isolation.yml
 permissions:
   contents: read
@@ -47,7 +54,7 @@ jobs:
           open(td + "/tests/test_ok.py", "w").write("import unittest\nclass T(unittest.TestCase):\n    def test_ok(self): self.assertTrue(True)\n")
           out = ec.dispatch("engineering.test_execute",
                             {"argv": ["python3", "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"],
-                             "timeout_seconds": 30}, root=td)
+                             "timeout_seconds": 30, "include_paths": ["tests"]}, root=td)
           ev = {"schema": "ergynth.stage109c.isolation-evidence/1",
                 "commit": os.environ.get("GITHUB_SHA"), "run_id": os.environ.get("GITHUB_RUN_ID"),
                 "result": out.get("result", {}).get("status"),
@@ -55,6 +62,9 @@ jobs:
                 "recorded_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
           open("stage109c-isolation-evidence.json", "w").write(json.dumps(ev, indent=1, sort_keys=True) + "\n")
           print(json.dumps(ev, sort_keys=True))
+          sb = ev.get("sandbox") or {}
+          if ev["result"] != "passed" or sb.get("mode") != "bwrap" or sb.get("network") != "isolated" or sb.get("explicit_selection") is not True:
+              raise SystemExit("Mandatory native isolation and explicit input qualification failed")
           PY
       - uses: actions/upload-artifact@v4
         if: always()
