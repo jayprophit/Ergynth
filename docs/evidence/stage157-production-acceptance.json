@@ -1,0 +1,38 @@
+{
+ "accepted": true,
+ "artifact_id": 18127318753,
+ "attestation": {
+  "gh_path": "/usr/bin/gh",
+  "gh_sha256": "65e098a13a11574c11336202c5fb2bf7dea32988af63786a9f70ce9e12ac7514",
+  "provider": "GitHub OIDC / Sigstore keyless",
+  "signer_revision": "a9244dac63b4d93cfea4fc513a8d85a3ef9e932fe1283d832bbce5f71d44b9e5",
+  "verifier": "gh attestation verify"
+ },
+ "collaboration_cycles": "0/3",
+ "cycle": {
+  "acceptance_status": "independently_verified",
+  "current_stage": "completed",
+  "id": "c1",
+  "status": "completed"
+ },
+ "fix": "attestation_verifier gives gh a private writable HOME so Sigstore trust bootstrap works under isolated environment",
+ "generated_at": "2026-12-29T08:34:39Z",
+ "independent_execution": {
+  "id": "iexec_55a116e8b0280849567e78cd",
+  "run_id": "52480734953",
+  "status": "consumed",
+  "workflow_sha": "a9244dac63b4d93cfea4fc513a8d85a3ef9e932fe1283d832bbce5f71d44b9e5"
+ },
+ "negative_checks": {
+  "replay_same_cycle": "VerificationError: independent execution not active",
+  "tampered_subject": "VerificationError: subject acceptance outcome not passed"
+ },
+ "production_acceptance_counter": "1/1 (genuine keyless attestation accepted by production controller; fixture cycle for controller qualification)",
+ "qualification_scope": "Genuine external keyless attestation and production controller acceptance achieved. The cycle/review harness was created deterministically for Stage157 controller qualification; it is NOT counted as a live-AI engineering collaboration cycle.",
+ "receipt_id": "keyless_fa219d9ba046d20ce3fb97c0",
+ "schema": "ergynth.stage157.controller-acceptance/1",
+ "spend_gbp": 0,
+ "subject_digest": "sha256:a8ec9e35962448b12cc74066a8e8fbd9880efd39a047c76ef07b6eb20ee4c990",
+ "workflow_commit": "e65dc625d7bf3524ae5e975136e0b01e2bff8271ea8ae170bdcd77e50c2bade2",
+ "workflow_run": 52482735900
+}
