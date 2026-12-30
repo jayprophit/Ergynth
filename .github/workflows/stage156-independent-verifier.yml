@@ -40,7 +40,7 @@ jobs:
           docker run --rm --network none --read-only --memory 2g --pids-limit 256 --tmpfs /tmp:rw,noexec,nosuid,size=256m \
             -e PYTHONDONTWRITEBYTECODE=1 -e HOME=/tmp \
             -v "$PWD/src":/work:ro -v "$PWD/src/independent-output":/out:rw -w /work \
-            python:3.12-slim sh -c 'python3 -m unittest -v server.tests.test_stage120_ai_collaboration server.tests.test_stage133_verification_authority server.tests.test_stage124_worker_lifecycle server.tests.test_stage158_private_home server.tests.test_stage159_security_preservation > /out/test-output.log 2>&1; echo $? > /out/test-exit-code.txt'
+            python:3.12-slim sh -c 'python3 -m unittest -v server.tests.test_stage120_ai_collaboration server.tests.test_stage133_verification_authority server.tests.test_stage124_worker_lifecycle server.tests.test_stage158_private_home server.tests.test_stage159_security_preservation server.tests.test_attestation_boundary server.tests.test_stage148_keyless_acceptance > /out/test-output.log 2>&1; echo $? > /out/test-exit-code.txt'
           exit 0
       - name: Build candidate-bound subject from actual execution results
         env:

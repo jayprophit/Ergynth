@@ -35,7 +35,7 @@ subject = {
     "work_item_id": os.environ.get("SUBJECT_WORK_ITEM", "w1"),
     "candidate_commit": commit, "git_tree": tree,
     "source_manifest_digest": source_manifest_digest,
-    "test_suite_digest": "sha256:" + hashlib.sha256(b"server.tests.test_stage120_ai_collaboration,server.tests.test_stage133_verification_authority,server.tests.test_stage124_worker_lifecycle,server.tests.test_stage158_private_home,server.tests.test_stage159_security_preservation").hexdigest(),
+    "test_suite_digest": "sha256:" + hashlib.sha256(b"server.tests.test_stage120_ai_collaboration,server.tests.test_stage133_verification_authority,server.tests.test_stage124_worker_lifecycle,server.tests.test_stage158_private_home,server.tests.test_stage159_security_preservation,server.tests.test_attestation_boundary,server.tests.test_stage148_keyless_acceptance").hexdigest(),
     "acceptance_criteria_digest": "sha256:" + hashlib.sha256(b"all mandatory independent tests pass in network-isolated credential-free container").hexdigest(),
     "original_execution_id": os.environ.get("SUBJECT_ORIGINAL_EXECUTION", "original-run"),
     "independent_execution_id": "independent-%s-%s" % (os.environ.get("GITHUB_RUN_ID", "local"), os.environ.get("GITHUB_RUN_ATTEMPT", "1")),

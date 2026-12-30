@@ -52,6 +52,10 @@ class SecurityPreservationTests(unittest.TestCase):
         with self.assertRaises(av.AttestationError):
             self._verify([entry(cert={"runnerEnvironment": "self-hosted"})])
 
+    def test_untrusted_workflow_path_within_protected_repository_rejected(self):
+        with self.assertRaises(av.AttestationError):
+            self._verify([entry(cert={"subjectAlternativeName": "https://github.com/jayprophit/Ergynth/.github/workflows/untrusted-other.yml@refs/heads/main"})])
+
     def test_signer_workflow_outside_repository_rejected(self):
         bad = dict(self.policy)
         bad["signer_workflow"] = "attacker/Other/.github/workflows/stage143-keyless-verifier.yml"
