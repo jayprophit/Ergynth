@@ -359,7 +359,7 @@ def _copy_selected(src, dst, stats):
     if os.path.islink(src):
         stats["symlinks_skipped"] += 1
         return True
-    if os.path.basename(os.path.normpath(src)) in SKIP_DIRS:
+    if os.path.basename(os.path.normpath(src)).lower() in SKIP_DIRS:
         stats["excluded_dirs"] += 1
         return True
     if _is_credential_name(os.path.basename(src)):
@@ -369,7 +369,7 @@ def _copy_selected(src, dst, stats):
         os.makedirs(dst, exist_ok=True)
         for entry in sorted(os.listdir(src)):
             sp = os.path.join(src, entry)
-            if entry in SKIP_DIRS:
+            if entry.lower() in SKIP_DIRS:
                 stats["excluded_dirs"] += 1
                 continue
             if not _copy_selected(sp, os.path.join(dst, entry), stats):
@@ -459,11 +459,41 @@ def _kill_group(proc):
             pass
 
 
+def _explicit_test_inputs(root, include):
+    """Validate explicitly selected existing paths before probing or starting a child."""
+    if include is None:
+        raise CapabilityError("include_paths required; no implicit workspace copy", "input_selection_required")
+    if not isinstance(include, list) or not include or len(include) > 100:
+        raise CapabilityError("include_paths must be a nonempty bounded list", "invalid_request")
+    selected = []
+    for rel in include:
+        if not isinstance(rel, str) or not rel or "\x00" in rel or "\\" in rel or ":" in rel:
+            raise CapabilityError("unsafe include path", "invalid_path")
+        parts = Path(rel).parts
+        if not parts or Path(rel).is_absolute() or ".." in parts:
+            raise CapabilityError("include_paths must be explicit relative files or directories", "invalid_path")
+        if any(part.lower() in SKIP_DIRS or _is_credential_name(part) for part in parts):
+            raise CapabilityError("credential/state paths cannot be selected", "permission_denied")
+        lexical = root
+        for part in parts:
+            lexical = lexical / part
+            if lexical.is_symlink():
+                raise CapabilityError("explicit symlink inputs refused", "permission_denied")
+        candidate = _rel_path(root, rel)
+        if candidate == root or candidate != lexical or not candidate.exists() or not (candidate.is_file() or candidate.is_dir()):
+            raise CapabilityError("include path missing, unsafe or not a file/directory", "invalid_path")
+        if any(candidate == prior or prior in candidate.parents or candidate in prior.parents for prior in selected):
+            raise CapabilityError("duplicate or overlapping include paths", "invalid_request")
+        selected.append(candidate)
+    return selected
+
+
 def _test_execute(root, payload, limits):
     """Run a restricted unittest argv inside an isolated sandbox copy of the workspace.
 
     Layered isolation:
-      always: workspace copy (no .git/.aetherius), minimal environment allowlist,
+      always: explicitly selected workspace copy (no implicit workspace traversal,
+              no .git/.aetherius), minimal environment allowlist,
               CPU/file-size/memory rlimits, new session + process-group kill on timeout;
       when bubblewrap (bwrap) is installed and ERG_CAP_USE_BWRAP != "0":
               user-namespace sandbox with --unshare-net (no network) and --unshare-pid,
@@ -477,6 +507,7 @@ def _test_execute(root, payload, limits):
     timeout = int(payload.get("timeout_seconds", (limits or {}).get("timeout_seconds", 120)))
     if timeout < 1 or timeout > 300:
         raise CapabilityError("timeout_seconds must be 1..300", "invalid_request")
+    selected = _explicit_test_inputs(root, payload.get("include_paths"))
     python = shutil.which("python3") or shutil.which("python") or sys.executable
     if not python:
         raise CapabilityError("python interpreter not available", "execution_unavailable")
@@ -489,23 +520,10 @@ def _test_execute(root, payload, limits):
                 "sandbox": {"mode": "none", "network": "not_isolated", "workspace": "none",
                             "required_isolation": True,
                             "note": "fail-closed: bubblewrap isolation unavailable and ERG_CAP_REQUIRE_ISOLATION is enabled"}}
-    include = payload.get("include_paths")
-    if include is not None:
-        if not isinstance(include, list) or not include or len(include) > 100 or any(
-                not isinstance(x, str) or not x or x.startswith("/") or "\\" in x or ".." in Path(x).parts for x in include):
-            raise CapabilityError("include_paths must be safe relative paths", "invalid_request")
     sandbox = tempfile.mkdtemp(prefix="erg-cap-sandbox-")
     try:
         stats = {"files": 0, "bytes": 0, "symlinks_skipped": 0, "excluded_credentials": 0,
                  "excluded_dirs": 0}
-        selected = []
-        if include is not None:
-            for rel in include:
-                candidate = _rel_path(root, rel)
-                if candidate.exists():
-                    selected.append(candidate)
-        else:
-            selected = [root / entry for entry in sorted(os.listdir(root))]
         for src in selected:
             dest = os.path.join(sandbox, src.relative_to(root).as_posix())
             if not _copy_selected(str(src), dest, stats):
@@ -555,7 +573,7 @@ def _test_execute(root, payload, limits):
         sandbox_info = {"mode": mode, "network": "isolated" if bwrap else "not_isolated",
                         "workspace": "copy", "git_dir_absent": not os.path.isdir(os.path.join(sandbox, ".git")),
                         "aetherius_state_absent": not os.path.isdir(os.path.join(sandbox, ".aetherius")),
-                        "writes_contained": True, "explicit_selection": include is not None,
+                        "writes_contained": True, "explicit_selection": True,
                         "files_copied": stats["files"], "bytes_copied": stats["bytes"],
                         "symlinks_skipped": stats["symlinks_skipped"],
                         "excluded_credentials": stats["excluded_credentials"],
@@ -563,7 +581,7 @@ def _test_execute(root, payload, limits):
         if timed_out:
             return {"status": "timeout", "exit_code": None, "verified": False,
                     "stdout_tail": (out or "")[-2000:], "stderr_tail": (err or "")[-2000:],
-                    "duration_ms": duration_ms, "executed": False,
+                    "duration_ms": duration_ms, "executed": True,
                     "argv_sha256": _sha_bytes(_canon(argv)), "sandbox": sandbox_info}
         out = out or ""
         err = err or ""
