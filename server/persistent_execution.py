@@ -37,7 +37,15 @@ class PersistentExecutionStore:
         self.path = path
         self.conn = sqlite3.connect(path, timeout=30)
         self.conn.row_factory = sqlite3.Row
-        self.conn.execute("PRAGMA journal_mode=WAL")
+        self.conn.execute("PRAGMA busy_timeout=30000")
+        for attempt in range(60):
+            try:
+                self.conn.execute("PRAGMA journal_mode=WAL")
+                break
+            except sqlite3.OperationalError as exc:
+                if "locked" not in str(exc).lower() or attempt == 59:
+                    raise
+                time.sleep(0.05)
         self.conn.execute("PRAGMA foreign_keys=ON")
         self.conn.execute("""CREATE TABLE IF NOT EXISTS persistent_executions (
             id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, task_id TEXT NOT NULL, repository TEXT NOT NULL,
@@ -57,6 +65,16 @@ class PersistentExecutionStore:
 
     def close(self):
         self.conn.close()
+
+    def _begin_immediate(self):
+        for attempt in range(120):
+            try:
+                self.conn.execute("BEGIN IMMEDIATE")
+                return
+            except sqlite3.OperationalError as exc:
+                if "locked" not in str(exc).lower() or attempt == 119:
+                    raise
+                time.sleep(0.05)
 
     def _row(self, execution_id, tenant_id=None):
         if tenant_id is None:
@@ -95,7 +113,7 @@ class PersistentExecutionStore:
             d["duplicate"] = True; return d
         eid = "exec_" + secrets.token_hex(12); now = _now()
         checkpoint = {"phase": "REGISTERED", "dispatched": False, "external_run_id": None, "reconciled": False}
-        self.conn.execute("BEGIN IMMEDIATE")
+        self._begin_immediate()
         try:
             self.conn.execute("""INSERT INTO persistent_executions
                 (id,tenant_id,task_id,repository,expected_commit,candidate_tree,workflow_id,workflow_ref,external_run_id,required_jobs_json,state,checkpoint_json,lease_owner,lease_expires_at,lease_token,attempts,last_error,created_at,updated_at)
@@ -122,7 +140,7 @@ class PersistentExecutionStore:
     def transition(self, execution_id, tenant_id, to_state, *, note=""):
         if to_state not in STATES:
             raise PersistentExecutionError("unknown state")
-        self.conn.execute("BEGIN IMMEDIATE")
+        self._begin_immediate()
         try:
             row = self._row(execution_id, tenant_id)
             current = row["state"]
@@ -173,7 +191,7 @@ class PersistentExecutionStore:
         if not isinstance(owner, str) or not owner.strip():
             raise PersistentExecutionError("lease owner required")
         now = _now()
-        self.conn.execute("BEGIN IMMEDIATE")
+        self._begin_immediate()
         try:
             row = self._row(execution_id, tenant_id)
             if row["state"] in ("WAITING_EXTERNAL", "COMPLETED", "FAILED", "CANCELLED", "AWAITING_ACCEPTANCE"):
