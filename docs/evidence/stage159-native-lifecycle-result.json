@@ -1,0 +1,32 @@
+{
+ "schema": "ergynth.stage159.native-lifecycle-result/1",
+ "workflow_run": 52684099936,
+ "status": "native_lifecycle_completed",
+ "repository": "jayprophit/Ergynth",
+ "base_branch": "main",
+ "base_commit": "7d538c5d838100227ddb6215a1df85b86136f1cd4391db3699eb67e87f99f9fd",
+ "branch": "ergynth-native-lifecycle-52684099936",
+ "commit_sha": "3d0c47b13b70e437aa919fd19e97f1ca4181703d739324e8e47648491222ff3d",
+ "branch_head_matches_commit": true,
+ "published_path": "docs/evidence/stage159-native-lifecycle-binding.json",
+ "pull_request": {
+  "number": 58,
+  "state": "open",
+  "head": "ergynth-native-lifecycle-52684099936",
+  "base": "main"
+ },
+ "ci_checks": {
+  "total_count": 1,
+  "pending": false,
+  "checks": [
+   {"name": "GitGuardian Security Checks", "status": "completed", "conclusion": "success"}
+  ]
+ },
+ "ci_green": true,
+ "recovery_state_persisted": true,
+ "independent_verification_requested": true,
+ "main_mutated": false,
+ "branch_protection_bypassed": false,
+ "spend_gbp": 0,
+ "scope_note": "Native controller created authorised branch, committed through GitHubPublicationAdapter, verified published blob/tree with production helper, opened pull request 58, observed completed successful check, persisted recovery state and emitted independent verification request. No main mutation or protection bypass."
+}
