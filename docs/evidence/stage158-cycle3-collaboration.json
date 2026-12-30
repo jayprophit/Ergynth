@@ -1,0 +1,55 @@
+{
+ "accepted": true,
+ "attestation": {
+  "external_verification_run": "52678901918",
+  "gh_path": "/usr/bin/gh",
+  "gh_sha256": "65e098a13a11574c11336202c5fb2bf7dea32988af63786a9f70ce9e12ac7514",
+  "signer_revision": "899f9576ea7de673a3c9b7b176663bc702abeb13f698f0f6bb5f507ac626ea3b",
+  "verifier": "gh attestation verify"
+ },
+ "cycle": {
+  "acceptance_status": "independently_verified",
+  "current_stage": "completed",
+  "id": "stage158-cycle-3",
+  "status": "completed"
+ },
+ "generated_at": "2026-12-30T04:29:21Z",
+ "independent_execution": {
+  "id": "iexec_164a7e7e6b8bc4ee3d895474",
+  "run_id": "52678723055",
+  "status": "consumed",
+  "workflow_sha": "899f9576ea7de673a3c9b7b176663bc702abeb13f698f0f6bb5f507ac626ea3b"
+ },
+ "live_review": {
+  "acceptance_recommendation": "Accept Stage 158 collaboration cycle t1/stage158-cycle-3 workitem-3. Track the test-count discrepancy as a low-severity evidence-hygiene correction; it does not prevent acceptance because the actual implementation and executed tests cover the required canonical-SHA remediation.",
+  "generated_at": "2026-12-30T04:28:47Z",
+  "genuine_inference": true,
+  "model": "gpt-5.6-luna",
+  "outcome": "ACCEPTED",
+  "provider": "opencode_go",
+  "summary": "The actual implementation and independently attested execution provide sufficient evidence for acceptance. Canonical lowercase SHA enforcement, exact identity comparison, content-derived Git identity verification, response validation, and prior fail-closed behaviors are implemented and exercised. The only identified issue is that the claimed 13 regression tests are actually 12."
+ },
+ "message_ack": {
+  "acknowledged": true,
+  "id": "msg_57db809e6d373098718a2124",
+  "status": "processed"
+ },
+ "negative_checks": {
+  "replay": "VerificationError: independent execution not active",
+  "tampered": "VerificationError: subject acceptance outcome not passed"
+ },
+ "outbox_ack": {
+  "id": "outbox_a8bb6f6d9376a374c8a71872",
+  "status": "acknowledged"
+ },
+ "receipt_id": "keyless_b715ee3473ba9c6afd2fb4f9",
+ "recovery_checkpoint": {
+  "digest": "sha256:83cca3b372595777cca87709d5de466a7da4cadafe21b49c242dc0293e842f2e",
+  "id": "chk_d99106f97c168e09be11e2df",
+  "reopen_verified": true,
+  "seq": 2
+ },
+ "schema": "ergynth.stage158.collaboration-cycle/1",
+ "scope_note": "Genuine live OpenCode Go review accepted actual artifacts after remediation, independent network-isolated reproduction, genuine keyless attestation verified by production controller, durable message/outbox ack and recovery checkpoint. Internal Ergynth outbox/messages used; external Agent-Bridge transport not exercised in this cycle.",
+ "subject_digest": "sha256:1d9851b7dee9f0a10e35a54ecbcec9aaab59c067afd879324b2890bb8e33992a"
+}
