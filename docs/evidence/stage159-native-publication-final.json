@@ -1,0 +1,33 @@
+{
+ "base_branch": "main",
+ "base_commit": "ad23e7ebb0a27f7f09ed6254f680838762d12aea7609866fc28f2f8264b70645",
+ "branch": "ergynth-native-publication-52679563542",
+ "branch_head_matches_commit": true,
+ "branch_protection_bypassed": false,
+ "ci_checks_observed": {
+  "checks": [],
+  "pending": false,
+  "total_count": 0
+ },
+ "commit_sha": "429396a0e82f751e3c279439aaae58d5ecd28bc404c959fefcf263849e3728d4",
+ "main_mutated": false,
+ "manifest_git_blob_sha": "bf9127a73c41fcc68f91491cafe43adf4c7e8d1248f3ba97474181c62c9ccf4f",
+ "manifest_path": "docs/evidence/stage159-native-publication-binding.json",
+ "parent_sha": "ad23e7ebb0a27f7f09ed6254f680838762d12aea7609866fc28f2f8264b70645",
+ "publication_verification": {
+  "bytes": 481,
+  "computed_git_blob_sha": "bf9127a73c41fcc68f91491cafe43adf4c7e8d1248f3ba97474181c62c9ccf4f",
+  "content_derived_remote_sha": "bf9127a73c41fcc68f91491cafe43adf4c7e8d1248f3ba97474181c62c9ccf4f",
+  "manifest_sha": "bf9127a73c41fcc68f91491cafe43adf4c7e8d1248f3ba97474181c62c9ccf4f",
+  "path": "docs/evidence/stage159-native-publication-binding.json",
+  "remote_blob_sha": "bf9127a73c41fcc68f91491cafe43adf4c7e8d1248f3ba97474181c62c9ccf4f",
+  "sha256": "sha256:8c4af7ca409b91a89f653c1dec751846f9d0fbbf78d7d796f1a5e57dd42bebb0",
+  "verified": true
+ },
+ "remote_blob_content_verified": true,
+ "remote_tree_verified": true,
+ "repository": "jayprophit/Ergynth",
+ "schema": "ergynth.stage159.native-publication-result/1",
+ "status": "native_branch_commit_published_and_tree_verified",
+ "tree_sha": "bac267bd090299d80aaf179f8472fcc27c7b779c1d9247d84ec2a90e7acaea98"
+}
