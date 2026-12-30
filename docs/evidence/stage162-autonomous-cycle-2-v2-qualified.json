@@ -1,0 +1,29 @@
+{
+ "schema": "ergynth.stage162.autonomous-cycle-qualified/1",
+ "cycle": "autonomous-cycle-2",
+ "qualified": true,
+ "workflow": {"controller_run": 52690840748, "independent_verifier_run": 52691287158, "ci_run": 52690881700, "workflow_commit": "3ba5e9d3b5f3d125f5c7bc497657d160bc7057ee21b96ce6895a0a75da69ca5e"},
+ "base_commit": "3ba5e9d3b5f3d125f5c7bc497657d160bc7057ee21b96ce6895a0a75da69ca5e",
+ "branch": "ergynth-autonomous-cycle-2-52690840748",
+ "candidate_commit": "0caf4fb6e177ab224478de7d93f2d98d2d4ad30c5b1e233b1340ab4132be73ee",
+ "tree_sha": "d23581a1da7194a8afa6660507bc8a3c348889413a6592dc24a8e467bebd16b2",
+ "changed_files": ["server/trust_boundary.py", "server/tests/test_stage162_trust_boundary.py"],
+ "work_package": "docs/work-packages/stage162-cycle-2.json",
+ "remediation": "verify_protected_digest now requires exact bytes; rejects bytearray, memoryview, str, int, None; regression tests added; prior live review CHANGES_REQUIRED resolved.",
+ "independent_checks_verified_by_separate_workflow": {
+  "main_unchanged_equals_base": true,
+  "branch_head_equals_commit": true,
+  "commit_tree_equals_expected": true,
+  "base_is_parent": true,
+  "only_allowed_files_changed": true,
+  "ci_run_success_for_commit_and_all_jobs": true,
+  "exact_commit_tarball_docker_tests_passed": true,
+  "independent_full_changed_file_security_scan_clean": true
+ },
+ "live_review": {"provider": "opencode_go", "model": "gpt-5.6-luna", "outcome": "ACCEPTED", "severity": "info", "requested_corrections": []},
+ "main_mutated": false,
+ "branch_protection_bypassed": false,
+ "tests_weakened": false,
+ "spend_gbp": 0,
+ "counter": "fully autonomous engineering cycles 2/2"
+}
