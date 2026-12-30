@@ -85,6 +85,7 @@ def main():
     regs = [json.load(open(p)) for p in outputs]
     ids = {r.get("id") for r in regs if r.get("ok")}
     firsts = sum(1 for r in regs if r.get("ok") and r.get("duplicate") is False)
+    report["registration_results"] = regs
     report["checks"]["concurrent_registration_single_task"] = len(ids) == 1 and firsts == 1 and all(r.get("ok") for r in regs)
     report["runs"] += len(procs)
 
@@ -98,6 +99,7 @@ def main():
     [p.start() for p in claim_procs]; [p.join(30) for p in claim_procs]
     claims = [json.load(open(p)) for p in claim_files]
     winners = [c for c in claims if c.get("ok")]
+    report["claim_results"] = [{"ok": c.get("ok"), "owner": c.get("owner"), "error": c.get("error")} for c in claims]
     report["checks"]["competing_worker_claims_single_winner"] = len(winners) == 1
     report["runs"] += len(claim_procs)
 

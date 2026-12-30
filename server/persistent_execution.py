@@ -172,16 +172,24 @@ class PersistentExecutionStore:
     def acquire_lease(self, execution_id, tenant_id, owner, ttl_seconds=60):
         if not isinstance(owner, str) or not owner.strip():
             raise PersistentExecutionError("lease owner required")
-        row = self._row(execution_id, tenant_id)
-        if row["state"] in ("WAITING_EXTERNAL", "COMPLETED", "FAILED", "CANCELLED", "AWAITING_ACCEPTANCE"):
-            raise PersistentExecutionError("worker lease not permitted in state " + row["state"])
-        if row["lease_owner"] and row["lease_owner"] != owner and (row["lease_expires_at"] or "") > _now():
-            raise PersistentExecutionError("active lease held by another worker")
-        token = "lease_" + secrets.token_hex(12)
-        expires = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + max(1, int(ttl_seconds))))
-        self.conn.execute("UPDATE persistent_executions SET lease_owner=?, lease_expires_at=?, lease_token=?, updated_at=? WHERE id=? AND tenant_id=?",
-                          (owner, expires, token, _now(), execution_id, tenant_id))
-        self.conn.commit(); return self._row(execution_id, tenant_id)
+        now = _now()
+        self.conn.execute("BEGIN IMMEDIATE")
+        try:
+            row = self._row(execution_id, tenant_id)
+            if row["state"] in ("WAITING_EXTERNAL", "COMPLETED", "FAILED", "CANCELLED", "AWAITING_ACCEPTANCE"):
+                raise PersistentExecutionError("worker lease not permitted in state " + row["state"])
+            if row["lease_owner"] and row["lease_owner"] != owner and (row["lease_expires_at"] or "") > now:
+                raise PersistentExecutionError("active lease held by another worker")
+            token = "lease_" + secrets.token_hex(12)
+            expires = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + max(1, int(ttl_seconds))))
+            cur = self.conn.execute("UPDATE persistent_executions SET lease_owner=?, lease_expires_at=?, lease_token=?, updated_at=? WHERE id=? AND tenant_id=? AND (lease_owner IS NULL OR lease_owner=? OR lease_expires_at<=?)",
+                                    (owner, expires, token, now, execution_id, tenant_id, owner, now))
+            if cur.rowcount != 1:
+                raise PersistentExecutionError("active lease held by another worker")
+            self.conn.commit()
+        except Exception:
+            self.conn.rollback(); raise
+        return self._row(execution_id, tenant_id)
 
     def fenced_transition(self, execution_id, tenant_id, to_state, *, lease_owner, lease_token, note=""):
         row = self._row(execution_id, tenant_id)
