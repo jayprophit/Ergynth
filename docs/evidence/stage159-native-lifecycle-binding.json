@@ -1,0 +1,10 @@
+{
+ "base_branch": "main",
+ "base_commit": "7d538c5d838100227ddb6215a1df85b86136f1cd4391db3699eb67e87f99f9fd",
+ "branch": "ergynth-native-lifecycle-52684099936",
+ "generated_at": "2026-12-30T05:07:08Z",
+ "purpose": "Native controller end-to-end branch, commit, tree verification, PR, CI observation and evidence persistence qualification.",
+ "repository": "jayprophit/Ergynth",
+ "run_id": "52684099936",
+ "schema": "ergynth.stage159.native-lifecycle/1"
+}
