@@ -1,0 +1,46 @@
+name: stage162-independent-verify
+on:
+  workflow_dispatch:
+    inputs:
+      base_commit: {required: true, type: string}
+      branch: {required: true, type: string}
+      candidate_commit: {required: true, type: string}
+      tree_sha: {required: true, type: string}
+      ci_run_id: {required: true, type: string}
+permissions:
+  contents: read
+  actions: read
+jobs:
+  independent-verify-cycle-2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Materialize independent verifier source
+        run: |
+          set -eu
+          curl -fsSL -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/tarball/${{ github.sha }}" -o /tmp/repo.tar.gz
+          mkdir src && tar -xzf /tmp/repo.tar.gz --strip-components=1 -C src
+          rm -f /tmp/repo.tar.gz
+      - name: Independently verify exact commit/tree/files/tests/security/CI
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          VERIFY_BASE: ${{ inputs.base_commit }}
+          VERIFY_BRANCH: ${{ inputs.branch }}
+          VERIFY_COMMIT: ${{ inputs.candidate_commit }}
+          VERIFY_TREE: ${{ inputs.tree_sha }}
+          VERIFY_CI_RUN: ${{ inputs.ci_run_id }}
+          VERIFY_ALLOWED_FILES: server/trust_boundary.py,server/tests/test_stage162_trust_boundary.py
+          VERIFY_TEST_MODULES: server.tests.test_stage162_trust_boundary server.tests.test_stage160_publication_verification
+        run: |
+          set -eu
+          cd src
+          PYTHONPATH=. python3 scripts/stage161_independent_verify.py | tee ../stage162-independent-verification.log
+          cp stage161-independent-verification.json ../stage162-independent-verification.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage162-independent-verification
+          path: |
+            stage162-independent-verification.json
+            stage162-independent-verification.log

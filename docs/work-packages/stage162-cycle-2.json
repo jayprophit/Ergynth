@@ -1,0 +1,32 @@
+{
+ "schema": "ergynth.work-package/1",
+ "id": "stage162-cycle-2",
+ "repository": "jayprophit/Ergynth",
+ "title": "Add controller/verifier trust-boundary digest and identity separation checks",
+ "discovery": {
+  "problem": "Independent acceptance requires explicit enforcement that the implementation controller identity is not the verifier identity and that protected policy/evidence bytes match a canonical SHA-256 digest.",
+  "evidence": ["server/keyless_acceptance.py", "server/verification_authority.py", "server/collaboration_controller.py"]
+ },
+ "plan": [
+  "Create fail-closed trust-boundary helper module",
+  "Require canonical SHA-256 digest match for protected bytes",
+  "Reject controller and verifier identity collision",
+  "Add regression tests for match, mismatch, malformed digest, identity collision and valid separation",
+  "Execute tests and security scan before native publication",
+  "Dispatch CI on isolated branch and require all jobs green"
+ ],
+ "design": {
+  "module": "server/trust_boundary.py",
+  "functions": ["verify_protected_digest", "verify_identity_separation"],
+  "behavior": [
+   "protected data must be bytes and expected digest canonical lowercase 64-hex SHA-256",
+   "controller_id and verifier_id must be non-empty and distinct",
+   "return verified digest and normalized identity separation metadata",
+   "fail closed with TrustBoundaryError"
+  ],
+  "test_module": "server/tests/test_stage162_trust_boundary.py",
+  "test_cases": ["valid digest verified", "content mismatch rejected", "noncanonical/malformed digest rejected", "same controller/verifier rejected", "empty identity rejected", "valid identity separation returned"]
+ },
+ "security_requirements": ["no credential patterns in changed files", "no test weakening", "no main mutation", "no branch protection bypass", "explicit controller/verifier separation"],
+ "acceptance_criteria": ["all local and CI tests pass", "remote published blobs verified", "independent verifier confirms exact branch commit/tree/files/tests/security/CI", "live reviewer accepts"]
+}

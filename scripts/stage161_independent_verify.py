@@ -10,7 +10,8 @@ BRANCH = os.environ["VERIFY_BRANCH"]
 COMMIT = os.environ["VERIFY_COMMIT"]
 TREE = os.environ["VERIFY_TREE"]
 CI_RUN = os.environ["VERIFY_CI_RUN"]
-ALLOWED_FILES = {"server/publication_verification.py", "server/tests/test_stage161_autonomous_cycle.py"}
+ALLOWED_FILES = set(os.environ.get("VERIFY_ALLOWED_FILES", "server/publication_verification.py,server/tests/test_stage161_autonomous_cycle.py").split(","))
+TEST_MODULES = os.environ.get("VERIFY_TEST_MODULES", "server.tests.test_stage161_autonomous_cycle server.tests.test_stage160_publication_verification").split()
 
 def api(path, raw=False):
     req = urllib.request.Request("https://api.github.com" + path, headers={"Authorization": "Bearer " + TOKEN, "Accept": "application/vnd.github+json", "User-Agent": "ergynth-stage161-verifier"})
@@ -51,7 +52,7 @@ with tempfile.TemporaryDirectory() as td:
             "docker", "run", "--rm", "--network", "none", "--read-only", "--memory", "2g", "--pids-limit", "256",
             "--tmpfs", "/tmp:rw,noexec,nosuid,size=256m", "-e", "PYTHONDONTWRITEBYTECODE=1", "-e", "HOME=/tmp",
             "-v", str(src) + ":/work:ro", "-v", str(out) + ":/out:rw", "-w", "/work", "python:3.12-slim",
-            "sh", "-c", "python3 -m unittest -v server.tests.test_stage161_autonomous_cycle server.tests.test_stage160_publication_verification > /out/tests.log 2>&1; echo $? > /out/exit.txt"
+            "sh", "-c", "python3 -m unittest -v " + " ".join(TEST_MODULES) + " > /out/tests.log 2>&1; echo $? > /out/exit.txt"
         ], capture_output=True, text=True, timeout=300)
         log = (out / "tests.log").read_text(errors="replace") if (out / "tests.log").exists() else proc.stderr
         exit_code = int((out / "exit.txt").read_text().strip()) if (out / "exit.txt").exists() else 1
