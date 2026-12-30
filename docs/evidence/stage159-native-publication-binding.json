@@ -1,0 +1,10 @@
+{
+ "base_branch": "main",
+ "base_commit": "879774b933f4b3add0443b3a172518875b08e625d062628beb3e5d19b65313a2",
+ "generated_at": "2026-12-30T04:05:48Z",
+ "published_branch": "ergynth-native-publication-52676134638",
+ "purpose": "Native Ergynth GitHubPublicationAdapter qualification commit; isolated branch only; no main mutation and no protection bypass.",
+ "repository": "jayprophit/Ergynth",
+ "schema": "ergynth.stage159.native-publication/1",
+ "workflow_run_id": "52676134638"
+}
