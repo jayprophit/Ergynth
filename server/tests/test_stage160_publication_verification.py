@@ -88,6 +88,18 @@ class PublicationVerificationTests(unittest.TestCase):
         with self.assertRaises(pv.PublicationVerificationError):
             pv.verify_published_blob(_FakeClient(payload), "r/x", manifest, self.path, self.data)
 
+    def test_github_style_linewrapped_base64_accepted(self):
+        encoded = base64.b64encode(self.data).decode()
+        wrapped = encoded[:8] + "\n" + encoded[8:] + "\r\n"
+        payload = dict(self.payload); payload["content"] = wrapped
+        out = pv.verify_published_blob(_FakeClient(payload), "r/x", self.manifest, self.path, self.data)
+        self.assertTrue(out["verified"])
+
+    def test_empty_blob_content_rejected(self):
+        payload = dict(self.payload); payload["content"] = "\n\r\n"
+        with self.assertRaises(pv.PublicationVerificationError):
+            pv.verify_published_blob(_FakeClient(payload), "r/x", self.manifest, self.path, self.data)
+
     def test_invalid_encoding_rejected(self):
         payload = dict(self.payload); payload["encoding"] = "utf-8"
         with self.assertRaises(pv.PublicationVerificationError):

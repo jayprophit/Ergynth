@@ -41,8 +41,11 @@ def verify_published_blob(client, repository, manifest, path, expected_bytes):
         raise PublicationVerificationError("remote blob request returned non-success status")
     if not isinstance(blob, dict) or blob.get("encoding") != "base64" or not isinstance(blob.get("content"), str):
         raise PublicationVerificationError("remote blob response invalid")
+    compact = blob["content"].replace("\r", "").replace("\n", "")
+    if not compact:
+        raise PublicationVerificationError("remote blob content is empty")
     try:
-        remote = base64.b64decode(blob["content"], validate=True)
+        remote = base64.b64decode(compact, validate=True)
     except (binascii.Error, ValueError) as exc:
         raise PublicationVerificationError("remote blob content is not valid base64") from exc
     if remote != bytes(expected_bytes):
