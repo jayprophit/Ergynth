@@ -35,7 +35,7 @@ class TrustBoundaryError(RuntimeError):
 
 
 def verify_protected_digest(data, expected_sha256):
-    if not isinstance(data, (bytes, bytearray)):
+    if not isinstance(data, bytes):
         raise TrustBoundaryError("protected data must be bytes")
     if not isinstance(expected_sha256, str) or not _HEX64.fullmatch(expected_sha256):
         raise TrustBoundaryError("expected digest must be canonical lowercase SHA-256")
@@ -80,8 +80,9 @@ class TrustBoundaryTests(unittest.TestCase):
                 tb.verify_protected_digest(self.data, bad)
 
     def test_non_bytes_rejected(self):
-        with self.assertRaises(tb.TrustBoundaryError):
-            tb.verify_protected_digest("text", self.digest)
+        for bad in ("text", bytearray(b"x"), memoryview(b"x"), 123, None):
+            with self.assertRaises(tb.TrustBoundaryError):
+                tb.verify_protected_digest(bad, self.digest)
 
     def test_identity_collision_rejected(self):
         with self.assertRaises(tb.TrustBoundaryError):
