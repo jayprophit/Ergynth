@@ -1,0 +1,23 @@
+{
+ "schema": "ergynth.stage159.native-lifecycle-pr-checks/1",
+ "recorded_at": "2026-12-30T05:16:00Z",
+ "repository": "jayprophit/Ergynth",
+ "pull_request": 58,
+ "branch": "ergynth-native-lifecycle-52684099936",
+ "commit_sha": "3d0c47b13b70e437aa919fd19e97f1ca4181703d739324e8e47648491222ff3d",
+ "initial_pr_workflow_state": "action_required",
+ "approved_workflow_runs": [
+  {"run_id": 52684162456, "workflow": "ci", "approval_http_status": 201},
+  {"run_id": 52684162460, "workflow": "quality", "approval_http_status": 201}
+ ],
+ "final_check_summary": {
+  "total": 7,
+  "pending": [],
+  "failed": []
+ },
+ "all_pr_checks_green": true,
+ "approval_note": "Authorised maintainer approval of workflow runs triggered by native-controller-created PR; no branch protection bypass, no direct merge to main, no test weakening.",
+ "main_mutated": false,
+ "branch_protection_bypassed": false,
+ "spend_gbp": 0
+}
