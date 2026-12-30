@@ -1,0 +1,29 @@
+{
+ "schema": "ergynth.stage164.multiprocess-qualification-evidence/1",
+ "workflow_run": 52854374281,
+ "job_conclusion": "success",
+ "workflow_commit": "7b1960288e5b67966096f5324acc3191655fa05de9cf03b4553034561607e867",
+ "processes_executed": 22,
+ "passed": true,
+ "checks": {
+  "concurrent_registration_single_task": true,
+  "competing_worker_claims_single_winner": true,
+  "stale_worker_fenced": true,
+  "atomic_concurrent_transition_single_winner": true,
+  "interrupted_ambiguous_dispatch_recovered_without_redispatch": true,
+  "expired_lease_reclaimed_after_worker_loss": true,
+  "durable_cancellation_blocks_late_completion": true
+ },
+ "defects_discovered_and_fixed": [
+  {"id": "ERG-INT-F003", "finding": "qualification workflow shell pipeline masked controller exit status", "fix": "set -euo pipefail in workflow"},
+  {"id": "ERG-PER-F003", "finding": "non-atomic acquire_lease allowed multiple competing worker winners", "fix": "BEGIN IMMEDIATE + conditional lease update and single-winner enforcement"},
+  {"id": "ERG-PER-F003b", "finding": "concurrent registration hit SQLite database locked under multi-process load", "fix": "PRAGMA busy_timeout=30000 and bounded retry around WAL setup and BEGIN IMMEDIATE"}
+ ],
+ "failed_attempts": [
+  {"run": 52853589845, "note": "checks failed but pipeline masked exit status; concurrent registration and competing claims failed"},
+  {"run": 52853835287, "note": "pipefail exposed failure; diagnostics showed one database-locked registration and competing claims fixed; lease winner now single"}
+ ],
+ "scope": "Real independent OS processes on hosted Linux runner using shared SQLite durable execution database; process exit interruption before run-ID persistence; concurrent worker claims and transitions; stale fencing; cancellation and lease recovery.",
+ "not_yet_qualified": ["persistent reconciliation scheduler", "B163-002 real cryptographic provider", "full persistent self-building milestone", "full persistent self-management milestone"],
+ "spend_gbp": 0
+}
