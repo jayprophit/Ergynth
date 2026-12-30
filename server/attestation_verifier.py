@@ -96,6 +96,17 @@ def _run_gh(argv, *, runner, timeout=60, env=None, fds=()):
     return out
 
 
+@contextlib.contextmanager
+def _private_gh_home():
+    """Create an isolated 0700 HOME for one gh invocation and always remove it."""
+    home = tempfile.mkdtemp(prefix="ergynth-gh-home-")
+    try:
+        os.chmod(home, 0o700)
+        yield home
+    finally:
+        shutil.rmtree(home, ignore_errors=True)
+
+
 def verify_attestation(subject_path, *, policy, runner=subprocess.run, gh_path=None, env=None):
     """Verify subject bytes with gh CLI and enforce protected policy fields.
 
@@ -133,22 +144,20 @@ def verify_attestation(subject_path, *, policy, runner=subprocess.run, gh_path=N
     token = (os.environ if env is None else env).get("GH_TOKEN")
     if not token:
         raise AttestationUnavailable("GH_TOKEN unavailable")
-    home = tempfile.mkdtemp(prefix="ergynth-gh-home-")
-    os.chmod(home, 0o700)
-    clean_env = {"PATH": "/usr/bin:/bin", "GH_TOKEN": token, "HOME": home,
-                 "GH_PROMPT_DISABLED": "1", "GH_NO_UPDATE_NOTIFIER": "1"}
-    try:
-        with contextlib.ExitStack() as stack:
-            stack.callback(shutil.rmtree, home, True)
-            source = stack.enter_context(guard.regular(gh_path, MAX_EXECUTABLE, executable=True))
-            exe = stack.enter_context(guard.sealed(source, MAX_EXECUTABLE,
-                                      policy["gh_sha256"].lower(), executable=True))
-            sub = stack.enter_context(guard.sealed(io.BytesIO(data), MAX_SUBJECT, actual_digest[7:]))
-            argv = [f"/proc/self/fd/{exe}", "attestation", "verify", f"/proc/self/fd/{sub}",
-                    "--repo", repo, "--signer-workflow", signer, "--format", "json"]
-            out = _run_gh(argv, runner=runner, timeout=60, env=clean_env, fds=(exe, sub))
-    except (OSError, AttributeError, ImportError, ValueError) as exc:
-        raise AttestationError("sealed verification unavailable or digest mismatch") from exc
+    with _private_gh_home() as home:
+        clean_env = {"PATH": "/usr/bin:/bin", "GH_TOKEN": token, "HOME": home,
+                     "GH_PROMPT_DISABLED": "1", "GH_NO_UPDATE_NOTIFIER": "1"}
+        try:
+            with contextlib.ExitStack() as stack:
+                source = stack.enter_context(guard.regular(gh_path, MAX_EXECUTABLE, executable=True))
+                exe = stack.enter_context(guard.sealed(source, MAX_EXECUTABLE,
+                                          policy["gh_sha256"].lower(), executable=True))
+                sub = stack.enter_context(guard.sealed(io.BytesIO(data), MAX_SUBJECT, actual_digest[7:]))
+                argv = [f"/proc/self/fd/{exe}", "attestation", "verify", f"/proc/self/fd/{sub}",
+                        "--repo", repo, "--signer-workflow", signer, "--format", "json"]
+                out = _run_gh(argv, runner=runner, timeout=60, env=clean_env, fds=(exe, sub))
+        except (OSError, AttributeError, ImportError, ValueError) as exc:
+            raise AttestationError("sealed verification unavailable or digest mismatch") from exc
     try:
         parsed = _strict_json(out)
     except Exception:
