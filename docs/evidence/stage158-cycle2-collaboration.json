@@ -1,0 +1,55 @@
+{
+ "accepted": true,
+ "attestation": {
+  "external_verification_run": "52672526985",
+  "gh_path": "/usr/bin/gh",
+  "gh_sha256": "65e098a13a11574c11336202c5fb2bf7dea32988af63786a9f70ce9e12ac7514",
+  "signer_revision": "f7015d9db8db5b0bb6506069ec9078da5fab411f18ae7353c062b6e5db517d72",
+  "verifier": "gh attestation verify"
+ },
+ "cycle": {
+  "acceptance_status": "independently_verified",
+  "current_stage": "completed",
+  "id": "stage158-cycle-2",
+  "status": "completed"
+ },
+ "generated_at": "2026-12-30T03:40:46Z",
+ "independent_execution": {
+  "id": "iexec_5456f4f6d41914a7679a1deb",
+  "run_id": "52672235031",
+  "status": "consumed",
+  "workflow_sha": "f7015d9db8db5b0bb6506069ec9078da5fab411f18ae7353c062b6e5db517d72"
+ },
+ "live_review": {
+  "acceptance_recommendation": "Accept Stage 158 collaboration cycle t1/stage158-cycle-2 workitem-2.",
+  "generated_at": "2026-12-30T03:40:10Z",
+  "genuine_inference": true,
+  "model": "gpt-5.6-luna",
+  "outcome": "ACCEPTED",
+  "provider": "opencode_go",
+  "summary": "All three corrections from the prior CHANGES_REQUIRED review are resolved and supported by independently executed, digest-bound test and attestation evidence. The artifacts are sufficient to accept the work."
+ },
+ "message_ack": {
+  "acknowledged": true,
+  "id": "msg_2eccf94b6cd8292636fed659",
+  "status": "processed"
+ },
+ "negative_checks": {
+  "replay": "VerificationError: independent execution not active",
+  "tampered": "VerificationError: subject acceptance outcome not passed"
+ },
+ "outbox_ack": {
+  "id": "outbox_a9454f9c2ee18fba8ab05602",
+  "status": "acknowledged"
+ },
+ "receipt_id": "keyless_0f631c0284a23dec239cdacd",
+ "recovery_checkpoint": {
+  "digest": "sha256:2dec33f94acc75c2fbe6d2c530cca3aae54a927588ddc6969ef44d04ec7acdba",
+  "id": "chk_bcf412a6f4499a6759b1a3ec",
+  "reopen_verified": true,
+  "seq": 2
+ },
+ "schema": "ergynth.stage158.collaboration-cycle/1",
+ "scope_note": "Genuine live OpenCode Go review accepted actual artifacts after remediation, independent network-isolated reproduction, genuine keyless attestation verified by production controller, durable message/outbox ack and recovery checkpoint. Internal Ergynth outbox/messages used; external Agent-Bridge transport not exercised in this cycle.",
+ "subject_digest": "sha256:a399476ab92e5093caf96665315037b97b53dad0c453521462347474fc744aca"
+}
