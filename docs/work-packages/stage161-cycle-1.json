@@ -1,0 +1,32 @@
+{
+ "schema": "ergynth.work-package/1",
+ "id": "stage161-cycle-1",
+ "repository": "jayprophit/Ergynth",
+ "title": "Add fail-closed batch published-manifest verification",
+ "discovery": {
+  "problem": "Native publication and evidence workflows repeatedly need to verify multiple published blobs; only single-blob verification exists.",
+  "evidence": ["server/publication_verification.py", "scripts/stage159_native_publication.py", "server/tests/test_stage160_publication_verification.py"]
+ },
+ "plan": [
+  "Extract reusable batch verification API",
+  "Verify every expected file using existing fail-closed blob verifier",
+  "Add regression tests for multi-file success, content mismatch, missing manifest entry and empty input",
+  "Run tests and security scan before native publication",
+  "Dispatch real CI on isolated branch and require all jobs green"
+ ],
+ "design": {
+  "module": "server/publication_verification.py",
+  "function": "verify_manifest",
+  "signature": "verify_manifest(client, repository, manifest, expected_files)",
+  "behavior": [
+   "expected_files must be a non-empty dict mapping path to bytes",
+   "verify entries in sorted path order",
+   "return per-file verification results",
+   "propagate PublicationVerificationError on first failure"
+  ],
+  "test_module": "server/tests/test_stage161_autonomous_cycle.py",
+  "test_cases": ["multi-file success and ordering", "content mismatch rejected", "missing manifest entry rejected", "empty expected_files rejected"]
+ },
+ "security_requirements": ["no credential patterns in changed files", "no test weakening", "no main mutation", "no branch protection bypass"],
+ "acceptance_criteria": ["all local and CI tests pass", "remote published blobs verified", "independent verifier confirms exact branch commit/tree/files/tests/security/CI", "live reviewer accepts"]
+}

@@ -10,6 +10,14 @@ token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
 client = GitHubClient(token)
 adapter = GitHubPublicationAdapter(client)
 base = client.get_head(REPO, "main")
+wp = json.loads(Path("docs/work-packages/stage161-cycle-1.json").read_text())
+for required_key in ("id", "repository", "title", "discovery", "plan", "design", "security_requirements", "acceptance_criteria"):
+    if required_key not in wp:
+        raise SystemExit("work package missing " + required_key)
+if wp["repository"] != REPO or wp["id"] != "stage161-cycle-1":
+    raise SystemExit("work package identity mismatch")
+if wp["design"].get("function") != "verify_manifest":
+    raise SystemExit("unsupported work package design function")
 if not adapter.verify_repository(REPO, base):
     raise SystemExit("repository verification failed")
 branch = "ergynth-autonomous-cycle-1-" + run_id
@@ -88,6 +96,8 @@ scan_result = {"files_scanned": len(scan_targets), "credential_patterns": "none"
 staged = {"server/publication_verification.py": new_pub.encode(), "server/tests/test_stage161_autonomous_cycle.py": tests.encode()}
 commit = adapter.commit_files(REPO, branch, staged, "Stage 161 autonomous cycle 1: add batch manifest verification with fail-closed regression tests")
 head = adapter.get_branch_head(REPO, branch)
+if head != commit["sha"]:
+    raise SystemExit("published branch head does not equal controller commit")
 manifest = adapter.get_remote_tree_manifest(REPO, head)
 verified = verify_manifest(client, REPO, manifest, staged)
 client.request("POST", "/repos/" + REPO + "/actions/workflows/ci.yml/dispatches", {"ref": branch}, allow=(201, 204, 200))
@@ -110,8 +120,8 @@ result = {
     "status": "completed_ci_green" if green else "ci_failed",
     "repository": REPO, "base_commit": base, "branch": branch,
     "commit_sha": commit["sha"], "tree_sha": commit["tree"],
-    "work_package": "Add fail-closed batch published manifest verification with regression tests",
-    "lifecycle": {"discover": "identified repeated single-file publication verification pattern", "plan": "add verify_manifest batch API using existing fail-closed verifier", "design": "preserve per-file verification and stop on first failure", "build": "controller appended production function and new test module", "test": "local unittest passed before publication", "security_scan": scan_result, "commit": commit["sha"], "publish": branch, "ci_run_id": run["id"], "ci_conclusion": run.get("conclusion"), "checkpoint": True},
+    "work_package": wp["title"], "work_package_id": wp["id"], "work_package_digest": "sha256:" + hashlib.sha256(Path("docs/work-packages/stage161-cycle-1.json").read_bytes()).hexdigest(),
+    "lifecycle": {"discover": wp["discovery"]["problem"], "plan": wp["plan"], "design": wp["design"], "build": "controller generated function and regression tests from validated work package", "test": "local unittest passed before publication", "security_scan": scan_result, "commit": commit["sha"], "publish": branch, "ci_run_id": run["id"], "ci_conclusion": run.get("conclusion"), "checkpoint": True},
     "published_verification": verified,
     "ci_jobs": jobs, "ci_green": green,
     "main_mutated": False, "branch_protection_bypassed": False, "tests_weakened": False,
