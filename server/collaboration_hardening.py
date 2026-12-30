@@ -239,33 +239,44 @@ def _lease_row(conn, tenant_id, lease_id):
 
 
 def acquire_lease(conn, tenant_id, cycle_id, work_item_id, worker_id, *, lease_seconds=60):
-    cyc = _require_cycle(conn, tenant_id, cycle_id)
-    if cyc["status"] in ("emergency_stopped", "paused", "completed", "rejected", "failed"):
-        raise HardeningError("cycle not dispatchable")
-    if isinstance(lease_seconds, bool) or not isinstance(lease_seconds, int) or not 5 <= lease_seconds <= 3600:
-        raise HardeningError("lease_seconds must be 5..3600")
-    worker_id = _actor(worker_id, "worker_id")
-    _require_active_worker(conn, tenant_id, worker_id)
-    wi = conn.execute("SELECT * FROM collaboration_work_items WHERE tenant_id=? AND cycle_id=? AND id=?",
-                      (tenant_id, cycle_id, work_item_id)).fetchone()
-    if wi is None:
-        raise LookupError("work item not found")
-    if wi["status"] != "queued":
-        raise HardeningError("work item not queued")
-    if conn.execute("SELECT id FROM collaboration_leases WHERE tenant_id=? AND work_item_id=? AND status='active'",
-                    (tenant_id, work_item_id)).fetchone():
-        raise HardeningError("work item already leased")
-    expires = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(seconds=lease_seconds)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    lid = collab._id("lease"); tok = secrets.token_hex(16); now = _now()
-    fence = conn.execute("SELECT COALESCE(MAX(fencing_token),0)+1 FROM collaboration_leases WHERE tenant_id=? AND work_item_id=?",
-                         (tenant_id, work_item_id)).fetchone()[0]
-    conn.execute("INSERT INTO collaboration_leases (id,tenant_id,cycle_id,work_item_id,worker_id,lease_token,status,expires_at,created_at,updated_at,fencing_token) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
-                 (lid, tenant_id, cycle_id, work_item_id, worker_id, tok, "active", expires, now, now, fence))
-    conn.execute("UPDATE collaboration_work_items SET status='in_progress', assigned_agent_id=?, updated_at=? WHERE tenant_id=? AND id=?",
-                 (worker_id, now, tenant_id, work_item_id))
-    collab._event(conn, tenant_id, cycle_id, "work_lease_acquired", {"work_item_id": work_item_id, "worker_id": worker_id, "lease_id": lid, "fencing_token": fence})
-    conn.commit()
-    return {"lease_id": lid, "lease_token": tok, "fencing_token": fence, "work_item_id": work_item_id, "worker_id": worker_id, "expires_at": expires}
+    owns_transaction = not conn.in_transaction
+    if owns_transaction:
+        conn.execute("BEGIN IMMEDIATE")
+    try:
+        cyc = _require_cycle(conn, tenant_id, cycle_id)
+        if cyc["status"] in ("emergency_stopped", "paused", "completed", "rejected", "failed"):
+            raise HardeningError("cycle not dispatchable")
+        if isinstance(lease_seconds, bool) or not isinstance(lease_seconds, int) or not 5 <= lease_seconds <= 3600:
+            raise HardeningError("lease_seconds must be 5..3600")
+        worker_id = _actor(worker_id, "worker_id")
+        worker = _require_active_worker(conn, tenant_id, worker_id)
+        wi = conn.execute("SELECT * FROM collaboration_work_items WHERE tenant_id=? AND cycle_id=? AND id=?",
+                          (tenant_id, cycle_id, work_item_id)).fetchone()
+        if wi is None:
+            raise LookupError("work item not found")
+        if wi["capability"] not in json.loads(worker["capabilities_json"]):
+            raise HardeningError("worker capability not authorised")
+        if wi["status"] != "queued":
+            raise HardeningError("work item not queued")
+        if conn.execute("SELECT id FROM collaboration_leases WHERE tenant_id=? AND work_item_id=? AND status='active'",
+                        (tenant_id, work_item_id)).fetchone():
+            raise HardeningError("work item already leased")
+        expires = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(seconds=lease_seconds)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        lid = collab._id("lease"); tok = secrets.token_hex(16); now = _now()
+        fence = conn.execute("SELECT COALESCE(MAX(fencing_token),0)+1 FROM collaboration_leases WHERE tenant_id=? AND work_item_id=?",
+                             (tenant_id, work_item_id)).fetchone()[0]
+        conn.execute("INSERT INTO collaboration_leases (id,tenant_id,cycle_id,work_item_id,worker_id,lease_token,status,expires_at,created_at,updated_at,fencing_token) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                     (lid, tenant_id, cycle_id, work_item_id, worker_id, tok, "active", expires, now, now, fence))
+        conn.execute("UPDATE collaboration_work_items SET status='in_progress', assigned_agent_id=?, updated_at=? WHERE tenant_id=? AND id=?",
+                     (worker_id, now, tenant_id, work_item_id))
+        collab._event(conn, tenant_id, cycle_id, "work_lease_acquired", {"work_item_id": work_item_id, "worker_id": worker_id, "lease_id": lid, "fencing_token": fence})
+        conn.commit()
+        return {"lease_id": lid, "lease_token": tok, "fencing_token": fence, "work_item_id": work_item_id, "worker_id": worker_id, "expires_at": expires}
+
+    except Exception:
+        if owns_transaction:
+            conn.rollback()
+        raise
 
 
 def release_lease(conn, tenant_id, lease_id, lease_token, *, status="released"):

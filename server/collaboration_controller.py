@@ -114,16 +114,25 @@ def start(conn, tenant_id, cycle_id):
     return {"cycle": started, "checkpoint": chk}
 
 
-def dispatch_work(conn, tenant_id, cycle_id, worker_id, *, lease_seconds=60, budget_amount=0):
+def dispatch_work(conn, tenant_id, cycle_id, worker_id, *, lease_seconds=60, budget_amount=0, work_item_id=None):
     cyc = _cycle(conn, tenant_id, cycle_id)
     if cyc["status"] != "running":
         # executing is allowed for additional queued items; planned/paused/terminal rejected
         if cyc["status"] != "executing":
             raise ControllerError("cycle not dispatchable")
-    row = conn.execute("SELECT * FROM collaboration_work_items WHERE tenant_id=? AND cycle_id=? AND status='queued' ORDER BY created_at,id LIMIT 1",
-                       (tenant_id, cycle_id)).fetchone()
+    worker = hard._require_active_worker(conn, tenant_id, worker_id)
+    capabilities = json.loads(worker["capabilities_json"])
+    if not capabilities:
+        return {"dispatched": False, "reason": "no_eligible_work"}
+    sql = ("SELECT * FROM collaboration_work_items WHERE tenant_id=? AND cycle_id=? AND status='queued'"
+           " AND capability IN (" + ",".join("?" for _ in capabilities) + ")")
+    params = [tenant_id, cycle_id, *capabilities]
+    if work_item_id is not None:
+        sql += " AND id=?"
+        params.append(work_item_id)
+    row = conn.execute(sql + " ORDER BY created_at,id LIMIT 1", params).fetchone()
     if row is None:
-        return {"dispatched": False, "reason": "no_queued_work"}
+        return {"dispatched": False, "reason": "selected_work_unavailable" if work_item_id is not None else "no_queued_work"}
     reservation = None
     if budget_amount:
         reservation = hard.reserve_budget(conn, tenant_id, cycle_id, int(budget_amount), "dispatch:" + row["id"] + ":" + worker_id)

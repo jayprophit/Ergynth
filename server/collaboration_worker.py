@@ -39,7 +39,12 @@ class CollaborationWorker:
             evidence_root = os.path.join(os.path.dirname(os.path.abspath(db_path)) if db_path else tempfile.gettempdir(), "collaboration_evidence")
         self.evidence_root = os.path.abspath(evidence_root)
         os.makedirs(self.evidence_root, exist_ok=True)
-        hard.authenticate_worker(conn, tenant_id, worker_id, worker_token)
+        self._authenticate_capabilities()
+
+    def _authenticate_capabilities(self):
+        registered = hard.authenticate_worker(self.conn, self.tenant_id, self.worker_id, self.worker_token)
+        if not self.capabilities or not set(self.capabilities).issubset(registered["capabilities"]):
+            raise WorkerError("worker capability not registered")
 
     @classmethod
     def register(cls, conn, tenant_id, worker_id, capabilities, handlers, **kwargs):
@@ -61,7 +66,7 @@ class CollaborationWorker:
         return dict(rows[0]) if rows else None
 
     def run_once(self, cycle_id=None):
-        hard.authenticate_worker(self.conn, self.tenant_id, self.worker_id, self.worker_token)
+        self._authenticate_capabilities()
         hard.worker_heartbeat(self.conn, self.tenant_id, self.worker_id, self.worker_token)
         work = self._next_work(cycle_id)
         if work is None:
@@ -69,8 +74,12 @@ class CollaborationWorker:
         cycle = work["cycle_id"]
         if work["capability"] not in self.capabilities:
             raise WorkerError("capability not authorised")
-        dispatch = ctrl.dispatch_work(self.conn, self.tenant_id, cycle, self.worker_id,
-                                      lease_seconds=self.lease_seconds, budget_amount=self.budget_amount)
+        try:
+            dispatch = ctrl.dispatch_work(self.conn, self.tenant_id, cycle, self.worker_id,
+                                          lease_seconds=self.lease_seconds, budget_amount=self.budget_amount,
+                                          work_item_id=work["id"])
+        except hard.HardeningError:
+            return {"executed": False, "reason": "selected_work_dispatch_rejected"}
         if not dispatch.get("dispatched"):
             return {"executed": False, "reason": dispatch.get("reason")}
         lease = dispatch["lease"]; lease_id = lease["lease_id"]; token = lease["lease_token"]; fence = lease["fencing_token"]
@@ -93,7 +102,10 @@ class CollaborationWorker:
                         except Exception: pass
         hb_thread = threading.Thread(target=heartbeat_loop, daemon=True)
         try:
-            hard.validate_lease(self.conn, self.tenant_id, lease_id, token, fence, worker_id=self.worker_id)
+            bound = hard.validate_lease(self.conn, self.tenant_id, lease_id, token, fence, worker_id=self.worker_id)
+            if (dispatch.get("work_item_id") != work["id"] or lease.get("work_item_id") != work["id"]
+                    or bound["work_item_id"] != work["id"] or bound["cycle_id"] != cycle):
+                raise WorkerError("dispatch lease does not bind selected work")
             task = {"work_item_id": work["id"], "cycle_id": cycle, "capability": work["capability"],
                     "instruction": work["instruction"],
                     "requirement_ids": json.loads(work["requirement_ids_json"] or "[]"),
