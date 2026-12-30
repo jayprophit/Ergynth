@@ -5,6 +5,7 @@
    nothing is paid or gated. */
 
 import { sitePath } from './base.js';
+import { businessMetricSummary } from './business-summary.js';
 import './styles.css';
 import './bridge-client.js'; // optional real-connection bridge
 import './dashhome.css';
@@ -87,15 +88,9 @@ function routinesMarkup() {
     '</div>');
 }
 
-function businessMarkup(state) {
-  const d = state.dashboard || {};
-  const updated = '<span id="dh-updated">UPDATED 10M AGO</span>';
-  return section('business', 'Business', updated,
-    '<p class="dh-kv">ALL-TIME VISITORS: 1</p>' +
-    '<p class="dh-kv">REVENUE: $0.00</p>' +
-    '<h3 class="dh-subhead">LAST 30 DAYS</h3>' +
-    '<p class="dh-note--muted">NO TRAFFIC DETAILS YET</p>' +
-    '<p class="dh-note--muted">They show here once your app counts its first visit.</p>' +
+function businessMarkup() {
+  const summary = businessMetricSummary();
+  return section('business', 'Business', summary.meta, summary.body +
     '<div class="dh-actions">' + action('setup-payments', 'SETUP PAYMENTS') +
       action('all-business-capabilities', '···') + '</div>');
 }
@@ -301,7 +296,7 @@ function autoMarkup(state) {
 }
 
 function shell(state) {
-  const col1 = heroMarkup() + routinesMarkup() + businessMarkup(state) + websiteMarkup() + teamsMarkup();
+  const col1 = heroMarkup() + routinesMarkup() + businessMarkup() + websiteMarkup() + teamsMarkup();
   const col2 = tasksMarkup() + documentsMarkup();
   const col3 = twitterMarkup(state) +
     genericSocial('instagram', 'Instagram', 'Instagram', 'CONNECT INSTAGRAM ACCOUNT', 'connect-social', 'Instagram') +
@@ -575,12 +570,6 @@ export function initDashboardHome(root) {
   bus.setUpdateHandler(renderActivity);
   subscribe(renderActivity);
   setInterval(refreshCountdown, 1000);
-  let updatedMinutes = 10;
-  setInterval(() => {
-    updatedMinutes += 1;
-    const el = $('#dh-updated');
-    if (el) el.textContent = 'UPDATED ' + updatedMinutes + 'M AGO';
-  }, 60000);
   postMessage('human', 'atlas', 'event', 'Opened dashboard home', 'event');
   return true;
 }
