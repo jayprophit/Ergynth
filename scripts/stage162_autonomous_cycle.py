@@ -3,6 +3,7 @@
 import hashlib, importlib, json, os, re, subprocess, time
 from pathlib import Path
 from server.github_publication import GitHubClient, GitHubPublicationAdapter
+from server.publication_verification import verify_published_blob
 
 REPO = "jayprophit/Ergynth"
 run_id = os.environ.get("GITHUB_RUN_ID", "local")
@@ -117,8 +118,7 @@ head = adapter.get_branch_head(REPO, branch)
 if head != commit["sha"]:
     raise SystemExit("published branch head does not equal controller commit")
 manifest = adapter.get_remote_tree_manifest(REPO, head)
-import server.publication_verification as pv
-verified = pv.verify_manifest(client, REPO, manifest, staged)
+verified = [verify_published_blob(client, REPO, manifest, p, d) for p, d in sorted(staged.items())]
 client.request("POST", "/repos/" + REPO + "/actions/workflows/ci.yml/dispatches", {"ref": branch}, allow=(201, 204, 200))
 deadline = time.time() + 900
 run = None
