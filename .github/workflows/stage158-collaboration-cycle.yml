@@ -1,6 +1,13 @@
 name: stage158-collaboration-cycle
 on:
   workflow_dispatch:
+    inputs:
+      review_file:
+        default: docs/evidence/stage158-live-review-verified.json
+        type: string
+      verification_run:
+        default: '52670175492'
+        type: string
   push:
     paths:
       - scripts/stage158_collaboration_cycle.py
@@ -35,6 +42,8 @@ jobs:
       - name: Execute full collaboration cycle, acceptance, acknowledgements and recovery checkpoint
         env:
           GH_TOKEN: ${{ github.token }}
+          STAGE158_REVIEW_FILE: ${{ inputs.review_file || 'docs/evidence/stage158-live-review-verified.json' }}
+          STAGE158_VERIFICATION_RUN: ${{ inputs.verification_run || '52670175492' }}
         run: |
           set -eu
           cd src

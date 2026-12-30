@@ -1,0 +1,21 @@
+{
+ "schema": "ergynth.security-preservation-matrix/1",
+ "removed_module": "server/tests/test_stage151_security_remediation.py",
+ "status": "assertion-level mapping complete; superseded assertions covered by canonical tests plus added Stage 159 regression tests",
+ "mappings": [
+  {"assertion": "DSSE predicate must be validated and predicate type bound to protected policy", "canonical_tests": ["server.tests.test_stage146_attestation_adapter.AttestationAdapterTests.test_valid_attestation_policy_and_fixed_argv", "server.tests.test_stage159_security_preservation.SecurityPreservationTests.test_predicate_type_mismatch_rejected"]},
+  {"assertion": "Runner environment must be restricted to protected allowlist", "canonical_tests": ["server.tests.test_stage159_security_preservation.SecurityPreservationTests.test_untrusted_runner_environment_rejected", "server.tests.test_stage159_security_preservation.SecurityPreservationTests.test_invalid_policy_types_rejected"]},
+  {"assertion": "Signer workflow must belong to protected repository and workflow identity", "canonical_tests": ["server.tests.test_stage159_security_preservation.SecurityPreservationTests.test_signer_workflow_outside_repository_rejected"]},
+  {"assertion": "Expected run invocation URI is mandatory and certificate must match exactly", "canonical_tests": ["server.tests.test_stage146_attestation_adapter.AttestationAdapterTests.test_valid_attestation_policy_and_fixed_argv", "server.tests.test_stage159_security_preservation.SecurityPreservationTests.test_run_invocation_uri_mismatch_rejected"]},
+  {"assertion": "Trusted gh executable must match pinned executable digest", "canonical_tests": ["server.tests.test_stage159_security_preservation.SecurityPreservationTests.test_trusted_gh_executable_digest_mismatch_rejected"]},
+  {"assertion": "Duplicate JSON keys in gh output must be rejected", "canonical_tests": ["server.tests.test_stage159_security_preservation.SecurityPreservationTests.test_duplicate_json_keys_rejected"]},
+  {"assertion": "Issuer must match trusted OIDC issuer policy", "canonical_tests": ["server.tests.test_stage159_security_preservation.SecurityPreservationTests.test_untrusted_issuer_rejected"]},
+  {"assertion": "Sealed subject snapshot, sealed executable and descriptor integrity must be enforced", "canonical_tests": ["server.tests.test_attestation_boundary"]},
+  {"assertion": "Process tree containment, fork/new-session denial, timeout and child reaping", "canonical_tests": ["server.tests.test_attestation_boundary"]},
+  {"assertion": "Combined streaming output bound and invalid UTF-8/exit handling", "canonical_tests": ["server.tests.test_attestation_boundary"]},
+  {"assertion": "Subject/snapshot substitution and execution changes during verification rejected", "canonical_tests": ["server.tests.test_attestation_boundary"]},
+  {"assertion": "Permissions, paths and replay rejection in keyless acceptance", "canonical_tests": ["server.tests.test_stage148_keyless_acceptance"]},
+  {"assertion": "Private isolated gh HOME with 0700 permissions and cleanup on success/failure/exception/concurrency", "canonical_tests": ["server.tests.test_stage158_private_home"]}
+ ],
+ "renumbered_migration": {"original": "Ergynth-main/server/migrations/043_verification_requests.sql", "canonical": "server/migrations/044_verification_requests.sql", "status": "deprecated compatibility table; migration 043 independent executions is active authority"}
+}
