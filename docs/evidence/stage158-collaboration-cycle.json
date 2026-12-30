@@ -1,0 +1,55 @@
+{
+ "accepted": true,
+ "attestation": {
+  "external_verification_run": 52670175492,
+  "gh_path": "/usr/bin/gh",
+  "gh_sha256": "65e098a13a11574c11336202c5fb2bf7dea32988af63786a9f70ce9e12ac7514",
+  "signer_revision": "8aab36a7eb82137079395f5cc9b6bc1de4a42e07fd52ab9ff129e2cda2319024",
+  "verifier": "gh attestation verify"
+ },
+ "cycle": {
+  "acceptance_status": "independently_verified",
+  "current_stage": "completed",
+  "id": "stage158-cycle-1",
+  "status": "completed"
+ },
+ "generated_at": "2026-12-30T03:25:03Z",
+ "independent_execution": {
+  "id": "iexec_f65837ca5b0de90f75e1337f",
+  "run_id": "52670018193",
+  "status": "consumed",
+  "workflow_sha": "8aab36a7eb82137079395f5cc9b6bc1de4a42e07fd52ab9ff129e2cda2319024"
+ },
+ "live_review": {
+  "acceptance_recommendation": "Accept Stage 158 engineering cycle t1/stage158-cycle-1 workitem-1.",
+  "generated_at": "2026-12-30T03:23:59Z",
+  "genuine_inference": true,
+  "model": "gpt-5.6-luna",
+  "outcome": "ACCEPTED",
+  "provider": "opencode_go",
+  "summary": "The actual artifacts provide sufficient, internally consistent evidence of implementation, exact test execution, cleanup and permission behavior, constrained independent reproduction, subject-byte integrity, and independent cryptographic attestation verification."
+ },
+ "message_ack": {
+  "acknowledged": true,
+  "id": "msg_0c750eeea85f5f91532c5ec9",
+  "status": "processed"
+ },
+ "negative_checks": {
+  "replay": "VerificationError: independent execution not active",
+  "tampered": "VerificationError: subject acceptance outcome not passed"
+ },
+ "outbox_ack": {
+  "id": "outbox_401f2553a18282a0c04444e5",
+  "status": "acknowledged"
+ },
+ "receipt_id": "keyless_b92e80deb723387a7fd20ff9",
+ "recovery_checkpoint": {
+  "digest": "sha256:bb6925ce48b81571ad814b5ae38503d5271925c35118fcaf6872ea532a75b350",
+  "id": "chk_83b8003ca9f5e974390e80ed",
+  "reopen_verified": true,
+  "seq": 2
+ },
+ "schema": "ergynth.stage158.collaboration-cycle/1",
+ "scope_note": "Real engineering remediation, three rounds of genuine live OpenCode Go review (INSUFFICIENT_EVIDENCE twice, then ACCEPTED after actual artifacts), independent network-isolated reproduction, genuine keyless attestation verified by production controller, durable message/outbox ack and recovery checkpoint. Internal Ergynth outbox/messages used; external Agent-Bridge transport not exercised.",
+ "subject_digest": "sha256:050ded73be21ae60adb2fff0cba2e0fed54f683672d66c9e59f9d25cf4b99481"
+}
