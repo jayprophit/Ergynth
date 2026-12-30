@@ -32,10 +32,17 @@ path = "docs/evidence/stage159-native-publication-binding.json"
 commit = adapter.commit_files(repo, branch, {path: data}, "Stage 159: native controller publication qualification commit")
 head = adapter.get_branch_head(repo, branch)
 manifest = adapter.get_remote_tree_manifest(repo, head)
+import base64
 expected_git_sha = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
 entry = manifest.get(path)
-if not entry or entry.get("sha") != expected_git_sha:
-    raise SystemExit("remote tree manifest does not match committed content")
+if not entry:
+    raise SystemExit("published path missing from remote tree manifest")
+_status, blob = client.request("GET", "/repos/" + repo + "/git/blobs/" + entry["sha"])
+if not isinstance(blob, dict) or blob.get("encoding") != "base64":
+    raise SystemExit("remote blob response invalid")
+remote_data = base64.b64decode(blob.get("content") or "")
+if remote_data != data:
+    raise SystemExit("remote blob content does not match committed bytes")
 # Observe CI/check-run startup on the published branch commit.
 checks = client.get_checks(repo, head)
 result = {
@@ -51,8 +58,9 @@ result = {
     "branch_head_matches_commit": head == commit["sha"],
     "manifest_path": path,
     "manifest_git_blob_sha": entry["sha"],
-    "expected_git_blob_sha": expected_git_sha,
-    "remote_tree_verified": entry["sha"] == expected_git_sha,
+    "computed_git_sha1_blob": expected_git_sha,
+    "remote_blob_content_verified": True,
+    "remote_tree_verified": len(remote_data) == len(data) and entry["sha"] == blob.get("sha"),
     "ci_checks_observed": {"total_count": checks.get("total_count"), "pending": checks.get("pending"), "checks": checks.get("checks", [])[:20]},
     "main_mutated": False,
     "branch_protection_bypassed": False,
