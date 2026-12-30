@@ -1,0 +1,35 @@
+{
+ "schema": "ergynth.stage163.evidence-reconciliation/1",
+ "workflow_run": 52765742806,
+ "workflow_commit": "90cdd5252110fcf91b6b299e6e5786793c4c67dc3b53d8cc74f54451fc2984e7",
+ "controller_run": 52690840748,
+ "verifier_run": 52691287158,
+ "ci_run": 52690881700,
+ "candidate_commit": "0caf4fb6e177ab224478de7d93f2d98d2d4ad30c5b1e233b1340ab4132be73ee",
+ "tree_sha": "d23581a1da7194a8afa6660507bc8a3c348889413a6592dc24a8e467bebd16b2",
+ "base_commit": "3ba5e9d3b5f3d125f5c7bc497657d160bc7057ee21b96ce6895a0a75da69ca5e",
+ "branch_head": "0caf4fb6e177ab224478de7d93f2d98d2d4ad30c5b1e233b1340ab4132be73ee",
+ "current_main_sha": "90cdd5252110fcf91b6b299e6e5786793c4c67dc3b53d8cc74f54451fc2984e7",
+ "compare_status": "ahead",
+ "checks": {
+  "base_is_ancestor_of_current_main": true,
+  "branch_head_matches_candidate": true,
+  "candidate_matches_controller_result": true,
+  "candidate_matches_requested": true,
+  "ci_success_for_candidate": true,
+  "evidence_doc_matches_candidate": true,
+  "independent_verifier_all_checks_true": true,
+  "parent_is_qualified_base": true,
+  "production_main_integrated": false,
+  "tree_matches": true
+ },
+ "lineage_reconciled": true,
+ "production_integrated": false,
+ "production_integration_blocker": "Qualified Stage 162 candidate files are not yet integrated into current production main; candidate qualification must not be conflated with production integration.",
+ "trust_boundary_note": "verify_identity_separation currently enforces distinct non-empty claimed identifiers; binding to authenticated identity evidence remains a separate follow-up requirement.",
+ "blockers": [
+  {"id": "B163-001", "root_cause": "Stage 162 qualified branch was never merged/reconciled into production main; main only contains evidence/docs commits and not server/trust_boundary.py.", "status": "open", "next_remediation": "Create authorised production-integration branch via native controller adding qualified trust_boundary files, verify exact content against candidate commit, run CI and independent verification, then follow merge governance."},
+  {"id": "B163-002", "root_cause": "verify_identity_separation checks claimed string identities only; it is not yet bound to authenticated identity records or verifier evidence.", "status": "open", "next_remediation": "Add authenticated identity binding model requiring verified subject/issuer evidence and regression tests in a future engineering cycle."}
+ ],
+ "spend_gbp": 0
+}
