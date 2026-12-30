@@ -1,0 +1,32 @@
+{
+ "schema": "ergynth.stage160.autonomous-ci-repair/1",
+ "workflow_run": 52681827235,
+ "repository": "jayprophit/Ergynth",
+ "base_commit": "d74b7d513229aa56904c4b2355a04c729fd4beb60f041250a6f69a6822d1a643",
+ "branch": "ergynth-ci-repair-52681827235",
+ "injection_commit": "9f931b753f309a1bf6d2f3cf09e54bfb0ed3982dce0f6a472d0d2cb70ed2bf41",
+ "injected_path": "server/tests/test_stage160_controlled_failure.py",
+ "failed_ci_run_id": 52681883654,
+ "failed_ci_conclusion": "failure",
+ "failed_job_id": 163037700112,
+ "failed_job_name": "backend (server) + requirements registry",
+ "diagnosis": "Controlled failure injection detected in server/tests/test_stage160_controlled_failure.py (STAGE160_CONTROLLED_INJECTION) causing failing unittest assertion",
+ "diagnosis_evidence": "CI failure identified from failed job status; log excerpt length=149",
+ "repair_commit": "9276f182c5275fd315c4cca9f2a079e9e025337f9f3aa5e145044974da354892",
+ "repair_tree": "bf796eccbeee029c01c5af6b3135446eaab1f43d5874e86174e26d3675f60a4e",
+ "successful_ci_run_id": 52682038798,
+ "successful_ci_conclusion": "success",
+ "successful_jobs": [
+  {"name": "app (vitest + vite build)", "conclusion": "success"},
+  {"name": "bridge (python unittest)", "conclusion": "success"},
+  {"name": "backend (server) + requirements registry", "conclusion": "success"},
+  {"name": "licence gate (LIC-009)", "conclusion": "success"}
+ ],
+ "ci_verified_green": true,
+ "main_mutated": false,
+ "branch_protection_bypassed": false,
+ "tests_weakened": false,
+ "spend_gbp": 0,
+ "independent_live_review_acceptance": "pending",
+ "scope_note": "Controlled reversible failure injected on isolated branch. Native controller dispatched CI, observed failure, diagnosed injected failing unittest, removed injected file, committed repair, redispatched CI, and verified four green jobs. No main mutation and no test weakening."
+}
