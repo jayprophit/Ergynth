@@ -1,0 +1,32 @@
+{
+ "schema": "ergynth.stage163.b163-001-production-integration/1",
+ "blocker": "B163-001",
+ "status": "closed",
+ "root_cause_of_initial_failure": "Integration controller synchronously waited 15 minutes for dispatched CI while hosted CI was delayed; branch and commit side effects were created before the timeout and PR was not created.",
+ "recovery": {
+  "workflow_run": 52840713937,
+  "job_id": 163573369983,
+  "conclusion": "success",
+  "recovery_commit": "129f5715759e0d46bf2e34d780295c6550661dae7c6d336eda3e32062a37eb2b",
+  "actions": ["inspected existing branch", "reused existing integration commit", "verified exact qualified file bytes", "reused completed CI run", "created single PR idempotently", "emitted structured result"]
+ },
+ "qualified_candidate_commit": "0caf4fb6e177ab224478de7d93f2d98d2d4ad30c5b1e233b1340ab4132be73ee",
+ "integration_branch": "ergynth-production-integration-163-52792061292",
+ "integration_commit": "dc129e06acf36466ebfa2eb154fc84d113cbdfc7bdb8d7c4c372a40dbb0e339a",
+ "integration_tree": "c334da0c539d70240d786ef0fdddfe8a513d50b8d413aee3f05f32c6d327b43e",
+ "integration_base": "40a24509ed6f56969a3283f433c34cedd17ee7bef0db6ddbc7210828043f43d8",
+ "integration_ci": {"run_id": 52810245245, "conclusion": "success", "required_jobs_present_and_green": true},
+ "pull_request": {"number": 60, "state": "merged", "head": "ergynth-production-integration-163-52792061292", "base": "main"},
+ "merge_commit": "1badde887b9b8f79356e1d8aec4f2183324097f05fdb47464c209e00d93827f9",
+ "production_main_verification": {
+  "main_head_is_merge_commit": true,
+  "integrated_file": "server/trust_boundary.py",
+  "integrated_file_git_blob_sha": "bec917ed4b290003e545e678d4bef166133fe341f2a371e8bdbf646edfd59dad",
+  "integrated_file_size": 1318,
+  "main_ci_run": 52840967793,
+  "main_ci_conclusion": "success"
+ },
+ "initial_failed_workflow": 52792061292,
+ "expenditure_gbp": 0,
+ "remaining_related_work": ["B163-002 real cryptographic provider and governed qualification", "durable asynchronous CI continuation and persistent execution state", "replay store/revocation persistence", "independent integration review beyond exact file/CI verification"]
+}
