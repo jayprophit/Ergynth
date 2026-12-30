@@ -68,3 +68,17 @@ def verify_published_blob(client, repository, manifest, path, expected_bytes):
         "bytes": len(remote),
         "sha256": "sha256:" + hashlib.sha256(remote).hexdigest(),
     }
+
+
+def verify_manifest(client, repository, manifest, expected_files):
+    """Verify every expected published file against the remote tree manifest.
+
+    expected_files must be a non-empty mapping of repository path to exact expected bytes.
+    Verification is fail-closed and stops at the first mismatch or publish error.
+    """
+    if not isinstance(expected_files, dict) or not expected_files:
+        raise PublicationVerificationError("expected files required")
+    results = []
+    for path in sorted(expected_files):
+        results.append(verify_published_blob(client, repository, manifest, path, expected_files[path]))
+    return results
