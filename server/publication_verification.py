@@ -26,9 +26,9 @@ def verify_published_blob(client, repository, manifest, path, expected_bytes):
     entry = manifest.get(path)
     if not isinstance(entry, dict) or not isinstance(entry.get("sha"), str) or not entry["sha"]:
         raise PublicationVerificationError("published path missing from remote tree manifest")
-    manifest_sha = entry["sha"].lower()
+    manifest_sha = entry["sha"]
     if len(manifest_sha) not in (40, 64) or any(ch not in "0123456789abcdef" for ch in manifest_sha):
-        raise PublicationVerificationError("malformed manifest blob identity")
+        raise PublicationVerificationError("manifest blob identity is not canonical lowercase hex")
     # Local content-derived Git identity is the authority; never trust a self-consistent remote id alone.
     computed_sha = _git_blob_id(bytes(expected_bytes), len(manifest_sha))
     if computed_sha != manifest_sha:
@@ -48,7 +48,9 @@ def verify_published_blob(client, repository, manifest, path, expected_bytes):
     if remote != bytes(expected_bytes):
         raise PublicationVerificationError("remote blob bytes do not match expected content")
     remote_sha = blob.get("sha")
-    if not isinstance(remote_sha, str) or remote_sha.lower() != manifest_sha:
+    if not isinstance(remote_sha, str) or len(remote_sha) not in (40, 64) or any(ch not in "0123456789abcdef" for ch in remote_sha):
+        raise PublicationVerificationError("remote blob identity is not canonical lowercase hex")
+    if remote_sha != manifest_sha:
         raise PublicationVerificationError("remote blob identity does not match tree entry")
     computed_remote_sha = _git_blob_id(remote, len(remote_sha))
     if computed_remote_sha != manifest_sha:

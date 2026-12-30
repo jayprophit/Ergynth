@@ -71,10 +71,22 @@ class PublicationVerificationTests(unittest.TestCase):
             pv.verify_published_blob(_FakeClient(self.payload, raises=True), "r/x", self.manifest, self.path, self.data)
 
     def test_malformed_manifest_sha_rejected(self):
-        for sha in ("abc", "z" * 64, "A" * 39):
+        for sha in ("abc", "z" * 64, "A" * 39, "A" * 64, "aB" + "c" * 62):
             manifest = {self.path: {"sha": sha}}
             with self.assertRaises(pv.PublicationVerificationError):
                 pv.verify_published_blob(_FakeClient(self.payload), "r/x", manifest, self.path, self.data)
+
+    def test_uppercase_remote_sha_rejected(self):
+        payload = dict(self.payload); payload["sha"] = self.sha.upper()
+        with self.assertRaises(pv.PublicationVerificationError):
+            pv.verify_published_blob(_FakeClient(payload), "r/x", self.manifest, self.path, self.data)
+
+    def test_mixed_case_manifest_and_remote_sha_rejected(self):
+        mixed = self.sha[:10].upper() + self.sha[10:]
+        manifest = {self.path: {"sha": mixed}}
+        payload = dict(self.payload); payload["sha"] = mixed
+        with self.assertRaises(pv.PublicationVerificationError):
+            pv.verify_published_blob(_FakeClient(payload), "r/x", manifest, self.path, self.data)
 
     def test_invalid_encoding_rejected(self):
         payload = dict(self.payload); payload["encoding"] = "utf-8"
