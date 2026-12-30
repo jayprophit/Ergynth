@@ -1,0 +1,36 @@
+{
+ "attestation_verification_run": 52670175492,
+ "candidate_commit": "8aab36a7eb82137079395f5cc9b6bc1de4a42e07fd52ab9ff129e2cda2319024",
+ "generated_at": "2026-12-30T03:22:26Z",
+ "genuine_inference": true,
+ "model": "gpt-5.6-luna",
+ "provider": "opencode_go",
+ "review": {
+  "acceptance_recommendation": "Do not accept yet. Re-review after the described evidence is supplied as independently inspectable immutable artifacts and the production-controller binding verification is completed successfully.",
+  "evidence_refs": [
+   "candidate commit 8aab36a7eb82137079395f5cc9b6bc1de4a42e07fd52ab9ff129e2cda2319024",
+   "git tree 4f7487fa242e5f72252b7d035ec43b726651c618bf2c86d3f4aa98473ed448b0",
+   "GitHub Actions run 52670018193",
+   "GitHub Actions run 52670175492",
+   "artifact test-output.log sha256 7df33235cccef9182827f920af310902e762870b2a2152f7a757bc9030c8a41ef",
+   "artifact independent-subject.json sha256 050ded73be21ae60adb2fff0cba2e0fed54f683672d66c9e59f9d25cf4b99481"
+  ],
+  "findings": [
+   "The submission describes the requested code, integration tests, independent execution, and attestation results, but provides only assertions and summaries rather than independently inspectable source, immutable artifacts, or verification records.",
+   "The claimed GitHub attestation verification is not independently demonstrated here by the complete verification output and artifact contents; the summary alone is insufficient to confirm all commit, tree, subject digest, workflow, and run bindings.",
+   "The production controller's final verification is described as a future action, so acceptance-critical signature and binding checks have not been evidenced as completed by the submitted record.",
+   "The exact 23-test output, test-output.log digest, subject bytes, and attestation metadata are referenced but not available for independent comparison in this review context."
+  ],
+  "outcome": "INSUFFICIENT_EVIDENCE",
+  "requested_corrections": [
+   "Provide independently accessible immutable artifacts containing the complete source diff, all five integration tests, the full 23-test log, independent-subject.json, sha256sums.txt, and the complete gh-attestation verification output.",
+   "Provide machine-verifiable evidence that the attestation subject bytes hash to 050ded73be21ae60adb2fff0cba2e0fed54f683672d66c9e59f9d25cf4b99481 and that the signed subject contains the stated tenant, cycle, work item, commit, tree, execution, suite, security-check, and evidence-manifest bindings.",
+   "Provide the completed production-controller verification result showing that every required certificate, workflow, commit, tree, subject digest, and run binding matched.",
+   "Provide immutable provenance linking the submitted artifacts to runs 52670018193 and 52670175492, including their workflow revisions and successful completion status."
+  ],
+  "severity": "high",
+  "summary": "The remediation appears to address the previously requested areas, including private HOME isolation, cleanup on success and failure, integration coverage, independent testing, and keyless attestation. However, the submission provides claims about those results rather than independently verifiable evidence. Acceptance is therefore not justified."
+ },
+ "schema": "ergynth.stage158.live-review/1",
+ "subject_cycle": "t1/stage158-cycle-1"
+}

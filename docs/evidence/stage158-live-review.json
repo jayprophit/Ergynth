@@ -1,0 +1,35 @@
+{
+ "generated_at": "2026-12-30T03:13:51Z",
+ "genuine_inference": true,
+ "model": "gpt-5.6-luna",
+ "provider": "opencode_go",
+ "review": {
+  "acceptance_recommendation": "Do not accept yet. Re-review after the patch, complete test artifacts, failure-path cleanup evidence, and candidate-revision-bound attestation artifacts are independently available and verified.",
+  "evidence_refs": [
+   "candidate commit 747dc78c1af700017d273e68d977f0efe6d8aba0107a1d38dc8dba97d43e6297",
+   "git tree 677e8d66261ab62f81ad682299e2d793bbdb2bbcf5fab9fd052189051af2e49b",
+   "GitHub Actions run 52668659147",
+   "prior production run 52482735900",
+   "receipt keyless_fa219d9ba046d20ce3fb97c0"
+  ],
+  "findings": [
+   "The submission describes the intended change and cites CI and production runs, but provides no inspectable patch, code excerpt, test output, or artifact proving that commit 747dc78c1af700017d273e68d977f0efe6d8aba0107a1d38dc8dba97d43e6297 contains the claimed implementation.",
+   "The independent reproduction claim does not expose the 18 mandatory test results, assertions, logs, or attestation verification artifact needed to independently confirm that the relevant Sigstore bootstrap failure was fixed.",
+   "The evidence does not demonstrate cleanup on successful verification, verification failure, process interruption, or concurrent invocations, nor does it establish that temporary HOME contents and permissions meet the stated isolation requirements.",
+   "The prior production acceptance is relevant regression evidence but does not independently validate the current candidate commit or prove that the new temporary-HOME behavior was exercised in the cited production flow.",
+   "The supplied identifiers are useful references, but run and repository contents are not independently inspectable from the submission itself; therefore the claims must be treated as unverified candidate assertions."
+  ],
+  "outcome": "INSUFFICIENT_EVIDENCE",
+  "requested_corrections": [
+   "Provide an inspectable diff or repository artifact proving the candidate commit implements per-invocation private temporary HOME creation with restrictive permissions and guaranteed cleanup.",
+   "Provide complete logs and result artifacts for all 18 mandatory tests, including the test that reproduces the former isolated-environment Sigstore failure and the test that verifies successful attestation validation after the change.",
+   "Provide evidence covering cleanup and permission behavior on success, verifier failure, subprocess failure, and interruption, plus concurrent invocation behavior.",
+   "Provide independently verifiable attestation and receipt artifacts tied to the candidate commit or candidate tree, and show that the cited reproduction ran exactly that revision.",
+   "Document the mapping between the prior production acceptance and the current change, including evidence that the new code path was executed rather than merely that an older acceptance remained valid."
+  ],
+  "severity": "high",
+  "summary": "The reported results are plausible and directionally relevant, but the submission contains claims and run identifiers rather than independently inspectable implementation and execution evidence. That is insufficient for acceptance of the Stage 158 engineering change."
+ },
+ "schema": "ergynth.stage158.live-review/1",
+ "subject_cycle": "t1/stage158-cycle-1"
+}

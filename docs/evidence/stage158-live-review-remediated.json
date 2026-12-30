@@ -1,0 +1,36 @@
+{
+ "candidate_commit": "ba863e71aec2742cedb926889e8c0e070da973f5bc40860c78ba160d12e30868",
+ "generated_at": "2026-12-30T03:18:00Z",
+ "genuine_inference": true,
+ "model": "gpt-5.6-luna",
+ "provider": "opencode_go",
+ "review": {
+  "acceptance_recommendation": "Do not accept yet. Accept after the production-controller attestation verification result and immutable test artifacts are independently available and the actual verify_attestation failure-path coverage is demonstrated.",
+  "evidence_refs": [
+   "candidate commit ba863e71aec2742cedb926889e8c0e070da973f5bc40860c78ba160d12e30868",
+   "git tree 71f0451cac0dfd1409558a6c8ff72efa241f903225eb1ba834a9a18e748e9eb0",
+   "server/attestation_verifier.py:_private_gh_home and verify_attestation changes",
+   "server/tests/test_stage158_private_home.py",
+   "GitHub Actions workflow stage156-independent-verifier run 52669553297",
+   "stage156-attested-subject artifact id 18206507634",
+   "independent-reproduction result: 21 tests passed"
+  ],
+  "findings": [
+   "The submission describes an apparently appropriate per-invocation private HOME implementation with explicit 0700 permissions and unconditional cleanup.",
+   "The supplied regression tests cover the helper's success, exception, and nested-concurrency behavior, but they do not demonstrate that verify_attestation uses the isolated HOME for the actual gh invocation or that cleanup occurs when the runner, executable sealing, or attestation verification fails.",
+   "The independent execution, artifact contents, and Sigstore attestation are asserted by the submission but are not independently verifiable from the material provided here. A successful workflow run and a planned production-controller verification do not themselves establish that the attestation has been verified against the exact commit, tree, test log digest, and required policy bindings.",
+   "The stated 21-test result does not identify the precise test names, source revision used inside the container, or an independently inspectable log digest and verification result sufficient for final approval."
+  ],
+  "outcome": "INSUFFICIENT_EVIDENCE",
+  "requested_corrections": [
+   "Provide independently inspectable attestation-verification output proving the attestation signature, certificate identity, commit, tree, subject digest, execution identifier, evidence-log digest, and mandatory-test policy bindings all match.",
+   "Provide the immutable test-output.log artifact or an independently verifiable content digest together with the exact test collection and result output.",
+   "Add an integration regression test around verify_attestation that captures the actual runner environment and confirms HOME is private, GH prompt/update behavior is disabled, no unintended environment variables are passed, and the temporary directory is removed after both successful and failing runner paths.",
+   "Provide evidence that the exact candidate commit and git tree, rather than only a workflow checkout or generated tarball, were used for the reported independent test execution."
+  ],
+  "severity": "high",
+  "summary": "The code change appears directionally sound and the helper-level tests cover basic cleanup and nested concurrency, but the submission remains dependent on unverified claims about external workflow artifacts and attestation validation. The available evidence is insufficient for strict independent acceptance."
+ },
+ "schema": "ergynth.stage158.live-review/1",
+ "subject_cycle": "t1/stage158-cycle-1"
+}
