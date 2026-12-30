@@ -1,0 +1,50 @@
+name: stage158-collaboration-cycle
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/stage158_collaboration_cycle.py
+      - .github/workflows/stage158-collaboration-cycle.yml
+permissions:
+  contents: read
+  actions: read
+  attestations: read
+jobs:
+  collaboration-cycle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Materialize trusted controller source at exact commit
+        run: |
+          set -eu
+          curl -fsSL -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/tarball/${{ github.sha }}" -o /tmp/repo.tar.gz
+          mkdir src && tar -xzf /tmp/repo.tar.gz --strip-components=1 -C src
+          rm -f /tmp/repo.tar.gz
+      - name: Download latest successful Stage156 attested subject
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          RUN=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/${{ github.repository }}/actions/workflows/stage156-independent-verifier.yml/runs?status=success&per_page=1" | python3 -c 'import json,sys; print(json.load(sys.stdin)["workflow_runs"][0]["id"])')
+          ART=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/${{ github.repository }}/actions/runs/$RUN/artifacts" | python3 -c 'import json,sys; print(next(a["id"] for a in json.load(sys.stdin)["artifacts"] if a["name"]=="stage156-attested-subject"))')
+          echo "Using Stage156 run $RUN artifact $ART"
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/artifacts/$ART/zip" -o artifact.zip
+          mkdir stage156-artifact && cd stage156-artifact && unzip -q ../artifact.zip && cd ..
+      - name: Execute full collaboration cycle, acceptance, acknowledgements and recovery checkpoint
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          cd src
+          cp -r ../stage156-artifact ./stage156-artifact
+          PYTHONPATH=. python3 scripts/stage158_collaboration_cycle.py | tee ../stage158-collaboration-output.log
+          cp stage158-collaboration-evidence.json ../
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage158-collaboration-evidence
+          path: |
+            stage158-collaboration-evidence.json
+            stage158-collaboration-output.log
