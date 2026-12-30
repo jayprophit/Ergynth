@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Stage 159: native Ergynth controller publication qualification on an authorised non-main branch."""
-import hashlib, json, os, time
+import json, os, time
 from pathlib import Path
 from server.github_publication import GitHubClient, GitHubPublicationAdapter
 from server.publication_verification import verify_published_blob
@@ -33,7 +33,6 @@ path = "docs/evidence/stage159-native-publication-binding.json"
 commit = adapter.commit_files(repo, branch, {path: data}, "Stage 159: native controller publication qualification commit")
 head = adapter.get_branch_head(repo, branch)
 manifest = adapter.get_remote_tree_manifest(repo, head)
-expected_git_sha = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
 verification = verify_published_blob(client, repo, manifest, path, data)
 entry = manifest.get(path)
 # Observe CI/check-run startup on the published branch commit.
@@ -51,7 +50,6 @@ result = {
     "branch_head_matches_commit": head == commit["sha"],
     "manifest_path": path,
     "manifest_git_blob_sha": entry["sha"],
-    "computed_git_sha1_blob": expected_git_sha,
     "publication_verification": verification,
     "remote_blob_content_verified": verification["verified"],
     "remote_tree_verified": verification["verified"],
