@@ -1,82 +1,126 @@
 """Authenticated controller/verifier identity binding (B163-002).
 
-This module never treats unverified identifier strings as proof of authentication.
-Identity evidence must include verified subject, issuer, audience, role, signature
-status, validity period, revocation status, authority and exact execution binding.
+Trust is delegated to an explicitly supplied TrustAuthority adapter. Caller-supplied
+boolean flags such as signature_verified, revoked or claimed organisation strings are
+never accepted as proof. The authority must verify credentials cryptographically,
+enforce issuer/audience/validity/revocation, authorise capabilities and evaluate
+reviewer independence from authoritative policy.
 """
 from __future__ import annotations
 import datetime as _dt
+from dataclasses import dataclass
+from typing import Protocol, runtime_checkable
 
 
 class IdentityBindingError(ValueError):
     pass
 
 
-def _parse_ts(value, name):
-    if not isinstance(value, str) or not value.strip():
-        raise IdentityBindingError(name + " must be an ISO-8601 timestamp")
-    try:
-        parsed = _dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
-        if parsed.tzinfo is None:
-            raise ValueError()
-        return parsed.astimezone(_dt.timezone.utc)
-    except Exception as exc:
-        raise IdentityBindingError(name + " must be timezone-aware ISO-8601") from exc
+@dataclass(frozen=True)
+class VerifiedIdentity:
+    subject: str
+    issuer: str
+    audience: str
+    organisation: str
+    roles: tuple[str, ...]
+    capabilities: tuple[str, ...]
+    credential_id: str
+    execution_binding: str
+    credential_not_before: _dt.datetime
+    credential_expires_at: _dt.datetime
+    independent_from: tuple[str, ...] = ()
 
 
-def _verify_identity(identity, *, expected_role, trusted_issuers, required_audience, execution_binding, now):
-    if not isinstance(identity, dict):
-        raise IdentityBindingError("identity evidence must be an object")
-    for key in ("subject", "issuer", "audience", "organisation", "execution_binding", "authority"):
-        if not isinstance(identity.get(key), str) or not identity[key].strip():
-            raise IdentityBindingError("identity missing " + key)
-    roles = identity.get("roles")
-    if not isinstance(roles, list) or expected_role not in roles:
-        raise IdentityBindingError("identity not authorised for role " + expected_role)
-    if expected_role not in identity.get("authority", ""):
-        raise IdentityBindingError("identity authority does not include " + expected_role)
-    if identity["issuer"] not in set(trusted_issuers):
-        raise IdentityBindingError("untrusted identity issuer")
-    if identity["audience"] != required_audience:
-        raise IdentityBindingError("identity audience mismatch")
-    if identity.get("signature_verified") is not True:
-        raise IdentityBindingError("identity signature is not verified")
-    if identity.get("revoked") is not False:
-        raise IdentityBindingError("identity revocation status must be explicitly not revoked")
-    if identity["execution_binding"] != execution_binding:
-        raise IdentityBindingError("identity execution binding mismatch")
-    not_before = _parse_ts(identity.get("credential_not_before"), "credential_not_before")
-    expires = _parse_ts(identity.get("credential_expires_at"), "credential_expires_at")
+@runtime_checkable
+class TrustAuthority(Protocol):
+    """Trusted verification boundary supplied by configured identity infrastructure."""
+
+    def verify_credential(self, credential: bytes, *, required_audience: str,
+                          execution_binding: str, now: _dt.datetime) -> VerifiedIdentity:
+        """Cryptographically verify credential, trusted issuer, validity, revocation and execution binding."""
+
+    def authorize_capability(self, identity: VerifiedIdentity, capability: str,
+                             execution_binding: str) -> bool:
+        """Authorise capability from trusted policy, not from caller claims."""
+
+    def verify_independence(self, controller: VerifiedIdentity, verifier: VerifiedIdentity,
+                            execution_binding: str) -> bool:
+        """Evaluate separation-of-duty and organisational/operational independence from trusted policy."""
+
+
+def _utc(value, name):
+    if not isinstance(value, _dt.datetime) or value.tzinfo is None:
+        raise IdentityBindingError(name + " must be timezone-aware datetime")
+    return value.astimezone(_dt.timezone.utc)
+
+
+def _validate_verified(identity, *, expected_role, required_audience, execution_binding, now):
+    if not isinstance(identity, VerifiedIdentity):
+        raise IdentityBindingError("trust authority must return VerifiedIdentity")
+    for name in ("subject", "issuer", "audience", "organisation", "credential_id", "execution_binding"):
+        value = getattr(identity, name)
+        if not isinstance(value, str) or not value.strip():
+            raise IdentityBindingError("verified identity missing " + name)
+    if identity.audience != required_audience:
+        raise IdentityBindingError("verified identity audience mismatch")
+    if identity.execution_binding != execution_binding:
+        raise IdentityBindingError("verified identity execution binding mismatch")
+    if expected_role not in identity.roles:
+        raise IdentityBindingError("verified identity lacks role " + expected_role)
+    not_before = _utc(identity.credential_not_before, "credential_not_before")
+    expires = _utc(identity.credential_expires_at, "credential_expires_at")
     if expires <= not_before:
         raise IdentityBindingError("credential validity interval invalid")
     if now < not_before or now >= expires:
         raise IdentityBindingError("credential not valid at verification time")
-    return {"subject": identity["subject"], "issuer": identity["issuer"],
-            "audience": identity["audience"], "organisation": identity["organisation"],
-            "role": expected_role, "execution_binding": execution_binding}
+    return not_before, expires
 
 
-def verify_authenticated_separation(controller, verifier, *, trusted_issuers, required_audience,
-                                    execution_binding, now=None):
-    """Verify authenticated controller and independent verifier identities and separation of duty."""
-    if not isinstance(trusted_issuers, (list, tuple, set)) or not trusted_issuers:
-        raise IdentityBindingError("trusted issuers must be non-empty")
+def verify_authenticated_separation(controller_credential, verifier_credential, *, trust_authority,
+                                    required_audience, execution_binding, now=None):
+    """Verify trusted controller and independent reviewer credentials with separation of duty."""
+    if not isinstance(trust_authority, TrustAuthority):
+        raise IdentityBindingError("trusted identity authority adapter is required")
+    if not isinstance(required_audience, str) or not required_audience.strip():
+        raise IdentityBindingError("required audience is required")
+    if not isinstance(execution_binding, str) or not execution_binding.strip():
+        raise IdentityBindingError("execution binding is required")
+    if not isinstance(controller_credential, (bytes, bytearray)) or not isinstance(verifier_credential, (bytes, bytearray)):
+        raise IdentityBindingError("signed credential bytes are required for both identities")
     now = now or _dt.datetime.now(_dt.timezone.utc)
-    if now.tzinfo is None:
-        raise IdentityBindingError("verification time must be timezone-aware")
-    now = now.astimezone(_dt.timezone.utc)
-    c = _verify_identity(controller, expected_role="controller", trusted_issuers=trusted_issuers,
-                         required_audience=required_audience, execution_binding=execution_binding, now=now)
-    v = _verify_identity(verifier, expected_role="independent_reviewer", trusted_issuers=trusted_issuers,
-                         required_audience=required_audience, execution_binding=execution_binding, now=now)
-    if c["subject"] == v["subject"]:
+    now = _utc(now, "verification time")
+    try:
+        controller = trust_authority.verify_credential(bytes(controller_credential),
+            required_audience=required_audience, execution_binding=execution_binding, now=now)
+        verifier = trust_authority.verify_credential(bytes(verifier_credential),
+            required_audience=required_audience, execution_binding=execution_binding, now=now)
+    except IdentityBindingError:
+        raise
+    except Exception as exc:
+        raise IdentityBindingError("trusted credential verification failed") from exc
+    _validate_verified(controller, expected_role="controller", required_audience=required_audience,
+                       execution_binding=execution_binding, now=now)
+    _validate_verified(verifier, expected_role="independent_reviewer", required_audience=required_audience,
+                       execution_binding=execution_binding, now=now)
+    for identity, capability in ((controller, "controller:execute"), (verifier, "reviewer:independent_accept")):
+        try:
+            allowed = trust_authority.authorize_capability(identity, capability, execution_binding)
+        except Exception as exc:
+            raise IdentityBindingError("trusted capability authorisation failed") from exc
+        if allowed is not True:
+            raise IdentityBindingError("capability not authorised by trusted authority: " + capability)
+    if controller.subject == verifier.subject:
         raise IdentityBindingError("controller and verifier subjects must be distinct")
-    if c["organisation"] == v["organisation"]:
-        raise IdentityBindingError("verifier organisation must be independent of controller organisation")
-    independent_from = verifier.get("independent_from")
-    if not isinstance(independent_from, list) or c["subject"] not in independent_from:
-        raise IdentityBindingError("verifier independent_from evidence missing controller subject")
-    if controller.get("signature_verified") is not True or verifier.get("signature_verified") is not True:
-        raise IdentityBindingError("signature verification required for both identities")
-    return {"separated": True, "controller": c, "verifier": v,
-            "execution_binding": execution_binding, "verified_at": now.isoformat()}
+    if controller.organisation == verifier.organisation:
+        raise IdentityBindingError("verifier organisation must differ from controller organisation")
+    if controller.subject not in verifier.independent_from:
+        raise IdentityBindingError("trusted verifier independence binding missing controller subject")
+    try:
+        independent = trust_authority.verify_independence(controller, verifier, execution_binding)
+    except Exception as exc:
+        raise IdentityBindingError("trusted independence evaluation failed") from exc
+    if independent is not True:
+        raise IdentityBindingError("reviewer independence rejected by trusted authority")
+    return {"separated": True, "controller": controller, "verifier": verifier,
+            "execution_binding": execution_binding, "verified_at": now.isoformat(),
+            "trust_authority": type(trust_authority).__name__}
