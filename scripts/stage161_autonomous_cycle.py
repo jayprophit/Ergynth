@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Stage 161 autonomous engineering cycle 1: implement, test, scan, publish and verify a real feature via native controller."""
-import hashlib, json, os, re, subprocess, time
+import hashlib, importlib, json, os, re, subprocess, time
 from pathlib import Path
 from server.github_publication import GitHubClient, GitHubPublicationAdapter
-from server.publication_verification import verify_manifest
 
 REPO = "jayprophit/Ergynth"
 run_id = os.environ.get("GITHUB_RUN_ID", "local")
@@ -73,6 +72,9 @@ new_pub = pub_path.read_text() + feature
 test_path = Path("server/tests/test_stage161_autonomous_cycle.py")
 pub_path.write_text(new_pub)
 test_path.write_text(tests)
+import server.publication_verification as pvmod
+importlib.reload(pvmod)
+verify_manifest = pvmod.verify_manifest
 # Tests + syntax + security scan before publication.
 test_run = subprocess.run(["python3", "-m", "unittest", "server.tests.test_stage161_autonomous_cycle", "server.tests.test_stage160_publication_verification"], capture_output=True, text=True, timeout=180)
 if test_run.returncode != 0:
