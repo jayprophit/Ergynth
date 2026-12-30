@@ -1,0 +1,51 @@
+{
+ "base_commit": "522d42a98e1725a26edc7874684ec2ffbc49369c8d183af01b0c645a000f1b98",
+ "branch": "ergynth-ci-repair-52682880348",
+ "branch_protection_bypassed": false,
+ "ci_verified_green": true,
+ "diagnosis": "Retrieved failed CI job log contains injected failure marker in server/tests/test_stage160_controlled_failure.py: 2026-12-30T04:58:53.9301597Z test_injected_reversible_failure (test_stage160_controlled_failure.ControlledFailure.test_injected_reversible_failure) ... FAIL",
+ "diagnosis_evidence": "retrieved 117336 bytes of failed job log; matching lines=5",
+ "diagnosis_marker_lines": [
+  "2026-12-30T04:58:53.9301597Z test_injected_reversible_failure (test_stage160_controlled_failure.ControlledFailure.test_injected_reversible_failure) ... FAIL",
+  "2026-12-30T04:58:56.1291943Z FAIL: test_injected_reversible_failure (test_stage160_controlled_failure.ControlledFailure.test_injected_reversible_failure)",
+  "2026-12-30T04:58:56.1301353Z   File \"/home/runner/work/Ergynth/Ergynth/server/tests/test_stage160_controlled_failure.py\", line 5, in test_injected_reversible_failure",
+  "2026-12-30T04:58:56.1302562Z     self.assertEqual(1, 2, \"STAGE160_CONTROLLED_INJECTION\")",
+  "2026-12-30T04:58:56.1303190Z AssertionError: 1 != 2 : STAGE160_CONTROLLED_INJECTION"
+ ],
+ "failed_ci_conclusion": "failure",
+ "failed_ci_run_id": 52682930143,
+ "failed_job_id": 163041150291,
+ "failed_job_name": "backend (server) + requirements registry",
+ "failed_log_bytes": 117336,
+ "failed_log_sha256": "sha256:ac95545190a5f85a43c17c7d343abf538d248fb99a770fdf59242edbb3e31fc6",
+ "generated_at": "2026-12-30T05:00:02Z",
+ "injected_path": "server/tests/test_stage160_controlled_failure.py",
+ "injection_commit": "e3798cbf807f2bb7fb1e1286777bfa480e13efec7c19f87c7c9a7f73fedb5210",
+ "main_mutated": false,
+ "repair_commit": "ce5ccacab6cb7c285531a4b36409d0af41f1864773e6dab9d70fe4a5a98b5f74",
+ "repair_tree": "607fb9b456324a4a9d3809a92c07bd143036b660897894bf077bae05c482f997",
+ "repository": "jayprophit/Ergynth",
+ "schema": "ergynth.stage160.autonomous-ci-repair/1",
+ "successful_ci_conclusion": "success",
+ "successful_ci_run_id": 52683072845,
+ "successful_jobs": [
+  {
+   "conclusion": "success",
+   "name": "licence gate (LIC-009)"
+  },
+  {
+   "conclusion": "success",
+   "name": "app (vitest + vite build)"
+  },
+  {
+   "conclusion": "success",
+   "name": "bridge (python unittest)"
+  },
+  {
+   "conclusion": "success",
+   "name": "backend (server) + requirements registry"
+  }
+ ],
+ "tests_weakened": false,
+ "workflow_run": 52682880348
+}
