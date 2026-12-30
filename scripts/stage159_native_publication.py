@@ -3,6 +3,7 @@
 import hashlib, json, os, time
 from pathlib import Path
 from server.github_publication import GitHubClient, GitHubPublicationAdapter
+from server.publication_verification import verify_published_blob
 
 repo = os.environ.get("STAGE159_REPOSITORY", "jayprophit/Ergynth")
 run_id = os.environ.get("GITHUB_RUN_ID", "unknown")
@@ -32,17 +33,9 @@ path = "docs/evidence/stage159-native-publication-binding.json"
 commit = adapter.commit_files(repo, branch, {path: data}, "Stage 159: native controller publication qualification commit")
 head = adapter.get_branch_head(repo, branch)
 manifest = adapter.get_remote_tree_manifest(repo, head)
-import base64
 expected_git_sha = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
+verification = verify_published_blob(client, repo, manifest, path, data)
 entry = manifest.get(path)
-if not entry:
-    raise SystemExit("published path missing from remote tree manifest")
-_status, blob = client.request("GET", "/repos/" + repo + "/git/blobs/" + entry["sha"])
-if not isinstance(blob, dict) or blob.get("encoding") != "base64":
-    raise SystemExit("remote blob response invalid")
-remote_data = base64.b64decode(blob.get("content") or "")
-if remote_data != data:
-    raise SystemExit("remote blob content does not match committed bytes")
 # Observe CI/check-run startup on the published branch commit.
 checks = client.get_checks(repo, head)
 result = {
@@ -59,8 +52,9 @@ result = {
     "manifest_path": path,
     "manifest_git_blob_sha": entry["sha"],
     "computed_git_sha1_blob": expected_git_sha,
-    "remote_blob_content_verified": True,
-    "remote_tree_verified": len(remote_data) == len(data) and entry["sha"] == blob.get("sha"),
+    "publication_verification": verification,
+    "remote_blob_content_verified": verification["verified"],
+    "remote_tree_verified": verification["verified"],
     "ci_checks_observed": {"total_count": checks.get("total_count"), "pending": checks.get("pending"), "checks": checks.get("checks", [])[:20]},
     "main_mutated": False,
     "branch_protection_bypassed": False,
