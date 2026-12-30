@@ -1,0 +1,34 @@
+name: stage160-autonomous-ci-repair
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+  checks: read
+jobs:
+  autonomous-ci-repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Materialize exact controller source snapshot
+        run: |
+          set -eu
+          curl -fsSL -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/tarball/${{ github.sha }}" -o /tmp/repo.tar.gz
+          mkdir src && tar -xzf /tmp/repo.tar.gz --strip-components=1 -C src
+          rm -f /tmp/repo.tar.gz
+      - name: Inject controlled reversible failure, diagnose CI failure, repair and verify green CI
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          cd src
+          PYTHONPATH=. python3 scripts/stage160_autonomous_ci_repair.py | tee ../stage160-autonomous-ci-repair.log
+          cp stage160-autonomous-ci-repair.json ../
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage160-autonomous-ci-repair-evidence
+          path: |
+            stage160-autonomous-ci-repair.json
+            stage160-autonomous-ci-repair.log
