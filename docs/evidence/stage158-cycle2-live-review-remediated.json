@@ -1,0 +1,36 @@
+{
+ "attestation_verification_run": 52672526985,
+ "candidate_commit": "f7015d9db8db5b0bb6506069ec9078da5fab411f18ae7353c062b6e5db517d72",
+ "generated_at": "2026-12-30T03:40:10Z",
+ "genuine_inference": true,
+ "model": "gpt-5.6-luna",
+ "provider": "opencode_go",
+ "review": {
+  "acceptance_recommendation": "Accept Stage 158 collaboration cycle t1/stage158-cycle-2 workitem-2.",
+  "evidence_refs": [
+   "Independent reproduction workflow run 52672235031",
+   "Attestation verification workflow run 52672526985",
+   "stage156-artifact/test-output.log",
+   "stage156-artifact/independent-subject.json",
+   "stage156-artifact/verification-summary.json",
+   "stage156-artifact/sha256sums.txt",
+   "docs/evidence/stage159-security-preservation-matrix.json",
+   "server/tests/test_stage159_security_preservation.py",
+   "Candidate commit f7015d9db8db5b0bb6506069ec9078da5fab411f18ae7353c062b6e5db517d72",
+   "Git tree 453e5cf28ae2733835b09d8df6582f056de17503095af19ddc9f0ea053ecc982"
+  ],
+  "findings": [
+   "The independently bound Docker regression suite completed successfully with 43 tests, including the required stage120, stage133, stage124 worker lifecycle, stage158 private-home, stage159 security-preservation, attestation-boundary, and stage148 keyless-acceptance coverage.",
+   "The added regression rejects an untrusted workflow path within the protected repository jayprophit/Ergynth and passed with the expected AttestationError.",
+   "The regenerated security-preservation matrix maps the protected signer workflow identity assertion to both outside-repository and within-repository-wrong-path rejection tests.",
+   "The independent subject manifest binds the passed suite to the candidate commit, Git tree, repository, tenant, work item, execution run, and evidence digests.",
+   "The real GitHub attestation verification succeeded and independently confirms the expected repository, workflow path, commit, issuer, runner environment, predicate type, subject digest, and invocation URI."
+  ],
+  "outcome": "ACCEPTED",
+  "requested_corrections": [],
+  "severity": "info",
+  "summary": "All three corrections from the prior CHANGES_REQUIRED review are resolved and supported by independently executed, digest-bound test and attestation evidence. The artifacts are sufficient to accept the work."
+ },
+ "schema": "ergynth.stage158.live-review/1",
+ "subject_cycle": "t1/stage158-cycle-2"
+}

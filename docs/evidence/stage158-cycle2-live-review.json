@@ -1,0 +1,36 @@
+{
+ "attestation_verification_run": 52672002424,
+ "candidate_commit": "9e1be197812540eb8d838928a35154ff86987a8f9b36b73811f4a38af605cb99",
+ "generated_at": "2026-12-30T03:35:25Z",
+ "genuine_inference": true,
+ "model": "gpt-5.6-luna",
+ "provider": "opencode_go",
+ "review": {
+  "acceptance_recommendation": "Do not accept Stage 158 workitem-2 yet. Accept after the matrix-referenced canonical suites are demonstrably executed and the protected-repository wrong-workflow regression is added and attested.",
+  "evidence_refs": [
+   "docs/evidence/stage159-security-preservation-matrix.json",
+   "server/tests/test_stage159_security_preservation.py",
+   "test-output.log",
+   "verification-summary.json",
+   "independent-subject.json",
+   "gh-attestation-verify.json",
+   "Independent reproduction workflow run 52671587879",
+   "Attestation verification workflow run 52672002424"
+  ],
+  "findings": [
+   "The execution log reports 31 tests, but it does not contain any tests from server.tests.test_attestation_boundary or server.tests.test_stage148_keyless_acceptance, despite the matrix mapping multiple preserved security assertions to those suites. Those mappings are therefore not evidenced as executed by the supplied mandatory suite.",
+   "The matrix overstates coverage for signer workflow identity. The added test only rejects a workflow belonging to an attacker repository; it does not reject a different workflow path within the protected repository. The cited positive Stage 146 test does not demonstrate negative enforcement of that condition.",
+   "The supplied attestation and subject bindings are internally consistent for independent-subject.json: the subject digest, candidate commit, repository, workflow signer, issuer, runner environment, predicate type, and invocation URI agree with the verification output. This establishes execution provenance but does not cure the missing execution evidence for the matrix-referenced suites."
+  ],
+  "outcome": "CHANGES_REQUIRED",
+  "requested_corrections": [
+   "Execute and provide an independently bound test log containing server.tests.test_attestation_boundary and server.tests.test_stage148_keyless_acceptance, or revise the matrix so it claims only coverage actually executed and independently evidenced.",
+   "Add a regression test that rejects a signer workflow path under jayprophit/Ergynth when the path is not the protected workflow identity, and include that test in the independently reproduced suite.",
+   "Regenerate the assertion-level matrix and execution manifest after the corrected suite is run, preserving exact test identifiers and test count."
+  ],
+  "severity": "high",
+  "summary": "The cryptographic attestation evidence is coherent and the eight added Stage 159 negative tests passed, but the supplied 31-test log does not execute several canonical suites claimed by the preservation matrix, and signer workflow identity is only partially covered. The artifact set is therefore insufficient for acceptance."
+ },
+ "schema": "ergynth.stage158.live-review/1",
+ "subject_cycle": "t1/stage158-cycle-2"
+}
