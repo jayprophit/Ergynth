@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Stage 160: controlled reversible CI failure injection, autonomous diagnosis and repair via native GitHub controller."""
-import json, os, time, urllib.request
+import hashlib, json, os, time, urllib.error, urllib.request
 from pathlib import Path
 from server.github_publication import GitHubClient, GitHubPublicationAdapter
 
@@ -41,14 +41,25 @@ def jobs_for(run_id):
     _s, data = client.request("GET", "/repos/" + REPO + "/actions/runs/" + str(run_id) + "/jobs?filter=latest&per_page=100")
     return (data or {}).get("jobs", [])
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
 def raw_job_log(job_id):
     url = "https://api.github.com/repos/" + REPO + "/actions/jobs/" + str(job_id) + "/logs"
     req = urllib.request.Request(url, headers={"Authorization": "Bearer " + TOKEN, "Accept": "application/vnd.github+json", "User-Agent": "ergynth-stage160"})
     try:
-        with urllib.request.urlopen(req, timeout=60) as resp:
+        opener = urllib.request.build_opener(_NoRedirect)
+        with opener.open(req, timeout=60) as resp:
             return resp.read().decode("utf-8", errors="replace")
-    except Exception as exc:
-        return "LOG_UNAVAILABLE " + type(exc).__name__ + ": " + str(exc)[:200]
+    except urllib.error.HTTPError as exc:
+        if exc.code in (301, 302, 303, 307, 308):
+            location = exc.headers.get("Location")
+            if location:
+                grant = urllib.request.Request(location, headers={"User-Agent": "ergynth-stage160"})
+                with urllib.request.urlopen(grant, timeout=120) as resp:
+                    return resp.read().decode("utf-8", errors="replace")
+        raise SystemExit("failed to retrieve failed job logs: HTTP " + str(exc.code))
 
 dispatch_ci()
 failed_run = wait_run(inj["sha"])
@@ -59,11 +70,12 @@ failed_job = next((j for j in failed_jobs if j.get("conclusion") == "failure"), 
 if failed_job is None:
     raise SystemExit("no failed job found for controlled injection")
 log_text = raw_job_log(failed_job["id"])
-root_cause = "Controlled failure injection detected in " + injected_path + " (STAGE160_CONTROLLED_INJECTION) causing failing unittest assertion"
-if "STAGE160_CONTROLLED_INJECTION" in log_text or "test_injected_reversible_failure" in log_text:
-    diagnosis_evidence = "failed CI log contained test_injected_reversible_failure / STAGE160_CONTROLLED_INJECTION marker"
-else:
-    diagnosis_evidence = "CI failure identified from failed job status; log excerpt length=" + str(len(log_text))
+marker_lines = [line.strip()[:500] for line in log_text.splitlines() if "STAGE160_CONTROLLED_INJECTION" in line or "test_injected_reversible_failure" in line]
+if not marker_lines:
+    raise SystemExit("failed CI log did not contain injected failure marker; refusing fallback diagnosis")
+root_cause = "Retrieved failed CI job log contains injected failure marker in " + injected_path + ": " + marker_lines[0]
+diagnosis_evidence = "retrieved " + str(len(log_text)) + " bytes of failed job log; matching lines=" + str(len(marker_lines))
+log_sha256 = "sha256:" + hashlib.sha256(log_text.encode()).hexdigest()
 # Autonomous repair: remove the injected test from the isolated branch.
 repair = adapter.commit_files(REPO, branch, {injected_path: None}, "Stage 160: autonomous repair removes controlled injected failure after failed CI diagnosis")
 print("repaired", repair["sha"])
@@ -77,7 +89,7 @@ result = {
     "injection_commit": inj["sha"], "injected_path": injected_path,
     "failed_ci_run_id": failed_run["id"], "failed_ci_conclusion": failed_run.get("conclusion"),
     "failed_job_id": failed_job["id"], "failed_job_name": failed_job.get("name"),
-    "diagnosis": root_cause, "diagnosis_evidence": diagnosis_evidence,
+    "diagnosis": root_cause, "diagnosis_evidence": diagnosis_evidence, "failed_log_bytes": len(log_text), "failed_log_sha256": log_sha256, "diagnosis_marker_lines": marker_lines[:5],
     "repair_commit": repair["sha"], "repair_tree": repair["tree"],
     "successful_ci_run_id": green_run["id"], "successful_ci_conclusion": green_run.get("conclusion"),
     "successful_jobs": [{"name": j.get("name"), "conclusion": j.get("conclusion")} for j in green_jobs],
