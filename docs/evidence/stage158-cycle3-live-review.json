@@ -1,0 +1,38 @@
+{
+ "attestation_verification_run": 52677998631,
+ "candidate_commit": "b5c8b7e80185a3006ddefa0b740200f75899f8d164f27d2473616003f7f58a4b",
+ "generated_at": "2026-12-30T04:20:33Z",
+ "genuine_inference": true,
+ "model": "gpt-5.6-luna",
+ "provider": "opencode_go",
+ "review": {
+  "acceptance_recommendation": "Do not accept Stage 158 cycle-3 workitem-3 yet. Accept only after the helper is demonstrably fail-closed on HTTP status and independently verifies the content-derived Git blob identity, with corresponding independently reproduced tests and refreshed attestation.",
+  "evidence_refs": [
+   "server/publication_verification.py: client.request result assigns _status and never validates it",
+   "server/publication_verification.py: blob.get(\"sha\") is compared only with entry[\"sha\"]; no Git blob SHA is computed",
+   "scripts/stage159_native_publication.py: expected_git_sha1_blob is computed but not checked",
+   "server/tests/test_stage160_publication_verification.py: six tests present; no HTTP-status or independently computed Git identity test",
+   "test-output.log: mandatory suite reports 49 tests passed",
+   "independent-subject.json: candidate_commit, git_tree, work item, tenant, and passed mandatory suite bindings",
+   "verification-summary.json and gh-attestation-verify.json: successful cryptographic attestation verification for independent-subject.json"
+  ],
+  "findings": [
+   "The helper ignores the HTTP status returned by client.request. A non-success response containing a dictionary with encoding, content, and sha fields could be accepted, which violates the stated fail-closed behavior.",
+   "Blob identity is only checked by comparing the API response's reported sha to the manifest sha. The helper does not independently compute the Git blob SHA-1 from the decoded bytes and compare it with the manifest entry. The calling script computes expected_git_sha1_blob but never asserts it.",
+   "The regression suite does not cover non-success HTTP responses, malformed or noncanonical manifest/blob SHA values, request failures, or independent Git blob hash verification.",
+   "The supplied test file contains six regression tests, although the work description says five; this is minor but indicates the evidence description is not fully consistent with the artifact.",
+   "The independent execution and attestation evidence binds the attested subject to the candidate commit and reports 49 passing tests, but it does not compensate for the untested and unimplemented HTTP-status and content-derived Git identity checks."
+  ],
+  "outcome": "CHANGES_REQUIRED",
+  "requested_corrections": [
+   "Reject every non-success or otherwise invalid HTTP response before processing the blob payload.",
+   "Compute the Git blob object ID from the decoded bytes using the Git blob format and require that computed ID to equal both the manifest SHA and the remote blob SHA.",
+   "Add independent regression tests for non-success HTTP responses, request/error responses, malformed SHA values, and a payload whose reported SHA matches the manifest but whose content-derived Git blob SHA does not.",
+   "Update the work description to accurately state the number of regression tests and rerun the independently reproduced suite and attestation after the corrections."
+  ],
+  "severity": "high",
+  "summary": "The artifacts provide credible commit binding, cryptographic attestation, and a passing 49-test independent suite, but the production verification helper has material fail-closed gaps. It ignores HTTP status and trusts the remote-reported blob SHA instead of deriving the Git identity from the verified bytes. Therefore the evidence is insufficient for acceptance without changes."
+ },
+ "schema": "ergynth.stage158.live-review/1",
+ "subject_cycle": "t1/stage158-cycle-3"
+}

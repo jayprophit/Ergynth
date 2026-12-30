@@ -1,0 +1,36 @@
+{
+ "attestation_verification_run": 52678901918,
+ "candidate_commit": "899f9576ea7de673a3c9b7b176663bc702abeb13f698f0f6bb5f507ac626ea3b",
+ "generated_at": "2026-12-30T04:28:47Z",
+ "genuine_inference": true,
+ "model": "gpt-5.6-luna",
+ "provider": "opencode_go",
+ "review": {
+  "acceptance_recommendation": "Accept Stage 158 collaboration cycle t1/stage158-cycle-3 workitem-3. Track the test-count discrepancy as a low-severity evidence-hygiene correction; it does not prevent acceptance because the actual implementation and executed tests cover the required canonical-SHA remediation.",
+  "evidence_refs": [
+   "server/publication_verification.py",
+   "server/tests/test_stage160_publication_verification.py",
+   "test-output.log",
+   "independent-subject.json",
+   "verification-summary.json",
+   "COMPLETE gh-attestation-verify.json OUTPUT",
+   "candidate commit 899f9576ea7de673a3c9b7b176663bc702abeb13f698f0f6bb5f507ac626ea3b",
+   "git tree f91334d78b40ac91d5e776387c4f7558c13e02a2da7eb9babcbacbb4da5277c6",
+   "independent workflow run 52678723055",
+   "attestation verification workflow run 52678901918"
+  ],
+  "findings": [
+   "The implementation enforces canonical lowercase hexadecimal SHA-1/SHA-256 identities for both manifest and remote blob values, performs exact comparison without case folding, validates HTTP status, rejects transport and malformed-response failures, and verifies content-derived Git blob identities.",
+   "The supplied regression module and test log contain 12 publication-verification tests, not the claimed 13. This is an evidence/counting inconsistency, but the listed tests cover the stated remediation requirements.",
+   "The attestation output cryptographically binds the independent subject digest and workflow execution to the candidate commit; the attested independent run reports all 55 tests passed."
+  ],
+  "outcome": "ACCEPTED",
+  "requested_corrections": [
+   "Reconcile the stated regression-test count with the actual module and log, either by correcting the claim to 12 or by adding and documenting a genuine thirteenth regression test."
+  ],
+  "severity": "low",
+  "summary": "The actual implementation and independently attested execution provide sufficient evidence for acceptance. Canonical lowercase SHA enforcement, exact identity comparison, content-derived Git identity verification, response validation, and prior fail-closed behaviors are implemented and exercised. The only identified issue is that the claimed 13 regression tests are actually 12."
+ },
+ "schema": "ergynth.stage158.live-review/1",
+ "subject_cycle": "t1/stage158-cycle-3"
+}

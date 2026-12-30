@@ -1,0 +1,29 @@
+{
+ "attestation_verification_run": 52678447069,
+ "candidate_commit": "b6a60a92a892a6e7eaaf8431e9ff31285e4687792fc88f0b3eaffbb97d7e8762",
+ "generated_at": "2026-12-30T04:24:31Z",
+ "genuine_inference": true,
+ "model": "gpt-5.6-luna",
+ "provider": "opencode_go",
+ "review": {
+  "acceptance_recommendation": "Do not accept until canonical lowercase SHA validation and exact identity comparisons are implemented and independently evidenced by passing regression tests and a refreshed attestation.",
+  "evidence_refs": [
+   "server/publication_verification.py: manifest_sha = entry[\"sha\"].lower()",
+   "server/publication_verification.py: remote_sha.lower() != manifest_sha",
+   "server/tests/test_stage160_publication_verification.py:test_malformed_manifest_sha_rejected",
+   "Independent workflow run 52678223856: 53 tests passed"
+  ],
+  "findings": [
+   "The implementation does not reject noncanonical SHA values. It lowercases manifest_sha and compares remote_sha case-insensitively, so uppercase hexadecimal identifiers of otherwise valid length are accepted. This conflicts with the stated requirement to reject malformed/noncanonical SHA values and with the requirement that the remote reported SHA equal the manifest SHA."
+  ],
+  "outcome": "CHANGES_REQUIRED",
+  "requested_corrections": [
+   "Require manifest SHA values to be canonical lowercase hexadecimal strings of exactly 40 or 64 characters; reject uppercase or mixed-case values before making the request.",
+   "Require the remote reported SHA to be a canonical lowercase hexadecimal string and compare it exactly to the manifest SHA; add regression tests covering uppercase and mixed-case manifest and remote SHA values."
+  ],
+  "severity": "medium",
+  "summary": "The supplied artifacts independently evidence the requested status handling, content-derived Git identity checks, expanded regression coverage, delegated Stage 159 verification, successful independent execution, and attestation verification. However, the verifier normalizes SHA values to lowercase and accepts case-insensitive remote identities, leaving a stated noncanonical-SHA rejection requirement unmet."
+ },
+ "schema": "ergynth.stage158.live-review/1",
+ "subject_cycle": "t1/stage158-cycle-3"
+}
