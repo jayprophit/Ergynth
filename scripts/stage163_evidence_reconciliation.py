@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Stage 163: reconcile Stage 162 evidence lineage against authoritative GitHub state."""
-import base64, io, json, os, time, urllib.request, zipfile
+import base64, io, json, os, time, urllib.error, urllib.request, zipfile
 from pathlib import Path
 
 REPO = "jayprophit/Ergynth"
@@ -13,11 +13,22 @@ REQUESTED_TREE = "d23581a1da7194a8afa6660507bc8a3c348889413a6592dc24a8e467bebd16
 BASE = "3ba5e9d3b5f3d125f5c7bc497657d160bc7057ee21b96ce6895a0a75da69ca5e"
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
 def api_url(url, raw=False):
     req = urllib.request.Request(url, headers={"Authorization": "Bearer " + TOKEN, "Accept": "application/vnd.github+json", "User-Agent": "ergynth-stage163"})
-    with urllib.request.urlopen(req, timeout=120) as resp:
-        data = resp.read()
-        return data if raw else json.loads(data.decode())
+    try:
+        with urllib.request.build_opener(_NoRedirect).open(req, timeout=120) as resp:
+            data = resp.read()
+    except urllib.error.HTTPError as exc:
+        if exc.code not in (301, 302, 303, 307, 308) or not exc.headers.get("Location"):
+            raise
+        grant = urllib.request.Request(exc.headers["Location"], headers={"User-Agent": "ergynth-stage163"})
+        with urllib.request.urlopen(grant, timeout=120) as resp:
+            data = resp.read()
+    return data if raw else json.loads(data.decode())
 
 
 def api(path, raw=False):
