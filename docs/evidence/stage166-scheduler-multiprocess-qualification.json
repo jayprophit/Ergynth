@@ -1,0 +1,23 @@
+{
+ "schema": "ergynth.stage166.scheduler-multiprocess-qualification/1",
+ "workflow_run": 52904103853,
+ "workflow_commit": "2c627aff5dae2f1f3b54af9e8c028350964ad20a5e248dd983b44f80d3d7ce22",
+ "conclusion": "success",
+ "processes_executed": 9,
+ "checks": {
+  "concurrent_schedulers_exclusive_reconciliation": true,
+  "scheduler_restart_resumes_durable_wait": true,
+  "crashed_scheduler_claim_recovered_after_expiry": true,
+  "active_claim_excludes_other_scheduler_process": true
+ },
+ "defect_discovered_and_fixed": {
+  "id": "ERG-SCH-F001",
+  "root_cause": "All scheduler instances used the same literal owner string 'scheduler'; the claim exclusion check therefore treated other scheduler processes as the same owner and allowed concurrent reconciliation of one task.",
+  "fix": "Each PersistentReconciliationScheduler instance now gets a unique PID+random owner_id used for claim and release.",
+  "failed_run": 52903879553,
+  "successful_run": 52904103853
+ },
+ "scope": "Real independent scheduler OS processes against shared SQLite durable execution store: concurrent discovery/claims/reconciliation, restart after durable waiting, crash while holding claim with expiry recovery, active claim exclusion and exactly-once resolver invocation per task.",
+ "remaining": ["external GitHub workflow lookup identity binding", "B163-002 real cryptographic provider", "persistent self-building full-cycle qualified acceptance", "persistent self-management full-cycle qualified acceptance"],
+ "spend_gbp": 0
+}
