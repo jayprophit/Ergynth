@@ -1,5 +1,6 @@
 """Persistent reconciliation scheduler for durable asynchronous execution (Stage 165 Track A/B)."""
 from __future__ import annotations
+import os, secrets
 
 
 class SchedulerError(ValueError):
@@ -9,12 +10,13 @@ class SchedulerError(ValueError):
 class PersistentReconciliationScheduler:
     """Discovers durable pending executions, recovers leases and advances them using an external resolver."""
 
-    def __init__(self, store, *, max_failures=3, claim_ttl_seconds=60):
+    def __init__(self, store, *, max_failures=3, claim_ttl_seconds=60, owner_id=None):
         self.store = store
         if not isinstance(max_failures, int) or max_failures < 1:
             raise SchedulerError("max_failures must be positive integer")
         self.max_failures = max_failures
         self.claim_ttl_seconds = max(1, int(claim_ttl_seconds))
+        self.owner_id = owner_id if isinstance(owner_id, str) and owner_id.strip() else "scheduler-%d-%s" % (os.getpid(), secrets.token_hex(6))
 
     def tick(self, tenant_id, resolver, *, max_tasks=10):
         if not isinstance(tenant_id, str) or not tenant_id.strip():
@@ -29,7 +31,7 @@ class PersistentReconciliationScheduler:
         for task in pending:
             eid = task["id"]
             try:
-                claim_token = self.store.claim_reconciliation(eid, tenant_id, "scheduler", ttl_seconds=self.claim_ttl_seconds)
+                claim_token = self.store.claim_reconciliation(eid, tenant_id, self.owner_id, ttl_seconds=self.claim_ttl_seconds)
             except Exception as exc:
                 outcomes.append({"id": eid, "outcome": "skipped_claim", "error": type(exc).__name__ + ": " + str(exc)})
                 continue
@@ -66,7 +68,7 @@ class PersistentReconciliationScheduler:
                     outcomes.append({"id": eid, "outcome": "retry_scheduled", "failures": failures})
             finally:
                 try:
-                    self.store.release_reconciliation(eid, tenant_id, "scheduler", claim_token)
+                    self.store.release_reconciliation(eid, tenant_id, self.owner_id, claim_token)
                 except Exception:
                     pass
         return {"tenant_id": tenant_id, "reclaimed_leases": reclaimed, "examined": len(pending), "outcomes": outcomes}
