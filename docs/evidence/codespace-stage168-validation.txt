@@ -1,0 +1,49 @@
+Ergynth — GitHub Codespace special-sniffle validation record
+
+Codespace: special-sniffle-jrpq5j5x5vv357gv
+Workspace URL: https://special-sniffle-jrpq5j5x5vv357gv.github.dev/?workspace=%2Fworkspaces%2Fgenesis-portfolio%2FActive.code-workspace
+
+1. Terminal verification
+- Connected to Codespace remote terminal after starting/waiting for environment.
+- Ran from /workspaces/genesis-portfolio:
+  python3 summary.py
+  df -h /workspaces
+- Storage observed: /dev/loop4 total 32G, 26G used, 3.9G available, 87% used, mounted /workspaces.
+- Summary showed portfolio repositories including Ergynth, 3D-Blockchain, passive-incomes, ai-supply-chain and others.
+
+2. Repository location and Git state
+- Repository mounted at /workspaces/Ergynth (not nested under /workspaces/genesis-portfolio).
+- Remote: https://github.com/jayprophit/Ergynth.git
+- HEAD: 6c3c50ebf3fb6b06f514cbaf2063faca118e3bb1b0b873584d556c277ec247db
+- Commit subject: Stage 168 Batch A: remediate all seven external reconciliation findings ...
+- Local repository was clean on main at start of task.
+- Summary at /workspaces/genesis-portfolio summarized Ergynth branch main at short SHA 6c3c50e.
+
+3. Isolated worktree and branch
+- Created Git worktree:
+  /workspaces/Ergynth-pi-stage168
+- Branch:
+  pi/stage168-reconciliation-remediation
+- Base HEAD:
+  6c3c50ebf3fb6b06f514cbaf2063faca118e3bb1b0b873584d556c277ec247db
+
+4. Actual test execution in Codespace worktree
+Command:
+  python3 -m unittest -v \
+    server.tests.test_stage167_external_workflow_reconciliation \
+    server.tests.test_stage165_persistent_scheduler \
+    server.tests.test_stage164_persistent_execution
+Result:
+  Ran 63 tests in 0.105s
+  OK
+
+5. Publication note
+- Codespace terminal git push failed because the Codespace environment did not have usable GitHub remote credentials; remote URL returned permission/authentication failure.
+- No force push, credential exposure, or remote rewrite was attempted.
+- The authorised remote branch pi/stage168-reconciliation-remediation was created at the same qualified HEAD 6c3c50e through the session GitHub integration and this validation record was committed to that branch without changing main.
+- Local Codespace worktree commit remains preserved in /workspaces/Ergynth-pi-stage168; its content matches this record.
+
+6. Scope limitations preserved
+- This validation confirms Codespace terminal access, repository inspection, isolated branch/worktree creation and 63 local tests passing.
+- It does not constitute hosted CI success for new changes, independent acceptance, live GitHub reconciliation, cryptographic provider qualification, persistent self-building/self-management acceptance or business/federation qualification.
+- Additional expenditure: GBP 0.
