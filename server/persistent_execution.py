@@ -245,6 +245,43 @@ class PersistentExecutionStore:
                           (str(external_run_id), _canonical(cp), _now(), execution_id, tenant_id))
         self.conn.commit(); return self.transition(execution_id, tenant_id, "WAITING_EXTERNAL")
 
+    def claim_reconciliation(self, execution_id, tenant_id, owner, ttl_seconds=60):
+        if not isinstance(owner, str) or not owner.strip():
+            raise PersistentExecutionError("reconciliation owner required")
+        now = _now(); self._begin_immediate()
+        try:
+            row = self._row(execution_id, tenant_id)
+            if row["state"] not in ("WAITING_EXTERNAL", "RECONCILING"):
+                raise PersistentExecutionError("task not awaiting reconciliation")
+            cp = dict(row["checkpoint"])
+            current_owner = cp.get("reconcile_owner")
+            expires = cp.get("reconcile_lease_expires") or ""
+            if current_owner and current_owner != owner and expires > now:
+                raise PersistentExecutionError("reconciliation claim held by another scheduler")
+            token = "recon_" + secrets.token_hex(12)
+            cp["reconcile_owner"] = owner; cp["reconcile_token"] = token
+            cp["reconcile_lease_expires"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + max(1, int(ttl_seconds))))
+            self.conn.execute("UPDATE persistent_executions SET checkpoint_json=?, updated_at=? WHERE id=? AND tenant_id=?",
+                              (_canonical(cp), now, execution_id, tenant_id))
+            self.conn.commit()
+        except Exception:
+            self.conn.rollback(); raise
+        return token
+
+    def release_reconciliation(self, execution_id, tenant_id, owner, token):
+        self._begin_immediate()
+        try:
+            row = self._row(execution_id, tenant_id)
+            cp = dict(row["checkpoint"])
+            if cp.get("reconcile_owner") != owner or cp.get("reconcile_token") != token:
+                raise PersistentExecutionError("stale reconciliation claim")
+            cp.pop("reconcile_owner", None); cp.pop("reconcile_token", None); cp.pop("reconcile_lease_expires", None)
+            self.conn.execute("UPDATE persistent_executions SET checkpoint_json=?, updated_at=? WHERE id=? AND tenant_id=?",
+                              (_canonical(cp), _now(), execution_id, tenant_id))
+            self.conn.commit()
+        except Exception:
+            self.conn.rollback(); raise
+
     def release_lease(self, execution_id, tenant_id):
         self._row(execution_id, tenant_id)
         self.conn.execute("UPDATE persistent_executions SET lease_owner=NULL, lease_expires_at=NULL, lease_token=NULL, updated_at=? WHERE id=? AND tenant_id=?",

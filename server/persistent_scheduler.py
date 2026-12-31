@@ -9,11 +9,12 @@ class SchedulerError(ValueError):
 class PersistentReconciliationScheduler:
     """Discovers durable pending executions, recovers leases and advances them using an external resolver."""
 
-    def __init__(self, store, *, max_failures=3):
+    def __init__(self, store, *, max_failures=3, claim_ttl_seconds=60):
         self.store = store
         if not isinstance(max_failures, int) or max_failures < 1:
             raise SchedulerError("max_failures must be positive integer")
         self.max_failures = max_failures
+        self.claim_ttl_seconds = max(1, int(claim_ttl_seconds))
 
     def tick(self, tenant_id, resolver, *, max_tasks=10):
         if not isinstance(tenant_id, str) or not tenant_id.strip():
@@ -27,6 +28,11 @@ class PersistentReconciliationScheduler:
         outcomes = []
         for task in pending:
             eid = task["id"]
+            try:
+                claim_token = self.store.claim_reconciliation(eid, tenant_id, "scheduler", ttl_seconds=self.claim_ttl_seconds)
+            except Exception as exc:
+                outcomes.append({"id": eid, "outcome": "skipped_claim", "error": type(exc).__name__ + ": " + str(exc)})
+                continue
             try:
                 observation = resolver(task)
                 if observation is None:
@@ -58,6 +64,11 @@ class PersistentReconciliationScheduler:
                 else:
                     self.store.checkpoint(eid, tenant_id, cp)
                     outcomes.append({"id": eid, "outcome": "retry_scheduled", "failures": failures})
+            finally:
+                try:
+                    self.store.release_reconciliation(eid, tenant_id, "scheduler", claim_token)
+                except Exception:
+                    pass
         return {"tenant_id": tenant_id, "reclaimed_leases": reclaimed, "examined": len(pending), "outcomes": outcomes}
 
     def run(self, tenant_id, resolver, *, max_ticks=10, max_tasks=10):

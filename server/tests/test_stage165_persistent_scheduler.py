@@ -97,5 +97,24 @@ class PersistentSchedulerTests(unittest.TestCase):
         self.assertEqual(self.sched.tick("t1", lambda t: None)["examined"], 0)
 
 
+    def test_active_reconciliation_claim_excludes_other_scheduler(self):
+        task = self.waiting()
+        token = self.store.claim_reconciliation(task["id"], "t1", "scheduler-a", ttl_seconds=60)
+        result = self.sched.tick("t1", lambda t: {"status": "success", "jobs": JOBS_OK, "observed_commit": "a" * 64})
+        self.assertEqual(result["outcomes"][0]["outcome"], "skipped_claim")
+        self.assertEqual(self.store._row(task["id"], "t1")["state"], "WAITING_EXTERNAL")
+        self.store.release_reconciliation(task["id"], "t1", "scheduler-a", token)
+
+    def test_stale_reconciliation_claim_released_and_reclaimed(self):
+        task = self.waiting()
+        token = self.store.claim_reconciliation(task["id"], "t1", "scheduler-dead", ttl_seconds=1)
+        row = self.store._row(task["id"], "t1")
+        cp = dict(row["checkpoint"]); cp["reconcile_lease_expires"] = "2000-01-01T00:00:00Z"
+        self.store.checkpoint(task["id"], "t1", cp)
+        result = self.sched.tick("t1", lambda t: {"status": "success", "jobs": JOBS_OK, "observed_commit": "a" * 64})
+        self.assertEqual(result["outcomes"][0]["outcome"], "reconciled")
+        self.assertEqual(self.store._row(task["id"], "t1")["state"], "AWAITING_ACCEPTANCE")
+
+
 if __name__ == "__main__":
     unittest.main()

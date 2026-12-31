@@ -1,0 +1,27 @@
+name: stage166-scheduler-multiprocess
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scheduler-multiprocess:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Materialize exact snapshot
+        run: |
+          set -eu
+          curl -fsSL -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/tarball/${{ github.sha }}" -o /tmp/repo.tar.gz
+          mkdir src && tar -xzf /tmp/repo.tar.gz --strip-components=1 -C src
+          rm -f /tmp/repo.tar.gz
+      - name: Run multi-process scheduler qualification
+        run: |
+          set -euo pipefail
+          cd src
+          PYTHONPATH=. python3 scripts/stage166_scheduler_multiprocess.py | tee ../stage166-scheduler-multiprocess.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage166-scheduler-multiprocess
+          path: stage166-scheduler-multiprocess.log
